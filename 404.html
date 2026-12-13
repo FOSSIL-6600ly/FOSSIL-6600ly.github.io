@@ -529,7 +529,17 @@
         </div>
         <div class="form-group">
           <label for="authEmail" data-i18n="emailLabel">이메일</label>
-          <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
+            <button class="btn" id="sendOtpBtn" type="button" style="display:none;flex-shrink:0;">인증번호 전송</button>
+          </div>
+        </div>
+        <div class="form-group" id="signupOtpWrap" style="display:none;">
+          <label for="signupOtp">이메일 인증번호 (메일함 확인 후 입력)</label>
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="signupOtp" placeholder="인증번호 6~8자리">
+            <button class="btn btn-gold" id="verifyOtpBtn" type="button" style="flex-shrink:0;">인증 확인</button>
+          </div>
         </div>
         <div class="form-group">
           <label for="authPass" data-i18n="passLabel">비밀번호 (6자 이상)</label>
@@ -1201,6 +1211,8 @@
     document.getElementById("tabSignup").classList.toggle("active", isSign);
     document.getElementById("signupExtraFields").style.display = isSign ? "block" : "none";
     document.getElementById("signupPassConfirmWrap").style.display = isSign ? "block" : "none";
+    document.getElementById("sendOtpBtn").style.display = isSign ? "inline-flex" : "none";
+    document.getElementById("signupOtpWrap").style.display = isSign ? "block" : "none";
     document.getElementById("signupName").required = isSign;
     document.getElementById("authPassConfirm").required = isSign;
     document.getElementById("authSubmitBtn").textContent = t(isSign ? "signup" : "login");
@@ -1243,6 +1255,34 @@
     if (error) showAuthNotice("Google 로그인은 Supabase 설정(Authentication → Providers → Google)이 켜진 후 사용 가능합니다. 지금은 이메일 가입/로그인을 이용해 주세요!");
   });
 
+  let emailOtpVerified = false;
+
+  document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = document.getElementById("authEmail").value.trim();
+    if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
+    const redirectUrl = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, emailRedirectTo: redirectUrl }
+    });
+    if (error) { showAuthNotice("인증번호 전송 실패: " + error.message); return; }
+    emailOtpVerified = false;
+    showAuthNotice("입력하신 이메일로 인증번호를 보냈어요! 메일함을 확인해 주세요.");
+  });
+
+  document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = document.getElementById("authEmail").value.trim();
+    const token = document.getElementById("signupOtp").value.trim();
+    if (!email || !token) { showAuthNotice("이메일과 인증번호를 모두 입력해 주세요."); return; }
+    const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) { showAuthNotice("인증 확인 실패: " + error.message); return; }
+    emailOtpVerified = true;
+    if (data && data.user) currentUser = data.user;
+    showAuthNotice("이메일 인증이 완료되었습니다! 아래 비밀번호를 입력하고 회원가입 버튼을 눌러 마무리해 주세요.");
+  });
+
   document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!sb) return;
@@ -1255,21 +1295,33 @@
         return;
       }
       const full_name = document.getElementById("signupName").value.trim();
-      const redirectUrl = window.location.origin + window.location.pathname;
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: redirectUrl }
-      });
-      if (error) { showAuthNotice(error.message); return; }
-      if (data.session && data.user) {
-        currentUser = data.user;
+
+      let userObj = null;
+      if (emailOtpVerified && currentUser) {
+        const { data, error } = await sb.auth.updateUser({ password });
+        if (error) { showAuthNotice(error.message); return; }
+        userObj = data.user;
+      } else {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: redirectUrl }
+        });
+        if (error) { showAuthNotice(error.message); return; }
+        if (data.session && data.user) {
+          userObj = data.user;
+        } else {
+          showAuthNotice("가입 확인 메일을 보냈습니다. 메일함에서 인증 후 로그인해 주세요.");
+          return;
+        }
+      }
+      if (userObj) {
+        currentUser = userObj;
         await sb.from("profiles").upsert({ id: currentUser.id, email: currentUser.email, full_name });
         await fetchUserData();
         document.getElementById("authModal").classList.remove("open");
         syncAuthUI();
-      } else {
-        showAuthNotice("가입 확인 메일을 보냈습니다. 메일함의 [Sign in]을 누르시면 바로 우리 사이트로 돌아와 로그인이 완료됩니다!");
       }
     } else {
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
