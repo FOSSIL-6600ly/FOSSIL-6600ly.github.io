@@ -1261,9 +1261,9 @@
     if (!sb) return;
     const email = document.getElementById("authEmail").value.trim().toLowerCase();
     if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
-    // Check duplicate email in profiles
-    const { data: dup } = await sb.from("profiles").select("id").ilike("email", email).limit(1);
-    if (dup && dup.length > 0) {
+    // Check duplicate email via SECURITY DEFINER RPC
+    const { data: exists, error: dupErr } = await sb.rpc("email_exists", { p_email: email });
+    if (!dupErr && exists) {
       showAuthNotice("이미 가입된 이메일입니다. [로그인] 탭에서 로그인해 주세요.");
       return;
     }
