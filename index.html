@@ -388,6 +388,7 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-primary" id="openAddBtn" type="button" data-i18n="addProduct">+ 상품 등록</button>
         <button class="btn btn-gold" id="openOrdersAdminBtn" type="button"><span data-i18n="adminOrders">주문·배송 관리</span> (<span id="pendingOrderCount">0</span>)</button>
+        <button class="btn" id="openUsersAdminBtn" type="button">👥 회원 목록</button>
       </div>
     </div>
   </div>
@@ -520,13 +521,51 @@
       </div>
 
       <form id="authForm">
+        <div id="signupExtraFields" style="display:none;">
+          <div class="form-group">
+            <label for="signupName">성함 *</label>
+            <input class="form-control" id="signupName" placeholder="홍길동">
+          </div>
+          <div class="form-group">
+            <label for="signupPhone">전화번호 (국가번호 선택) *</label>
+            <div style="display:flex;gap:6px;">
+              <select class="form-control" id="signupCountry" style="width:126px;flex-shrink:0;">
+                <option value="+82">🇰🇷 +82</option>
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+81">🇯🇵 +81</option>
+                <option value="+86">🇨🇳 +86</option>
+                <option value="+44">🇬🇧 +44</option>
+                <option value="+49">🇩🇪 +49</option>
+                <option value="+33">🇫🇷 +33</option>
+                <option value="+61">🇦🇺 +61</option>
+                <option value="+66">🇹🇭 +66</option>
+                <option value="+84">🇻🇳 +84</option>
+              </select>
+              <input class="form-control" id="signupPhone" type="tel" placeholder="010-0000-0000">
+            </div>
+          </div>
+        </div>
         <div class="form-group">
           <label for="authEmail" data-i18n="emailLabel">이메일</label>
-          <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
+            <button class="btn" id="sendOtpBtn" type="button" style="display:none;flex-shrink:0;">인증번호 전송</button>
+          </div>
+        </div>
+        <div class="form-group" id="signupOtpWrap" style="display:none;">
+          <label for="signupOtp">이메일 인증번호 (메일함 확인 후 입력)</label>
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="signupOtp" placeholder="인증번호 6~8자리">
+            <button class="btn btn-gold" id="verifyOtpBtn" type="button" style="flex-shrink:0;">인증 확인</button>
+          </div>
         </div>
         <div class="form-group">
           <label for="authPass" data-i18n="passLabel">비밀번호 (6자 이상)</label>
           <input class="form-control" id="authPass" type="password" minlength="6" required placeholder="••••••">
+        </div>
+        <div class="form-group" id="signupPassConfirmWrap" style="display:none;">
+          <label for="authPassConfirm">비밀번호 재확인 *</label>
+          <input class="form-control" id="authPassConfirm" type="password" minlength="6" placeholder="비밀번호를 한 번 더 입력">
         </div>
         <button class="btn btn-red" id="authSubmitBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="login">로그인</button>
       </form>
@@ -646,6 +685,17 @@
         <button class="modal-close" data-close="ordersModal" type="button">×</button>
       </div>
       <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- Admin Users Modal -->
+  <div class="modal-backdrop" id="usersModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <strong style="font-size:16px;">관리자 회원 목록</strong>
+        <button class="modal-close" data-close="usersModal" type="button">×</button>
+      </div>
+      <div id="usersList"></div>
     </div>
   </div>
 
@@ -1103,9 +1153,17 @@
 
   function setAuthMode(mode) {
     authMode = mode;
-    document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-    document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
-    document.getElementById("authSubmitBtn").textContent = t(mode === "login" ? "login" : "signup");
+    const isSign = (mode === "signup");
+    document.getElementById("tabLogin").classList.toggle("active", !isSign);
+    document.getElementById("tabSignup").classList.toggle("active", isSign);
+    document.getElementById("signupExtraFields").style.display = isSign ? "block" : "none";
+    document.getElementById("signupPassConfirmWrap").style.display = isSign ? "block" : "none";
+    document.getElementById("sendOtpBtn").style.display = isSign ? "inline-flex" : "none";
+    document.getElementById("signupOtpWrap").style.display = isSign ? "block" : "none";
+    document.getElementById("signupName").required = isSign;
+    document.getElementById("signupPhone").required = isSign;
+    document.getElementById("authPassConfirm").required = isSign;
+    document.getElementById("authSubmitBtn").textContent = t(isSign ? "signup" : "login");
   }
 
   document.getElementById("authBtn").addEventListener("click", async () => {
@@ -1145,21 +1203,66 @@
     if (error) showAuthNotice("Google 로그인은 Supabase 설정(Authentication → Providers → Google)이 켜진 후 사용 가능합니다. 지금은 이메일 가입/로그인을 이용해 주세요!");
   });
 
+  let emailOtpVerified = false;
+
+  document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = document.getElementById("authEmail").value.trim();
+    if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) { showAuthNotice("인증번호 전송 실패: " + error.message); return; }
+    emailOtpVerified = false;
+    showAuthNotice("입력하신 이메일로 인증번호(또는 확인 링크)를 보냈어요! 메일함을 확인해 주세요.");
+  });
+
+  document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = document.getElementById("authEmail").value.trim();
+    const token = document.getElementById("signupOtp").value.trim();
+    if (!email || !token) { showAuthNotice("이메일과 인증번호를 모두 입력해 주세요."); return; }
+    const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) { showAuthNotice("인증 확인 실패: " + error.message); return; }
+    emailOtpVerified = true;
+    if (data && data.user) currentUser = data.user;
+    showAuthNotice("이메일 인증이 완료되었습니다! 아래 비밀번호를 입력하고 회원가입 버튼을 눌러 마무리해 주세요.");
+  });
+
   document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!sb) return;
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPass").value;
     if (authMode === "signup") {
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) { showAuthNotice(error.message); return; }
-      if (data.session) {
-        currentUser = data.user;
+      const pass2 = document.getElementById("authPassConfirm").value;
+      if (password !== pass2) {
+        showAuthNotice("비밀번호와 비밀번호 재확인이 일치하지 않습니다.");
+        return;
+      }
+      const full_name = document.getElementById("signupName").value.trim();
+      const country = document.getElementById("signupCountry").value;
+      const phone = `${country} ${document.getElementById("signupPhone").value.trim()}`;
+
+      let userObj = null;
+      if (emailOtpVerified && currentUser) {
+        const { data, error } = await sb.auth.updateUser({ password });
+        if (error) { showAuthNotice(error.message); return; }
+        userObj = data.user;
+      } else {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) { showAuthNotice(error.message); return; }
+        if (data.session && data.user) {
+          userObj = data.user;
+        } else {
+          showAuthNotice("가입 확인 메일을 보냈습니다. 메일함에서 인증 후 로그인해 주세요.");
+          return;
+        }
+      }
+      if (userObj) {
+        currentUser = userObj;
+        await sb.from("profiles").upsert({ id: currentUser.id, email: currentUser.email, full_name, phone });
         await fetchUserData();
         document.getElementById("authModal").classList.remove("open");
         syncAuthUI();
-      } else {
-        showAuthNotice("가입 확인 메일을 보냈습니다. 메일함에서 확인 후 로그인해 주세요.");
       }
     } else {
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -1173,6 +1276,25 @@
 
   document.getElementById("openProfileBtn").addEventListener("click", openProfileModal);
   document.getElementById("openOrdersAdminBtn").addEventListener("click", openAdminOrdersModal);
+  document.getElementById("openUsersAdminBtn").addEventListener("click", async () => {
+    if (!isAdmin() || !sb) return;
+    const { data: users, error } = await sb.from("profiles").select("*").order("created_at", { ascending: false });
+    const box = document.getElementById("usersList");
+    if (error) {
+      box.innerHTML = `<div class="notice-box">전체 회원 조회 권한이 필요합니다. Supabase SQL Editor에서 관리자 프로필 조회 정책을 추가해 주세요.</div>`;
+    } else if (!users || !users.length) {
+      box.innerHTML = `<div style="text-align:center;padding:28px;color:var(--ink-muted);">가입된 회원이 없습니다.</div>`;
+    } else {
+      box.innerHTML = users.map(u => `
+        <div class="order-card">
+          <div style="font-weight:700;font-size:14px;">${escapeHtml(u.full_name || "이름 미등록")}</div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);">${escapeHtml(u.email || "")}</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">전화: ${escapeHtml(u.phone || "-")}<br>주소: ${escapeHtml(u.address || "-")}</div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("usersModal").classList.add("open");
+  });
   document.getElementById("openAddBtn").addEventListener("click", () => {
     if (!isAdmin()) return;
     document.getElementById("addForm").reset();
