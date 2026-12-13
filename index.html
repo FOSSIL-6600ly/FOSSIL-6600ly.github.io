@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="locales.js"></script>
 <style>
   :root {
     --bg: #07080A;
@@ -316,12 +317,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <select class="lang-select" id="langSelect" aria-label="Language">
-          <option value="ko">한국어</option>
-          <option value="en">English</option>
-          <option value="ja">日本語</option>
-          <option value="zh">中文</option>
-        </select>
+        <select class="lang-select" id="langSelect" aria-label="Language"></select>
         <a class="icon-btn ig" href="https://www.instagram.com/lithaveus?bqrl=bWVvMW42Z256ajBo&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
         </a>
@@ -621,94 +617,10 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
     : null;
 
-  const I18N = {
-    ko: {
-      login: "로그인", logout: "로그아웃", signup: "회원가입",
-      addProduct: "+ 상품 등록", adminOrders: "주문·배송 관리",
-      heroDesc: "엄선된 진품 화석과 자연사 표본 컬렉션. 회원가입 시 2만 원 이상 3,000원 할인권을 드립니다.",
-      statTotalLabel: "등록 표본", statSaleLabel: "구매 가능", statBankLabel: "입금 계좌", bankShort: "저축은행 · 지민기",
-      searchPlaceholder: "표본 이름, 학명, 산지 검색...",
-      filterAll: "전체", filterSale: "구매 가능", filterFossil: "화석 (이빨·뼈)", filterSpecimen: "현생 표본·박제", filterAmmonite: "암모나이트",
-      myProfile: "👤 내 프로필 · 배송조회", askPickle: "피클에게 문의",
-      authTitle: "계정 로그인 · 회원가입", googleBtn: "Google 계정으로 계속하기", orEmail: "또는 이메일로",
-      emailLabel: "이메일", passLabel: "비밀번호 (6자 이상)",
-      profileTitle: "내 프로필 · 주문·운송장 조회",
-      specEra: "지질 시대", specOrigin: "산지", specSize: "크기", specAuth: "인증",
-      buyNow: "결제하기", checkoutTitle: "주문 · 계좌이체 결제",
-      qtyLabel: "수량", totalLabel: "최종 결제 금액", couponLabel: "할인권 선택",
-      buyerNameLabel: "성함 (입금자명) *", buyerPhoneLabel: "전화번호 *", buyerAddrLabel: "집 주소 (배송지) *",
-      bankGuide: "입금 계좌 안내 (입금 확인 시 배송 준비 시작)", bankOwner: "저축은행 · 예금주: 지민기 (길게 눌러 복사)",
-      submitOrder: "입금 완료 · 주문 접수하기",
-      emptyStore: "현재 등록된 표본이 없습니다.<br>곧 새로운 진품 화석·표본이 올라올 예정이에요.",
-      stSale: "판매중", stHold: "입고·예약중", stOwn: "소장용", stSold: "판매완료",
-      ordPending: "입금 확인 대기중", ordPreparing: "배송 준비중 (입금 확인 완료)", ordShipping: "배송중", ordDone: "배송 완료"
-    },
-    en: {
-      login: "Sign In", logout: "Sign Out", signup: "Sign Up",
-      addProduct: "+ Add Item", adminOrders: "Orders & Shipping",
-      heroDesc: "Curated authentic fossils & natural history specimens. Sign up for a ₩3,000 welcome coupon (orders ₩20,000+).",
-      statTotalLabel: "Total Items", statSaleLabel: "Available", statBankLabel: "Bank Account", bankShort: "Savings Bank · Ji Mingi",
-      searchPlaceholder: "Search specimen, species, origin...",
-      filterAll: "All", filterSale: "Available", filterFossil: "Fossils", filterSpecimen: "Specimens", filterAmmonite: "Ammonites",
-      myProfile: "👤 Profile & Orders", askPickle: "Contact",
-      authTitle: "Sign In / Sign Up", googleBtn: "Continue with Google", orEmail: "or with Email",
-      emailLabel: "Email", passLabel: "Password (6+ chars)",
-      profileTitle: "My Profile & Tracking",
-      specEra: "Geological Era", specOrigin: "Origin", specSize: "Size", specAuth: "Authenticity",
-      buyNow: "Checkout", checkoutTitle: "Bank Transfer Checkout",
-      qtyLabel: "Qty", totalLabel: "Total Amount", couponLabel: "Select Coupon",
-      buyerNameLabel: "Full Name (Depositor) *", buyerPhoneLabel: "Phone Number *", buyerAddrLabel: "Shipping Address *",
-      bankGuide: "Bank Transfer Info (Ships once payment is confirmed)", bankOwner: "Savings Bank · Ji Mingi (Hold to copy)",
-      submitOrder: "I've Paid · Place Order",
-      emptyStore: "No specimens listed yet.<br>New authentic fossils are coming soon.",
-      stSale: "For Sale", stHold: "Reserved", stOwn: "Collection", stSold: "Sold Out",
-      ordPending: "Awaiting Payment Check", ordPreparing: "Preparing Shipment", ordShipping: "Shipped", ordDone: "Delivered"
-    },
-    ja: {
-      login: "ログイン", logout: "ログアウト", signup: "新規登録",
-      addProduct: "+ 商品登録", adminOrders: "注文・配送管理",
-      heroDesc: "厳選された本物の化石と自然史標本。新規登録で2万ウォン以上3,000ウォン割引クーポン進呈。",
-      statTotalLabel: "登録標本", statSaleLabel: "購入可能", statBankLabel: "振込口座", bankShort: "貯蓄銀行 · ジ・ミンギ",
-      searchPlaceholder: "標本名、学名、産地を検索...",
-      filterAll: "すべて", filterSale: "購入可能", filterFossil: "化石", filterSpecimen: "標本・剥製", filterAmmonite: "アンモナイト",
-      myProfile: "👤 マイページ・配送照会", askPickle: "お問い合わせ",
-      authTitle: "ログイン · 新規登録", googleBtn: "Googleで続ける", orEmail: "またはメールで",
-      emailLabel: "メール", passLabel: "パスワード (6文字以上)",
-      profileTitle: "プロフィール · 注文・追跡番号",
-      specEra: "地質時代", specOrigin: "産地", specSize: "サイズ", specAuth: "鑑定",
-      buyNow: "購入する", checkoutTitle: "銀行振込決済",
-      qtyLabel: "数量", totalLabel: "お支払い金額", couponLabel: "クーポン選択",
-      buyerNameLabel: "お名前 (振込人名) *", buyerPhoneLabel: "電話番号 *", buyerAddrLabel: "ご住所 *",
-      bankGuide: "振込先口座案内 (入金確認後、発送準備を開始)", bankOwner: "貯蓄銀行 · 名義: ジ・ミンギ",
-      submitOrder: "振込完了 · 注文確定",
-      emptyStore: "現在登録されている標本はありません。",
-      stSale: "販売中", stHold: "予約中", stOwn: "所蔵品", stSold: "売切れ",
-      ordPending: "入金確認待ち", ordPreparing: "発送準備中", ordShipping: "配送中", ordDone: "配達完了"
-    },
-    zh: {
-      login: "登录", logout: "注册/登录", signup: "注册",
-      addProduct: "+ 添加商品", adminOrders: "订单与物流管理",
-      heroDesc: "精选真品化石与自然历史标本。新用户注册即赠满2万减3,000韩元优惠券。",
-      statTotalLabel: "标本总数", statSaleLabel: "可购买", statBankLabel: "收款账户", bankShort: "储蓄银行 · 池敏基",
-      searchPlaceholder: "搜索标本名称、学名、产地...",
-      filterAll: "全部", filterSale: "可购买", filterFossil: "化石", filterSpecimen: "现代标本", filterAmmonite: "菊石",
-      myProfile: "👤 个人主页 · 物流查询", askPickle: "联系客服",
-      authTitle: "登录 · 注册", googleBtn: "使用 Google 账号继续", orEmail: "或使用邮箱",
-      emailLabel: "邮箱", passLabel: "密码 (至少6位)",
-      profileTitle: "个人资料 · 订单与运单号",
-      specEra: "地质年代", specOrigin: "产地", specSize: "尺寸", specAuth: "真品认证",
-      buyNow: "立即结算", checkoutTitle: "银行转账结算",
-      qtyLabel: "数量", totalLabel: "应付总额", couponLabel: "选择优惠券",
-      buyerNameLabel: "姓名 (汇款人) *", buyerPhoneLabel: "电话号码 *", buyerAddrLabel: "收货地址 *",
-      bankGuide: "汇款账户 (确认收款后开始准备发货)", bankOwner: "储蓄银行 · 户名: Ji Mingi",
-      submitOrder: "已完成汇款 · 提交订单",
-      emptyStore: "暂无上架标本。",
-      stSale: "在售", stHold: "预定中", stOwn: "藏品", stSold: "已售罄",
-      ordPending: "等待确认收款", ordPreparing: "准备发货中", ordShipping: "运输中", ordDone: "已送达"
-    }
-  };
+  const I18N = window.FOSSIL_LOCALES || {};
 
   let lang = localStorage.getItem("site_lang") || "ko";
+  if (!I18N[lang]) lang = "ko";
   let products = [];
   let myCoupons = [];
   let myProfile = { full_name: "", phone: "", address: "" };
@@ -731,7 +643,16 @@
     return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
   }
 
+  function populateLangOptions() {
+    const sel = document.getElementById("langSelect");
+    sel.innerHTML = Object.keys(I18N).map(code =>
+      `<option value="${code}">${I18N[code].name || code}</option>`
+    ).join("");
+  }
+
   function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (lang === "ar" || lang === "he") ? "rtl" : "ltr";
     document.getElementById("langSelect").value = lang;
     document.querySelectorAll("[data-i18n]").forEach(el => {
       el.textContent = t(el.dataset.i18n);
@@ -892,7 +813,7 @@
   document.getElementById("openOrderModalBtn").addEventListener("click", () => {
     if (!currentUser) {
       document.getElementById("detailModal").classList.remove("open");
-      showAuthNotice("결제 및 할인권 사용을 위해 먼저 로그인해 주세요.");
+      showAuthNotice(t("needLoginOrder"));
       document.getElementById("authModal").classList.add("open");
       return;
     }
@@ -907,7 +828,7 @@
     document.getElementById("orderItemSummary").textContent = `${item.title} (${formatWon(item.price)})`;
 
     const sel = document.getElementById("orderCoupon");
-    sel.innerHTML = `<option value="">사용 안 함</option>` + myCoupons.map(c =>
+    sel.innerHTML = `<option value="">${escapeHtml(t("noCoupon"))}</option>` + myCoupons.map(c =>
       `<option value="${c.id}" data-discount="${c.discount_amount}" data-min="${c.min_order_amount}">${escapeHtml(c.title)}</option>`
     ).join("");
     updateCheckoutTotal();
@@ -972,7 +893,7 @@
   async function openProfileModal() {
     const box = document.getElementById("profileContent");
     if (!currentUser) {
-      showAuthNotice("프로필, 할인권, 주문·운송장을 확인하려면 로그인해 주세요.");
+      showAuthNotice(t("needLoginProfile"));
       document.getElementById("authModal").classList.add("open");
       return;
     }
@@ -980,15 +901,15 @@
     const { data: myOrders } = await sb.from("orders").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
 
     const couponsHtml = myCoupons.length
-      ? myCoupons.map(c => `<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">🎟️ ${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">주문 금액 ${formatWon(c.min_order_amount)} 이상 시 ${formatWon(c.discount_amount)} 할인</div></div>`).join("")
-      : `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">사용 가능한 할인권이 없습니다.</div>`;
+      ? myCoupons.map(c => `<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">🎟️ ${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">${formatWon(c.min_order_amount)}+ → -${formatWon(c.discount_amount)}</div></div>`).join("")
+      : `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">${escapeHtml(t("noCoupons"))}</div>`;
 
     const ordersHtml = (myOrders && myOrders.length)
       ? myOrders.map(o => {
           const st = orderStatusInfo(o.status);
           const trackInfo = o.tracking_number
-            ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:var(--dino-soft);font-size:12px;color:#8FD182;font-weight:700;">🚚 ${escapeHtml(o.carrier || "택배")} · 운송장: <span style="user-select:all;">${escapeHtml(o.tracking_number)}</span></div>`
-            : (o.status === "pending" ? `<div style="font-size:11px;color:var(--ink-muted);margin-top:4px;">⏳ 판매자 입금 확인 후 '배송 준비중'으로 바뀝니다.</div>` : "");
+            ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:var(--dino-soft);font-size:12px;color:#8FD182;font-weight:700;">🚚 ${escapeHtml(o.carrier || "")} · <span style="user-select:all;">${escapeHtml(o.tracking_number)}</span></div>`
+            : "";
           return `
             <div class="order-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
@@ -1002,19 +923,19 @@
             </div>
           `;
         }).join("")
-      : `<div style="font-size:13px;color:var(--ink-muted);">주문 내역이 아직 없습니다.</div>`;
+      : `<div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(t("noOrders"))}</div>`;
 
     box.innerHTML = `
       <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);margin-bottom:10px;">${escapeHtml(currentUser.email)}</div>
       <form id="profileForm" style="margin-bottom:16px;">
-        <div class="form-group"><label>성함</label><input class="form-control" id="profName" value="${escapeHtml(myProfile.full_name || "")}" placeholder="홍길동"></div>
-        <div class="form-group"><label>전화번호</label><input class="form-control" id="profPhone" value="${escapeHtml(myProfile.phone || "")}" placeholder="010-0000-0000"></div>
-        <div class="form-group"><label>집 주소</label><input class="form-control" id="profAddr" value="${escapeHtml(myProfile.address || "")}" placeholder="배송 받으실 주소"></div>
-        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">내 정보 저장</button>
+        <div class="form-group"><label>${escapeHtml(t("buyerNameLabel"))}</label><input class="form-control" id="profName" value="${escapeHtml(myProfile.full_name || "")}"></div>
+        <div class="form-group"><label>${escapeHtml(t("buyerPhoneLabel"))}</label><input class="form-control" id="profPhone" value="${escapeHtml(myProfile.phone || "")}"></div>
+        <div class="form-group"><label>${escapeHtml(t("buyerAddrLabel"))}</label><input class="form-control" id="profAddr" value="${escapeHtml(myProfile.address || "")}"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">${escapeHtml(t("saveProfile"))}</button>
       </form>
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">보유 할인권</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">${escapeHtml(t("myCoupons"))}</div>
       ${couponsHtml}
-      <div style="font-weight:700;font-size:14px;margin:14px 0 8px;">내 주문 · 배송 상태</div>
+      <div style="font-weight:700;font-size:14px;margin:14px 0 8px;">${escapeHtml(t("myOrders"))}</div>
       ${ordersHtml}
     `;
 
@@ -1252,6 +1173,7 @@
   });
 
   async function init() {
+    populateLangOptions();
     applyLang();
     if (sb) {
       const { data: { session } } = await sb.auth.getSession();
