@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FOSSIL.6600ly.com</title>
-<link rel="icon" href="logo.jpg">
+<link rel="icon" type="image/png" href="./logo.png">
+<meta name="description" content="100% 진품 보증 화석 및 자연사 표본 컬렉션 아카이브">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FOSSIL.6600ly.com">
+<meta property="og:title" content="FOSSIL.6600ly.com · 진품 화석·자연사 표본">
+<meta property="og:description" content="100% 진품 보증 화석 및 자연사 표본 컬렉션 아카이브">
+<meta property="og:image" content="https://fossil-6600ly.github.io/logo.png">
+<meta property="og:url" content="https://fossil-6600ly.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FOSSIL.6600ly.com · 진품 화석·자연사 표본">
+<meta name="twitter:description" content="100% 진품 보증 화석 및 자연사 표본 컬렉션 아카이브">
+<meta name="twitter:image" content="https://fossil-6600ly.github.io/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -71,8 +82,8 @@
     text-decoration: none; color: inherit; cursor: pointer; flex: 1 1 auto;
   }
   .brand-logo {
-    width: 38px; height: 38px; border-radius: 8px; object-fit: cover;
-    border: 1px solid var(--line-strong); background: #1B1E24; flex-shrink: 0;
+    width: 38px; height: 38px; border-radius: 8px; object-fit: contain;
+    flex-shrink: 0;
   }
   .brand-text { min-width: 0; }
   .brand-domain {
@@ -97,11 +108,11 @@
   .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
   @media (max-width: 680px) {
-    .topbar-inner { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
-    .brand { flex: 1 1 100%; }
-    .top-actions { width: 100%; justify-content: flex-end; gap: 6px; }
-    .lang-select { margin-right: auto; max-width: 140px; }
-    .guest-toast { left: 14px; right: 14px; max-width: none; justify-content: space-between; }
+    .topbar-inner { flex-wrap: nowrap; gap: 6px; padding: 10px 12px; }
+    .brand { flex: 1 1 auto; }
+    .brand-domain { font-size: 13px; }
+    .top-actions { gap: 4px; }
+    .top-actions .btn { padding: 8px 10px; font-size: 12px; }
   }
 
   .lang-select {
@@ -116,6 +127,43 @@
     border: 1px solid var(--line); background: var(--surface); color: var(--ink);
     display: grid; place-items: center; text-decoration: none; cursor: pointer;
   }
+  .menu-btn { font-size: 17px; line-height: 1; padding: 0; flex-shrink: 0; }
+  .cart-btn { position: relative; font-size: 15px; line-height: 1; padding: 0; }
+  .cart-badge {
+    position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 9px; background: var(--red); color: #fff; font-family: var(--font-mono);
+    font-size: 10px; font-weight: 700; display: grid; place-items: center; border: 1px solid #111215;
+  }
+  .cart-badge.zero { display: none; }
+  .wish-btn {
+    position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: rgba(17, 18, 21, 0.72); color: var(--ink-muted);
+    font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center; z-index: 2;
+  }
+  .wish-btn.on { color: var(--red); border-color: rgba(228, 80, 74, 0.6); }
+  .sold-out-badge {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: rgba(0, 0, 0, 0.55); color: #fff; font-family: var(--font-mono);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.16em;
+  }
+  .cart-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .cart-thumb { width: 56px; height: 56px; border-radius: 6px; overflow: hidden; background: var(--bg-deep); flex-shrink: 0; display: grid; place-items: center; }
+  .cart-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cart-thumb svg { width: 60%; height: 60%; color: var(--ink-muted); }
+  .cart-info { flex: 1 1 auto; min-width: 0; }
+  .cart-title { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cart-price { font-family: var(--font-mono); font-size: 12px; color: var(--red); font-weight: 700; }
+  .cart-qty { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; }
+  .cart-qty button {
+    width: 24px; height: 24px; border-radius: 5px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .cart-qty button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cart-del { background: none; border: 0; color: var(--ink-muted); font-size: 16px; cursor: pointer; padding: 0 2px; }
+  .cart-total-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; padding: 12px 0 4px; }
+  .cart-total-row strong { font-family: var(--font-mono); color: var(--red); font-size: 15px; }
 
   .btn {
     border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
@@ -279,20 +327,33 @@
   .spec-k { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); text-transform: uppercase; }
   .spec-v { font-size: 13px; font-weight: 700; margin-top: 2px; }
 
-  /* Subtle Signup Toast for Logged-Out Visitors Only */
+  /* Signup Popup in Center with Dino Logo for Logged-Out Visitors Only */
   .guest-toast {
-    position: fixed; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 28;
-    background: #1E2025; border: 1px solid var(--line-strong); border-left: 3px solid var(--red);
-    border-radius: 8px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-    display: none; align-items: center; gap: 10px; max-width: 320px; font-size: 12px;
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45;
+    background: #1B1C20; border: 1px solid var(--line-strong); border-top: 3px solid var(--red);
+    border-radius: 14px; padding: 20px 18px 16px; box-shadow: 0 20px 54px rgba(0,0,0,0.78);
+    display: none; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    width: min(320px, calc(100vw - 32px)); font-size: 13px;
+  }
+  .pd-thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .pd-thumb { width: 58px; height: 58px; border-radius: 6px; overflow: hidden; border: 2px solid var(--line); cursor: pointer; background: #111215; padding: 0; }
+  .pd-thumb.active { border-color: var(--red); }
+  .pd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .auth-guarantee {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    border-radius: 6px; background: rgba(107,191,89,0.12); border: 1px solid rgba(107,191,89,0.3);
+    color: #8FD182; font-size: 12px; font-weight: 700; margin-bottom: 10px;
   }
   .guest-toast.show { display: flex; }
+  .guest-toast-logo { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; }
+  .guest-toast-actions { display: flex; gap: 8px; width: 100%; }
   .guest-toast-btn {
-    background: var(--red); color: #fff; border: 0; border-radius: 4px;
-    padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    flex: 1; background: var(--red); color: #fff; border: 0; border-radius: 7px;
+    padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .guest-toast-close {
-    background: none; border: 0; color: var(--ink-muted); font-size: 15px; cursor: pointer; padding: 0 2px;
+    position: absolute; top: 8px; right: 10px;
+    background: none; border: 0; color: var(--ink-muted); font-size: 18px; cursor: pointer; padding: 2px 6px;
   }
 
   .bottom-bar {
@@ -302,6 +363,107 @@
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   }
   .bottom-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* Category Drawer (☰) */
+  .drawer-backdrop {
+    position: fixed; inset: 0; z-index: 46; background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(3px); display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .cat-drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 47; width: min(300px, 84vw);
+    background: #15161A; border-right: 1px solid var(--line-strong);
+    transform: translateX(-102%); transition: transform 0.22s ease;
+    display: flex; flex-direction: column; padding: 16px 14px calc(96px + env(safe-area-inset-bottom));
+    overflow-y: auto; box-shadow: 18px 0 40px rgba(0, 0, 0, 0.5);
+  }
+  .cat-drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .drawer-title { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-muted); text-transform: uppercase; }
+  .drawer-close { background: none; border: 0; color: var(--ink-muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
+  .drawer-group-label { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-muted); text-transform: uppercase; margin: 16px 4px 6px; font-family: var(--font-mono); }
+  .drawer-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    background: none; border: 0; border-radius: 7px; color: var(--ink);
+    font-family: var(--font-sans); font-size: 14px; font-weight: 600; text-align: left;
+    padding: 11px 10px; cursor: pointer;
+  }
+  .drawer-item:hover { background: rgba(255, 255, 255, 0.06); }
+  .drawer-item.active { background: rgba(228, 80, 74, 0.14); color: #fff; box-shadow: inset 3px 0 0 var(--red); }
+  .drawer-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+
+  /* Sort */
+  .sort-row { display: flex; align-items: center; gap: 8px; }
+  .sort-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-muted); text-transform: uppercase; }
+  .sort-select {
+    background: var(--bg-deep); color: var(--ink); border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 8px 10px; font-size: 13px; font-weight: 600;
+    font-family: var(--font-sans); cursor: pointer; outline: none;
+  }
+
+  /* Discount price */
+  .disc-pill {
+    display: inline-block; background: var(--red); color: #fff; border-radius: 4px;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 2px 6px; vertical-align: middle;
+  }
+  .card-media .disc-pill { position: absolute; right: 8px; bottom: 8px; }
+  .price-old { color: var(--ink-muted); font-weight: 400; font-size: 0.82em; margin-right: 4px; }
+
+  /* Checkout summary */
+  .pay-summary {
+    background: var(--bg-deep); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; margin: 4px 0 12px; display: flex; flex-direction: column; gap: 6px;
+    font-size: 12.5px; color: var(--ink-muted);
+  }
+  .pay-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pay-summary .pay-total {
+    border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px;
+    color: var(--ink); font-weight: 700; font-size: 13.5px;
+  }
+  .pay-summary .pay-total span:last-child { font-family: var(--font-mono); color: var(--red); }
+
+  /* Site Footer */
+  .site-footer {
+    margin-top: 36px; padding: 26px 0 4px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 26px 30px;
+    font-size: 13px; color: var(--ink-muted);
+  }
+  @media (max-width: 900px) { .site-footer { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .site-footer { grid-template-columns: 1fr; gap: 22px; padding-top: 20px; } }
+  .foot-brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .foot-logo { width: 40px; height: 40px; border-radius: 8px; object-fit: contain; }
+  .foot-domain { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+  .foot-tagline { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .foot-h { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink); text-transform: uppercase; margin: 0 0 10px; font-weight: 700; display: block; }
+  .foot-list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .foot-list a, .foot-linkish {
+    color: var(--ink-muted); text-decoration: none; background: none; border: 0; padding: 0;
+    text-align: left; font-family: var(--font-sans); font-size: 13px; cursor: pointer;
+    line-height: 1.5; word-break: break-all;
+  }
+  .foot-list a:hover, .foot-linkish:hover { color: var(--ink); }
+  .foot-badges { display: flex; flex-direction: column; gap: 9px; }
+  .foot-badge { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+  .foot-badge .fb-ico { flex-shrink: 0; }
+  .foot-details {
+    grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 30px;
+    margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line);
+  }
+  @media (max-width: 620px) { .foot-details { grid-template-columns: 1fr; } }
+  .foot-details details { padding: 4px 0; }
+  .foot-details summary { cursor: pointer; color: var(--ink); font-size: 12.5px; font-weight: 700; padding: 6px 0; list-style: none; }
+  .foot-details summary::-webkit-details-marker { display: none; }
+  .foot-details summary::before { content: "＋ "; color: var(--red); font-weight: 700; }
+  .foot-details details[open] summary::before { content: "－ "; }
+  .foot-details p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-muted); }
+  .foot-bottom {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); margin-top: 10px;
+  }
+  .foot-copy { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); letter-spacing: 0.04em; }
+  .foot-lang { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .foot-lang .lang-select { max-width: 200px; }
 
   /* Modals */
   .modal-backdrop {
@@ -356,11 +518,11 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="카테고리 메뉴" aria-expanded="false">☰</button>
       <div class="brand" id="brandHomeBtn">
-        <img class="brand-logo" src="logo.jpg" alt="FOSSIL.6600ly.com">
+        <img class="brand-logo" src="logo.png" alt="FOSSIL.6600ly">
         <div class="brand-text">
-          <div class="brand-domain">FOSSIL.6600ly.com</div>
-          <div class="brand-sub">REAL HISTORY · ARCHIVE</div>
+          <div class="brand-domain">FOSSIL.6600ly</div>
         </div>
       </div>
       <nav class="nav-links" id="topNavLinks">
@@ -370,17 +532,22 @@
         <button class="nav-link" data-filter="ammonite" type="button" data-i18n="filterAmmonite">암모나이트</button>
       </nav>
       <div class="top-actions">
-        <select class="lang-select" id="langSelect" aria-label="Language"></select>
-        <a class="icon-btn" href="https://www.instagram.com/lithaveus?bqrl=bWVvMW42Z256ajBo&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-        </a>
-        <a class="icon-btn" href="https://youtube.com/@fossil_6600?si=MzqBE_NMjY51HyeH" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
-        </a>
+        <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="장바구니">🛒<span class="cart-badge zero" id="cartCount">0</span></button>
+        <span id="siteLinksTop" style="display:contents;"></span>
         <button class="btn btn-primary" id="authBtn" type="button" data-i18n="login">로그인</button>
       </div>
     </div>
   </header>
+
+  <!-- Category Drawer (☰) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cat-drawer" id="catDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-title">Categories</span>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div id="drawerList"></div>
+  </aside>
 
   <div class="admin-bar" id="adminBar">
     <div class="admin-bar-inner">
@@ -389,6 +556,7 @@
         <button class="btn btn-primary" id="openAddBtn" type="button" data-i18n="addProduct">+ 상품 등록</button>
         <button class="btn btn-gold" id="openOrdersAdminBtn" type="button"><span data-i18n="adminOrders">주문·배송 관리</span> (<span id="pendingOrderCount">0</span>)</button>
         <button class="btn" id="openUsersAdminBtn" type="button">👥 회원 목록</button>
+        <button class="btn" id="openLinksAdminBtn" type="button">🔗 링크 관리</button>
       </div>
     </div>
   </div>
@@ -400,6 +568,15 @@
         <div class="search-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input class="search-input" id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="표본명, 학명, 산지 검색...">
+        </div>
+        <div class="sort-row">
+          <span class="sort-label">SORT</span>
+          <select class="sort-select" id="sortSelect" aria-label="정렬">
+            <option value="latest">최신순</option>
+            <option value="priceAsc">가격 낮은순</option>
+            <option value="priceDesc">가격 높은순</option>
+            <option value="popular">인기순</option>
+          </select>
         </div>
         <div class="filter-strip" id="filterStrip">
           <button class="chip active" data-filter="all" type="button" data-i18n="filterAll">전체</button>
@@ -421,11 +598,15 @@
       </div>
 
       <div class="pd-grid">
-        <div class="pd-gallery" id="detailMedia"></div>
+        <div class="pd-media">
+          <div class="pd-gallery" id="detailMedia"></div>
+          <div class="pd-thumbs" id="detailThumbs" style="display:none;"></div>
+        </div>
         <div>
           <h1 class="pd-title" id="detailTitle"></h1>
           <div id="detailLatin" style="font-style:italic;color:var(--ink-muted);font-size:14px;margin-bottom:8px;"></div>
           <div class="pd-price" id="detailPriceText"></div>
+          <div style="margin:-6px 0 14px;"><button class="btn" id="pdWishBtn" type="button">♡ 찜하기</button></div>
 
           <div class="pd-buy-row" id="visitorBuyArea">
             <div class="qty-stepper">
@@ -434,7 +615,9 @@
               <button type="button" id="pdQtyPlus">+</button>
             </div>
             <button class="btn btn-red" id="openOrderModalBtn" type="button" style="height:42px;padding:0 24px;" data-i18n="buyNow">구매하기</button>
+            <button class="btn" id="addCartBtn" type="button" style="height:42px;padding:0 18px;">🛒 장바구니 담기</button>
           </div>
+          <div id="soldOutNote" style="display:none;margin:0 0 16px;padding:10px 12px;border-radius:8px;background:rgba(228,80,74,0.12);border:1px solid rgba(228,80,74,0.4);color:#FF8B86;font-weight:700;font-size:13px;">품절된 표본 · SOLD OUT — 장바구니·구매가 비활성화됩니다.</div>
 
           <div class="pd-meta">
             <div><strong>SKU:</strong> <span id="pdSku">-</span></div>
@@ -456,8 +639,9 @@
                 </select>
               </div>
             </div>
-            <div style="display:flex;gap:8px;margin-top:10px;">
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
               <button class="btn btn-primary" id="saveDetailBtn" type="button" style="flex:1;justify-content:center;">저장</button>
+              <button class="btn" id="editFullBtn" type="button">✏️ 상품 수정</button>
               <button class="btn btn-danger" id="deleteDetailBtn" type="button">삭제</button>
             </div>
           </div>
@@ -483,13 +667,67 @@
         </div>
       </div>
     </section>
+
+    <!-- Site Footer -->
+    <footer class="site-footer" id="siteFooter">
+      <div>
+        <div class="foot-brand-row">
+          <img class="foot-logo" src="logo.png" alt="FOSSIL.6600ly.com">
+          <div>
+            <div class="foot-domain">FOSSIL.6600ly.com</div>
+            <div class="foot-tagline">진품 화석 · 자연사 표본 아카이브</div>
+          </div>
+        </div>
+        <p style="margin:0 0 12px;font-size:12.5px;line-height:1.65;">모든 표본은 실제 사진과 상세 정보로 안내하며, 주문 전 궁금한 점은 언제든 문의해 주세요.</p>
+        <div class="foot-list">
+          <a href="mailto:jimingi9797@gmail.com">✉️ jimingi9797@gmail.com</a>
+          <button class="foot-linkish" id="footerInquiriesBtn" type="button">💬 고객 문의 센터 바로가기</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="foot-h">Guarantees</span>
+        <div class="foot-badges">
+          <div class="foot-badge"><span class="fb-ico">🛡️</span><span><strong>100% 진품 보증</strong><br>Authenticity Guarantee</span></div>
+          <div class="foot-badge"><span class="fb-ico">🌍</span><span><strong>Worldwide Shipping</strong><br>전 세계 국제 배송</span></div>
+          <div class="foot-badge"><span class="fb-ico">📄</span><span><strong>CITES 준수</strong><br>필요 서류·수출입 가능 여부 사전 안내</span></div>
+        </div>
+      </div>
+
+      <div>
+        <span class="foot-h">Follow</span>
+        <div class="foot-list" id="siteLinksFoot"></div>
+      </div>
+
+      <div class="foot-details">
+        <details>
+          <summary>주문 · 교환 · 환불 정책</summary>
+          <p>주문은 무통장 입금 확인 후 배송이 시작됩니다. 입금 확인 전에는 언제든 취소할 수 있고, 수령 후 교환·환불은 표본 상태를 확인한 뒤 개별 안내드립니다. 진품 보증에 문제가 있는 경우 전액 환불해 드립니다. 자세한 조건은 고객 문의 센터로 문의해 주세요.</p>
+        </details>
+        <details>
+          <summary>배송 · 통관 안내 (Worldwide Shipping)</summary>
+          <p>국내는 기본 4,000원(제주·도서산간 5,000원), 해외는 우체국 EMS 국제특송 기준 지역별 28,000~42,000원이 적용됩니다. 해외 배송은 통관에 1~3주가 걸릴 수 있고, 관세·부가세는 수령인이 부담합니다. CITES 적용 품목은 사전에 서류와 수출입 가능 여부를 안내드립니다.</p>
+        </details>
+      </div>
+
+      <div class="foot-bottom">
+        <div class="foot-copy">© 2026 FOSSIL.6600ly.com · All rights reserved.</div>
+        <div class="foot-lang">
+          <label class="foot-h" for="langSelect" style="margin:0;">Language</label>
+          <select class="lang-select" id="langSelect" aria-label="Language"></select>
+        </div>
+      </div>
+    </footer>
   </main>
 
-  <!-- Subtle Signup Prompt Toast (Shown occasionally to logged-out visitors only) -->
+  <!-- Signup Popup (Shown in center with dino logo to logged-out visitors only) -->
   <div class="guest-toast" id="guestToast">
-    <span id="guestToastText">회원가입 시 2만 원 이상 3,000원 할인권 증정</span>
-    <button class="guest-toast-btn" id="guestToastJoin" type="button" data-i18n="signup">회원가입</button>
     <button class="guest-toast-close" id="guestToastClose" type="button">×</button>
+    <img class="guest-toast-logo" src="./logo.png" alt="FOSSIL.6600ly">
+    <div id="guestToastText" style="font-weight:700;line-height:1.45;">회원가입 시 2만 원 이상 3,000원 할인권 증정</div>
+    <div class="guest-toast-actions">
+      <button class="guest-toast-btn" id="guestToastJoin" type="button" data-i18n="signup">회원가입</button>
+    </div>
   </div>
 
   <footer class="bottom-bar">
@@ -575,7 +813,7 @@
       <div id="orderItemSummary" style="font-weight:700;font-size:14px;margin-bottom:10px;"></div>
       <form id="orderForm">
         <div class="spec-grid">
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group" id="orderQtyWrap" style="margin-bottom:0;">
             <label for="orderQty" data-i18n="qtyLabel">수량</label>
             <input class="form-control" id="orderQty" type="number" min="1" value="1" required>
           </div>
@@ -588,6 +826,12 @@
         <div class="form-group">
           <label for="orderCoupon" data-i18n="couponLabel">할인권 선택</label>
           <select class="form-control" id="orderCoupon"></select>
+        </div>
+        <div class="pay-summary">
+          <div><span>상품 금액 (할인 적용)</span><span id="paySubtotal">-</span></div>
+          <div><span>할인권 할인</span><span id="payCoupon">-</span></div>
+          <div><span>배송비</span><span id="payShipping">-</span></div>
+          <div class="pay-total"><span data-i18n="totalLabel">최종 입금액</span><span id="payTotal">-</span></div>
         </div>
         <div class="form-group">
           <label for="orderName" data-i18n="buyerNameLabel">성함 (입금자명) *</label>
@@ -604,12 +848,21 @@
             <option value="US" data-dial="+1" data-zip="e.g. 10001 or 90210 (ZIP)" data-addr="Street, Apt/Suite, City, State">🇺🇸 미국 (United States)</option>
             <option value="JP" data-dial="+81" data-zip="例: 100-0001" data-addr="都道府県・市区町村・番地">🇯🇵 일본 (Japan)</option>
             <option value="CN" data-dial="+86" data-zip="例: 100000 (6位邮编)" data-addr="省/市/区/街道详细地址">🇨🇳 중국 (China)</option>
+            <option value="TW" data-dial="+886" data-zip="例: 100 (3+2碼郵遞區號)" data-addr="縣市/區/街道詳細地址">🇹🇼 대만 (Taiwan)</option>
+            <option value="HK" data-dial="+852" data-zip="e.g. 999077" data-addr="Flat, Building, Street, District">🇭🇰 홍콩 (Hong Kong)</option>
             <option value="GB" data-dial="+44" data-zip="e.g. SW1A 1AA (Postcode)" data-addr="House/Street, City, County">🇬🇧 영국 (United Kingdom)</option>
             <option value="DE" data-dial="+49" data-zip="z.B. 10115 (PLZ)" data-addr="Straße, Hausnummer, Stadt">🇩🇪 독일 (Germany)</option>
             <option value="FR" data-dial="+33" data-zip="ex: 75001 (Code postal)" data-addr="Rue, numéro, ville">🇫🇷 프랑스 (France)</option>
             <option value="AU" data-dial="+61" data-zip="e.g. 2000 (Postcode)" data-addr="Street, Suburb, State">🇦🇺 호주 (Australia)</option>
+            <option value="CA" data-dial="+1" data-zip="e.g. M5V 2T6 (Postal Code)" data-addr="Street, Apt, City, Province">🇨🇦 캐나다 (Canada)</option>
             <option value="OTHER" data-dial="+" data-zip="Postal / ZIP Code" data-addr="Full international shipping address">🌍 기타 국가 (Other Country)</option>
           </select>
+        </div>
+        <div class="form-group" id="jejuWrap" style="display:none;">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:600;">
+            <input type="checkbox" id="orderJeju" style="width:16px;height:16px;accent-color:var(--red);">
+            제주·도서산간 지역 (+1,000원)
+          </label>
         </div>
         <div class="spec-grid">
           <div class="form-group" style="margin-bottom:0;">
@@ -633,6 +886,7 @@
           <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">입금 계좌 안내 (입금 확인 후 배송 준비)</div>
           <div class="bank-num" style="margin-top:6px;">06520132813635</div>
           <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
+          <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;">⏳ 주문 접수 후 24시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
         </div>
 
         <button class="btn btn-red" type="submit" style="width:100%;justify-content:center;" data-i18n="submitOrder">입금 완료 · 주문 접수</button>
@@ -640,11 +894,55 @@
     </div>
   </div>
 
+  <!-- Admin Links Modal -->
+  <div class="modal-backdrop" id="linksModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <strong style="font-size:16px;">🔗 링크 관리 (인스타·유튜브 등)</strong>
+        <button class="modal-close" data-close="linksModal" type="button">×</button>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">추가한 링크는 상단 아이콘과 푸터에 모든 방문자에게 바로 표시됩니다.</div>
+      <div id="linksAdminList"></div>
+      <form id="linkAddForm" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;">
+        <div class="form-group"><label>URL *</label><input class="form-control" id="linkUrl" placeholder="https://..." required></div>
+        <div class="spec-grid">
+          <div class="form-group" style="margin-bottom:0;"><label>표시 이름</label><input class="form-control" id="linkLabel" placeholder="예: 인스타그램"></div>
+          <div class="form-group" style="margin-bottom:0;"><label>플랫폼</label>
+            <select class="form-control" id="linkPlatform">
+              <option value="auto">자동 감지</option>
+              <option value="instagram">Instagram</option>
+              <option value="youtube">YouTube</option>
+              <option value="tiktok">TikTok</option>
+              <option value="x">X (Twitter)</option>
+              <option value="naver">NAVER</option>
+              <option value="kakao">KakaoTalk</option>
+              <option value="danggeun">당근</option>
+              <option value="link">일반 링크</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;margin-top:10px;">+ 링크 추가</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <strong style="font-size:16px;">🛒 장바구니</strong>
+        <button class="modal-close" data-close="cartModal" type="button">×</button>
+      </div>
+      <div id="cartList"></div>
+      <div id="cartFooter"></div>
+    </div>
+  </div>
+
   <!-- Add Product Modal (Admin) -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <strong style="font-size:16px;">새 상품 등록</strong>
+        <strong style="font-size:16px;" id="addModalTitle">새 상품 등록</strong>
         <button class="modal-close" data-close="addModal" type="button">×</button>
       </div>
       <form id="addForm">
@@ -664,24 +962,38 @@
               <option value="sale">판매중</option>
               <option value="hold">예약중</option>
               <option value="own">소장품</option>
+              <option value="sold">품절</option>
             </select>
           </div>
         </div>
         <div class="spec-grid">
-          <div class="form-group" style="margin-bottom:0;"><label>시대</label><input class="form-control" id="addEra"></div>
-          <div class="form-group" style="margin-bottom:0;"><label>산지</label><input class="form-control" id="addOrigin"></div>
+          <div class="form-group" style="margin-bottom:0;"><label>시대 (AGE)</label><input class="form-control" id="addEra" placeholder="예: 백악기 후기 (~9500만 년 전)"></div>
+          <div class="form-group" style="margin-bottom:0;"><label>산지 (LOCATION)</label><input class="form-control" id="addOrigin" placeholder="예: 모로코 켐켐 분지"></div>
         </div>
+        <div class="form-group"><label>지층 (FORMATION)</label><input class="form-control" id="addFormation" placeholder="예: Kem Kem Beds"></div>
         <div class="spec-grid">
           <div class="form-group" style="margin-bottom:0;"><label>크기</label><input class="form-control" id="addSize"></div>
           <div class="form-group" style="margin-bottom:0;"><label>가격 (원) *</label><input class="form-control" id="addPrice" type="number" min="0" step="1000" required></div>
         </div>
-        <div class="form-group"><label>사진 첨부</label><input class="form-control" id="addPhoto" type="file" accept="image/*"></div>
+        <div class="form-group">
+          <label>할인율 (%) · 0이면 할인 없음</label>
+          <input class="form-control" id="addDisc" type="number" min="0" max="99" step="1" value="0" placeholder="0">
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">예: 20 입력 시 카드·상세·결제창에 20% OFF 배지와 할인가가 적용됩니다.</div>
+        </div>
+        <div class="form-group">
+          <label>사진 유형</label>
+          <select class="form-control" id="addPhotoType">
+            <option value="실물 사진 (Exact Specimen)">실물 사진 (사진 속 바로 그 표본 발송)</option>
+            <option value="대표 이미지 (Representative)">대표 이미지 (동일 등급 랜덤 발송)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>사진 첨부 (최대 4장 선택 가능)</label><input class="form-control" id="addPhoto" type="file" accept="image/*" multiple></div>
         <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:-4px;">
           <input type="checkbox" id="addBlackBg" checked style="width:16px;height:16px;accent-color:var(--red);">
           <label for="addBlackBg" style="margin:0;cursor:pointer;">자동 검은색 배경 처리 (상품만 돋보이게)</label>
         </div>
         <div class="form-group"><label>설명</label><textarea class="form-control" id="addDesc" rows="3"></textarea></div>
-        <button class="btn btn-red" type="submit" style="width:100%;justify-content:center;">스토어에 등록하기</button>
+        <button class="btn btn-red" id="addSubmitBtn" type="submit" style="width:100%;justify-content:center;">스토어에 등록하기</button>
       </form>
     </div>
   </div>
@@ -759,6 +1071,22 @@
   let currentId = null;
   let authMode = "login";
   let toastTimer = null;
+  let editingId = null;
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem("fossil_cart") || "[]"); } catch (e) { cart = []; }
+  if (!Array.isArray(cart)) cart = [];
+  let orderItems = [];
+  let wishlist = [];
+  try { wishlist = JSON.parse(localStorage.getItem("fossil_wishlist") || "[]"); } catch (e) { wishlist = []; }
+  if (!Array.isArray(wishlist)) wishlist = [];
+
+  // 사이트 외부 링크(인스타·유튜브 등)는 products 테이블의 숨김 레코드(id=__site_links__)에 JSON으로 보관
+  const SITE_LINKS_ID = "__site_links__";
+  const DEFAULT_SITE_LINKS = [
+    { url: "https://www.instagram.com/lithaveus?bqrl=bWVvMW42Z256ajBo&utm_source=qr", platform: "instagram", label: "Instagram" },
+    { url: "https://youtube.com/@fossil_6600?si=MzqBE_NMjY51HyeH", platform: "youtube", label: "YouTube" }
+  ];
+  let siteLinks = DEFAULT_SITE_LINKS.slice();
 
   const SVGS = {
     jaw: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 52c8-24 26-36 42-36s34 12 42 36c-14 14-28 22-42 22S32 66 18 52Z"/><path d="M27 48l6 10 5-12 6 11 5-13 6 12 5-12 5 12 6-13 6 11 5-12 6 10" stroke="var(--gold)" stroke-width="2"/></svg>`,
@@ -771,6 +1099,53 @@
   function formatWon(n) { return "₩" + Number(n || 0).toLocaleString("ko-KR"); }
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+  }
+
+  // 할인율은 DB 스키마 변경 없이 auth_note 끝의 [DISC:20] 태그로 저장한다.
+  function parsePhotos(raw) {
+    if (!raw) return [];
+    if (raw.startsWith("[")) {
+      try { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; } catch (e) {}
+    }
+    return [raw];
+  }
+  function parseAuthNote(raw) {
+    const s = String(raw || "");
+    const m = s.match(/\[DISC:(\d{1,2})\]/i);
+    const discount = m ? Math.max(0, Math.min(99, parseInt(m[1], 10) || 0)) : 0;
+    const clean = s.replace(/\[DISC:\d{1,2}\]/gi, "").replace(/\s+/g, " ").replace(/[·\-–]\s*$/, "").trim();
+    return { discount, clean };
+  }
+  function withDisc(authNote, disc) {
+    const base = parseAuthNote(authNote).clean || "Authentic";
+    const d = Math.max(0, Math.min(99, Number(disc) || 0));
+    return d > 0 ? `${base} [DISC:${d}]` : base;
+  }
+  function effectivePrice(item) {
+    const d = parseAuthNote(item && item.auth_note).discount;
+    const p = Number(item && item.price) || 0;
+    return d > 0 ? Math.round(p * (100 - d) / 100) : p;
+  }
+  function splitOrigin(raw) {
+    const s = String(raw || "").trim();
+    if (!s || s === "-") return { origin: "", formation: "" };
+    const parts = s.split(" · ");
+    if (parts.length >= 2) return { origin: parts[0].trim(), formation: parts.slice(1).join(" · ").trim() };
+    return { origin: s, formation: "" };
+  }
+
+  // 배송비: 국내 기본 4,000원(제주·도서산간 5,000원), 해외 우체국 EMS 소형 화석 기준
+  function calcShipping(country, zip, addr, islandChecked) {
+    const c = String(country || "KR").toUpperCase();
+    if (c === "KR") {
+      const z = String(zip || "").trim();
+      const a = String(addr || "");
+      const island = !!islandChecked || z.startsWith("63") || /제주|울릉|도서/.test(a);
+      return island ? 5000 : 4000;
+    }
+    if (["JP", "CN", "TW", "HK", "MO"].includes(c)) return 28000;
+    if (["US", "CA", "AU", "NZ", "SG", "MY", "TH", "VN", "ID", "PH"].includes(c)) return 38000;
+    return 42000;
   }
 
   function populateLangOptions() {
@@ -793,6 +1168,7 @@
     document.getElementById("guestToastText").textContent = (I18N[lang] && I18N[lang].welcomeToast) || I18N.ko.welcomeToast;
     syncAuthUI();
     renderGrid();
+    renderDrawer();
   }
 
   function syncAuthUI() {
@@ -815,7 +1191,17 @@
   async function fetchProducts() {
     if (!sb) return;
     const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false });
-    if (!error && data) products = data;
+    if (!error && data) {
+      const linkRow = data.find(d => d.id === SITE_LINKS_ID);
+      if (linkRow) {
+        try {
+          const parsed = JSON.parse(linkRow.description || "[]");
+          siteLinks = Array.isArray(parsed) ? parsed : [];
+        } catch (e) { siteLinks = []; }
+      }
+      products = data.filter(d => d.id !== SITE_LINKS_ID);
+    }
+    renderSiteLinks();
     renderGrid();
   }
 
@@ -860,12 +1246,237 @@
     const customCats = [...new Set(products.map(p => (p.category || "").trim()).filter(Boolean))];
     const base = [
       { key: "all", label: t("filterAll") },
-      { key: "sale", label: t("filterSale") }
+      { key: "sale", label: t("filterSale") },
+      { key: "wish", label: `♥ ${wishLabel()}` }
     ];
     const catChips = customCats.map(c => ({ key: c, label: c }));
     strip.innerHTML = [...base, ...catChips].map(c =>
       `<button class="chip ${activeFilter === c.key ? "active" : ""}" data-filter="${escapeHtml(c.key)}" type="button">${escapeHtml(c.label)}</button>`
     ).join("");
+  }
+
+  const CAT_LABEL_KEYS = { fossil: "filterFossil", specimen: "filterSpecimen", ammonite: "filterAmmonite" };
+  function wishLabel() {
+    const v = t("wishlist");
+    return (v && v !== "wishlist") ? v : "찜한 표본";
+  }
+
+  // ── 외부 링크 렌더링 ────────────────────
+  const PLAT_NAMES = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", x: "X (Twitter)", naver: "NAVER", kakao: "KakaoTalk", danggeun: "당근", link: "Link" };
+  function detectPlatform(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.includes("instagram")) return "instagram";
+    if (u.includes("youtube") || u.includes("youtu.be")) return "youtube";
+    if (u.includes("tiktok")) return "tiktok";
+    if (u.includes("x.com") || u.includes("twitter")) return "x";
+    if (u.includes("naver")) return "naver";
+    if (u.includes("kakao")) return "kakao";
+    if (u.includes("daangn") || u.includes("karrot")) return "danggeun";
+    return "link";
+  }
+  function platSvg(p, size) {
+    const s = size || 16;
+    switch (p) {
+      case "instagram":
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+      case "youtube":
+        return `<svg width="${s + 1}" height="${s + 1}" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`;
+      case "tiktok":
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.1 1.9 3.6 4 3.9v2.6c-1.5-.1-2.9-.6-4-1.5v6.6a5.4 5.4 0 1 1-5.4-5.4c.3 0 .6 0 .9.1v2.7a2.7 2.7 0 1 0 1.9 2.6V3h2.6z"/></svg>`;
+      case "x":
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3.2l-7 8 8.2 10h-6.4l-5-6.2-5.7 6.2H1.6l7.5-8.6L1.2 3h6.6l4.5 5.6L17.5 3zm-1.1 16.2h1.8L7.7 4.7H5.8l10.6 14.5z"/></svg>`;
+      case "naver":
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h5l7 8.5V4h4v16h-5l-7-8.5V20H4z"/></svg>`;
+      case "kakao":
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5c-5 0-9 3.1-9 6.9 0 2.4 1.5 4.5 3.8 5.8-.3 1.1-1 2.7-1 3.1 0 .4.3.5.6.3.4-.2 2.6-1.7 3.4-2.2.7.1 1.4.2 2.2.2 5 0 9-3.1 9-6.9S17 3.5 12 3.5z"/></svg>`;
+      case "danggeun":
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 2c1.6 0 2.9 1 3.6 2.2.7-1.2 2-2.2 3.6-2.2-.2 2-1.2 3.5-2.7 4.2.3.2.6.4.9.7-2.2 0-3.6-1.4-3.6-3.4-1 1.5-2.4 2.3-4 2.3.2-2.1 1-3.3 2.2-3.8zM8.4 8.5c1.2-1.5 2.5-2.3 3.9-2.3 2.6 0 4.6 2.3 4.6 5.2 0 4-2.6 9.6-4.9 9.6-1 0-1.3-1.2-2.4-1.2-1.1 0-1.4 1.2-2.4 1.2-2.3 0-4.9-5.6-4.9-9.6 0-2.9 2-5.2 4.6-5.2 1.4 0 2.7.8 3.9 2.3z"/></svg>`;
+      default:
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg>`;
+    }
+  }
+  function linkPlatform(l) {
+    return (l.platform && l.platform !== "auto") ? l.platform : detectPlatform(l.url);
+  }
+  function linkName(l) {
+    return l.label || PLAT_NAMES[linkPlatform(l)] || l.url;
+  }
+  function renderSiteLinks() {
+    const top = document.getElementById("siteLinksTop");
+    const foot = document.getElementById("siteLinksFoot");
+    const links = siteLinks || [];
+    if (top) top.innerHTML = links.map(l =>
+      `<a class="icon-btn" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(linkName(l))}" title="${escapeHtml(linkName(l))}">${platSvg(linkPlatform(l), 16)}</a>`
+    ).join("");
+    if (foot) foot.innerHTML = links.length
+      ? links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;">${platSvg(linkPlatform(l), 14)}<span>${escapeHtml(linkName(l))}</span></a>`).join("")
+      : `<span style="font-size:12.5px;">등록된 링크가 없습니다.</span>`;
+  }
+  function renderLinksAdmin() {
+    const box = document.getElementById("linksAdminList");
+    if (!box) return;
+    box.innerHTML = (siteLinks && siteLinks.length)
+      ? siteLinks.map((l, i) => `<div class="cart-row"><div class="cart-info"><div class="cart-title">${platSvg(linkPlatform(l), 13)} ${escapeHtml(linkName(l))}</div><div style="font-size:11px;color:var(--ink-muted);word-break:break-all;">${escapeHtml(l.url)}</div></div><button class="btn btn-danger" data-linkdel="${i}" type="button">삭제</button></div>`).join("")
+      : `<div class="empty-state" style="padding:16px 0;">등록된 링크가 없습니다.</div>`;
+    box.querySelectorAll("[data-linkdel]").forEach(b => b.addEventListener("click", async () => {
+      siteLinks.splice(Number(b.dataset.linkdel), 1);
+      await saveSiteLinks();
+    }));
+  }
+  async function saveSiteLinks() {
+    if (!sb || !isAdmin()) return;
+    const { error } = await sb.from("products").upsert({
+      id: SITE_LINKS_ID,
+      title: "__site_links__",
+      latin: "",
+      category: "system",
+      status: "own",
+      era: "-", origin: "-", size: "-",
+      price: 0,
+      auth_note: "system",
+      photo: null,
+      description: JSON.stringify(siteLinks)
+    }, { onConflict: "id" });
+    if (error) { alert("링크 저장 실패: " + error.message); return; }
+    renderSiteLinks();
+    renderLinksAdmin();
+  }
+  function renderDrawer() {
+    const list = document.getElementById("drawerList");
+    if (!list) return;
+    const cats = [...new Set(products.map(p => (p.category || "").trim()).filter(Boolean))];
+    const row = (key, label, count) => `<button class="drawer-item ${activeFilter === key ? "active" : ""}" data-filter="${escapeHtml(key)}" type="button"><span>${escapeHtml(label)}</span><span class="drawer-count">${count}</span></button>`;
+    list.innerHTML = [
+      `<div class="drawer-group-label">Browse</div>`,
+      row("all", "전체 상품 · All", products.length),
+      row("sale", "구매 가능 · Available", products.filter(i => i.status === "sale").length),
+      row("wish", `♥ ${wishLabel()}`, wishlist.length),
+      cats.length ? `<div class="drawer-group-label">Categories</div>` : "",
+      ...cats.map(c => row(c, CAT_LABEL_KEYS[c] ? t(CAT_LABEL_KEYS[c]) : c, products.filter(i => (i.category || "") === c).length))
+    ].join("");
+  }
+
+  function openDrawer() {
+    renderDrawer();
+    document.getElementById("catDrawer").classList.add("open");
+    document.getElementById("drawerBackdrop").classList.add("open");
+    document.getElementById("catDrawer").setAttribute("aria-hidden", "false");
+    document.getElementById("menuBtn").setAttribute("aria-expanded", "true");
+  }
+  function closeDrawer() {
+    document.getElementById("catDrawer").classList.remove("open");
+    document.getElementById("drawerBackdrop").classList.remove("open");
+    document.getElementById("catDrawer").setAttribute("aria-hidden", "true");
+    document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+  }
+
+  // ── 찜하기 ──────────────────────────────
+  function isWished(id) { return wishlist.includes(id); }
+  function toggleWish(id) {
+    wishlist = isWished(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
+    localStorage.setItem("fossil_wishlist", JSON.stringify(wishlist));
+    renderGrid();
+    syncWishButton();
+  }
+  function syncWishButton() {
+    const b = document.getElementById("pdWishBtn");
+    if (!b || !currentId) return;
+    const on = isWished(currentId);
+    b.textContent = on ? "♥ 찜한 표본" : "♡ 찜하기";
+    b.classList.toggle("btn-red", on);
+  }
+
+  // ── 장바구니 ────────────────────────────
+  function saveCart() {
+    localStorage.setItem("fossil_cart", JSON.stringify(cart));
+    updateCartBadge();
+  }
+  function updateCartBadge() {
+    const el = document.getElementById("cartCount");
+    if (!el) return;
+    const n = cart.reduce((s, c) => s + (Number(c.qty) || 0), 0);
+    el.textContent = n;
+    el.classList.toggle("zero", n === 0);
+  }
+  function cartLines() {
+    return cart.map(c => {
+      const item = products.find(i => i.id === c.id);
+      return item ? { item, qty: Math.max(1, Number(c.qty) || 1) } : null;
+    }).filter(Boolean);
+  }
+  function addToCart(id, qty) {
+    const item = products.find(i => i.id === id);
+    if (!item || item.status === "sold") return false;
+    const found = cart.find(c => c.id === id);
+    if (found) found.qty = Math.min(99, (Number(found.qty) || 1) + qty);
+    else cart.push({ id, qty: Math.max(1, qty) });
+    saveCart();
+    return true;
+  }
+  function renderCart() {
+    const list = document.getElementById("cartList");
+    const foot = document.getElementById("cartFooter");
+    if (!list || !foot) return;
+    const lines = cartLines();
+    if (!lines.length) {
+      list.innerHTML = `<div class="empty-state" style="padding:24px 0;">장바구니가 비어 있습니다.</div>`;
+      foot.innerHTML = "";
+      return;
+    }
+    list.innerHTML = lines.map(({ item, qty }) => {
+      const photos = parsePhotos(item.photo);
+      const thumb = photos.length ? `<img src="${photos[0]}" alt="">` : (SVGS[item.category] || SVGS.tooth);
+      const sold = item.status === "sold";
+      return `
+      <div class="cart-row" data-id="${escapeHtml(item.id)}">
+        <div class="cart-thumb">${thumb}</div>
+        <div class="cart-info">
+          <div class="cart-title">${escapeHtml(item.title)}</div>
+          <div class="cart-price">${sold ? "SOLD OUT" : formatWon(effectivePrice(item) * qty)}</div>
+          ${sold ? `<div style="font-size:11px;color:var(--red);">품절된 표본은 주문에서 제외됩니다.</div>` : ""}
+        </div>
+        <div class="cart-qty">
+          <button type="button" class="cart-minus" ${sold ? "disabled" : ""}>-</button>
+          <span>${qty}</span>
+          <button type="button" class="cart-plus" ${sold ? "disabled" : ""}>+</button>
+        </div>
+        <button type="button" class="cart-del" aria-label="삭제">×</button>
+      </div>`;
+    }).join("");
+    const orderable = lines.filter(l => l.item.status !== "sold");
+    const total = orderable.reduce((s, l) => s + effectivePrice(l.item) * l.qty, 0);
+    foot.innerHTML = `
+      <div class="cart-total-row"><span>상품 합계</span><strong>${formatWon(total)}</strong></div>
+      <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;">배송비는 주문서에서 합배송 기준으로 한 번만 계산됩니다.</div>
+      <button class="btn btn-red" id="cartOrderBtn" type="button" style="width:100%;justify-content:center;" ${orderable.length ? "" : "disabled"}>한 번에 주문하기 (${orderable.length}종)</button>
+      <button class="btn" id="cartClearBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;">장바구니 비우기</button>`;
+
+    list.onclick = (e) => {
+      const row = e.target.closest(".cart-row");
+      if (!row) return;
+      const id = row.dataset.id;
+      const line = cart.find(c => c.id === id);
+      if (!line) return;
+      if (e.target.closest(".cart-plus")) line.qty = Math.min(99, (Number(line.qty) || 1) + 1);
+      else if (e.target.closest(".cart-minus")) line.qty = Math.max(1, (Number(line.qty) || 1) - 1);
+      else if (e.target.closest(".cart-del")) cart = cart.filter(c => c.id !== id);
+      else return;
+      saveCart();
+      renderCart();
+    };
+    const orderBtn = document.getElementById("cartOrderBtn");
+    if (orderBtn) orderBtn.addEventListener("click", () => {
+      const items = cartLines().filter(l => l.item.status !== "sold").map(l => ({ id: l.item.id, qty: l.qty }));
+      if (!items.length) return;
+      document.getElementById("cartModal").classList.remove("open");
+      openOrderModal(items);
+    });
+    const clearBtn = document.getElementById("cartClearBtn");
+    if (clearBtn) clearBtn.addEventListener("click", () => { cart = []; saveCart(); renderCart(); });
+  }
+
+  function orderSubtotal(lines) {
+    return lines.reduce((s, l) => s + effectivePrice(l.item) * l.qty, 0);
   }
 
   function renderGrid() {
@@ -875,10 +1486,12 @@
     const stSale = document.getElementById("statSale");
     if (stTotal) stTotal.textContent = products.length;
     if (stSale) stSale.textContent = products.filter(i => i.status === "sale").length;
+    renderDrawer();
 
     const q = searchQuery.trim().toLowerCase();
     const filtered = products.filter(item => {
       if (activeFilter === "sale") { if (item.status !== "sale") return false; }
+      else if (activeFilter === "wish") { if (!isWished(item.id)) return false; }
       else if (activeFilter !== "all") { if ((item.category || "") !== activeFilter) return false; }
       if (!q) return true;
       return (item.title + " " + (item.latin || "") + " " + (item.origin || "") + " " + (item.era || "")).toLowerCase().includes(q);
@@ -889,20 +1502,41 @@
       return;
     }
 
-    grid.innerHTML = filtered.map(item => {
+    const sortMode = (document.getElementById("sortSelect") || {}).value || "latest";
+    const sorted = filtered.slice();
+    if (sortMode === "priceAsc") {
+      sorted.sort((a, b) => effectivePrice(a) - effectivePrice(b));
+    } else if (sortMode === "priceDesc") {
+      sorted.sort((a, b) => effectivePrice(b) - effectivePrice(a));
+    } else if (sortMode === "popular") {
+      // 인기순: 구매 가능 > 예약중 > 그 외, 그 안에서 사진·진품 메모가 있는 상품과 최근 등록 순
+      const score = (it) => (it.status === "sale" ? 100 : it.status === "hold" ? 40 : 0)
+        + (parsePhotos(it.photo).length ? 10 : 0) + (parseAuthNote(it.auth_note).clean ? 2 : 0);
+      sorted.sort((a, b) => score(b) - score(a) || new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    } else {
+      sorted.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    }
+
+    grid.innerHTML = sorted.map(item => {
       const st = statusInfo(item.status);
-      const media = item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
+      const photos = parsePhotos(item.photo);
+      const media = photos.length ? `<img src="${photos[0]}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
+      const disc = parseAuthNote(item.auth_note).discount;
+      const finalPrice = effectivePrice(item);
       return `
         <article class="card" data-id="${escapeHtml(item.id)}">
           <div class="card-media">
             ${media}
             <span class="status-pill ${st.cls}">${st.text}</span>
+            <button class="wish-btn ${isWished(item.id) ? "on" : ""}" type="button" data-wish="${escapeHtml(item.id)}" aria-label="찜하기">♥</button>
+            ${disc > 0 ? `<span class="disc-pill">${disc}% OFF</span>` : ""}
+            ${item.status === "sold" ? `<span class="sold-out-badge">SOLD OUT</span>` : ""}
           </div>
           <div class="card-body">
             <div class="card-title">${escapeHtml(item.title)}</div>
             <div class="card-latin">${escapeHtml(item.latin || "")}</div>
             <div class="card-foot">
-              <span class="card-price">${formatWon(item.price)}</span>
+              <span class="card-price">${disc > 0 ? `<s class="price-old">${formatWon(item.price)}</s> ${formatWon(finalPrice)}` : formatWon(item.price)}</span>
               <span class="card-size">${escapeHtml(item.size || "")}</span>
             </div>
           </div>
@@ -911,7 +1545,16 @@
     }).join("");
 
     grid.querySelectorAll(".card").forEach(el => {
-      el.addEventListener("click", () => openProductPage(el.dataset.id));
+      el.addEventListener("click", (e) => {
+        if (e.target.closest(".wish-btn")) return;
+        openProductPage(el.dataset.id);
+      });
+    });
+    grid.querySelectorAll(".wish-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleWish(btn.dataset.wish);
+      });
     });
   }
 
@@ -920,10 +1563,42 @@
     if (!item) return;
     currentId = id;
     document.getElementById("pdBreadcrumb").innerHTML = `Home / ${escapeHtml(item.category || "Fossils")} / <span>${escapeHtml(item.title)}</span>`;
-    document.getElementById("detailMedia").innerHTML = item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
-    document.getElementById("detailTitle").textContent = item.title;
+
+    const photos = (function(raw) {
+      if (!raw) return [];
+      if (raw.startsWith("[")) { try { const a = JSON.parse(raw); if (Array.isArray(a)) return a; } catch {} }
+      return [raw];
+    })(item.photo);
+
+    const mediaEl = document.getElementById("detailMedia");
+    const thumbsEl = document.getElementById("detailThumbs");
+    if (photos.length) {
+      mediaEl.innerHTML = `<img id="pdMainImg" src="${photos[0]}" alt="${escapeHtml(item.title)}">`;
+      if (photos.length > 1 && thumbsEl) {
+        thumbsEl.style.display = "flex";
+        thumbsEl.innerHTML = photos.map((p, idx) => `<button type="button" class="pd-thumb ${idx === 0 ? "active" : ""}" data-idx="${idx}"><img src="${p}" alt="thumb"></button>`).join("");
+        thumbsEl.querySelectorAll(".pd-thumb").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("pdMainImg").src = photos[Number(btn.dataset.idx)];
+            thumbsEl.querySelectorAll(".pd-thumb").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+      } else if (thumbsEl) {
+        thumbsEl.style.display = "none";
+        thumbsEl.innerHTML = "";
+      }
+    } else {
+      mediaEl.innerHTML = SVGS[item.category] || SVGS.tooth;
+      if (thumbsEl) { thumbsEl.style.display = "none"; thumbsEl.innerHTML = ""; }
+    }
+
+    document.getElementById("detailTitle").innerHTML = `<div class="auth-guarantee">🛡️ 100% 진품 보증 · Authenticity Guaranteed</div><br>${escapeHtml(item.title)}`;
     document.getElementById("detailLatin").textContent = item.latin || "";
-    document.getElementById("detailPriceText").textContent = formatWon(item.price);
+    const detailDisc = parseAuthNote(item.auth_note).discount;
+    document.getElementById("detailPriceText").innerHTML = detailDisc > 0
+      ? `<span class="disc-pill">${detailDisc}% OFF</span> <s class="price-old">${formatWon(item.price)}</s> ${formatWon(effectivePrice(item))}`
+      : formatWon(item.price);
     document.getElementById("pdSku").textContent = item.id;
     document.getElementById("detailEra").textContent = item.era || "-";
     document.getElementById("detailOrigin").textContent = item.origin || "-";
@@ -931,12 +1606,15 @@
     document.getElementById("tabEra").textContent = item.era || "-";
     document.getElementById("tabOrigin").textContent = item.origin || "-";
     document.getElementById("tabSize").textContent = item.size || "-";
-    document.getElementById("detailAuth").textContent = item.auth_note || "Authentic";
+    document.getElementById("detailAuth").textContent = parseAuthNote(item.auth_note).clean || "Authentic";
     document.getElementById("detailDesc").textContent = item.description || "";
     document.getElementById("pdQtyInput").value = 1;
 
+    const isSoldOut = item.status === "sold";
     document.getElementById("visitorBuyArea").style.display = (item.status === "sale") ? "flex" : "none";
+    document.getElementById("soldOutNote").style.display = isSoldOut ? "block" : "none";
     document.getElementById("adminEditArea").style.display = isAdmin() ? "block" : "none";
+    syncWishButton();
     document.getElementById("editPrice").value = item.price || 0;
     document.getElementById("editStatus").value = item.status || "sale";
 
@@ -952,7 +1630,18 @@
   }
 
   document.getElementById("backToListBtn").addEventListener("click", closeProductPage);
-  document.getElementById("brandHomeBtn").addEventListener("click", closeProductPage);
+
+  function goHome() {
+    closeProductPage();
+    closeDrawer();
+    document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+    const s = document.getElementById("searchInput");
+    if (s) s.value = "";
+    searchQuery = "";
+    setFilter("all");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.getElementById("brandHomeBtn").addEventListener("click", goHome);
 
   document.getElementById("pdQtyMinus").addEventListener("click", () => {
     const inp = document.getElementById("pdQtyInput");
@@ -973,11 +1662,26 @@
     });
   });
 
+  function syncJejuVisibility() {
+    const wrap = document.getElementById("jejuWrap");
+    const isKr = document.getElementById("orderCountry").value === "KR";
+    if (wrap) wrap.style.display = isKr ? "block" : "none";
+    const box = document.getElementById("orderJeju");
+    if (box && !isKr) box.checked = false;
+  }
+  function currentShipping() {
+    const box = document.getElementById("orderJeju");
+    return calcShipping(
+      document.getElementById("orderCountry").value,
+      document.getElementById("orderZip").value,
+      document.getElementById("orderAddr").value,
+      !!(box && box.checked)
+    );
+  }
+
   function updateCheckoutTotal() {
-    const item = products.find(i => i.id === currentId);
-    if (!item) return;
-    const qty = Math.max(1, Number(document.getElementById("orderQty").value) || 1);
-    const subtotal = item.price * qty;
+    if (!orderItems.length) return;
+    const subtotal = orderSubtotal(orderItems);
     const sel = document.getElementById("orderCoupon");
     let discount = 0;
 
@@ -992,10 +1696,14 @@
       const opt = sel.options[sel.selectedIndex];
       if (opt && !opt.disabled) discount = Number(opt.dataset.discount || 0);
     }
-    const finalTotal = Math.max(0, subtotal - discount);
-    document.getElementById("orderTotalDisp").textContent = discount > 0
-      ? `${formatWon(finalTotal)} (-${formatWon(discount)})`
-      : formatWon(finalTotal);
+    const shipping = currentShipping();
+    const finalTotal = Math.max(0, subtotal - discount) + shipping;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set("paySubtotal", formatWon(subtotal));
+    set("payCoupon", discount > 0 ? `-${formatWon(discount)}` : formatWon(0));
+    set("payShipping", formatWon(shipping));
+    set("payTotal", formatWon(finalTotal));
+    document.getElementById("orderTotalDisp").textContent = formatWon(finalTotal);
   }
 
   function syncOrderCountryFormat() {
@@ -1006,24 +1714,69 @@
     document.getElementById("orderZip").placeholder = opt.dataset.zip || "";
     document.getElementById("orderAddr").placeholder = opt.dataset.addr || "";
   }
-  document.getElementById("orderCountry").addEventListener("change", syncOrderCountryFormat);
+  document.getElementById("orderCountry").addEventListener("change", () => {
+    syncOrderCountryFormat();
+    syncJejuVisibility();
+    updateCheckoutTotal();
+  });
+  document.getElementById("orderZip").addEventListener("input", updateCheckoutTotal);
+  document.getElementById("orderAddr").addEventListener("input", updateCheckoutTotal);
+  const jejuBox = document.getElementById("orderJeju");
+  if (jejuBox) jejuBox.addEventListener("change", updateCheckoutTotal);
 
   document.getElementById("openOrderModalBtn").addEventListener("click", () => {
+    if (!currentId) return;
+    openOrderModal([{ id: currentId, qty: Math.max(1, Number(document.getElementById("pdQtyInput").value) || 1) }]);
+  });
+
+  document.getElementById("addCartBtn").addEventListener("click", () => {
+    if (!currentId) return;
+    const item = products.find(i => i.id === currentId);
+    if (!item || item.status === "sold") return;
+    const qty = Math.max(1, Number(document.getElementById("pdQtyInput").value) || 1);
+    addToCart(currentId, qty);
+    const btn = document.getElementById("addCartBtn");
+    const prev = btn.textContent;
+    btn.textContent = "✓ 장바구니에 담았습니다";
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  });
+
+  document.getElementById("cartBtn").addEventListener("click", () => {
+    renderCart();
+    document.getElementById("cartModal").classList.add("open");
+  });
+
+  document.getElementById("pdWishBtn").addEventListener("click", () => {
+    if (!currentId) return;
+    toggleWish(currentId);
+  });
+
+  function openOrderModal(inputs) {
     if (!currentUser) {
       showAuthNotice(t("needLoginOrder"));
       document.getElementById("authModal").classList.add("open");
       return;
     }
-    const item = products.find(i => i.id === currentId);
-    if (!item) return;
+    const lines = (inputs || []).map(l => {
+      const item = products.find(i => i.id === l.id);
+      return item ? { item, qty: Math.max(1, Number(l.qty) || 1) } : null;
+    }).filter(Boolean);
+    if (!lines.length) return;
+    orderItems = lines;
     document.getElementById("orderForm").reset();
     syncOrderCountryFormat();
-    document.getElementById("orderQty").value = Math.max(1, Number(document.getElementById("pdQtyInput").value) || 1);
+    syncJejuVisibility();
+    const qtyWrap = document.getElementById("orderQtyWrap");
+    if (qtyWrap) qtyWrap.style.display = lines.length > 1 ? "none" : "";
+    document.getElementById("orderQty").value = lines[0].qty;
     document.getElementById("orderName").value = myProfile.full_name || "";
     document.getElementById("orderEmail").value = currentUser.email || "";
     document.getElementById("orderPhone").value = myProfile.phone || "";
     document.getElementById("orderAddr").value = myProfile.address || "";
-    document.getElementById("orderItemSummary").textContent = `${item.title} (${formatWon(item.price)})`;
+    document.getElementById("orderItemSummary").innerHTML = lines.length === 1
+      ? `${escapeHtml(lines[0].item.title)} (${formatWon(effectivePrice(lines[0].item))})`
+      : `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">합배송 주문 · ${lines.length}종</div>`
+        + lines.map(l => `<div style="font-size:12.5px;font-weight:600;">· ${escapeHtml(l.item.title)} × ${l.qty}</div>`).join("");
 
     const sel = document.getElementById("orderCoupon");
     sel.innerHTML = `<option value="">${escapeHtml(t("noCoupon"))}</option>` + myCoupons.map(c =>
@@ -1031,19 +1784,21 @@
     ).join("");
     updateCheckoutTotal();
     document.getElementById("orderModal").classList.add("open");
-  });
+  }
 
-  document.getElementById("orderQty").addEventListener("input", updateCheckoutTotal);
+  document.getElementById("orderQty").addEventListener("input", () => {
+    if (orderItems.length === 1) orderItems[0].qty = Math.max(1, Number(document.getElementById("orderQty").value) || 1);
+    updateCheckoutTotal();
+  });
   document.getElementById("orderCoupon").addEventListener("change", updateCheckoutTotal);
 
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!sb || !currentUser) return;
-    const item = products.find(i => i.id === currentId);
-    if (!item) return;
+    if (!orderItems.length) return;
 
-    const qty = Math.max(1, Number(document.getElementById("orderQty").value) || 1);
-    const subtotal = item.price * qty;
+    const subtotal = orderSubtotal(orderItems);
+    const totalQty = orderItems.reduce((s, l) => s + l.qty, 0);
     const sel = document.getElementById("orderCoupon");
     const couponId = sel.value || null;
     let discount = 0;
@@ -1051,7 +1806,8 @@
       const opt = sel.options[sel.selectedIndex];
       discount = Number(opt.dataset.discount || 0);
     }
-    const total = Math.max(0, subtotal - discount);
+    const shipping = currentShipping();
+    const total = Math.max(0, subtotal - discount) + shipping;
     const orderId = "ORD-" + String(Date.now()).slice(-6);
 
     const buyer_name = document.getElementById("orderName").value.trim();
@@ -1060,12 +1816,16 @@
     const zip = document.getElementById("orderZip").value.trim();
     const dial = document.getElementById("orderDial").value.trim();
     const buyer_phone = `${dial} ${document.getElementById("orderPhone").value.trim()}`;
-    const buyer_address = `[${countryCode}] (${zip}) ${document.getElementById("orderAddr").value.trim()}`;
+    const jejuChecked = !!(document.getElementById("orderJeju") && document.getElementById("orderJeju").checked);
+    const islandNote = jejuChecked || zip.startsWith("63") ? " · 제주·도서산간" : "";
+    const buyer_address = `[${countryCode}] (${zip}) ${document.getElementById("orderAddr").value.trim()}${islandNote}`;
 
+    const productTitle = orderItems.map(l => `${l.item.title} × ${l.qty}`).join(" + ").slice(0, 300);
+    const productId = orderItems.length === 1 ? orderItems[0].item.id : "MULTI-" + orderItems.length;
     const { error } = await sb.from("orders").insert({
       id: orderId, user_id: currentUser.id, user_email: contact_email || currentUser.email,
-      product_id: item.id, product_title: item.title,
-      qty, subtotal, discount_amount: discount, total,
+      product_id: productId, product_title: productTitle,
+      qty: totalQty, subtotal, discount_amount: discount, total,
       coupon_id: couponId, buyer_name, buyer_phone, buyer_address, status: "pending"
     });
     if (error) { alert("Error: " + error.message); return; }
@@ -1080,6 +1840,8 @@
     }
 
     await fetchUserData();
+    cart = cart.filter(c => !orderItems.some(l => l.item.id === c.id));
+    saveCart();
     document.getElementById("orderModal").classList.remove("open");
     openProfileModal();
   });
@@ -1256,9 +2018,12 @@
   });
 
   let emailOtpVerified = false;
+  let otpCooldownTimer = null;
 
   document.getElementById("sendOtpBtn").addEventListener("click", async () => {
     if (!sb) return;
+    const btn = document.getElementById("sendOtpBtn");
+    if (btn.disabled) return;
     const email = document.getElementById("authEmail").value.trim().toLowerCase();
     if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
     // Check duplicate email via SECURITY DEFINER RPC
@@ -1267,14 +2032,32 @@
       showAuthNotice("이미 가입된 이메일입니다. [로그인] 탭에서 로그인해 주세요.");
       return;
     }
+    btn.disabled = true;
     const redirectUrl = window.location.origin + window.location.pathname;
     const { error } = await sb.auth.signInWithOtp({
       email,
       options: { shouldCreateUser: true, emailRedirectTo: redirectUrl }
     });
-    if (error) { showAuthNotice("인증번호 전송 실패: " + error.message); return; }
+    if (error) {
+      btn.disabled = false;
+      showAuthNotice("인증번호 전송 실패: " + error.message);
+      return;
+    }
     emailOtpVerified = false;
-    showAuthNotice("새 인증번호를 보냈어요! 가장 최근 메일의 숫자 번호만 입력해 주세요.");
+    showAuthNotice("새 인증번호를 보냈어요! 1분 뒤에 다시 보낼 수 있습니다.");
+    let sec = 60;
+    btn.textContent = `${sec}초 후 재전송`;
+    if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+    otpCooldownTimer = setInterval(() => {
+      sec -= 1;
+      if (sec <= 0) {
+        clearInterval(otpCooldownTimer);
+        btn.disabled = false;
+        btn.textContent = "인증번호 전송";
+      } else {
+        btn.textContent = `${sec}초 후 재전송`;
+      }
+    }, 1000);
   });
 
   document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
@@ -1443,8 +2226,14 @@
   });
   document.getElementById("openAddBtn").addEventListener("click", () => {
     if (!isAdmin()) return;
-    document.getElementById("addForm").reset();
+    resetAddModalToCreate();
     document.getElementById("addModal").classList.add("open");
+  });
+
+  document.getElementById("editFullBtn").addEventListener("click", () => {
+    const item = products.find(i => i.id === currentId);
+    if (!item || !isAdmin()) return;
+    openEditModal(item);
   });
 
   document.getElementById("saveDetailBtn").addEventListener("click", async () => {
@@ -1532,30 +2321,80 @@
     });
   }
 
+  function resetAddModalToCreate() {
+    editingId = null;
+    document.getElementById("addForm").reset();
+    document.getElementById("addModalTitle").textContent = "새 상품 등록";
+    document.getElementById("addSubmitBtn").textContent = "스토어에 등록하기";
+    const d = document.getElementById("addDisc");
+    if (d) d.value = 0;
+  }
+
+  function openEditModal(item) {
+    if (!item || !isAdmin()) return;
+    editingId = item.id;
+    document.getElementById("addForm").reset();
+    document.getElementById("addModalTitle").textContent = "상품 수정";
+    document.getElementById("addSubmitBtn").textContent = "수정 내용 저장";
+    document.getElementById("addTitle").value = item.title || "";
+    document.getElementById("addLatin").value = item.latin || "";
+    document.getElementById("addCat").value = item.category || "";
+    document.getElementById("addStatus").value = item.status || "sale";
+    document.getElementById("addEra").value = (item.era && item.era !== "-") ? item.era : "";
+    const org = splitOrigin(item.origin);
+    document.getElementById("addOrigin").value = org.origin;
+    document.getElementById("addFormation").value = org.formation;
+    document.getElementById("addSize").value = (item.size && item.size !== "-") ? item.size : "";
+    document.getElementById("addPrice").value = Number(item.price) || 0;
+    const note = parseAuthNote(item.auth_note);
+    const sel = document.getElementById("addPhotoType");
+    if (sel) sel.value = /대표/.test(note.clean) ? "대표 이미지 (Representative)" : "실물 사진 (Exact Specimen)";
+    document.getElementById("addDisc").value = note.discount || 0;
+    document.getElementById("addDesc").value = item.description || "";
+    document.getElementById("addModal").classList.add("open");
+  }
+
   document.getElementById("addForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!isAdmin()) return;
-    const id = "item-" + Date.now();
-    const file = document.getElementById("addPhoto").files[0];
+    const files = Array.from(document.getElementById("addPhoto").files).slice(0, 4);
     const makeBlack = document.getElementById("addBlackBg").checked;
-    const photo = file ? await compressImage(file, makeBlack) : null;
-    const { error } = await sb.from("products").insert({
-      id,
+    const photos = [];
+    for (const f of files) {
+      photos.push(await compressImage(f, makeBlack));
+    }
+    const photo = photos.length === 0 ? undefined : (photos.length === 1 ? photos[0] : JSON.stringify(photos));
+    const originVal = document.getElementById("addOrigin").value.trim();
+    const formVal = document.getElementById("addFormation").value.trim();
+    const originCombined = formVal ? (originVal ? `${originVal} · ${formVal}` : formVal) : (originVal || "-");
+    const photoType = document.getElementById("addPhotoType").value;
+    const disc = Math.max(0, Math.min(99, Number(document.getElementById("addDisc").value) || 0));
+    const payload = {
       title: document.getElementById("addTitle").value.trim(),
       latin: document.getElementById("addLatin").value.trim(),
       category: document.getElementById("addCat").value,
       status: document.getElementById("addStatus").value,
       era: document.getElementById("addEra").value.trim() || "-",
-      origin: document.getElementById("addOrigin").value.trim() || "-",
+      origin: originCombined,
       size: document.getElementById("addSize").value.trim() || "-",
       price: Number(document.getElementById("addPrice").value) || 0,
-      auth_note: "Authentic",
-      photo,
+      auth_note: withDisc(`Authentic · ${photoType}`, disc),
       description: document.getElementById("addDesc").value.trim()
-    });
+    };
+    if (photo !== undefined) payload.photo = photo;
+
+    const wasEditing = editingId;
+    let error;
+    if (wasEditing) {
+      ({ error } = await sb.from("products").update(payload).eq("id", wasEditing));
+    } else {
+      ({ error } = await sb.from("products").insert({ id: "item-" + Date.now(), ...payload, photo: photo || null }));
+    }
     if (error) { alert("Error: " + error.message); return; }
     document.getElementById("addModal").classList.remove("open");
+    resetAddModalToCreate();
     await fetchProducts();
+    if (wasEditing && document.getElementById("productPage").classList.contains("open")) openProductPage(wasEditing);
   });
 
   document.getElementById("langSelect").addEventListener("change", (e) => {
@@ -1577,6 +2416,37 @@
     const btn = e.target.closest(".chip");
     if (btn) setFilter(btn.dataset.filter);
   });
+
+  document.getElementById("menuBtn").addEventListener("click", openDrawer);
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+  document.getElementById("drawerList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".drawer-item");
+    if (!btn) return;
+    setFilter(btn.dataset.filter);
+    closeDrawer();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("sortSelect").addEventListener("change", renderGrid);
+  document.getElementById("footerInquiriesBtn").addEventListener("click", openInquiriesModal);
+
+  document.getElementById("openLinksAdminBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    renderLinksAdmin();
+    document.getElementById("linksModal").classList.add("open");
+  });
+  document.getElementById("linkAddForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isAdmin()) return;
+    const url = document.getElementById("linkUrl").value.trim();
+    if (!url) return;
+    const platform = document.getElementById("linkPlatform").value;
+    const label = document.getElementById("linkLabel").value.trim();
+    siteLinks.push({ url, platform, label });
+    document.getElementById("linkAddForm").reset();
+    await saveSiteLinks();
+  });
   document.getElementById("topNavLinks").addEventListener("click", (e) => {
     const btn = e.target.closest(".nav-link");
     if (btn) setFilter(btn.dataset.filter);
@@ -1597,6 +2467,9 @@
   async function init() {
     populateLangOptions();
     applyLang();
+    updateCartBadge();
+    renderSiteLinks();
+    renderCart();
     if (sb) {
       const { data: { session } } = await sb.auth.getSession();
       if (session && session.user) {
