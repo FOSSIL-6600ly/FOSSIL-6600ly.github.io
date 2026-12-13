@@ -1259,8 +1259,14 @@
 
   document.getElementById("sendOtpBtn").addEventListener("click", async () => {
     if (!sb) return;
-    const email = document.getElementById("authEmail").value.trim();
+    const email = document.getElementById("authEmail").value.trim().toLowerCase();
     if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
+    // Check duplicate email in profiles
+    const { data: dup } = await sb.from("profiles").select("id").ilike("email", email).limit(1);
+    if (dup && dup.length > 0) {
+      showAuthNotice("이미 가입된 이메일입니다. [로그인] 탭에서 로그인해 주세요.");
+      return;
+    }
     const redirectUrl = window.location.origin + window.location.pathname;
     const { error } = await sb.auth.signInWithOtp({
       email,
@@ -1268,13 +1274,13 @@
     });
     if (error) { showAuthNotice("인증번호 전송 실패: " + error.message); return; }
     emailOtpVerified = false;
-    showAuthNotice("입력하신 이메일로 인증번호를 보냈어요! 메일함을 확인해 주세요.");
+    showAuthNotice("새 인증번호를 보냈어요! 가장 최근 메일의 숫자 번호만 입력해 주세요.");
   });
 
   document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
     if (!sb) return;
-    const email = document.getElementById("authEmail").value.trim();
-    const token = document.getElementById("signupOtp").value.trim();
+    const email = document.getElementById("authEmail").value.trim().toLowerCase();
+    const token = document.getElementById("signupOtp").value.replace(/\s+/g, "");
     if (!email || !token) { showAuthNotice("이메일과 인증번호를 모두 입력해 주세요."); return; }
     const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
     if (error) { showAuthNotice("인증 확인 실패: " + error.message); return; }
