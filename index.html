@@ -6,44 +6,25 @@
 <title>FOSSIL.6600ly.com</title>
 <style>
   :root {
-    --bg: #F5F1E8;
-    --surface: #FCF9F2;
-    --surface-2: #ECE5D5;
-    --ink: #191815;
-    --ink-muted: #655F54;
-    --line: rgba(25, 24, 21, 0.14);
-    --line-strong: rgba(25, 24, 21, 0.3);
-    --amber: #B4651A;
-    --amber-soft: rgba(180, 101, 26, 0.12);
-    --sage: #2E5A44;
-    --sage-soft: rgba(46, 90, 68, 0.12);
-    --rust: #A33B2A;
-    --rust-soft: rgba(163, 59, 42, 0.12);
-    --shadow: 0 8px 24px rgba(25, 24, 21, 0.06);
+    --bg: #08090B;
+    --surface: #111317;
+    --surface-2: #191C22;
+    --ink: #F4F4F5;
+    --ink-muted: #9CA3AF;
+    --line: rgba(255, 255, 255, 0.10);
+    --line-strong: rgba(255, 255, 255, 0.22);
+    --gold: #D99B43;
+    --gold-soft: rgba(217, 155, 67, 0.14);
+    --dino: #5C8D52;
+    --dino-soft: rgba(92, 141, 82, 0.16);
+    --rust: #E06A57;
+    --rust-soft: rgba(224, 106, 87, 0.15);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     --radius: 14px;
     --font-display: 'Bodoni Moda', 'Hahmlet', Georgia, serif;
     --font-serif: 'Hahmlet', Georgia, serif;
     --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121310;
-      --surface: #1B1C18;
-      --surface-2: #252620;
-      --ink: #EDE9DE;
-      --ink-muted: #9E9789;
-      --line: rgba(237, 233, 222, 0.14);
-      --line-strong: rgba(237, 233, 222, 0.28);
-      --amber: #E08E3C;
-      --amber-soft: rgba(224, 142, 60, 0.16);
-      --sage: #64A884;
-      --sage-soft: rgba(100, 168, 132, 0.16);
-      --rust: #E06A57;
-      --rust-soft: rgba(224, 106, 87, 0.16);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
   }
 
   * {
@@ -64,15 +45,16 @@
 
   body {
     padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    background-image: radial-gradient(circle at 50% -10%, rgba(92, 141, 82, 0.12), transparent 55%);
   }
 
   .topbar {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(8, 9, 11, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
   }
 
@@ -93,26 +75,24 @@
     min-width: 0;
   }
 
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--ink);
-    color: var(--bg);
-    display: grid;
-    place-items: center;
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--line-strong);
+    background: #1B1E24;
     flex-shrink: 0;
   }
 
-  .brand-text {
-    min-width: 0;
-  }
+  .brand-text { min-width: 0; }
 
   .brand-domain {
     font-family: var(--font-mono);
     font-size: 14px;
     font-weight: 700;
     letter-spacing: -0.02em;
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -121,8 +101,8 @@
   .brand-sub {
     font-family: var(--font-mono);
     font-size: 10px;
-    color: var(--ink-muted);
-    letter-spacing: 0.06em;
+    color: var(--dino);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -144,15 +124,12 @@
     place-items: center;
     text-decoration: none;
     cursor: pointer;
-    transition: transform 0.12s ease;
+    transition: transform 0.12s ease, border-color 0.15s ease;
   }
 
-  .icon-btn:active {
-    transform: scale(0.95);
-  }
-
-  .icon-btn.ig { color: #E1306C; }
-  .icon-btn.yt { color: #FF0000; }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.ig:hover { border-color: #E1306C; color: #E1306C; }
+  .icon-btn.yt:hover { border-color: #FF0000; color: #FF0000; }
 
   .btn {
     border: 1px solid var(--line-strong);
@@ -161,27 +138,27 @@
     font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 600;
-    padding: 8px 12px;
+    padding: 8px 13px;
     border-radius: 999px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     text-decoration: none;
     transition: transform 0.12s ease, background 0.15s ease;
     white-space: nowrap;
   }
 
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
-  .btn-sage { background: var(--sage); color: #fff; border-color: var(--sage); }
-  .btn-danger { color: var(--rust); border-color: color-mix(in srgb, var(--rust) 40%, transparent); background: var(--rust-soft); }
+  .btn-primary { background: var(--ink); color: #08090B; border-color: var(--ink); }
+  .btn-gold { background: var(--gold); color: #08090B; border-color: var(--gold); }
+  .btn-dino { background: var(--dino); color: #fff; border-color: var(--dino); }
+  .btn-danger { color: var(--rust); border-color: rgba(224, 106, 87, 0.35); background: var(--rust-soft); }
 
   .admin-bar {
     display: none;
-    background: var(--amber-soft);
-    border-bottom: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+    background: var(--dino-soft);
+    border-bottom: 1px solid rgba(92, 141, 82, 0.35);
     padding: 8px 16px;
   }
 
@@ -201,14 +178,10 @@
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
-    color: var(--amber);
+    color: #8FD182;
   }
 
-  .admin-btns {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .admin-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 
   .container {
     max-width: 1120px;
@@ -217,33 +190,47 @@
   }
 
   .hero {
-    background: var(--surface);
+    background: linear-gradient(145deg, #13161C, #0D0F13);
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 20px;
+    padding: 22px;
     margin-bottom: 18px;
     box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
   }
+
+  .hero-logo {
+    width: 74px;
+    height: 74px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 1px solid var(--line-strong);
+    flex-shrink: 0;
+  }
+
+  .hero-content { flex: 1; min-width: 220px; }
 
   .hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--amber);
-    background: var(--amber-soft);
+    color: var(--gold);
+    background: var(--gold-soft);
     padding: 4px 10px;
     border-radius: 999px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .hero h1 {
     font-family: var(--font-display);
-    font-size: clamp(23px, 4.5vw, 36px);
+    font-size: clamp(22px, 4.2vw, 34px);
     line-height: 1.15;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     letter-spacing: -0.02em;
   }
 
@@ -251,20 +238,20 @@
     margin: 0;
     color: var(--ink-muted);
     font-size: 14px;
-    max-width: 640px;
   }
 
   .hero-stats {
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 6px;
     padding-top: 14px;
     border-top: 1px dashed var(--line);
   }
 
   .stat-label { font-size: 11px; color: var(--ink-muted); }
-  .stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
 
   .controls {
     display: flex;
@@ -289,7 +276,7 @@
     outline: none;
   }
 
-  .search-input:focus { border-color: var(--amber); }
+  .search-input:focus { border-color: var(--gold); }
 
   .filter-strip {
     display: flex;
@@ -315,9 +302,9 @@
 
   .chip.active {
     background: var(--ink);
-    color: var(--bg);
+    color: #08090B;
     border-color: var(--ink);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .grid {
@@ -341,11 +328,12 @@
     display: flex;
     flex-direction: column;
     cursor: pointer;
-    transition: transform 0.15s ease;
+    transition: transform 0.15s ease, border-color 0.15s ease;
     box-shadow: var(--shadow);
     min-width: 0;
   }
 
+  .card:hover { border-color: var(--line-strong); }
   .card:active { transform: scale(0.985); }
 
   .card-media {
@@ -359,7 +347,7 @@
   }
 
   .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card-media svg { width: 62%; height: 62%; opacity: 0.9; }
+  .card-media svg { width: 58%; height: 58%; opacity: 0.9; }
 
   .status-pill {
     position: absolute;
@@ -373,27 +361,28 @@
     backdrop-filter: blur(6px);
   }
 
-  .st-sale { background: var(--sage-soft); color: var(--sage); border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent); }
-  .st-hold { background: var(--amber-soft); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); }
-  .st-own { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); color: var(--ink); border: 1px solid var(--line); }
-  .st-sold { background: var(--rust-soft); color: var(--rust); border: 1px solid color-mix(in srgb, var(--rust) 35%, transparent); }
+  .st-sale { background: var(--dino-soft); color: #8FD182; border: 1px solid rgba(92, 141, 82, 0.4); }
+  .st-hold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(217, 155, 67, 0.4); }
+  .st-own { background: rgba(255, 255, 255, 0.1); color: var(--ink); border: 1px solid var(--line); }
+  .st-sold { background: var(--rust-soft); color: var(--rust); border: 1px solid rgba(224, 106, 87, 0.4); }
 
   .card-body { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
   .card-era { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card-latin { font-family: var(--font-display); font-style: italic; font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card-foot { margin-top: auto; padding-top: 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-  .card-price { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--amber); }
+  .card-price { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--gold); }
   .card-size { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
 
   .empty-state {
     grid-column: 1 / -1;
     text-align: center;
-    padding: 44px 16px;
+    padding: 52px 16px;
     background: var(--surface);
     border: 1px dashed var(--line-strong);
     border-radius: var(--radius);
     color: var(--ink-muted);
+    font-size: 14px;
   }
 
   .bottom-bar {
@@ -402,7 +391,7 @@
     right: 0;
     bottom: 0;
     z-index: 25;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    background: rgba(17, 19, 23, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-top: 1px solid var(--line);
@@ -422,8 +411,8 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(10, 10, 8, 0.62);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(5px);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -435,14 +424,14 @@
 
   .modal {
     width: 100%;
-    max-width: 520px;
+    max-width: 500px;
     max-height: 88vh;
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--line-strong);
     border-radius: 20px;
     padding: 18px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     margin-bottom: env(safe-area-inset-bottom);
   }
 
@@ -486,32 +475,87 @@
     background: var(--bg);
     border: 1px solid var(--line-strong);
     border-radius: 10px;
-    padding: 9px 11px;
+    padding: 10px 12px;
     font-size: 14px;
     color: var(--ink);
     font-family: var(--font-sans);
   }
 
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .google-btn {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    color: #111;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    margin: 12px 0;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
   .bank-box {
-    background: var(--amber-soft);
-    border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
+    background: var(--gold-soft);
+    border: 1px solid rgba(217, 155, 67, 0.35);
     border-radius: 12px;
     padding: 12px;
     margin: 12px 0;
-  }
-
-  .bank-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 6px;
   }
 
   .bank-num {
     font-family: var(--font-mono);
     font-size: 15px;
     font-weight: 700;
+    color: var(--ink);
+    user-select: all;
+    -webkit-user-select: all;
   }
 
   .order-card {
@@ -522,6 +566,17 @@
     margin-bottom: 10px;
   }
 
+  .notice-box {
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+
   .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 </style>
 </head>
@@ -529,14 +584,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-            <path d="M16 17c0-1.6 1.4-2.8 3-2.5 2.4.4 3.5 3.1 2.7 5.3-1.2 3.3-5.2 4.6-8.4 3.4-4.5-1.7-6.3-7-4.5-11.4C11 6.2 17.8 4 23.3 6.5c4.6 2 6.8 7 5.9 11.8"/>
-          </svg>
-        </div>
+        <img class="brand-logo" src="logo.jpg" alt="FOSSIL.6600ly.com 로고">
         <div class="brand-text">
           <div class="brand-domain">FOSSIL.6600ly.com</div>
-          <div class="brand-sub">ARCHIVE · SPECIMEN STORE</div>
+          <div class="brand-sub">BLACK ARCHIVE · SPECIMEN STORE</div>
         </div>
       </div>
       <div class="top-actions">
@@ -546,30 +597,32 @@
         <a class="icon-btn yt" href="https://youtube.com/@fossil_6600?si=MzqBE_NMjY51HyeH" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
         </a>
-        <button class="btn" id="adminToggleBtn" type="button" title="관리자 전용">🔒 관리자</button>
+        <button class="btn btn-primary" id="authBtn" type="button">로그인</button>
       </div>
     </div>
   </header>
 
   <div class="admin-bar" id="adminBar">
     <div class="admin-bar-inner">
-      <span class="admin-tag">ADMIN MODE · 지민기님 전용</span>
+      <span class="admin-tag">ADMIN · jimingi9797@gmail.com</span>
       <div class="admin-btns">
-        <button class="btn btn-primary" id="openAddBtn" type="button">+ 표본 등록</button>
-        <button class="btn btn-amber" id="openOrdersAdminBtn" type="button">주문·배송 관리 (<span id="pendingOrderCount">0</span>)</button>
-        <button class="btn" id="logoutAdminBtn" type="button">잠그기</button>
+        <button class="btn btn-primary" id="openAddBtn" type="button">+ 상품 등록</button>
+        <button class="btn btn-gold" id="openOrdersAdminBtn" type="button">주문·배송 관리 (<span id="pendingOrderCount">0</span>)</button>
       </div>
     </div>
   </div>
 
   <main class="container">
     <section class="hero">
-      <div class="hero-badge">66,000,000 YEARS ARCHIVE</div>
-      <h1>진품 화석 &amp; 자연사 표본 스토어</h1>
-      <p>직접 검증한 진품 화석과 자연사 표본을 계좌이체로 안전하게 분양합니다. 입금 확인 즉시 포장 및 배송이 시작됩니다.</p>
+      <img class="hero-logo" src="logo.jpg" alt="FOSSIL.6600ly.com 마스코트">
+      <div class="hero-content">
+        <div class="hero-badge">66,000,000 YEARS ARCHIVE</div>
+        <h1>FOSSIL.6600ly.com</h1>
+        <p>엄선된 진품 화석과 자연사 표본 컬렉션. 계좌이체 입금 확인 즉시 안전하게 포장·발송됩니다.</p>
+      </div>
       <div class="hero-stats">
         <div class="stat-item">
-          <div class="stat-label">전체 표본</div>
+          <div class="stat-label">등록 표본</div>
           <div class="stat-val" id="statTotal">0점</div>
         </div>
         <div class="stat-item">
@@ -594,7 +647,6 @@
         <button class="chip" data-filter="fossil" type="button">화석 (이빨·뼈)</button>
         <button class="chip" data-filter="specimen" type="button">현생 표본·박제</button>
         <button class="chip" data-filter="ammonite" type="button">암모나이트</button>
-        <button class="chip" data-filter="hold" type="button">입고 예정</button>
       </div>
     </section>
 
@@ -604,9 +656,45 @@
   <footer class="bottom-bar">
     <div class="bottom-inner">
       <button class="btn" id="openMyOrdersBtn" type="button">📦 주문·배송 조회</button>
-      <a class="btn btn-amber" href="prompt:FOSSIL.6600ly.com 사이트에 새 표본을 올리거나 주문 상태를 반영해 줘.">피클에게 관리 맡기기</a>
+      <a class="btn btn-gold" href="prompt:FOSSIL.6600ly.com 사이트에 상품 올리거나 서버 연결 마저 도와줘.">피클에게 관리 맡기기</a>
     </div>
   </footer>
+
+  <!-- Auth Modal (Login / Signup / Google) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:420px;">
+      <div class="modal-head">
+        <strong style="font-size:16px;">계정 로그인 · 회원가입</strong>
+        <button class="modal-close" data-close="authModal" type="button">×</button>
+      </div>
+
+      <div id="authNotice" class="notice-box" style="display:none;"></div>
+
+      <button class="google-btn" id="googleLoginBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.1 35.4 44 30.1 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Google 계정으로 계속하기
+      </button>
+
+      <div class="divider">또는 이메일로</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLogin" type="button">로그인</button>
+        <button class="tab-btn" id="tabSignup" type="button">회원가입</button>
+      </div>
+
+      <form id="authForm">
+        <div class="form-group">
+          <label for="authEmail">이메일</label>
+          <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
+        </div>
+        <div class="form-group">
+          <label for="authPass">비밀번호</label>
+          <input class="form-control" id="authPass" type="password" minlength="6" required placeholder="6자 이상">
+        </div>
+        <button class="btn btn-primary" id="authSubmitBtn" type="submit" style="width:100%;justify-content:center;">로그인</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Detail Modal -->
   <div class="modal-backdrop" id="detailModal">
@@ -618,7 +706,7 @@
       <div class="detail-media" id="detailMedia"></div>
       <h2 id="detailTitle" style="font-family:var(--font-serif);margin:0 0 2px;font-size:20px;"></h2>
       <div id="detailLatin" style="font-family:var(--font-display);font-style:italic;color:var(--ink-muted);font-size:14px;margin-bottom:8px;"></div>
-      <div id="detailPriceText" style="font-family:var(--font-mono);font-size:19px;font-weight:700;color:var(--amber);margin-bottom:8px;"></div>
+      <div id="detailPriceText" style="font-family:var(--font-mono);font-size:19px;font-weight:700;color:var(--gold);margin-bottom:8px;"></div>
       <p id="detailDesc" style="font-size:14px;margin:0 0 12px;"></p>
 
       <div class="spec-grid">
@@ -629,11 +717,11 @@
       </div>
 
       <div id="visitorBuyArea" class="modal-actions">
-        <button class="btn btn-sage" id="openOrderModalBtn" type="button" style="flex:1;justify-content:center;">계좌이체로 구매하기</button>
+        <button class="btn btn-dino" id="openOrderModalBtn" type="button" style="flex:1;justify-content:center;">계좌이체로 구매하기</button>
       </div>
 
       <div id="adminEditArea" style="display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-strong);">
-        <div style="font-family:var(--font-mono);font-size:11px;color:var(--amber);margin-bottom:8px;font-weight:700;">관리자 편집</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:#8FD182;margin-bottom:8px;font-weight:700;">관리자 편집 (jimingi9797@gmail.com)</div>
         <div class="form-group">
           <label for="editPrice">표시 가격 (원)</label>
           <input class="form-control" id="editPrice" type="number" min="0" step="1000">
@@ -671,7 +759,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>총 입금 금액</label>
-            <div class="form-control" id="orderTotalDisp" style="font-family:var(--font-mono);font-weight:700;color:var(--amber);background:var(--surface-2);">₩0</div>
+            <div class="form-control" id="orderTotalDisp" style="font-family:var(--font-mono);font-weight:700;color:var(--gold);background:var(--surface-2);">₩0</div>
           </div>
         </div>
         <div class="form-group">
@@ -688,34 +776,12 @@
         </div>
 
         <div class="bank-box">
-          <div style="font-size:12px;font-weight:700;color:var(--amber);">입금 계좌 안내 (계좌이체 확인 후 배송 시작)</div>
-          <div class="bank-row">
-            <div>
-              <div class="bank-num" style="user-select:all;-webkit-user-select:all;">06520132813635</div>
-              <div style="font-size:12px;color:var(--ink-muted);">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
-            </div>
-          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--gold);">입금 계좌 안내 (입금 확인 후 배송 시작)</div>
+          <div class="bank-num" style="margin-top:6px;">06520132813635</div>
+          <div style="font-size:12px;color:var(--ink-muted);">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
         </div>
 
-        <button class="btn btn-sage" type="submit" style="width:100%;justify-content:center;">입금 완료 · 주문 접수하기</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin PIN Modal -->
-  <div class="modal-backdrop" id="pinModal">
-    <div class="modal" role="dialog" aria-modal="true" style="max-width:360px;">
-      <div class="modal-head">
-        <strong id="pinModalTitle" style="font-size:16px;">관리자 인증</strong>
-        <button class="modal-close" data-close="pinModal" type="button">×</button>
-      </div>
-      <p id="pinModalDesc" style="font-size:13px;color:var(--ink-muted);margin:0 0 12px;"></p>
-      <form id="pinForm">
-        <div class="form-group">
-          <label for="pinInput">관리자 PIN (4자리 숫자)</label>
-          <input class="form-control" id="pinInput" type="password" inputmode="numeric" maxlength="8" required placeholder="••••">
-        </div>
-        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">확인</button>
+        <button class="btn btn-dino" type="submit" style="width:100%;justify-content:center;">입금 완료 · 주문 접수하기</button>
       </form>
     </div>
   </div>
@@ -724,17 +790,17 @@
   <div class="modal-backdrop" id="addModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <strong style="font-size:16px;">새 표본 등록 (관리자)</strong>
+        <strong style="font-size:16px;">새 상품 등록</strong>
         <button class="modal-close" data-close="addModal" type="button">×</button>
       </div>
       <form id="addForm">
         <div class="form-group">
           <label for="addTitle">표본 이름 *</label>
-          <input class="form-control" id="addTitle" required placeholder="예: 스피노사우루스 이빨 화석">
+          <input class="form-control" id="addTitle" required placeholder="예: 모사사우루스 이빨 화석">
         </div>
         <div class="form-group">
           <label for="addLatin">학명</label>
-          <input class="form-control" id="addLatin" placeholder="예: Spinosaurus aegyptiacus">
+          <input class="form-control" id="addLatin" placeholder="예: Mosasaurus beaugei">
         </div>
         <div class="spec-grid" style="margin-top:0;">
           <div class="form-group" style="margin-bottom:0;">
@@ -767,7 +833,7 @@
         <div class="spec-grid">
           <div class="form-group" style="margin-bottom:0;">
             <label for="addSize">크기</label>
-            <input class="form-control" id="addSize" placeholder="예: 6.5cm">
+            <input class="form-control" id="addSize" placeholder="예: 3.5cm">
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="addPrice">가격 (원) *</label>
@@ -782,12 +848,12 @@
           <label for="addDesc">설명</label>
           <textarea class="form-control" id="addDesc" rows="2" placeholder="특징, 복원 여부, 포장 안내 등"></textarea>
         </div>
-        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">사이트에 등록하기</button>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">스토어에 등록하기</button>
       </form>
     </div>
   </div>
 
-  <!-- Orders Modal (Visitor & Admin shared view) -->
+  <!-- Orders Modal -->
   <div class="modal-backdrop" id="ordersModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -800,100 +866,17 @@
 
 <script>
 (function() {
-  const DEFAULT_ITEMS = [
-    {
-      id: "mako-jaw-280",
-      title: "청상아리 턱 박제 (2.8m급 대형)",
-      latin: "Isurus oxyrinchus",
-      category: "specimen",
-      status: "hold",
-      era: "현생 표본",
-      origin: "경북 포항 (국내 포획)",
-      size: "대형 성체급",
-      price: 280000,
-      auth: "실물 박제 (비규제종)",
-      svgType: "jaw",
-      desc: "날카롭고 매끈한 전형적 청상아리 치열을 간직한 대형 턱 박제. 15만 원 매입 예약 진행 중이며 실측 확인 후 입고 예정."
-    },
-    {
-      id: "mosa-tooth-100",
-      title: "모사사우루스 이빨 화석 (개별/묶음)",
-      latin: "Mosasaurus beaugei",
-      category: "fossil",
-      status: "sale",
-      era: "백악기 후기 · 70Ma",
-      origin: "모로코 코우리브가",
-      size: "약 2~3cm",
-      price: 4000,
-      auth: "진품 화석 (3개 10,000원)",
-      svgType: "tooth",
-      desc: "백악기 바다의 최상위 포식자 모사사우루스의 실물 이빨 화석. 에나멜 광택이 살아 있는 입문·수집용 인기 표본."
-    },
-    {
-      id: "mosa-jaw-33cm",
-      title: "모사사우루스 하악골 화석 (33cm)",
-      latin: "Mosasaurus beaugei",
-      category: "fossil",
-      status: "own",
-      era: "백악기 후기 · 68Ma",
-      origin: "모로코 올레드 압둔",
-      size: "약 33cm (이빨 12개)",
-      price: 605000,
-      auth: "진품 하악골",
-      svgType: "mosa-jaw",
-      desc: "턱뼈 모암에 12개의 치아가 자연 상태로 배열된 대형 하악골. 전시용 스탠드 연출에 최적."
-    },
-    {
-      id: "great-white-tooth",
-      title: "백상아리 이빨 화석 (1.17인치)",
-      latin: "Carcharodon carcharias",
-      category: "fossil",
-      status: "own",
-      era: "플라이스토세 · 1.5Ma",
-      origin: "미국 플로리다 사라소타",
-      size: "약 2.97cm (1.17\")",
-      price: 96000,
-      auth: "무보수·무수리 진품",
-      svgType: "serrated-tooth",
-      desc: "톱니(세레이션)가 선명하게 보존된 화석 백상아리 이빨. 현생 CITES 규제를 받지 않는 합법 화석 표본."
-    },
-    {
-      id: "ammonite-bulk",
-      title: "암모나이트 원석·연마 화석",
-      latin: "Cleoniceras / Perisphinctes",
-      category: "ammonite",
-      status: "sale",
-      era: "백악기 · 110Ma",
-      origin: "마다가스카르 · 모로코",
-      size: "3~5cm급",
-      price: 3000,
-      auth: "100% 천연 화석",
-      svgType: "ammonite",
-      desc: "나선형 격벽 구조가 선명한 자연산 암모나이트 화석. 인테리어 소품 및 교육용으로 인기가 높습니다."
-    },
-    {
-      id: "viper-skeleton",
-      title: "알볼라브리스 나무뱀 실물 뼈박제",
-      latin: "Trimeresurus albolabris",
-      category: "specimen",
-      status: "own",
-      era: "현생 표본",
-      origin: "국내 표본 (비CITES)",
-      size: "약 25cm",
-      price: 79000,
-      auth: "실물 골격 표본",
-      svgType: "snake",
-      desc: "가느다란 갈비뼈와 척추 마디가 정교하게 표백·보존된 실물 뱀 골격 표본."
-    }
-  ];
+  const ADMIN_EMAIL = "jimingi9797@gmail.com";
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
+  const HAS_BACKEND = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+  const DEFAULT_ITEMS = [];
 
   const SVGS = {
-    jaw: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 52c8-24 26-36 42-36s34 12 42 36c-14 14-28 22-42 22S32 66 18 52Z"/><path d="M27 48l6 10 5-12 6 11 5-13 6 12 5-12 5 12 6-13 6 11 5-12 6 10" stroke="var(--amber)" stroke-width="2"/></svg>`,
-    tooth: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M44 16c10-4 22-4 32 0l-4 18c-3 18-7 32-12 44-5-12-9-26-12-44l-4-18Z"/><path d="M48 34c8 2 16 2 24 0" stroke="var(--amber)"/></svg>`,
-    "serrated-tooth": `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M34 18h52l-3 12L60 76 37 30l-3-12Z"/><path d="M39 30h42" stroke="var(--amber)"/><path d="M43 40l17 30 17-30" stroke-dasharray="3 3"/></svg>`,
-    "mosa-jaw": `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 54c22-2 58-6 92-14l-4 22c-30 6-62 8-88 6V54Z"/><path d="M26 52l4-13 5 12m10-14l4-13 5 12m10-14l4-13 5 12m10-15l4-13 5 12" stroke="var(--amber)"/></svg>`,
-    ammonite: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M60 47c0-5 4-9 9-9 7 0 11 7 9 14-3 10-15 15-24 11-14-5-19-22-13-35 8-17 29-23 46-14 15 8 22 25 18 41"/><path d="M60 47l-22-9m22 9l-10 21m10-21l23 12" stroke="var(--amber)" stroke-width="1.6" opacity="0.7"/></svg>`,
-    snake: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 58c10-22 24-22 34 0s24 22 34 0c6-13 14-14 20-8"/><circle cx="104" cy="49" r="4" fill="var(--amber)" stroke="none"/></svg>`
+    jaw: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 52c8-24 26-36 42-36s34 12 42 36c-14 14-28 22-42 22S32 66 18 52Z"/><path d="M27 48l6 10 5-12 6 11 5-13 6 12 5-12 5 12 6-13 6 11 5-12 6 10" stroke="var(--gold)" stroke-width="2"/></svg>`,
+    tooth: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M44 16c10-4 22-4 32 0l-4 18c-3 18-7 32-12 44-5-12-9-26-12-44l-4-18Z"/><path d="M48 34c8 2 16 2 24 0" stroke="var(--gold)"/></svg>`,
+    ammonite: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M60 47c0-5 4-9 9-9 7 0 11 7 9 14-3 10-15 15-24 11-14-5-19-22-13-35 8-17 29-23 46-14 15 8 22 25 18 41"/><path d="M60 47l-22-9m22 9l-10 21m10-21l23 12" stroke="var(--gold)" stroke-width="1.6" opacity="0.7"/></svg>`
   };
 
   const STATUS_LABEL = {
@@ -904,17 +887,19 @@
   };
 
   const ORDER_STATUS = {
-    pending: { text: "입금 확인 대기중", color: "var(--amber)" },
-    shipping: { text: "입금 확인 · 배송 시작!", color: "var(--sage)" },
+    pending: { text: "입금 확인 대기중", color: "var(--gold)" },
+    shipping: { text: "입금 확인 · 배송 시작!", color: "#8FD182" },
     done: { text: "배송 완료", color: "var(--ink-muted)" }
   };
 
   let activeFilter = "all";
   let searchQuery = "";
   let currentId = null;
+  let authMode = "login";
+  let currentUser = null;
 
   function isAdmin() {
-    return sessionStorage.getItem("is_admin_session") === "1";
+    return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL);
   }
 
   function escapeHtml(str) {
@@ -936,12 +921,7 @@
     const map = new Map();
     for (const base of DEFAULT_ITEMS) {
       if (removed.includes(base.id)) continue;
-      let override = null;
-      try {
-        const raw = localStorage.getItem("item_" + base.id);
-        if (raw) override = JSON.parse(raw);
-      } catch(e) {}
-      map.set(base.id, override ? { ...base, ...override } : { ...base });
+      map.set(base.id, base);
     }
     for (const cid of customIds) {
       if (removed.includes(cid)) continue;
@@ -966,16 +946,20 @@
     return list;
   }
 
-  function syncAdminUI() {
-    const admin = isAdmin();
-    document.getElementById("adminBar").classList.toggle("open", admin);
-    document.getElementById("adminToggleBtn").textContent = admin ? "🔓 관리자 ON" : "🔒 관리자";
+  function syncAuthUI() {
+    const authBtn = document.getElementById("authBtn");
+    if (currentUser) {
+      authBtn.textContent = isAdmin() ? "관리자 (로그아웃)" : `${currentUser.email.split("@")[0]} (로그아웃)`;
+    } else {
+      authBtn.textContent = "로그인";
+    }
+    document.getElementById("adminBar").classList.toggle("open", isAdmin());
     const orders = loadOrders();
     document.getElementById("pendingOrderCount").textContent = orders.filter(o => o.status === "pending").length;
   }
 
   function render() {
-    syncAdminUI();
+    syncAuthUI();
     const items = loadItems();
     const grid = document.getElementById("specimenGrid");
 
@@ -984,8 +968,8 @@
 
     const q = searchQuery.trim().toLowerCase();
     const filtered = items.filter(item => {
-      if (activeFilter === "sale" || activeFilter === "hold") {
-        if (item.status !== activeFilter) return false;
+      if (activeFilter === "sale") {
+        if (item.status !== "sale") return false;
       } else if (activeFilter !== "all") {
         if (item.category !== activeFilter) return false;
       }
@@ -994,7 +978,7 @@
     });
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="empty-state">조건에 맞는 표본이 없어요.</div>`;
+      grid.innerHTML = `<div class="empty-state">현재 등록된 표본이 없습니다.<br>곧 새로운 진품 화석·표본이 올라올 예정이에요.</div>`;
       return;
     }
 
@@ -1045,16 +1029,93 @@
     document.getElementById("detailSize").textContent = item.size || "-";
     document.getElementById("detailAuth").textContent = item.auth || "진품 확인";
 
-    const buyArea = document.getElementById("visitorBuyArea");
-    buyArea.style.display = (item.status === "sale") ? "flex" : "none";
-
-    const adminArea = document.getElementById("adminEditArea");
-    adminArea.style.display = isAdmin() ? "block" : "none";
+    document.getElementById("visitorBuyArea").style.display = (item.status === "sale") ? "flex" : "none";
+    document.getElementById("adminEditArea").style.display = isAdmin() ? "block" : "none";
     document.getElementById("editPrice").value = item.price || 0;
     document.getElementById("editStatus").value = item.status || "sale";
-
     document.getElementById("detailModal").classList.add("open");
   }
+
+  function showAuthNotice(msg) {
+    const box = document.getElementById("authNotice");
+    box.textContent = msg;
+    box.style.display = "block";
+  }
+
+  document.getElementById("authBtn").addEventListener("click", () => {
+    if (currentUser) {
+      currentUser = null;
+      sessionStorage.removeItem("supabase_session");
+      render();
+      return;
+    }
+    const box = document.getElementById("authNotice");
+    if (!HAS_BACKEND) {
+      showAuthNotice("실제 Google 로그인 및 회원 DB 저장을 사용하려면 백엔드(Supabase) 연결이 필요합니다. 연결 전까지는 보안을 위해 관리자 로그인이 잠겨 있습니다.");
+    } else {
+      box.style.display = "none";
+    }
+    document.getElementById("authModal").classList.add("open");
+  });
+
+  document.getElementById("tabLogin").addEventListener("click", () => {
+    authMode = "login";
+    document.getElementById("tabLogin").classList.add("active");
+    document.getElementById("tabSignup").classList.remove("active");
+    document.getElementById("authSubmitBtn").textContent = "로그인";
+  });
+
+  document.getElementById("tabSignup").addEventListener("click", () => {
+    authMode = "signup";
+    document.getElementById("tabSignup").classList.add("active");
+    document.getElementById("tabLogin").classList.remove("active");
+    document.getElementById("authSubmitBtn").textContent = "회원가입";
+  });
+
+  document.getElementById("googleLoginBtn").addEventListener("click", () => {
+    if (!HAS_BACKEND) {
+      showAuthNotice("Google OAuth 로그인을 실제로 실행하려면 Supabase 프로젝트 연결이 필요합니다. 피클 채팅에서 연결을 진행해 주세요.");
+      return;
+    }
+    const redirectTo = encodeURIComponent(window.location.href.split("#")[0]);
+    window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
+  });
+
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!HAS_BACKEND) {
+      showAuthNotice("실제 회원가입·로그인 저장을 위해서는 Supabase 서버 연결이 필요합니다.");
+      return;
+    }
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPass").value;
+    const endpoint = authMode === "signup" ? "signup" : "token?grant_type=password";
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAuthNotice(data.error_description || data.msg || "인증에 실패했습니다.");
+        return;
+      }
+      if (data.user) {
+        currentUser = data.user;
+        sessionStorage.setItem("supabase_session", JSON.stringify(data));
+        document.getElementById("authModal").classList.remove("open");
+        render();
+      } else {
+        showAuthNotice("가입 확인 메일을 확인해 주세요!");
+      }
+    } catch (err) {
+      showAuthNotice("네트워크 오류가 발생했습니다.");
+    }
+  });
 
   document.getElementById("openOrderModalBtn").addEventListener("click", () => {
     const item = loadItems().find(i => i.id === currentId);
@@ -1121,7 +1182,7 @@
         <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px;">
           <input class="form-control track-input" data-oid="${escapeHtml(o.id)}" value="${escapeHtml(o.tracking || "")}" placeholder="택배사 / 송장번호 입력">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${o.status === "pending" ? `<button class="btn btn-sage start-ship-btn" data-oid="${escapeHtml(o.id)}" type="button" style="flex:1;justify-content:center;">입금 확인 → 배송 시작</button>` : ""}
+            ${o.status === "pending" ? `<button class="btn btn-dino start-ship-btn" data-oid="${escapeHtml(o.id)}" type="button" style="flex:1;justify-content:center;">입금 확인 → 배송 시작</button>` : ""}
             ${o.status === "shipping" ? `<button class="btn btn-primary done-ship-btn" data-oid="${escapeHtml(o.id)}" type="button" style="flex:1;justify-content:center;">배송 완료 처리</button>` : ""}
           </div>
         </div>
@@ -1134,10 +1195,10 @@
             <span style="font-size:12px;font-weight:700;color:${st.color};">${st.text}</span>
           </div>
           <div style="font-weight:700;font-size:14px;">${escapeHtml(o.itemTitle)} × ${o.qty}</div>
-          <div style="font-family:var(--font-mono);font-size:13px;color:var(--amber);margin:2px 0;">${formatWon(o.total)}</div>
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--gold);margin:2px 0;">${formatWon(o.total)}</div>
           <div style="font-size:12px;color:var(--ink-muted);">입금자: ${escapeHtml(o.name)} · ${escapeHtml(o.createdAt)}</div>
           ${adminMode ? `<div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">연락처: ${escapeHtml(o.phone)}<br>주소: ${escapeHtml(o.addr)}</div>` : ""}
-          ${o.tracking ? `<div style="font-size:12px;font-weight:600;color:var(--sage);margin-top:4px;">송장: ${escapeHtml(o.tracking)}</div>` : ""}
+          ${o.tracking ? `<div style="font-size:12px;font-weight:600;color:#8FD182;margin-top:4px;">송장: ${escapeHtml(o.tracking)}</div>` : ""}
           ${adminCtrl}
         </div>
       `;
@@ -1163,53 +1224,13 @@
       if (trackEl) o.tracking = trackEl.value.trim();
       o.status = nextStatus;
       localStorage.setItem("order_" + oid, JSON.stringify(o));
-      syncAdminUI();
+      syncAuthUI();
       openOrdersView(true);
     } catch(e) {}
   }
 
   document.getElementById("openOrdersAdminBtn").addEventListener("click", () => openOrdersView(true));
   document.getElementById("openMyOrdersBtn").addEventListener("click", () => openOrdersView(false));
-
-  document.getElementById("adminToggleBtn").addEventListener("click", () => {
-    if (isAdmin()) {
-      sessionStorage.removeItem("is_admin_session");
-      syncAdminUI();
-      return;
-    }
-    const hasPin = !!localStorage.getItem("admin_pin");
-    document.getElementById("pinModalTitle").textContent = hasPin ? "관리자 로그인" : "관리자 PIN 최초 설정";
-    document.getElementById("pinModalDesc").textContent = hasPin
-      ? "설정한 관리자 PIN을 입력하면 등록·수정·입금 확인이 열립니다."
-      : "지민기님만 관리할 수 있도록 사용할 PIN(숫자 4자리 이상)을 정해 주세요.";
-    document.getElementById("pinInput").value = "";
-    document.getElementById("pinModal").classList.add("open");
-  });
-
-  document.getElementById("logoutAdminBtn").addEventListener("click", () => {
-    sessionStorage.removeItem("is_admin_session");
-    syncAdminUI();
-  });
-
-  document.getElementById("pinForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const val = document.getElementById("pinInput").value.trim();
-    if (!val) return;
-    const saved = localStorage.getItem("admin_pin");
-    if (!saved) {
-      localStorage.setItem("admin_pin", val);
-      sessionStorage.setItem("is_admin_session", "1");
-      document.getElementById("pinModal").classList.remove("open");
-      syncAdminUI();
-    } else if (val === saved) {
-      sessionStorage.setItem("is_admin_session", "1");
-      document.getElementById("pinModal").classList.remove("open");
-      syncAdminUI();
-    } else {
-      document.getElementById("pinModalDesc").textContent = "PIN이 일치하지 않습니다. 다시 입력해 주세요.";
-      document.getElementById("pinInput").value = "";
-    }
-  });
 
   document.getElementById("saveDetailBtn").addEventListener("click", () => {
     if (!currentId || !isAdmin()) return;
