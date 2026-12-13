@@ -628,6 +628,10 @@
           <div class="form-group" style="margin-bottom:0;"><label>가격 (원) *</label><input class="form-control" id="addPrice" type="number" min="0" step="1000" required></div>
         </div>
         <div class="form-group"><label>사진 첨부</label><input class="form-control" id="addPhoto" type="file" accept="image/*"></div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:-4px;">
+          <input type="checkbox" id="addBlackBg" checked style="width:16px;height:16px;accent-color:var(--red);">
+          <label for="addBlackBg" style="margin:0;cursor:pointer;">자동 검은색 배경 처리 (상품만 돋보이게)</label>
+        </div>
         <div class="form-group"><label>설명</label><textarea class="form-control" id="addDesc" rows="3"></textarea></div>
         <button class="btn btn-red" type="submit" style="width:100%;justify-content:center;">스토어에 등록하기</button>
       </form>
@@ -1192,7 +1196,7 @@
     await fetchProducts();
   });
 
-  function compressImage(file) {
+  function compressImage(file, makeBlackBg) {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -1206,8 +1210,53 @@
           }
           const canvas = document.createElement("canvas");
           canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          if (makeBlackBg) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            // Sample 4 corners to detect background color
+            const corners = [
+              0,
+              (w - 1) * 4,
+              ((h - 1) * w) * 4,
+              ((h - 1) * w + (w - 1)) * 4
+            ];
+            let br = 0, bg = 0, bb = 0;
+            corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
+            br /= 4; bg /= 4; bb /= 4;
+
+            const bgR = 17, bgG = 18, bgB = 21; // #111215
+            const cx = w / 2, cy = h / 2;
+            const maxDist = Math.hypot(cx, cy);
+
+            for (let y = 0; y < h; y++) {
+              for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                const colorDiff = Math.hypot(r - br, g - bg, b - bb);
+                const radial = Math.hypot(x - cx, y - cy) / maxDist;
+                // Stronger removal near edges or when close to corner background color
+                let alpha = 1;
+                if (colorDiff < 42) {
+                  alpha = 0;
+                } else if (colorDiff < 72) {
+                  alpha = (colorDiff - 42) / 30;
+                }
+                if (radial > 0.72) {
+                  const edgeFade = Math.max(0, 1 - (radial - 0.72) / 0.28);
+                  alpha *= edgeFade;
+                }
+                d[i] = Math.round(r * alpha + bgR * (1 - alpha));
+                d[i + 1] = Math.round(g * alpha + bgG * (1 - alpha));
+                d[i + 2] = Math.round(b * alpha + bgB * (1 - alpha));
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
         };
         img.src = reader.result;
       };
@@ -1220,7 +1269,8 @@
     if (!isAdmin()) return;
     const id = "item-" + Date.now();
     const file = document.getElementById("addPhoto").files[0];
-    const photo = file ? await compressImage(file) : null;
+    const makeBlack = document.getElementById("addBlackBg").checked;
+    const photo = file ? await compressImage(file, makeBlack) : null;
     const { error } = await sb.from("products").insert({
       id,
       title: document.getElementById("addTitle").value.trim(),
