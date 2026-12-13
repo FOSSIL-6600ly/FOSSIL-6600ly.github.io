@@ -1283,9 +1283,8 @@
     const token = document.getElementById("signupOtp").value.replace(/\s+/g, "");
     if (!email || !token) { showAuthNotice("이메일과 인증번호를 모두 입력해 주세요."); return; }
     let res = await sb.auth.verifyOtp({ email, token, type: "email" });
-    if (res.error) {
-      res = await sb.auth.verifyOtp({ email, token, type: "signup" });
-    }
+    if (res.error) res = await sb.auth.verifyOtp({ email, token, type: "signup" });
+    if (res.error) res = await sb.auth.verifyOtp({ email, token, type: "magiclink" });
     if (res.error) { showAuthNotice("인증 확인 실패: " + res.error.message); return; }
     emailOtpVerified = true;
     if (res.data && res.data.user) currentUser = res.data.user;
