@@ -526,24 +526,6 @@
             <label for="signupName">성함 *</label>
             <input class="form-control" id="signupName" placeholder="홍길동">
           </div>
-          <div class="form-group">
-            <label for="signupPhone">전화번호 (국가번호 선택) *</label>
-            <div style="display:flex;gap:6px;">
-              <select class="form-control" id="signupCountry" style="width:126px;flex-shrink:0;">
-                <option value="+82">🇰🇷 +82</option>
-                <option value="+1">🇺🇸 +1</option>
-                <option value="+81">🇯🇵 +81</option>
-                <option value="+86">🇨🇳 +86</option>
-                <option value="+44">🇬🇧 +44</option>
-                <option value="+49">🇩🇪 +49</option>
-                <option value="+33">🇫🇷 +33</option>
-                <option value="+61">🇦🇺 +61</option>
-                <option value="+66">🇹🇭 +66</option>
-                <option value="+84">🇻🇳 +84</option>
-              </select>
-              <input class="form-control" id="signupPhone" type="tel" placeholder="010-0000-0000">
-            </div>
-          </div>
         </div>
         <div class="form-group">
           <label for="authEmail" data-i18n="emailLabel">이메일</label>
@@ -1161,7 +1143,6 @@
     document.getElementById("sendOtpBtn").style.display = isSign ? "inline-flex" : "none";
     document.getElementById("signupOtpWrap").style.display = isSign ? "block" : "none";
     document.getElementById("signupName").required = isSign;
-    document.getElementById("signupPhone").required = isSign;
     document.getElementById("authPassConfirm").required = isSign;
     document.getElementById("authSubmitBtn").textContent = t(isSign ? "signup" : "login");
   }
@@ -1239,8 +1220,6 @@
         return;
       }
       const full_name = document.getElementById("signupName").value.trim();
-      const country = document.getElementById("signupCountry").value;
-      const phone = `${country} ${document.getElementById("signupPhone").value.trim()}`;
 
       let userObj = null;
       if (emailOtpVerified && currentUser) {
@@ -1259,7 +1238,7 @@
       }
       if (userObj) {
         currentUser = userObj;
-        await sb.from("profiles").upsert({ id: currentUser.id, email: currentUser.email, full_name, phone });
+        await sb.from("profiles").upsert({ id: currentUser.id, email: currentUser.email, full_name });
         await fetchUserData();
         document.getElementById("authModal").classList.remove("open");
         syncAuthUI();
