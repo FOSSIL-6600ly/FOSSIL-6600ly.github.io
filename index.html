@@ -386,26 +386,6 @@
   <main class="container">
     <!-- Catalog List View -->
     <div class="list-page" id="listPage">
-      <section class="hero">
-        <div class="hero-left">
-          <img class="hero-logo" src="logo.jpg" alt="FOSSIL.6600ly.com">
-          <div>
-            <h1>FOSSIL.6600ly.com</h1>
-            <p data-i18n="heroDesc">엄선된 진품 화석과 자연사 표본 아카이브.</p>
-          </div>
-        </div>
-        <div class="hero-stats">
-          <div>
-            <div class="stat-label" data-i18n="statTotalLabel">등록 표본</div>
-            <div class="stat-val" id="statTotal">0</div>
-          </div>
-          <div>
-            <div class="stat-label" data-i18n="statSaleLabel">구매 가능</div>
-            <div class="stat-val" id="statSale">0</div>
-          </div>
-        </div>
-      </section>
-
       <section class="controls">
         <div class="search-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -776,8 +756,10 @@
 
   function renderGrid() {
     const grid = document.getElementById("specimenGrid");
-    document.getElementById("statTotal").textContent = products.length;
-    document.getElementById("statSale").textContent = products.filter(i => i.status === "sale").length;
+    const stTotal = document.getElementById("statTotal");
+    const stSale = document.getElementById("statSale");
+    if (stTotal) stTotal.textContent = products.length;
+    if (stSale) stSale.textContent = products.filter(i => i.status === "sale").length;
 
     const q = searchQuery.trim().toLowerCase();
     const filtered = products.filter(item => {
