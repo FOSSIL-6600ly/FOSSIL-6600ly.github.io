@@ -1261,7 +1261,11 @@
     if (!sb) return;
     const email = document.getElementById("authEmail").value.trim();
     if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const redirectUrl = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, emailRedirectTo: redirectUrl }
+    });
     if (error) { showAuthNotice("인증번호 전송 실패: " + error.message); return; }
     emailOtpVerified = false;
     showAuthNotice("입력하신 이메일로 인증번호(또는 확인 링크)를 보냈어요! 메일함을 확인해 주세요.");
@@ -1298,7 +1302,12 @@
         if (error) { showAuthNotice(error.message); return; }
         userObj = data.user;
       } else {
-        const { data, error } = await sb.auth.signUp({ email, password });
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: redirectUrl }
+        });
         if (error) { showAuthNotice(error.message); return; }
         if (data.session && data.user) {
           userObj = data.user;
