@@ -49,21 +49,52 @@
     /* 정품 인증서용 세리프 페어링 (라틴은 Cinzel / Cormorant, 한글은 Noto Serif KR) */
     --font-display: 'Cinzel', 'Cormorant Garamond', 'Noto Serif KR', Georgia, 'Times New Roman', serif;
     --font-serif: 'Cormorant Garamond', 'Noto Serif KR', Georgia, 'Times New Roman', serif;
-    /* 도용 방지 워터마크 타일 (사진 위에 겹쳐 그리는 패턴) */
-    --wm-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='172' height='96'%3E%3Cg transform='rotate(-27 86 48)'%3E%3Ctext x='86' y='45' text-anchor='middle' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5' fill='%23000' fill-opacity='0.45' dx='0.7' dy='0.7'%3EFOSSIL.6600ly%3C/text%3E%3Ctext x='86' y='45' text-anchor='middle' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5' fill='%23FFFFFF' fill-opacity='0.70'%3EFOSSIL.6600ly%3C/text%3E%3C/g%3E%3C/svg%3E");
+    /* 도용 방지 워터마크 색 (골드/옐로) — 사진 위 글씨에 공통으로 쓴다 */
+    --wm-gold: #F2C94C;
+    --wm-gold-deep: #D9A64C;
+    /* 도용 방지 워터마크 타일 (사진 위에 겹쳐 그리는 패턴) — 검은 배경·밝은 표본 어디서나 읽히도록
+       검은 그림자 한 겹 + 골드 글씨 */
+    --wm-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='172' height='96'%3E%3Cg transform='rotate(-27 86 48)'%3E%3Ctext x='86' y='45' text-anchor='middle' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5' fill='%23000000' fill-opacity='0.42' dx='0.8' dy='0.8'%3EFOSSIL.6600ly%3C/text%3E%3Ctext x='86' y='45' text-anchor='middle' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5' fill='%23F2C94C' fill-opacity='0.88'%3EFOSSIL.6600ly%3C/text%3E%3C/g%3E%3C/svg%3E");
   }
 
   /* ===== 도용 방지 워터마크 오버레이 =====
      새로 올린 사진은 저장할 때 이미 합성되지만, 그 전에 DB에 있던 사진은 워터마크가 없다.
      그래서 카드 · 상세 갤러리 · 확대 화면 · 인증서에서는 사진 위에 항상 같은 패턴을 겹쳐 보여 준다.
      (pointer-events:none 이라 누르기 · 확대 · 저장을 막지 않는다) */
-  .card-media::after, .pd-gallery::after, .coa-photo::after, .wm-layer {
+  .card-media::after, .pd-gallery::after, .coa-photo::after, .recent-card-media::after, .wm-layer {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     background-image: var(--wm-tile); background-repeat: repeat; background-position: center center;
-    opacity: 0.27; z-index: 3;
+    opacity: 0.34; z-index: 3;
   }
   .wm-layer { display: block; }
+  /* 사진이 없는 자리(분류별 SVG 아이콘)에는 패턴과 각인을 깔지 않는다
+     (:has 를 모르는 옛 브라우저에서는 이 규칙만 무시되고 워터마크는 그대로 보인다) */
+  .card-media:not(:has(img))::after, .pd-gallery:not(:has(img))::after,
+  .coa-photo:not(:has(img))::after, .recent-card-media:not(:has(img))::after,
+  .card-media:not(:has(img))::before, .pd-gallery:not(:has(img))::before,
+  .coa-photo:not(:has(img))::before, .recent-card-media:not(:has(img))::before { display: none; }
+
+  /* ===== 우하단 골드 각인 (모든 상품 사진) =====
+     예전에 DB에 올라간 사진은 구운 워터마크가 없어서 도용되기 쉬웠다.
+     그래서 카드 · 상세 대표사진 · 확대 화면 · 인증서 사진 오른쪽 아래에
+     또렷한 골드 FOSSIL.6600ly 를 항상 겹쳐 그린다. (누르기·확대·저장은 막지 않는다) */
+  .card-media::before, .pd-gallery::before, .coa-photo::before, .recent-card-media::before,
+  .lb-frame .wm-layer::after {
+    content: "FOSSIL.6600ly";
+    position: absolute; right: 7px; bottom: 6px; z-index: 4;
+    font-family: var(--font-mono); font-weight: 700; font-size: 10px; line-height: 1;
+    letter-spacing: 0.14em; white-space: nowrap; color: var(--wm-gold);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.7), 0 0 1px #000;
+    pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  /* 카드에 할인 배지가 있으면 그 위로 올려 겹치지 않게 */
+  .card-media:has(.disc-pill)::before { bottom: 27px; }
+  .pd-gallery::before { font-size: 12px; right: 10px; bottom: 9px; letter-spacing: 0.16em; }
+  .coa-photo::before { font-size: 9px; right: 6px; bottom: 5px; letter-spacing: 0.12em; }
+  .recent-card-media::before { font-size: 8px; right: 5px; bottom: 4px; letter-spacing: 0.1em; }
+  /* 확대 화면은 사진이 크므로 각인도 크게 */
+  .lb-frame .wm-layer::after { font-size: 15px; right: 12px; bottom: 10px; letter-spacing: 0.18em; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -1266,6 +1297,9 @@
     .coa-card { padding: 9mm 9mm 10mm !important; min-height: 0 !important; }
     .coa-photo { aspect-ratio: auto !important; height: 52mm; max-height: 52mm; margin-top: 4mm; }
     .coa-photo img { object-fit: contain !important; }
+    /* 인쇄 인증서는 흰 바탕이므로 겹침 패턴은 빼고, 우하단 각인만 진한 골드로 남긴다 */
+    .coa-photo::after { display: none !important; }
+    .coa-photo::before { color: #A9721A !important; text-shadow: none !important; font-size: 2.6mm !important; right: 2mm !important; bottom: 1.6mm !important; }
     .coa-brand img { width: 13mm; height: 13mm; }
     .coa-brand-name { font-size: 15pt; }
     .coa-brand-sub { font-size: 6.8pt; }
@@ -6006,12 +6040,23 @@
 
   document.getElementById("saveDetailBtn").addEventListener("click", async () =>{
     if (!currentId || !isAdmin()) return;
-    await sb.from("products").update({
-      price: Number(document.getElementById("editPrice").value) || 0,
-      status: document.getElementById("editStatus").value
-    }).eq("id", currentId);
-    closeProductPage();
-    await fetchProducts();
+    const btn = document.getElementById("saveDetailBtn");
+    if (btn && btn.disabled) return;                 // 연타 방지
+    const idleText = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "저장 중…"; }
+    try {
+      // 상세 화면 빠른 저장: 가격·상태만 바꾼다 (새 상품을 만들지 않는다)
+      const { error } = await sb.from("products").update({
+        price: Number(document.getElementById("editPrice").value) || 0,
+        status: document.getElementById("editStatus").value
+      }).eq("id", currentId);
+      if (error) { showShareToast("저장하지 못했습니다: " + error.message, null); return; }
+      showShareToast("가격·판매 상태가 저장되었습니다", null);   // 놀라지 않게 바로 알려 준다
+      closeProductPage();
+      await fetchProducts();
+    } finally {
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = idleText || "저장"; }
+    }
   });
 
   document.getElementById("deleteDetailBtn").addEventListener("click", async () =>{
@@ -6391,6 +6436,10 @@
 
   function resetAddModalToCreate() {
     editingId = null;
+    // 수정 상태를 폼 DOM 에도 기억시킨다(data-editing-id). 스크립트가 다시 돌거나
+    // 모당을 거쳤다 와도 '수정'이 '새 등록'으로 되돌아가지 않게 둘 곳에 둔다.
+    const formEl = document.getElementById("addForm");
+    if (formEl) delete formEl.dataset.editingId;
     document.getElementById("addForm").reset();
     document.getElementById("addModalTitle").textContent = "새 상품 등록";
     document.getElementById("addSubmitBtn").textContent = "스토어에 등록하기";
@@ -6426,6 +6475,7 @@
   function openEditModal(item) {
     if (!item || !isAdmin()) return;
     editingId = item.id;
+    document.getElementById("addForm").dataset.editingId = String(item.id);
     document.getElementById("addForm").reset();
     document.getElementById("addBlackBg").checked = false; // 수정 시에도 기본은 원본
     document.getElementById("addModalTitle").textContent = "상품 수정";
@@ -6507,12 +6557,28 @@
   const addCatSelectEl = document.getElementById("addCatSelect");
   if (addCatSelectEl) addCatSelectEl.addEventListener("change", syncCategoryInput);
 
+  // 상품 모댈을 닫는 유일한 문: 어떤 경로로 닫혀도 '수정 중' 상태가 남지 않게 둘 다 비운다
+  function closeAddModal() {
+    const modal = document.getElementById("addModal");
+    if (modal) modal.classList.remove("open");
+    editingId = null;
+    const formEl = document.getElementById("addForm");
+    if (formEl) delete formEl.dataset.editingId;
+  }
+  // 지금 '수정 중'인 상품 id — 변수와 폼 DOM 둘 중 살아 있는 것을 쓴다
+  function currentEditingId() {
+    const formEl = document.getElementById("addForm");
+    const fromDom = formEl ? String(formEl.dataset.editingId || "").trim() : "";
+    return editingId || fromDom || null;
+  }
+
   document.getElementById("addForm").addEventListener("submit", async (e) =>{
     e.preventDefault();
     if (!isAdmin()) return;
     if (isSavingProduct) return;          // 연타 방지: 이미 저장 중이면 무시
     const submitBtn = document.getElementById("addSubmitBtn");
     isSavingProduct = true;
+    let wasEditing = null;               // finally 에서도 복구 문구를 정할 수 있게 밖에 둔다
     if (submitBtn) {
       submitBtn.dataset.idleText = submitBtn.textContent;
       submitBtn.disabled = true;
@@ -6576,7 +6642,8 @@
     };
     if (photo !== undefined) payload.photo = photo;
 
-    const wasEditing = editingId;
+    // 수정 중이면 절대로 insert 하지 않는다 — 변수와 폼 DOM 두 곳에서 확인
+    wasEditing = currentEditingId();
     let error;
     if (wasEditing) {
       ({ error } = await sb.from("products").update(payload).eq("id", wasEditing));
@@ -6584,7 +6651,7 @@
       ({ error } = await sb.from("products").insert({ id: "item-" + Date.now(), ...payload, photo: photo || null }));
     }
     if (error) { alert("Error: " + error.message); return; }
-    document.getElementById("addModal").classList.remove("open");
+    closeAddModal();
     resetAddModalToCreate();
     await fetchProducts();
     if (wasEditing && document.getElementById("productPage").classList.contains("open")) openProductPage(wasEditing);
@@ -6594,7 +6661,8 @@
       if (btn) {
         btn.disabled = false;
         btn.removeAttribute("aria-busy");
-        btn.textContent = editingId ? "수정 내용 저장" : (btn.dataset.idleText || "스토어에 등록하기");
+        // 저장 후에는 모댈이 '새 등록' 상태이므로 버튼 문구도 현재 상태를 따른다
+        btn.textContent = currentEditingId() ? "수정 내용 저장" : "스토어에 등록하기";
       }
     }
   });
@@ -6719,6 +6787,13 @@
     if (e.target && e.target.id === "lightbox") closeLightbox();
   });
   document.addEventListener("keydown", (e) =>{
+    // 상품 등록/수정 모달: Esc 로 닫고, 닫으면 수정 상태도 함께 비운다
+    const addModalEl = document.getElementById("addModal");
+    if (e.key === "Escape" && addModalEl && addModalEl.classList.contains("open") && !isLightboxOpen()) {
+      e.preventDefault();
+      closeAddModal();
+      return;
+    }
     if (!isLightboxOpen()) return;
     if (e.key === "Escape") { e.preventDefault(); closeLightbox(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); lbStep(-1); }
@@ -6740,10 +6815,18 @@
   document.getElementById("notifRefreshBtn").addEventListener("click", loadNotifications);
 
   document.querySelectorAll("[data-close]").forEach(btn =>{
-    btn.addEventListener("click", () =>document.getElementById(btn.dataset.close).classList.remove("open"));
+    btn.addEventListener("click", () =>{
+      const id = btn.dataset.close;
+      if (id === "addModal") { closeAddModal(); return; }   // 닫을 때 수정 상태도 함께 비운다
+      document.getElementById(id).classList.remove("open");
+    });
   });
   document.querySelectorAll(".modal-backdrop").forEach(m =>{
-    m.addEventListener("click", (e) =>{ if (e.target === m) m.classList.remove("open"); });
+    m.addEventListener("click", (e) =>{
+      if (e.target !== m) return;
+      if (m.id === "addModal") { closeAddModal(); return; }
+      m.classList.remove("open");
+    });
   });
 
   // 정품 인증서 인쇄 / PDF 저장
@@ -7170,11 +7253,15 @@
   }
 
   /* ---------- 업로드 사진 워터마크 ---------- */
+  // 사진 자체에 구워 넣는 워터마크. 화면에 겹치는 각인(--wm-gold)과 같은 골드/옐로 색을 쓴다.
+  const WM_GOLD = "#F2C94C";
+  const WM_GOLD_LIGHT = "#F7DFA0";
+  const WM_GOLD_DEEP = "#D9A64C";
   function drawPhotoWatermark(ctx, w, h) {
     const text = "FOSSIL.6600ly";
     const base = Math.min(w, h);
-    const size = Math.max(10, Math.round(base * 0.031));
-    const pad = Math.max(6, Math.round(base * 0.032));
+    const size = Math.max(11, Math.round(base * 0.034));
+    const pad = Math.max(7, Math.round(base * 0.034));
     try {
       ctx.save();
       ctx.font = '700 ' + size + 'px "Pretendard","Inter",-apple-system,system-ui,sans-serif';
@@ -7182,24 +7269,26 @@
       ctx.textBaseline = "alphabetic";
       const tw = ctx.measureText(text).width;
       // 1) 어두운 그림자 → 밝은 표본 위에서도 읽힌다
-      ctx.globalAlpha = 0.40;
+      ctx.globalAlpha = 0.55;
       ctx.fillStyle = "#000000";
-      ctx.fillText(text, w - pad + Math.max(1, size * 0.06), h - pad + Math.max(1, size * 0.06));
-      // 2) 은은한 화이트→골드 그라데이션
+      const sh = Math.max(1, size * 0.08);
+      ctx.fillText(text, w - pad + sh, h - pad + sh);
+      // 2) 골드 글씨 (밝은 금색 → 진한 금색)
       const grad = ctx.createLinearGradient(w - pad - tw, h - pad - size, w - pad, h - pad);
-      grad.addColorStop(0, "#FFFFFF");
-      grad.addColorStop(0.55, "#F7E3BC");
-      grad.addColorStop(1, "#D9A64C");
-      ctx.globalAlpha = 0.52;
+      grad.addColorStop(0, WM_GOLD_LIGHT);
+      grad.addColorStop(0.5, WM_GOLD);
+      grad.addColorStop(1, WM_GOLD_DEEP);
+      ctx.globalAlpha = 0.94;
       ctx.fillStyle = grad;
       ctx.fillText(text, w - pad, h - pad);
       // 3) 위쪽 얇은 골드 라인
-      ctx.globalAlpha = 0.30;
-      ctx.fillStyle = "#F0C06A";
-      ctx.fillRect(w - pad - tw, h - pad - size * 1.42, tw, Math.max(1, Math.round(size * 0.07)));
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = WM_GOLD;
+      ctx.fillRect(w - pad - tw, h - pad - size * 1.42, tw, Math.max(1, Math.round(size * 0.09)));
       // 4) 가운데 아래 아주 옅은 보조 워터마크
-      ctx.globalAlpha = 0.13;
+      ctx.globalAlpha = 0.22;
       ctx.textAlign = "center";
+      ctx.fillStyle = WM_GOLD;
       ctx.fillText(text, w / 2, h - pad);
       ctx.restore();
     } catch (e) { /* 워터마크 실패는 저장을 막지 않는다 */ }
