@@ -518,7 +518,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="카테고리 메뉴" aria-expanded="false">☰</button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="카테고리 메뉴" data-i18n-aria="ariaMenu" aria-expanded="false">☰</button>
       <div class="brand" id="brandHomeBtn">
         <img class="brand-logo" src="logo.png" alt="FOSSIL.6600ly">
         <div class="brand-text">
@@ -532,7 +532,7 @@
         <button class="nav-link" data-filter="ammonite" type="button" data-i18n="filterAmmonite">암모나이트</button>
       </nav>
       <div class="top-actions">
-        <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="장바구니">🛒<span class="cart-badge zero" id="cartCount">0</span></button>
+        <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="장바구니" data-i18n-aria="ariaCart">🛒<span class="cart-badge zero" id="cartCount">0</span></button>
         <span id="siteLinksTop" style="display:contents;"></span>
         <button class="btn btn-primary" id="authBtn" type="button" data-i18n="login">로그인</button>
       </div>
@@ -543,8 +543,8 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="cat-drawer" id="catDrawer" aria-hidden="true">
     <div class="drawer-head">
-      <span class="drawer-title">Categories</span>
-      <button class="drawer-close" id="drawerClose" type="button" aria-label="닫기">×</button>
+      <span class="drawer-title" data-i18n="drawerCategories">Categories</span>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
     </div>
     <div id="drawerList"></div>
   </aside>
@@ -570,12 +570,12 @@
           <input class="search-input" id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="표본명, 학명, 산지 검색...">
         </div>
         <div class="sort-row">
-          <span class="sort-label">SORT</span>
-          <select class="sort-select" id="sortSelect" aria-label="정렬">
-            <option value="latest">최신순</option>
-            <option value="priceAsc">가격 낮은순</option>
-            <option value="priceDesc">가격 높은순</option>
-            <option value="popular">인기순</option>
+          <span class="sort-label" data-i18n="sortLabel">SORT</span>
+          <select class="sort-select" id="sortSelect" aria-label="정렬" data-i18n-aria="ariaSort">
+            <option value="latest" data-i18n="sortLatest">최신순</option>
+            <option value="priceAsc" data-i18n="sortPriceAsc">가격 낮은순</option>
+            <option value="priceDesc" data-i18n="sortPriceDesc">가격 높은순</option>
+            <option value="popular" data-i18n="sortPopular">인기순</option>
           </select>
         </div>
         <div class="filter-strip" id="filterStrip">
@@ -593,8 +593,8 @@
     <!-- FossilPaleo-style Product Detail View -->
     <section class="product-page" id="productPage">
       <div class="pd-top-nav">
-        <div class="breadcrumb" id="pdBreadcrumb">Home / Fossils / <span>...</span></div>
-        <button class="btn" id="backToListBtn" type="button">← Back to products</button>
+        <div class="breadcrumb" id="pdBreadcrumb"><span data-i18n="crumbHome">Home</span> / Fossils / <span>...</span></div>
+        <button class="btn" id="backToListBtn" type="button" data-i18n="backToProducts">← Back to products</button>
       </div>
 
       <div class="pd-grid">
@@ -606,7 +606,7 @@
           <h1 class="pd-title" id="detailTitle"></h1>
           <div id="detailLatin" style="font-style:italic;color:var(--ink-muted);font-size:14px;margin-bottom:8px;"></div>
           <div class="pd-price" id="detailPriceText"></div>
-          <div style="margin:-6px 0 14px;"><button class="btn" id="pdWishBtn" type="button">♡ 찜하기</button></div>
+          <div style="margin:-6px 0 14px;"><button class="btn" id="pdWishBtn" type="button" data-i18n="wishAdd">♡ 찜하기</button></div>
 
           <div class="pd-buy-row" id="visitorBuyArea">
             <div class="qty-stepper">
@@ -615,9 +615,9 @@
               <button type="button" id="pdQtyPlus">+</button>
             </div>
             <button class="btn btn-red" id="openOrderModalBtn" type="button" style="height:42px;padding:0 24px;" data-i18n="buyNow">구매하기</button>
-            <button class="btn" id="addCartBtn" type="button" style="height:42px;padding:0 18px;">🛒 장바구니 담기</button>
+            <button class="btn" id="addCartBtn" type="button" style="height:42px;padding:0 18px;" data-i18n="addCart">🛒 장바구니 담기</button>
           </div>
-          <div id="soldOutNote" style="display:none;margin:0 0 16px;padding:10px 12px;border-radius:8px;background:rgba(228,80,74,0.12);border:1px solid rgba(228,80,74,0.4);color:#FF8B86;font-weight:700;font-size:13px;">품절된 표본 · SOLD OUT — 장바구니·구매가 비활성화됩니다.</div>
+          <div id="soldOutNote" style="display:none;margin:0 0 16px;padding:10px 12px;border-radius:8px;background:rgba(228,80,74,0.12);border:1px solid rgba(228,80,74,0.4);color:#FF8B86;font-weight:700;font-size:13px;" data-i18n="soldOutNote">품절된 표본 · SOLD OUT — 장바구니·구매가 비활성화됩니다.</div>
 
           <div class="pd-meta">
             <div><strong>SKU:</strong> <span id="pdSku">-</span></div>
@@ -650,8 +650,8 @@
 
       <div class="pd-tabs-wrap">
         <div class="pd-tabs">
-          <button class="pd-tab active" data-pdtab="desc" type="button">Description</button>
-          <button class="pd-tab" data-pdtab="ship" type="button">Shipping & Delivery</button>
+          <button class="pd-tab active" data-pdtab="desc" type="button" data-i18n="tabDescription">Description</button>
+          <button class="pd-tab" data-pdtab="ship" type="button" data-i18n="tabShipping">Shipping & Delivery</button>
         </div>
         <div id="pdTabDesc">
           <div class="spec-table">
@@ -663,7 +663,7 @@
           <p id="detailDesc" style="font-size:14px;color:var(--ink-muted);white-space:pre-line;"></p>
         </div>
         <div id="pdTabShip" style="display:none;font-size:14px;color:var(--ink-muted);line-height:1.65;">
-          <p>결제하기에서 계좌이체 접수 후 입금이 확인되면 '배송 준비중' 상태로 바뀌며, 운송장 번호가 등록되면 내 프로필에서 바로 조회할 수 있습니다.</p>
+          <p data-i18n="shipTabBody">결제하기에서 계좌이체 접수 후 입금이 확인되면 '배송 준비중' 상태로 바뀌며, 운송장 번호가 등록되면 내 프로필에서 바로 조회할 수 있습니다.</p>
         </div>
       </div>
     </section>
@@ -675,38 +675,38 @@
           <img class="foot-logo" src="logo.png" alt="FOSSIL.6600ly.com">
           <div>
             <div class="foot-domain">FOSSIL.6600ly.com</div>
-            <div class="foot-tagline">진품 화석 · 자연사 표본 아카이브</div>
+            <div class="foot-tagline" data-i18n="footTagline">진품 화석 · 자연사 표본 아카이브</div>
           </div>
         </div>
-        <p style="margin:0 0 12px;font-size:12.5px;line-height:1.65;">모든 표본은 실제 사진과 상세 정보로 안내하며, 주문 전 궁금한 점은 언제든 문의해 주세요.</p>
+        <p style="margin:0 0 12px;font-size:12.5px;line-height:1.65;" data-i18n="footAbout">모든 표본은 실제 사진과 상세 정보로 안내하며, 주문 전 궁금한 점은 언제든 문의해 주세요.</p>
         <div class="foot-list">
           <a href="mailto:jimingi9797@gmail.com">✉️ jimingi9797@gmail.com</a>
-          <button class="foot-linkish" id="footerInquiriesBtn" type="button">💬 고객 문의 센터 바로가기</button>
+          <button class="foot-linkish" id="footerInquiriesBtn" type="button" data-i18n="footInquiries">💬 고객 문의 센터 바로가기</button>
         </div>
       </div>
 
       <div>
-        <span class="foot-h">Guarantees</span>
+        <span class="foot-h" data-i18n="footGuarantees">Guarantees</span>
         <div class="foot-badges">
-          <div class="foot-badge"><span class="fb-ico">🛡️</span><span><strong>100% 진품 보증</strong><br>Authenticity Guarantee</span></div>
-          <div class="foot-badge"><span class="fb-ico">🌍</span><span><strong>Worldwide Shipping</strong><br>전 세계 국제 배송</span></div>
-          <div class="foot-badge"><span class="fb-ico">📄</span><span><strong>CITES 준수</strong><br>필요 서류·수출입 가능 여부 사전 안내</span></div>
+          <div class="foot-badge"><span class="fb-ico">🛡️</span><span><strong data-i18n="footAuthTitle">100% 진품 보증</strong><br><span data-i18n="footAuthSub">Authenticity Guarantee</span></span></div>
+          <div class="foot-badge"><span class="fb-ico">🌍</span><span><strong data-i18n="footShipTitle">Worldwide Shipping</strong><br><span data-i18n="footShipSub">전 세계 국제 배송</span></span></div>
+          <div class="foot-badge"><span class="fb-ico">📄</span><span><strong data-i18n="footCitesTitle">CITES 준수</strong><br><span data-i18n="footCitesSub">필요 서류·수출입 가능 여부 사전 안내</span></span></div>
         </div>
       </div>
 
       <div>
-        <span class="foot-h">Follow</span>
+        <span class="foot-h" data-i18n="footFollow">Follow</span>
         <div class="foot-list" id="siteLinksFoot"></div>
       </div>
 
       <div class="foot-details">
         <details>
-          <summary>주문 · 교환 · 환불 정책</summary>
-          <p>주문은 무통장 입금 확인 후 배송이 시작됩니다. 입금 확인 전에는 언제든 취소할 수 있고, 수령 후 교환·환불은 표본 상태를 확인한 뒤 개별 안내드립니다. 진품 보증에 문제가 있는 경우 전액 환불해 드립니다. 자세한 조건은 고객 문의 센터로 문의해 주세요.</p>
+          <summary data-i18n="polOrderTitle">주문 · 교환 · 환불 정책</summary>
+          <p data-i18n="polOrderBody">주문은 무통장 입금 확인 후 배송이 시작됩니다. 입금 확인 전에는 언제든 취소할 수 있고, 수령 후 교환·환불은 표본 상태를 확인한 뒤 개별 안내드립니다. 진품 보증에 문제가 있는 경우 전액 환불해 드립니다. 자세한 조건은 고객 문의 센터로 문의해 주세요.</p>
         </details>
         <details>
-          <summary>배송 · 통관 안내 (Worldwide Shipping)</summary>
-          <p>국내는 기본 4,000원(제주·도서산간 5,000원), 해외는 우체국 EMS 국제특송 기준 지역별 28,000~42,000원이 적용됩니다. 해외 배송은 통관에 1~3주가 걸릴 수 있고, 관세·부가세는 수령인이 부담합니다. CITES 적용 품목은 사전에 서류와 수출입 가능 여부를 안내드립니다.</p>
+          <summary data-i18n="polShipTitle">배송 · 통관 안내 (Worldwide Shipping)</summary>
+          <p data-i18n="polShipBody">국내는 기본 4,000원(제주·도서산간 5,000원), 해외는 우체국 EMS 국제특송 기준 지역별 28,000~42,000원이 적용됩니다. 해외 배송은 통관에 1~3주가 걸릴 수 있고, 관세·부가세는 수령인이 부담합니다. CITES 적용 품목은 사전에 서류와 수출입 가능 여부를 안내드립니다.</p>
         </details>
       </div>
 
@@ -761,22 +761,27 @@
       <form id="authForm">
         <div id="signupExtraFields" style="display:none;">
           <div class="form-group">
-            <label for="signupName">성함 *</label>
-            <input class="form-control" id="signupName" placeholder="홍길동">
+            <label for="signupName" data-i18n="signupNameLabel">성함 *</label>
+            <input class="form-control" id="signupName" placeholder="홍길동" data-i18n-placeholder="signupNamePh">
+          </div>
+          <div class="form-group">
+            <label for="signupUsername" data-i18n="usernameLabel">아이디 (영문/숫자 4~20자) *</label>
+            <input class="form-control" id="signupUsername" maxlength="20" autocomplete="username" placeholder="예: fossil6600" data-i18n-placeholder="usernamePh">
+            <div style="font-size:11px;color:var(--ink-muted);margin-top:4px;" data-i18n="usernameHint">영문·숫자·_·- 4~20자. 로그인할 때 아이디로도 쓸 수 있어요.</div>
           </div>
         </div>
         <div class="form-group">
-          <label for="authEmail" data-i18n="emailLabel">이메일</label>
+          <label for="authEmail" id="authEmailLabel" data-i18n="emailLabel">이메일</label>
           <div style="display:flex;gap:6px;">
             <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
-            <button class="btn" id="sendOtpBtn" type="button" style="display:none;flex-shrink:0;">인증번호 전송</button>
+            <button class="btn" id="sendOtpBtn" type="button" style="display:none;flex-shrink:0;" data-i18n="sendOtp">인증번호 전송</button>
           </div>
         </div>
         <div class="form-group" id="signupOtpWrap" style="display:none;">
-          <label for="signupOtp">이메일 인증번호 (메일함 확인 후 입력)</label>
+          <label for="signupOtp" data-i18n="signupOtpLabel">이메일 인증번호 (메일함 확인 후 입력)</label>
           <div style="display:flex;gap:6px;">
-            <input class="form-control" id="signupOtp" placeholder="인증번호 6~8자리">
-            <button class="btn btn-gold" id="verifyOtpBtn" type="button" style="flex-shrink:0;">인증 확인</button>
+            <input class="form-control" id="signupOtp" placeholder="인증번호 6~8자리" data-i18n-placeholder="signupOtpPh">
+            <button class="btn btn-gold" id="verifyOtpBtn" type="button" style="flex-shrink:0;" data-i18n="verifyOtp">인증 확인</button>
           </div>
         </div>
         <div class="form-group">
@@ -784,11 +789,46 @@
           <input class="form-control" id="authPass" type="password" minlength="6" required placeholder="••••••">
         </div>
         <div class="form-group" id="signupPassConfirmWrap" style="display:none;">
-          <label for="authPassConfirm">비밀번호 재확인 *</label>
-          <input class="form-control" id="authPassConfirm" type="password" minlength="6" placeholder="비밀번호를 한 번 더 입력">
+          <label for="authPassConfirm" data-i18n="passConfirmLabel">비밀번호 재확인 *</label>
+          <input class="form-control" id="authPassConfirm" type="password" minlength="6" placeholder="비밀번호를 한 번 더 입력" data-i18n-placeholder="passConfirmPh">
         </div>
         <button class="btn btn-red" id="authSubmitBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="login">로그인</button>
       </form>
+
+      <div id="authFindLinks" style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn" id="findIdBtn" type="button" style="flex:1;justify-content:center;font-size:12px;" data-i18n="findId">아이디 찾기</button>
+        <button class="btn" id="findPwBtn" type="button" style="flex:1;justify-content:center;font-size:12px;" data-i18n="findPw">비밀번호 찾기</button>
+      </div>
+
+      <div id="authFindPanel" style="display:none;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;" id="findPanelTitle" data-i18n="findIdTitle">아이디 찾기</div>
+        <div class="form-group">
+          <label for="findEmail" data-i18n="findEmailLabel">가입한 이메일</label>
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="findEmail" type="email" autocomplete="email" placeholder="example@gmail.com">
+            <button class="btn" id="findIdSubmitBtn" type="button" style="flex-shrink:0;" data-i18n="findId">아이디 찾기</button>
+            <button class="btn" id="findPwSendBtn" type="button" style="display:none;flex-shrink:0;" data-i18n="sendOtp">인증번호 전송</button>
+          </div>
+        </div>
+        <div id="findResult" class="notice-box" style="display:none;"></div>
+        <div class="form-group" id="findCodeWrap" style="display:none;">
+          <label for="findCode" data-i18n="findCodeLabel">메일 인증번호</label>
+          <div style="display:flex;gap:6px;">
+            <input class="form-control" id="findCode" inputmode="numeric" placeholder="인증번호 6~8자리" data-i18n-placeholder="findCodePh">
+            <button class="btn btn-gold" id="findVerifyBtn" type="button" style="flex-shrink:0;" data-i18n="verifyOtp">인증 확인</button>
+          </div>
+        </div>
+        <div class="form-group" id="findNewPassWrap" style="display:none;">
+          <label for="findNewPass" data-i18n="newPassLabel">새 비밀번호 (6자 이상)</label>
+          <input class="form-control" id="findNewPass" type="password" minlength="6" autocomplete="new-password" placeholder="••••••">
+        </div>
+        <div class="form-group" id="findNewPassConfirmWrap" style="display:none;">
+          <label for="findNewPassConfirm" data-i18n="newPassConfirmLabel">새 비밀번호 재확인</label>
+          <input class="form-control" id="findNewPassConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="••••••">
+        </div>
+        <button class="btn btn-red" id="findChangePwBtn" type="button" style="width:100%;justify-content:center;display:none;" data-i18n="changePwBtn">비밀번호 변경</button>
+        <button class="btn" id="findBackBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;" data-i18n="findBack">← 로그인으로 돌아가기</button>
+      </div>
     </div>
   </div>
 
@@ -828,9 +868,9 @@
           <select class="form-control" id="orderCoupon"></select>
         </div>
         <div class="pay-summary">
-          <div><span>상품 금액 (할인 적용)</span><span id="paySubtotal">-</span></div>
-          <div><span>할인권 할인</span><span id="payCoupon">-</span></div>
-          <div><span>배송비</span><span id="payShipping">-</span></div>
+          <div><span data-i18n="paySubtotal">상품 금액 (할인 적용)</span><span id="paySubtotal">-</span></div>
+          <div><span data-i18n="payCoupon">할인권 할인</span><span id="payCoupon">-</span></div>
+          <div><span data-i18n="payShipping">배송비</span><span id="payShipping">-</span></div>
           <div class="pay-total"><span data-i18n="totalLabel">최종 입금액</span><span id="payTotal">-</span></div>
         </div>
         <div class="form-group">
@@ -838,36 +878,36 @@
           <input class="form-control" id="orderName" required>
         </div>
         <div class="form-group">
-          <label for="orderEmail">연락처 이메일 *</label>
+          <label for="orderEmail" data-i18n="orderEmailLabel">연락처 이메일 *</label>
           <input class="form-control" id="orderEmail" type="email" required placeholder="example@gmail.com">
         </div>
         <div class="form-group">
-          <label for="orderCountry">배송 국가 *</label>
+          <label for="orderCountry" data-i18n="orderCountryLabel">배송 국가 *</label>
           <select class="form-control" id="orderCountry">
-            <option value="KR" data-dial="+82" data-zip="예: 30153 (5자리 우편번호)" data-addr="도로명 주소 및 상세주소">🇰🇷 대한민국 (South Korea)</option>
-            <option value="US" data-dial="+1" data-zip="e.g. 10001 or 90210 (ZIP)" data-addr="Street, Apt/Suite, City, State">🇺🇸 미국 (United States)</option>
-            <option value="JP" data-dial="+81" data-zip="例: 100-0001" data-addr="都道府県・市区町村・番地">🇯🇵 일본 (Japan)</option>
-            <option value="CN" data-dial="+86" data-zip="例: 100000 (6位邮编)" data-addr="省/市/区/街道详细地址">🇨🇳 중국 (China)</option>
-            <option value="TW" data-dial="+886" data-zip="例: 100 (3+2碼郵遞區號)" data-addr="縣市/區/街道詳細地址">🇹🇼 대만 (Taiwan)</option>
-            <option value="HK" data-dial="+852" data-zip="e.g. 999077" data-addr="Flat, Building, Street, District">🇭🇰 홍콩 (Hong Kong)</option>
-            <option value="GB" data-dial="+44" data-zip="e.g. SW1A 1AA (Postcode)" data-addr="House/Street, City, County">🇬🇧 영국 (United Kingdom)</option>
-            <option value="DE" data-dial="+49" data-zip="z.B. 10115 (PLZ)" data-addr="Straße, Hausnummer, Stadt">🇩🇪 독일 (Germany)</option>
-            <option value="FR" data-dial="+33" data-zip="ex: 75001 (Code postal)" data-addr="Rue, numéro, ville">🇫🇷 프랑스 (France)</option>
-            <option value="AU" data-dial="+61" data-zip="e.g. 2000 (Postcode)" data-addr="Street, Suburb, State">🇦🇺 호주 (Australia)</option>
-            <option value="CA" data-dial="+1" data-zip="e.g. M5V 2T6 (Postal Code)" data-addr="Street, Apt, City, Province">🇨🇦 캐나다 (Canada)</option>
-            <option value="OTHER" data-dial="+" data-zip="Postal / ZIP Code" data-addr="Full international shipping address">🌍 기타 국가 (Other Country)</option>
+            <option value="KR" data-i18n="ctKR" data-i18n-flag="🇰🇷" data-dial="+82" data-zip="예: 30153 (5자리 우편번호)" data-addr="도로명 주소 및 상세주소">🇰🇷 대한민국 (South Korea)</option>
+            <option value="US" data-i18n="ctUS" data-i18n-flag="🇺🇸" data-dial="+1" data-zip="e.g. 10001 or 90210 (ZIP)" data-addr="Street, Apt/Suite, City, State">🇺🇸 미국 (United States)</option>
+            <option value="JP" data-i18n="ctJP" data-i18n-flag="🇯🇵" data-dial="+81" data-zip="例: 100-0001" data-addr="都道府県・市区町村・番地">🇯🇵 일본 (Japan)</option>
+            <option value="CN" data-i18n="ctCN" data-i18n-flag="🇨🇳" data-dial="+86" data-zip="例: 100000 (6位邮编)" data-addr="省/市/区/街道详细地址">🇨🇳 중국 (China)</option>
+            <option value="TW" data-i18n="ctTW" data-i18n-flag="🇹🇼" data-dial="+886" data-zip="例: 100 (3+2碼郵遞區號)" data-addr="縣市/區/街道詳細地址">🇹🇼 대만 (Taiwan)</option>
+            <option value="HK" data-i18n="ctHK" data-i18n-flag="🇭🇰" data-dial="+852" data-zip="e.g. 999077" data-addr="Flat, Building, Street, District">🇭🇰 홍콩 (Hong Kong)</option>
+            <option value="GB" data-i18n="ctGB" data-i18n-flag="🇬🇧" data-dial="+44" data-zip="e.g. SW1A 1AA (Postcode)" data-addr="House/Street, City, County">🇬🇧 영국 (United Kingdom)</option>
+            <option value="DE" data-i18n="ctDE" data-i18n-flag="🇩🇪" data-dial="+49" data-zip="z.B. 10115 (PLZ)" data-addr="Straße, Hausnummer, Stadt">🇩🇪 독일 (Germany)</option>
+            <option value="FR" data-i18n="ctFR" data-i18n-flag="🇫🇷" data-dial="+33" data-zip="ex: 75001 (Code postal)" data-addr="Rue, numéro, ville">🇫🇷 프랑스 (France)</option>
+            <option value="AU" data-i18n="ctAU" data-i18n-flag="🇦🇺" data-dial="+61" data-zip="e.g. 2000 (Postcode)" data-addr="Street, Suburb, State">🇦🇺 호주 (Australia)</option>
+            <option value="CA" data-i18n="ctCA" data-i18n-flag="🇨🇦" data-dial="+1" data-zip="e.g. M5V 2T6 (Postal Code)" data-addr="Street, Apt, City, Province">🇨🇦 캐나다 (Canada)</option>
+            <option value="OTHER" data-i18n="ctOTHER" data-i18n-flag="🌍" data-dial="+" data-zip="Postal / ZIP Code" data-addr="Full international shipping address">🌍 기타 국가 (Other Country)</option>
           </select>
         </div>
         <div class="form-group" id="jejuWrap" style="display:none;">
           <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:600;">
             <input type="checkbox" id="orderJeju" style="width:16px;height:16px;accent-color:var(--red);">
-            제주·도서산간 지역 (+1,000원)
+            <span data-i18n="jejuOption">제주·도서산간 지역 (+1,000원)</span>
           </label>
         </div>
         <div class="spec-grid">
           <div class="form-group" style="margin-bottom:0;">
-            <label for="orderZip">우편번호 *</label>
-            <input class="form-control" id="orderZip" required placeholder="예: 30153 (5자리 우편번호)">
+            <label for="orderZip" data-i18n="orderZipLabel">우편번호 *</label>
+            <input class="form-control" id="orderZip" required placeholder="예: 30153 (5자리 우편번호)" data-i18n-placeholder="orderZipPh">
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="orderPhone" data-i18n="buyerPhoneLabel">전화번호 *</label>
@@ -879,14 +919,14 @@
         </div>
         <div class="form-group">
           <label for="orderAddr" data-i18n="buyerAddrLabel">배송 주소 *</label>
-          <input class="form-control" id="orderAddr" required placeholder="도로명 주소 및 상세주소">
+          <input class="form-control" id="orderAddr" required placeholder="도로명 주소 및 상세주소" data-i18n-placeholder="orderAddrPh">
         </div>
 
         <div class="bank-box">
           <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">입금 계좌 안내 (입금 확인 후 배송 준비)</div>
           <div class="bank-num" style="margin-top:6px;">06520132813635</div>
           <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
-          <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;">⏳ 주문 접수 후 24시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
+          <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;" data-i18n="orderTimeoutNote">⏳ 주문 접수 후 24시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
         </div>
 
         <button class="btn btn-red" type="submit" style="width:100%;justify-content:center;" data-i18n="submitOrder">입금 완료 · 주문 접수</button>
@@ -930,7 +970,7 @@
   <div class="modal-backdrop" id="cartModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <strong style="font-size:16px;">🛒 장바구니</strong>
+        <strong style="font-size:16px;" data-i18n="cartTitle">🛒 장바구니</strong>
         <button class="modal-close" data-close="cartModal" type="button">×</button>
       </div>
       <div id="cartList"></div>
@@ -1024,24 +1064,24 @@
   <div class="modal-backdrop" id="inquiriesModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <strong style="font-size:16px;">💬 고객 문의 센터</strong>
+        <strong style="font-size:16px;" data-i18n="inqTitle">💬 고객 문의 센터</strong>
         <button class="modal-close" data-close="inquiriesModal" type="button">×</button>
       </div>
       <form id="inquiryForm" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line-strong);">
         <div class="form-group">
-          <label for="inqTitle">문의 제목 *</label>
-          <input class="form-control" id="inqTitle" required placeholder="예: 배송·표본 상태 문의">
+          <label for="inqTitle" data-i18n="inqTitleLabel">문의 제목 *</label>
+          <input class="form-control" id="inqTitle" required placeholder="예: 배송·표본 상태 문의" data-i18n-placeholder="inqTitlePh">
         </div>
         <div class="form-group">
-          <label for="inqBody">문의 내용 *</label>
-          <textarea class="form-control" id="inqBody" rows="3" required placeholder="궁금한 점을 남겨 주세요."></textarea>
+          <label for="inqBody" data-i18n="inqBodyLabel">문의 내용 *</label>
+          <textarea class="form-control" id="inqBody" rows="3" required placeholder="궁금한 점을 남겨 주세요." data-i18n-placeholder="inqBodyPh"></textarea>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
             <input type="checkbox" id="inqSecret" style="width:16px;height:16px;accent-color:var(--red);">
-            <span>🔒 비밀글 (작성자·관리자만 열람)</span>
+            <span data-i18n="inqSecret">🔒 비밀글 (작성자·관리자만 열람)</span>
           </label>
-          <button class="btn btn-red" type="submit">문의 등록</button>
+          <button class="btn btn-red" type="submit" data-i18n="inqSubmit">문의 등록</button>
         </div>
       </form>
       <div id="inquiriesList"></div>
@@ -1070,6 +1110,8 @@
   let searchQuery = "";
   let currentId = null;
   let authMode = "login";
+  let findMode = null;
+  let findOtpTimer = null;
   let toastTimer = null;
   let editingId = null;
   let cart = [];
@@ -1095,6 +1137,12 @@
   };
 
   function t(k) { return (I18N[lang] && I18N[lang][k]) || (I18N.ko && I18N.ko[k]) || k; }
+  // {var} 치환 지원
+  function tt(k, vars) {
+    let s = t(k);
+    Object.keys(vars || {}).forEach(v => { s = s.split("{" + v + "}").join(String(vars[v])); });
+    return s;
+  }
   function isAdmin() { return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL); }
   function formatWon(n) { return "₩" + Number(n || 0).toLocaleString("ko-KR"); }
   function escapeHtml(str) {
@@ -1160,13 +1208,25 @@
     document.documentElement.dir = (lang === "ar" || lang === "he") ? "rtl" : "ltr";
     document.getElementById("langSelect").value = lang;
     document.querySelectorAll("[data-i18n]").forEach(el => {
-      el.textContent = t(el.dataset.i18n);
+      const flag = el.dataset.i18nFlag ? el.dataset.i18nFlag + " " : "";
+      el.textContent = flag + t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => {
+      el.innerHTML = t(el.dataset.i18nHtml);
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
       el.placeholder = t(el.dataset.i18nPlaceholder);
     });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+      el.setAttribute("aria-label", t(el.dataset.i18nAria));
+    });
     document.getElementById("guestToastText").textContent = (I18N[lang] && I18N[lang].welcomeToast) || I18N.ko.welcomeToast;
     syncAuthUI();
+    setAuthMode(authMode);
+    syncWishButton();
+    renderSiteLinks();
+    renderCart();
+    if (typeof syncOrderCountryFormat === "function" && document.getElementById("orderCountry")) syncOrderCountryFormat();
     renderGrid();
     renderDrawer();
   }
@@ -1212,6 +1272,7 @@
       sb.from("coupons").select("*").eq("user_id", currentUser.id).eq("is_used", false)
     ]);
     if (prof) myProfile = prof;
+    if (prof && Object.prototype.hasOwnProperty.call(prof, "wishlist")) mergeWishlistFromServer(prof.wishlist);
     if (coups) myCoupons = coups;
     if (isAdmin()) {
       const { data: allOrders } = await sb.from("orders").select("id,status");
@@ -1247,7 +1308,7 @@
     const base = [
       { key: "all", label: t("filterAll") },
       { key: "sale", label: t("filterSale") },
-      { key: "wish", label: `♥ ${wishLabel()}` }
+      { key: "wish", label: `♥ ${wishLabel()} (${wishlist.length})` }
     ];
     const catChips = customCats.map(c => ({ key: c, label: c }));
     strip.innerHTML = [...base, ...catChips].map(c =>
@@ -1258,7 +1319,7 @@
   const CAT_LABEL_KEYS = { fossil: "filterFossil", specimen: "filterSpecimen", ammonite: "filterAmmonite" };
   function wishLabel() {
     const v = t("wishlist");
-    return (v && v !== "wishlist") ? v : "찜한 표본";
+    return (v && v !== "wishlist") ? v : "Wishlist";
   }
 
   // ── 외부 링크 렌더링 ────────────────────
@@ -1310,14 +1371,14 @@
     ).join("");
     if (foot) foot.innerHTML = links.length
       ? links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;">${platSvg(linkPlatform(l), 14)}<span>${escapeHtml(linkName(l))}</span></a>`).join("")
-      : `<span style="font-size:12.5px;">등록된 링크가 없습니다.</span>`;
+      : `<span style="font-size:12.5px;">${escapeHtml(t("noLinks"))}</span>`;
   }
   function renderLinksAdmin() {
     const box = document.getElementById("linksAdminList");
     if (!box) return;
     box.innerHTML = (siteLinks && siteLinks.length)
       ? siteLinks.map((l, i) => `<div class="cart-row"><div class="cart-info"><div class="cart-title">${platSvg(linkPlatform(l), 13)} ${escapeHtml(linkName(l))}</div><div style="font-size:11px;color:var(--ink-muted);word-break:break-all;">${escapeHtml(l.url)}</div></div><button class="btn btn-danger" data-linkdel="${i}" type="button">삭제</button></div>`).join("")
-      : `<div class="empty-state" style="padding:16px 0;">등록된 링크가 없습니다.</div>`;
+      : `<div class="empty-state" style="padding:16px 0;">${escapeHtml(t("noLinks"))}</div>`;
     box.querySelectorAll("[data-linkdel]").forEach(b => b.addEventListener("click", async () => {
       siteLinks.splice(Number(b.dataset.linkdel), 1);
       await saveSiteLinks();
@@ -1347,11 +1408,11 @@
     const cats = [...new Set(products.map(p => (p.category || "").trim()).filter(Boolean))];
     const row = (key, label, count) => `<button class="drawer-item ${activeFilter === key ? "active" : ""}" data-filter="${escapeHtml(key)}" type="button"><span>${escapeHtml(label)}</span><span class="drawer-count">${count}</span></button>`;
     list.innerHTML = [
-      `<div class="drawer-group-label">Browse</div>`,
-      row("all", "전체 상품 · All", products.length),
-      row("sale", "구매 가능 · Available", products.filter(i => i.status === "sale").length),
+      `<div class="drawer-group-label">${escapeHtml(t("drawerBrowse"))}</div>`,
+      row("all", t("drawerAll"), products.length),
+      row("sale", t("drawerSale"), products.filter(i => i.status === "sale").length),
       row("wish", `♥ ${wishLabel()}`, wishlist.length),
-      cats.length ? `<div class="drawer-group-label">Categories</div>` : "",
+      cats.length ? `<div class="drawer-group-label">${escapeHtml(t("drawerCategories"))}</div>` : "",
       ...cats.map(c => row(c, CAT_LABEL_KEYS[c] ? t(CAT_LABEL_KEYS[c]) : c, products.filter(i => (i.category || "") === c).length))
     ].join("");
   }
@@ -1371,10 +1432,46 @@
   }
 
   // ── 찜하기 ──────────────────────────────
+  let wishServerSync = true; // profiles.wishlist 컬럼이 없으면 false로 떨어져 로컬 모드로 동작
+
+  function saveWishlist() {
+    localStorage.setItem("fossil_wishlist", JSON.stringify(wishlist));
+    updateWishCounts();
+    if (!currentUser || !sb || !wishServerSync) return;
+    Promise.resolve(sb.from("profiles").update({ wishlist }).eq("id", currentUser.id))
+      .then(({ error }) => {
+        if (!error) return;
+        const m = String(error.message || "");
+        if (/wishlist/i.test(m) && /(column|schema|cache)/i.test(m)) wishServerSync = false;
+      })
+      .catch(() => {});
+  }
+
+  // 로그인 시: 서버에 저장된 찜 목록과 로컬 찜 목록을 합집합으로 병합
+  function mergeWishlistFromServer(raw) {
+    let server = [];
+    if (Array.isArray(raw)) server = raw.filter(Boolean).map(String);
+    else if (typeof raw === "string" && raw.trim()) {
+      try { const p = JSON.parse(raw); if (Array.isArray(p)) server = p.filter(Boolean).map(String); } catch (e) {}
+    }
+    const merged = [...new Set([...(wishlist || []).map(String), ...server])];
+    const before = wishlist.length;
+    wishlist = merged;
+    localStorage.setItem("fossil_wishlist", JSON.stringify(wishlist));
+    if (server.length !== merged.length) saveWishlist(); // 서버에 병합 결과 저장
+    if (merged.length !== before) { renderGrid(); syncWishButton(); }
+    updateWishCounts();
+  }
+
+  function updateWishCounts() {
+    const chip = document.querySelector('#filterStrip .chip[data-filter="wish"]');
+    if (chip) chip.textContent = `♥ ${wishLabel()} (${wishlist.length})`;
+  }
+
   function isWished(id) { return wishlist.includes(id); }
   function toggleWish(id) {
     wishlist = isWished(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
-    localStorage.setItem("fossil_wishlist", JSON.stringify(wishlist));
+    saveWishlist();
     renderGrid();
     syncWishButton();
   }
@@ -1382,7 +1479,7 @@
     const b = document.getElementById("pdWishBtn");
     if (!b || !currentId) return;
     const on = isWished(currentId);
-    b.textContent = on ? "♥ 찜한 표본" : "♡ 찜하기";
+    b.textContent = on ? t("wishAdded") : t("wishAdd");
     b.classList.toggle("btn-red", on);
   }
 
@@ -1419,7 +1516,7 @@
     if (!list || !foot) return;
     const lines = cartLines();
     if (!lines.length) {
-      list.innerHTML = `<div class="empty-state" style="padding:24px 0;">장바구니가 비어 있습니다.</div>`;
+      list.innerHTML = `<div class="empty-state" style="padding:24px 0;">${escapeHtml(t("cartEmpty"))}</div>`;
       foot.innerHTML = "";
       return;
     }
@@ -1433,23 +1530,23 @@
         <div class="cart-info">
           <div class="cart-title">${escapeHtml(item.title)}</div>
           <div class="cart-price">${sold ? "SOLD OUT" : formatWon(effectivePrice(item) * qty)}</div>
-          ${sold ? `<div style="font-size:11px;color:var(--red);">품절된 표본은 주문에서 제외됩니다.</div>` : ""}
+          ${sold ? `<div style="font-size:11px;color:var(--red);">${escapeHtml(t("cartSoldExcluded"))}</div>` : ""}
         </div>
         <div class="cart-qty">
           <button type="button" class="cart-minus" ${sold ? "disabled" : ""}>-</button>
           <span>${qty}</span>
           <button type="button" class="cart-plus" ${sold ? "disabled" : ""}>+</button>
         </div>
-        <button type="button" class="cart-del" aria-label="삭제">×</button>
+        <button type="button" class="cart-del" aria-label="${escapeHtml(t("ariaRemove"))}">×</button>
       </div>`;
     }).join("");
     const orderable = lines.filter(l => l.item.status !== "sold");
     const total = orderable.reduce((s, l) => s + effectivePrice(l.item) * l.qty, 0);
     foot.innerHTML = `
-      <div class="cart-total-row"><span>상품 합계</span><strong>${formatWon(total)}</strong></div>
-      <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;">배송비는 주문서에서 합배송 기준으로 한 번만 계산됩니다.</div>
-      <button class="btn btn-red" id="cartOrderBtn" type="button" style="width:100%;justify-content:center;" ${orderable.length ? "" : "disabled"}>한 번에 주문하기 (${orderable.length}종)</button>
-      <button class="btn" id="cartClearBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;">장바구니 비우기</button>`;
+      <div class="cart-total-row"><span>${escapeHtml(t("cartTotal"))}</span><strong>${formatWon(total)}</strong></div>
+      <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;">${escapeHtml(t("cartShipNote"))}</div>
+      <button class="btn btn-red" id="cartOrderBtn" type="button" style="width:100%;justify-content:center;" ${orderable.length ? "" : "disabled"}>${escapeHtml(tt("cartOrderAll", { n: orderable.length }))}</button>
+      <button class="btn" id="cartClearBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;">${escapeHtml(t("cartClear"))}</button>`;
 
     list.onclick = (e) => {
       const row = e.target.closest(".cart-row");
@@ -1528,7 +1625,7 @@
           <div class="card-media">
             ${media}
             <span class="status-pill ${st.cls}">${st.text}</span>
-            <button class="wish-btn ${isWished(item.id) ? "on" : ""}" type="button" data-wish="${escapeHtml(item.id)}" aria-label="찜하기">♥</button>
+            <button class="wish-btn ${isWished(item.id) ? "on" : ""}" type="button" data-wish="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("ariaWish"))}">♥</button>
             ${disc > 0 ? `<span class="disc-pill">${disc}% OFF</span>` : ""}
             ${item.status === "sold" ? `<span class="sold-out-badge">SOLD OUT</span>` : ""}
           </div>
@@ -1562,7 +1659,7 @@
     const item = products.find(i => i.id === id);
     if (!item) return;
     currentId = id;
-    document.getElementById("pdBreadcrumb").innerHTML = `Home / ${escapeHtml(item.category || "Fossils")} / <span>${escapeHtml(item.title)}</span>`;
+    document.getElementById("pdBreadcrumb").innerHTML = `${escapeHtml(t("crumbHome"))} / ${escapeHtml(item.category || "Fossils")} / <span>${escapeHtml(item.title)}</span>`;
 
     const photos = (function(raw) {
       if (!raw) return [];
@@ -1593,7 +1690,7 @@
       if (thumbsEl) { thumbsEl.style.display = "none"; thumbsEl.innerHTML = ""; }
     }
 
-    document.getElementById("detailTitle").innerHTML = `<div class="auth-guarantee">🛡️ 100% 진품 보증 · Authenticity Guaranteed</div><br>${escapeHtml(item.title)}`;
+    document.getElementById("detailTitle").innerHTML = `<div class="auth-guarantee">${escapeHtml(t("authGuarantee"))}</div><br>${escapeHtml(item.title)}`;
     document.getElementById("detailLatin").textContent = item.latin || "";
     const detailDisc = parseAuthNote(item.auth_note).discount;
     document.getElementById("detailPriceText").innerHTML = detailDisc > 0
@@ -1711,8 +1808,15 @@
     const opt = sel.options[sel.selectedIndex];
     if (!opt) return;
     document.getElementById("orderDial").value = opt.dataset.dial || "+82";
-    document.getElementById("orderZip").placeholder = opt.dataset.zip || "";
-    document.getElementById("orderAddr").placeholder = opt.dataset.addr || "";
+    const zipEl = document.getElementById("orderZip");
+    const addrEl = document.getElementById("orderAddr");
+    if (lang === "ko") {
+      zipEl.placeholder = opt.dataset.zip || "";
+      addrEl.placeholder = opt.dataset.addr || "";
+    } else {
+      zipEl.placeholder = t("orderZipPh");
+      addrEl.placeholder = t("orderAddrPh");
+    }
   }
   document.getElementById("orderCountry").addEventListener("change", () => {
     syncOrderCountryFormat();
@@ -1737,7 +1841,7 @@
     addToCart(currentId, qty);
     const btn = document.getElementById("addCartBtn");
     const prev = btn.textContent;
-    btn.textContent = "✓ 장바구니에 담았습니다";
+    btn.textContent = t("addedToCart");
     setTimeout(() => { btn.textContent = prev; }, 1600);
   });
 
@@ -1775,7 +1879,7 @@
     document.getElementById("orderAddr").value = myProfile.address || "";
     document.getElementById("orderItemSummary").innerHTML = lines.length === 1
       ? `${escapeHtml(lines[0].item.title)} (${formatWon(effectivePrice(lines[0].item))})`
-      : `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">합배송 주문 · ${lines.length}종</div>`
+      : `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${escapeHtml(tt("multiOrderNote", { n: lines.length }))}</div>`
         + lines.map(l => `<div style="font-size:12.5px;font-weight:600;">· ${escapeHtml(l.item.title)} × ${l.qty}</div>`).join("");
 
     const sel = document.getElementById("orderCoupon");
@@ -1817,7 +1921,7 @@
     const dial = document.getElementById("orderDial").value.trim();
     const buyer_phone = `${dial} ${document.getElementById("orderPhone").value.trim()}`;
     const jejuChecked = !!(document.getElementById("orderJeju") && document.getElementById("orderJeju").checked);
-    const islandNote = jejuChecked || zip.startsWith("63") ? " · 제주·도서산간" : "";
+    const islandNote = jejuChecked || zip.startsWith("63") ? " · " + t("islandNote") : "";
     const buyer_address = `[${countryCode}] (${zip}) ${document.getElementById("orderAddr").value.trim()}${islandNote}`;
 
     const productTitle = orderItems.map(l => `${l.item.title} × ${l.qty}`).join(" + ").slice(0, 300);
@@ -1966,6 +2070,227 @@
     box.style.display = "block";
   }
 
+  // -------- 아이디(username) · 아이디/비밀번호 찾기 보조 함수 --------
+  const USERNAME_RE = /^[A-Za-z0-9_-]{4,20}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function isValidUsername(v) { return USERNAME_RE.test(String(v || "")); }
+
+  // 중복 아이디 체크: RPC가 없거나 실패해도 가입을 막지 않는다(중복 true일 때만 차단).
+  async function checkUsernameExists(username) {
+    if (!sb) return { exists: false, checked: false };
+    try {
+      const { data, error } = await sb.rpc("username_exists", { p_username: username });
+      if (error) return { exists: false, checked: false, error };
+      return { exists: data === true, checked: true };
+    } catch (e) {
+      return { exists: false, checked: false, error: e };
+    }
+  }
+
+  // 로그인 입력값을 이메일로 변환(아이디면 get_email_by_username RPC 사용)
+  async function resolveLoginEmail(login) {
+    const value = String(login || "").trim();
+    if (!value) return { error: t("msgEnterLogin") };
+    if (value.includes("@")) return { email: value };
+    if (!sb) return { error: t("msgServerUnavailable") };
+    let res;
+    try {
+      res = await sb.rpc("get_email_by_username", { p_login: value });
+    } catch (e) {
+      res = { error: e };
+    }
+    if (res.error) {
+      return { error: t("msgUsernameLoginUnavailable") };
+    }
+    if (!res.data) {
+      return { error: t("msgUsernameNotFound") };
+    }
+    return { email: res.data };
+  }
+
+  // profiles 저장(아이디 포함). username 컬럼이 아직 없으면 아이디 없이 재시도해 가입을 막지 않는다.
+  async function saveProfileWithUsername(payload) {
+    if (!sb) return { usernameSaved: false, message: t("msgServerUnavailable") };
+    const first = await sb.from("profiles").upsert({ ...payload });
+    if (!first.error) return { usernameSaved: true };
+    const msg = String(first.error.message || "");
+    if (/username/i.test(msg) && /(column|schema|cache)/i.test(msg)) {
+      const fallback = { ...payload };
+      delete fallback.username;
+      const retry = await sb.from("profiles").upsert(fallback);
+      return {
+        usernameSaved: false,
+        message: retry.error
+          ? tt("msgProfileSaveFail", { msg: retry.error.message })
+          : t("msgSignupDoneNoUsername")
+      };
+    }
+    return { usernameSaved: false, message: tt("msgProfileSaveFail", { msg: msg }) };
+  }
+
+  // -------- 아이디 찾기 / 비밀번호 찾기 패널 --------
+  function setFindNotice(msg) {
+    const box = document.getElementById("findResult");
+    box.textContent = msg || "";
+    box.style.display = msg ? "block" : "none";
+  }
+
+  function resetFindSendBtn() {
+    const btn = document.getElementById("findPwSendBtn");
+    if (findOtpTimer) { clearInterval(findOtpTimer); findOtpTimer = null; }
+    btn.disabled = false;
+    btn.textContent = t("sendOtp");
+  }
+
+  function closeFindPanel() {
+    findMode = null;
+    document.getElementById("authFindPanel").style.display = "none";
+    document.getElementById("authForm").style.display = "";
+    document.getElementById("findCodeWrap").style.display = "none";
+    document.getElementById("findNewPassWrap").style.display = "none";
+    document.getElementById("findNewPassConfirmWrap").style.display = "none";
+    document.getElementById("findChangePwBtn").style.display = "none";
+    document.getElementById("findEmail").value = "";
+    document.getElementById("findCode").value = "";
+    document.getElementById("findNewPass").value = "";
+    document.getElementById("findNewPassConfirm").value = "";
+    setFindNotice("");
+    resetFindSendBtn();
+    setAuthMode(authMode);
+  }
+
+  function openFindPanel(mode) {
+    findMode = mode;
+    const isId = (mode === "id");
+    document.getElementById("authNotice").style.display = "none";
+    document.getElementById("authForm").style.display = "none";
+    document.getElementById("authFindLinks").style.display = "none";
+    document.getElementById("authFindPanel").style.display = "block";
+    document.getElementById("findPanelTitle").textContent = isId ? t("findIdTitle") : t("findPwTitle");
+    document.getElementById("findIdSubmitBtn").style.display = isId ? "inline-flex" : "none";
+    document.getElementById("findPwSendBtn").style.display = isId ? "none" : "inline-flex";
+    document.getElementById("findCodeWrap").style.display = "none";
+    document.getElementById("findNewPassWrap").style.display = "none";
+    document.getElementById("findNewPassConfirmWrap").style.display = "none";
+    document.getElementById("findChangePwBtn").style.display = "none";
+    document.getElementById("findEmail").value = document.getElementById("authEmail").value.trim();
+    setFindNotice("");
+    resetFindSendBtn();
+    document.getElementById("findEmail").focus();
+  }
+
+  document.getElementById("findIdBtn").addEventListener("click", () => openFindPanel("id"));
+  document.getElementById("findPwBtn").addEventListener("click", () => openFindPanel("pw"));
+  document.getElementById("findBackBtn").addEventListener("click", () => closeFindPanel());
+
+  document.getElementById("findIdSubmitBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = document.getElementById("findEmail").value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) { setFindNotice(t("msgFindEmailInvalid")); return; }
+    const btn = document.getElementById("findIdSubmitBtn");
+    btn.disabled = true;
+    setFindNotice(t("msgFinding"));
+    let res;
+    try {
+      res = await sb.rpc("find_username_by_email", { p_email: email });
+    } catch (e) {
+      res = { error: e };
+    }
+    btn.disabled = false;
+    if (res.error) {
+      setFindNotice(t("msgFindIdUnavailable"));
+      return;
+    }
+    if (!res.data) {
+      setFindNotice(t("msgFindIdNotFound"));
+      return;
+    }
+    setFindNotice(t("msgYourId") + ": " + res.data);
+  });
+
+  document.getElementById("findPwSendBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const btn = document.getElementById("findPwSendBtn");
+    if (btn.disabled) return;
+    const email = document.getElementById("findEmail").value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) { setFindNotice(t("msgFindEmailInvalid")); return; }
+    btn.disabled = true;
+    btn.textContent = t("msgSending");
+    const redirectUrl = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: redirectUrl }
+    });
+    if (error) {
+      btn.disabled = false;
+      btn.textContent = t("sendOtp");
+      setFindNotice(tt("msgOtpSendFail", { msg: error.message }));
+      return;
+    }
+    setFindNotice(t("msgOtpSentFind"));
+    document.getElementById("findCodeWrap").style.display = "block";
+    document.getElementById("findCode").focus();
+    let sec = 60;
+    btn.textContent = tt("msgResendIn", { sec: sec });
+    if (findOtpTimer) clearInterval(findOtpTimer);
+    findOtpTimer = setInterval(() => {
+      sec -= 1;
+      if (sec <= 0) {
+        clearInterval(findOtpTimer);
+        findOtpTimer = null;
+        btn.disabled = false;
+        btn.textContent = t("sendOtp");
+      } else {
+        btn.textContent = tt("msgResendIn", { sec: sec });
+      }
+    }, 1000);
+  });
+
+  document.getElementById("findVerifyBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const email = document.getElementById("findEmail").value.trim().toLowerCase();
+    const token = document.getElementById("findCode").value.replace(/\s+/g, "");
+    if (!token) { setFindNotice(t("msgOtpRequired")); return; }
+    const btn = document.getElementById("findVerifyBtn");
+    btn.disabled = true;
+    let res = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (res.error) res = await sb.auth.verifyOtp({ email, token, type: "signup" });
+    if (res.error) res = await sb.auth.verifyOtp({ email, token, type: "magiclink" });
+    btn.disabled = false;
+    if (res.error) { setFindNotice(tt("msgVerifyFail", { msg: res.error.message })); return; }
+    if (res.data && res.data.user) currentUser = res.data.user;
+    setFindNotice(t("msgVerifiedNewPass"));
+    document.getElementById("findCodeWrap").style.display = "none";
+    document.getElementById("findPwSendBtn").style.display = "none";
+    resetFindSendBtn();
+    document.getElementById("findNewPassWrap").style.display = "block";
+    document.getElementById("findNewPassConfirmWrap").style.display = "block";
+    document.getElementById("findChangePwBtn").style.display = "inline-flex";
+    document.getElementById("findNewPass").focus();
+  });
+
+  document.getElementById("findChangePwBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    const pass = document.getElementById("findNewPass").value;
+    const pass2 = document.getElementById("findNewPassConfirm").value;
+    if (pass.length < 6) { setFindNotice(t("msgNewPassShort")); return; }
+    if (pass !== pass2) { setFindNotice(t("msgPassMismatch")); return; }
+    const btn = document.getElementById("findChangePwBtn");
+    btn.disabled = true;
+    const { data, error } = await sb.auth.updateUser({ password: pass });
+    btn.disabled = false;
+    if (error) { setFindNotice(tt("msgPassChangeFail", { msg: error.message })); return; }
+    if (data && data.user) currentUser = data.user;
+    await fetchUserData();
+    syncAuthUI();
+    setFindNotice(t("msgPassChanged"));
+    setTimeout(() => {
+      closeFindPanel();
+      document.getElementById("authModal").classList.remove("open");
+    }, 1600);
+  });
+
   function setAuthMode(mode) {
     authMode = mode;
     const isSign = (mode === "signup");
@@ -1976,8 +2301,27 @@
     document.getElementById("sendOtpBtn").style.display = isSign ? "inline-flex" : "none";
     document.getElementById("signupOtpWrap").style.display = isSign ? "block" : "none";
     document.getElementById("signupName").required = isSign;
+    document.getElementById("signupUsername").required = isSign;
     document.getElementById("authPassConfirm").required = isSign;
     document.getElementById("authSubmitBtn").textContent = t(isSign ? "signup" : "login");
+
+    // 로그인은 "아이디 또는 이메일", 회원가입은 이메일만 받는다.
+    const emailLabelEl = document.getElementById("authEmailLabel");
+    const emailInput = document.getElementById("authEmail");
+    if (isSign) {
+      emailLabelEl.textContent = t("emailLabel");
+      emailInput.type = "email";
+      emailInput.placeholder = "example@gmail.com";
+      emailInput.setAttribute("autocomplete", "email");
+    } else {
+      const loginLabel = t("loginIdLabel");
+      emailLabelEl.textContent = loginLabel;
+      emailInput.type = "text";
+      emailInput.placeholder = loginLabel;
+      emailInput.setAttribute("autocomplete", "username");
+    }
+    const findLinks = document.getElementById("authFindLinks");
+    findLinks.style.display = findMode ? "none" : (isSign ? "none" : "flex");
   }
 
   document.getElementById("authBtn").addEventListener("click", async () => {
@@ -1990,15 +2334,17 @@
       return;
     }
     setAuthMode("login");
+    closeFindPanel();
     document.getElementById("authNotice").style.display = "none";
     document.getElementById("authModal").classList.add("open");
   });
 
-  document.getElementById("tabLogin").addEventListener("click", () => setAuthMode("login"));
-  document.getElementById("tabSignup").addEventListener("click", () => setAuthMode("signup"));
+  document.getElementById("tabLogin").addEventListener("click", () => { closeFindPanel(); setAuthMode("login"); });
+  document.getElementById("tabSignup").addEventListener("click", () => { closeFindPanel(); setAuthMode("signup"); });
 
   document.getElementById("guestToastJoin").addEventListener("click", () => {
     document.getElementById("guestToast").classList.remove("show");
+    closeFindPanel();
     setAuthMode("signup");
     document.getElementById("authNotice").style.display = "none";
     document.getElementById("authModal").classList.add("open");
@@ -2014,7 +2360,7 @@
       provider: "google",
       options: { redirectTo: window.location.origin + window.location.pathname }
     });
-    if (error) showAuthNotice("Google 로그인은 Supabase 설정(Authentication → Providers → Google)이 켜진 후 사용 가능합니다. 지금은 이메일 가입/로그인을 이용해 주세요!");
+    if (error) showAuthNotice(t("msgGoogleUnavailable"));
   });
 
   let emailOtpVerified = false;
@@ -2025,11 +2371,11 @@
     const btn = document.getElementById("sendOtpBtn");
     if (btn.disabled) return;
     const email = document.getElementById("authEmail").value.trim().toLowerCase();
-    if (!email) { showAuthNotice("이메일을 먼저 입력해 주세요."); return; }
+    if (!email) { showAuthNotice(t("msgEnterEmailFirst")); return; }
     // Check duplicate email via SECURITY DEFINER RPC
     const { data: exists, error: dupErr } = await sb.rpc("email_exists", { p_email: email });
     if (!dupErr && exists) {
-      showAuthNotice("이미 가입된 이메일입니다. [로그인] 탭에서 로그인해 주세요.");
+      showAuthNotice(t("msgEmailTaken"));
       return;
     }
     btn.disabled = true;
@@ -2040,22 +2386,22 @@
     });
     if (error) {
       btn.disabled = false;
-      showAuthNotice("인증번호 전송 실패: " + error.message);
+      showAuthNotice(tt("msgOtpSendFail", { msg: error.message }));
       return;
     }
     emailOtpVerified = false;
-    showAuthNotice("새 인증번호를 보냈어요! 1분 뒤에 다시 보낼 수 있습니다.");
+    showAuthNotice(t("msgOtpSent"));
     let sec = 60;
-    btn.textContent = `${sec}초 후 재전송`;
+    btn.textContent = tt("msgResendIn", { sec: sec });
     if (otpCooldownTimer) clearInterval(otpCooldownTimer);
     otpCooldownTimer = setInterval(() => {
       sec -= 1;
       if (sec <= 0) {
         clearInterval(otpCooldownTimer);
         btn.disabled = false;
-        btn.textContent = "인증번호 전송";
+        btn.textContent = t("sendOtp");
       } else {
-        btn.textContent = `${sec}초 후 재전송`;
+        btn.textContent = tt("msgResendIn", { sec: sec });
       }
     }, 1000);
   });
@@ -2064,14 +2410,14 @@
     if (!sb) return;
     const email = document.getElementById("authEmail").value.trim().toLowerCase();
     const token = document.getElementById("signupOtp").value.replace(/\s+/g, "");
-    if (!email || !token) { showAuthNotice("이메일과 인증번호를 모두 입력해 주세요."); return; }
+    if (!email || !token) { showAuthNotice(t("msgOtpBoth")); return; }
     let res = await sb.auth.verifyOtp({ email, token, type: "email" });
     if (res.error) res = await sb.auth.verifyOtp({ email, token, type: "signup" });
     if (res.error) res = await sb.auth.verifyOtp({ email, token, type: "magiclink" });
-    if (res.error) { showAuthNotice("인증 확인 실패: " + res.error.message); return; }
+    if (res.error) { showAuthNotice(tt("msgVerifyFail", { msg: res.error.message })); return; }
     emailOtpVerified = true;
     if (res.data && res.data.user) currentUser = res.data.user;
-    showAuthNotice("이메일 인증이 완료되었습니다! 아래 비밀번호를 입력하고 회원가입 버튼을 눌러 마무리해 주세요.");
+    showAuthNotice(t("msgEmailVerified"));
   });
 
   document.getElementById("authForm").addEventListener("submit", async (e) => {
@@ -2082,10 +2428,28 @@
     if (authMode === "signup") {
       const pass2 = document.getElementById("authPassConfirm").value;
       if (password !== pass2) {
-        showAuthNotice("비밀번호와 비밀번호 재확인이 일치하지 않습니다.");
+        showAuthNotice(t("msgSignupPassMismatch"));
         return;
       }
       const full_name = document.getElementById("signupName").value.trim();
+      const username = document.getElementById("signupUsername").value.trim();
+      if (!username) {
+        showAuthNotice(t("msgEnterUsername"));
+        return;
+      }
+      if (!isValidUsername(username)) {
+        showAuthNotice(t("msgUsernameFormat"));
+        return;
+      }
+      if (!EMAIL_RE.test(email)) {
+        showAuthNotice(t("msgEmailFormat"));
+        return;
+      }
+      const unameCheck = await checkUsernameExists(username);
+      if (unameCheck.exists) {
+        showAuthNotice(t("msgUsernameTaken"));
+        return;
+      }
 
       let userObj = null;
       if (emailOtpVerified && currentUser) {
@@ -2103,20 +2467,45 @@
         if (data.session && data.user) {
           userObj = data.user;
         } else {
-          showAuthNotice("가입 확인 메일을 보냈습니다. 메일함에서 인증 후 로그인해 주세요.");
+          showAuthNotice(t("msgCheckMail"));
           return;
         }
       }
       if (userObj) {
         currentUser = userObj;
-        await sb.from("profiles").upsert({ id: currentUser.id, email: currentUser.email, full_name });
+        const saved = await saveProfileWithUsername({
+          id: currentUser.id,
+          email: currentUser.email,
+          full_name,
+          username
+        });
         await fetchUserData();
-        document.getElementById("authModal").classList.remove("open");
         syncAuthUI();
+        if (saved.usernameSaved) {
+          document.getElementById("authModal").classList.remove("open");
+        } else {
+          showAuthNotice(saved.message || t("msgSignupDoneUsernameHint"));
+        }
       }
     } else {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { showAuthNotice(error.message); return; }
+      const loginValue = document.getElementById("authEmail").value.trim();
+      if (!loginValue) { showAuthNotice(t("msgEnterLogin")); return; }
+      if (!password) { showAuthNotice(t("msgEnterPassword")); return; }
+      const submitBtn = document.getElementById("authSubmitBtn");
+      let resolved = { email: loginValue };
+      if (!loginValue.includes("@")) {
+        submitBtn.disabled = true;
+        resolved = await resolveLoginEmail(loginValue);
+        submitBtn.disabled = false;
+      }
+      if (resolved.error) { showAuthNotice(resolved.error); return; }
+      const { data, error } = await sb.auth.signInWithPassword({ email: resolved.email, password });
+      if (error) {
+        showAuthNotice(error.message === "Invalid login credentials"
+          ? t("msgBadCredentials")
+          : error.message);
+        return;
+      }
       currentUser = data.user;
       await fetchUserData();
       document.getElementById("authModal").classList.remove("open");
@@ -2131,30 +2520,30 @@
     const box = document.getElementById("inquiriesList");
     const { data: list, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
     if (error) {
-      box.innerHTML = `<div class="notice-box">문의 테이블 설정이 필요합니다. Supabase SQL을 먼저 실행해 주세요.</div>`;
+      box.innerHTML = `<div class="notice-box">${escapeHtml(t("inqNeedsSetup"))}</div>`;
     } else if (!list || !list.length) {
-      box.innerHTML = `<div style="text-align:center;padding:24px;color:var(--ink-muted);font-size:13px;">등록된 문의가 없습니다.</div>`;
+      box.innerHTML = `<div style="text-align:center;padding:24px;color:var(--ink-muted);font-size:13px;">${escapeHtml(t("inqEmpty"))}</div>`;
     } else {
       box.innerHTML = list.map(q => {
         const canView = !q.is_secret || isAdmin() || (currentUser && currentUser.id === q.user_id);
         const badge = q.admin_reply
-          ? `<span style="font-size:11px;color:#8FD182;font-weight:700;">답변 완료</span>`
-          : `<span style="font-size:11px;color:var(--gold);font-weight:700;">답변 대기</span>`;
+          ? `<span style="font-size:11px;color:#8FD182;font-weight:700;">${escapeHtml(t("inqAnswered"))}</span>`
+          : `<span style="font-size:11px;color:var(--gold);font-weight:700;">${escapeHtml(t("inqPending"))}</span>`;
         if (!canView) {
           return `
             <div class="order-card">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:13px;color:var(--ink-muted);">🔒 비밀글입니다.</span>
+                <span style="font-size:13px;color:var(--ink-muted);">${escapeHtml(t("inqSecretPost"))}</span>
                 ${badge}
               </div>
             </div>
           `;
         }
         const replyBlock = q.admin_reply
-          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--dino-soft);font-size:12px;"><strong style="color:#8FD182;">ADMIN 답변:</strong><br>${escapeHtml(q.admin_reply)}</div>`
+          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--dino-soft);font-size:12px;"><strong style="color:#8FD182;">${escapeHtml(t("inqAdminReply"))}</strong><br>${escapeHtml(q.admin_reply)}</div>`
           : "";
         const adminReplyForm = isAdmin()
-          ? `<div style="display:flex;gap:6px;margin-top:8px;"><input class="form-control inq-reply-inp" data-iq="${escapeHtml(q.id)}" value="${escapeHtml(q.admin_reply || "")}" placeholder="관리자 답변 입력"><button class="btn btn-primary inq-reply-btn" data-iq="${escapeHtml(q.id)}" type="button">답변</button></div>`
+          ? `<div style="display:flex;gap:6px;margin-top:8px;"><input class="form-control inq-reply-inp" data-iq="${escapeHtml(q.id)}" value="${escapeHtml(q.admin_reply || "")}" placeholder="${escapeHtml(t("inqReplyPh"))}"><button class="btn btn-primary inq-reply-btn" data-iq="${escapeHtml(q.id)}" type="button">${escapeHtml(t("inqSubmit"))}</button></div>`
           : "";
         return `
           <div class="order-card">
@@ -2162,7 +2551,7 @@
               <strong style="font-size:14px;">${q.is_secret ? "🔒 " : ""}${escapeHtml(q.title)}</strong>
               ${badge}
             </div>
-            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;">${escapeHtml(q.author_name || "방문자")}</div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;">${escapeHtml(q.author_name || t("inqAuthorGuest"))}</div>
             <div style="font-size:13px;white-space:pre-line;">${escapeHtml(q.body)}</div>
             ${replyBlock}
             ${adminReplyForm}
@@ -2188,7 +2577,7 @@
     e.preventDefault();
     if (!currentUser) {
       document.getElementById("inquiriesModal").classList.remove("open");
-      showAuthNotice("문의를 남기시려면 먼저 로그인해 주세요.");
+      showAuthNotice(t("msgNeedLoginInquiry"));
       document.getElementById("authModal").classList.add("open");
       return;
     }
@@ -2218,6 +2607,7 @@
         <div class="order-card">
           <div style="font-weight:700;font-size:14px;">${escapeHtml(u.full_name || "이름 미등록")}</div>
           <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);">${escapeHtml(u.email || "")}</div>
+          ${u.username ? `<div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">아이디: <strong style="color:var(--gold);font-family:var(--font-mono);">${escapeHtml(u.username)}</strong></div>` : ""}
           <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">전화: ${escapeHtml(u.phone || "-")}<br>주소: ${escapeHtml(u.address || "-")}</div>
         </div>
       `).join("");
