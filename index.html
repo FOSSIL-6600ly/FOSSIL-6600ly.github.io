@@ -638,6 +638,24 @@
   .notice-admin-hint { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 8px; line-height: 1.5; }
   .notice-admin-toggle { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 9px; }
   .notice-admin-toggle input { width: 16px; height: 16px; accent-color: var(--gold); }
+
+  /* ===== 상품 사진 업로드 미리보기 ===== */
+  .photo-pick-hint { font-size: 11.5px; color: var(--ink-muted); margin: 4px 0 0 24px; line-height: 1.5; }
+  .add-preview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .add-preview-cell {
+    position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--line-strong); background: #111215;
+  }
+  .add-preview-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .add-preview-cell span {
+    position: absolute; left: 4px; bottom: 4px; font-size: 10px; font-weight: 700;
+    padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.66); color: #fff;
+  }
+  .add-preview-cell.loading::after {
+    content: "처리 중…"; position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 10.5px; color: var(--ink-muted);
+  }
+  .add-preview-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -905,35 +923,35 @@
         <div id="signupExtraFields" style="display:none;">
           <div class="form-group">
             <label for="signupName" data-i18n="signupNameLabel">성함 *</label>
-            <input class="form-control" id="signupName" placeholder="홍길동" data-i18n-placeholder="signupNamePh">
+            <input class="form-control" id="signupName">
           </div>
           <div class="form-group">
             <label for="signupUsername" data-i18n="usernameLabel">아이디 (영문/숫자 4~20자) *</label>
-            <input class="form-control" id="signupUsername" maxlength="20" autocomplete="username" placeholder="예: fossil6600" data-i18n-placeholder="usernamePh">
+            <input class="form-control" id="signupUsername" maxlength="20" autocomplete="username">
             <div style="font-size:11px;color:var(--ink-muted);margin-top:4px;" data-i18n="usernameHint">영문·숫자·_·- 4~20자. 로그인할 때 아이디로도 쓸 수 있어요.</div>
           </div>
         </div>
         <div class="form-group">
           <label for="authEmail" id="authEmailLabel" data-i18n="emailLabel">이메일</label>
           <div style="display:flex;gap:6px;">
-            <input class="form-control" id="authEmail" type="email" required placeholder="example@gmail.com">
+            <input class="form-control" id="authEmail" type="email" required>
             <button class="btn" id="sendOtpBtn" type="button" style="display:none;flex-shrink:0;" data-i18n="sendOtp">인증번호 전송</button>
           </div>
         </div>
         <div class="form-group" id="signupOtpWrap" style="display:none;">
           <label for="signupOtp" data-i18n="signupOtpLabel">이메일 인증번호 (메일함 확인 후 입력)</label>
           <div style="display:flex;gap:6px;">
-            <input class="form-control" id="signupOtp" placeholder="인증번호 6~8자리" data-i18n-placeholder="signupOtpPh">
+            <input class="form-control" id="signupOtp">
             <button class="btn btn-gold" id="verifyOtpBtn" type="button" style="flex-shrink:0;" data-i18n="verifyOtp">인증 확인</button>
           </div>
         </div>
         <div class="form-group">
           <label for="authPass" data-i18n="passLabel">비밀번호 (6자 이상)</label>
-          <input class="form-control" id="authPass" type="password" minlength="6" required placeholder="••••••">
+          <input class="form-control" id="authPass" type="password" minlength="6" required>
         </div>
         <div class="form-group" id="signupPassConfirmWrap" style="display:none;">
           <label for="authPassConfirm" data-i18n="passConfirmLabel">비밀번호 재확인 *</label>
-          <input class="form-control" id="authPassConfirm" type="password" minlength="6" placeholder="비밀번호를 한 번 더 입력" data-i18n-placeholder="passConfirmPh">
+          <input class="form-control" id="authPassConfirm" type="password" minlength="6">
         </div>
         <button class="btn btn-red" id="authSubmitBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="login">로그인</button>
       </form>
@@ -948,7 +966,7 @@
         <div class="form-group">
           <label for="findEmail" data-i18n="findEmailLabel">가입한 이메일</label>
           <div style="display:flex;gap:6px;">
-            <input class="form-control" id="findEmail" type="email" autocomplete="email" placeholder="example@gmail.com">
+            <input class="form-control" id="findEmail" type="email" autocomplete="email">
             <button class="btn" id="findIdSubmitBtn" type="button" style="flex-shrink:0;" data-i18n="findId">아이디 찾기</button>
             <button class="btn" id="findPwSendBtn" type="button" style="display:none;flex-shrink:0;" data-i18n="sendOtp">인증번호 전송</button>
           </div>
@@ -957,17 +975,17 @@
         <div class="form-group" id="findCodeWrap" style="display:none;">
           <label for="findCode" data-i18n="findCodeLabel">메일 인증번호</label>
           <div style="display:flex;gap:6px;">
-            <input class="form-control" id="findCode" inputmode="numeric" placeholder="인증번호 6~8자리" data-i18n-placeholder="findCodePh">
+            <input class="form-control" id="findCode" inputmode="numeric">
             <button class="btn btn-gold" id="findVerifyBtn" type="button" style="flex-shrink:0;" data-i18n="verifyOtp">인증 확인</button>
           </div>
         </div>
         <div class="form-group" id="findNewPassWrap" style="display:none;">
           <label for="findNewPass" data-i18n="newPassLabel">새 비밀번호 (6자 이상)</label>
-          <input class="form-control" id="findNewPass" type="password" minlength="6" autocomplete="new-password" placeholder="••••••">
+          <input class="form-control" id="findNewPass" type="password" minlength="6" autocomplete="new-password">
         </div>
         <div class="form-group" id="findNewPassConfirmWrap" style="display:none;">
           <label for="findNewPassConfirm" data-i18n="newPassConfirmLabel">새 비밀번호 재확인</label>
-          <input class="form-control" id="findNewPassConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="••••••">
+          <input class="form-control" id="findNewPassConfirm" type="password" minlength="6" autocomplete="new-password">
         </div>
         <button class="btn btn-red" id="findChangePwBtn" type="button" style="width:100%;justify-content:center;display:none;" data-i18n="changePwBtn">비밀번호 변경</button>
         <button class="btn" id="findBackBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;" data-i18n="findBack">← 로그인으로 돌아가기</button>
@@ -1022,24 +1040,15 @@
         </div>
         <div class="form-group">
           <label for="orderEmail" data-i18n="orderEmailLabel">연락처 이메일 *</label>
-          <input class="form-control" id="orderEmail" type="email" required placeholder="example@gmail.com">
+          <input class="form-control" id="orderEmail" type="email" required>
         </div>
         <div class="form-group">
-          <label for="orderCountry" data-i18n="orderCountryLabel">배송 국가 *</label>
-          <select class="form-control" id="orderCountry">
-            <option value="KR" data-i18n="ctKR" data-i18n-flag="🇰🇷" data-dial="+82" data-zip="예: 30153 (5자리 우편번호)" data-addr="도로명 주소 및 상세주소">🇰🇷 대한민국 (South Korea)</option>
-            <option value="US" data-i18n="ctUS" data-i18n-flag="🇺🇸" data-dial="+1" data-zip="e.g. 10001 or 90210 (ZIP)" data-addr="Street, Apt/Suite, City, State">🇺🇸 미국 (United States)</option>
-            <option value="JP" data-i18n="ctJP" data-i18n-flag="🇯🇵" data-dial="+81" data-zip="例: 100-0001" data-addr="都道府県・市区町村・番地">🇯🇵 일본 (Japan)</option>
-            <option value="CN" data-i18n="ctCN" data-i18n-flag="🇨🇳" data-dial="+86" data-zip="例: 100000 (6位邮编)" data-addr="省/市/区/街道详细地址">🇨🇳 중국 (China)</option>
-            <option value="TW" data-i18n="ctTW" data-i18n-flag="🇹🇼" data-dial="+886" data-zip="例: 100 (3+2碼郵遞區號)" data-addr="縣市/區/街道詳細地址">🇹🇼 대만 (Taiwan)</option>
-            <option value="HK" data-i18n="ctHK" data-i18n-flag="🇭🇰" data-dial="+852" data-zip="e.g. 999077" data-addr="Flat, Building, Street, District">🇭🇰 홍콩 (Hong Kong)</option>
-            <option value="GB" data-i18n="ctGB" data-i18n-flag="🇬🇧" data-dial="+44" data-zip="e.g. SW1A 1AA (Postcode)" data-addr="House/Street, City, County">🇬🇧 영국 (United Kingdom)</option>
-            <option value="DE" data-i18n="ctDE" data-i18n-flag="🇩🇪" data-dial="+49" data-zip="z.B. 10115 (PLZ)" data-addr="Straße, Hausnummer, Stadt">🇩🇪 독일 (Germany)</option>
-            <option value="FR" data-i18n="ctFR" data-i18n-flag="🇫🇷" data-dial="+33" data-zip="ex: 75001 (Code postal)" data-addr="Rue, numéro, ville">🇫🇷 프랑스 (France)</option>
-            <option value="AU" data-i18n="ctAU" data-i18n-flag="🇦🇺" data-dial="+61" data-zip="e.g. 2000 (Postcode)" data-addr="Street, Suburb, State">🇦🇺 호주 (Australia)</option>
-            <option value="CA" data-i18n="ctCA" data-i18n-flag="🇨🇦" data-dial="+1" data-zip="e.g. M5V 2T6 (Postal Code)" data-addr="Street, Apt, City, Province">🇨🇦 캐나다 (Canada)</option>
-            <option value="OTHER" data-i18n="ctOTHER" data-i18n-flag="🌍" data-dial="+" data-zip="Postal / ZIP Code" data-addr="Full international shipping address">🌍 기타 국가 (Other Country)</option>
-          </select>
+          <label for="orderCountry" data-i18n="addrCountryLabel">국가 *</label>
+          <select class="form-control" id="orderCountry"></select>
+        </div>
+        <div class="form-group" id="orderOtherWrap" style="display:none;">
+          <label for="orderCountryOther" data-i18n="otherCountryLabel">국가명 (직접 입력)</label>
+          <input class="form-control" id="orderCountryOther">
         </div>
         <div class="form-group" id="jejuWrap" style="display:none;">
           <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:600;">
@@ -1049,20 +1058,32 @@
         </div>
         <div class="spec-grid">
           <div class="form-group" style="margin-bottom:0;">
-            <label for="orderZip" data-i18n="orderZipLabel">우편번호 *</label>
-            <input class="form-control" id="orderZip" required placeholder="예: 30153 (5자리 우편번호)" data-i18n-placeholder="orderZipPh">
+            <label for="orderZip" id="orderZipLabel">우편번호</label>
+            <input class="form-control" id="orderZip" required>
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="orderPhone" data-i18n="buyerPhoneLabel">전화번호 *</label>
             <div style="display:flex;gap:4px;">
               <input class="form-control" id="orderDial" value="+82" style="width:62px;flex-shrink:0;text-align:center;" required>
-              <input class="form-control" id="orderPhone" type="tel" required placeholder="010-0000-0000">
+              <input class="form-control" id="orderPhone" type="tel" required>
             </div>
           </div>
         </div>
+        <div class="form-group" id="orderStateWrap" style="margin-bottom:12px;">
+          <label for="orderState" id="orderStateLabel">주·도</label>
+          <input class="form-control" id="orderState">
+        </div>
+        <div class="form-group" id="orderCityWrap" style="margin-bottom:12px;">
+          <label for="orderCity" id="orderCityLabel">도시</label>
+          <input class="form-control" id="orderCity">
+        </div>
         <div class="form-group">
-          <label for="orderAddr" data-i18n="buyerAddrLabel">배송 주소 *</label>
-          <input class="form-control" id="orderAddr" required placeholder="도로명 주소 및 상세주소" data-i18n-placeholder="orderAddrPh">
+          <label for="orderAddr" id="orderAddr1Label">기본 주소</label>
+          <input class="form-control" id="orderAddr" required>
+        </div>
+        <div class="form-group">
+          <label for="orderAddr2" id="orderAddr2Label">상세 주소</label>
+          <input class="form-control" id="orderAddr2">
         </div>
 
         <div class="bank-box">
@@ -1181,9 +1202,17 @@
           </select>
         </div>
         <div class="form-group"><label>사진 첨부 (최대 4장 선택 가능)</label><input class="form-control" id="addPhoto" type="file" accept="image/*" multiple></div>
-        <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:-4px;">
-          <input type="checkbox" id="addBlackBg" checked style="width:16px;height:16px;accent-color:var(--red);">
-          <label for="addBlackBg" style="margin:0;cursor:pointer;">자동 검은색 배경 처리 (상품만 돋보이게)</label>
+        <div class="form-group" style="margin-top:-4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="addBlackBg" style="width:16px;height:16px;accent-color:var(--red);">
+            <label for="addBlackBg" style="margin:0;cursor:pointer;">자동 검은색 배경 처리 (상품만 돋보이게)</label>
+          </div>
+          <div class="photo-pick-hint">기본은 꺼짐 — 원본 색감 그대로 저장됩니다. 켜면 테두리와 이어진 바깥 배경만 <b>#111215</b>로 바꾸고 표본 내부 색은 건드리지 않습니다.</div>
+        </div>
+        <div class="form-group" id="addPreviewWrap" style="display:none;">
+          <label>업로드 미리보기 · 실제 저장될 결과</label>
+          <div class="add-preview-grid" id="addPreviewGrid"></div>
+          <div class="add-preview-note" id="addPreviewNote"></div>
         </div>
         <div class="form-group"><label>설명</label><textarea class="form-control" id="addDesc" rows="3"></textarea></div>
         <button class="btn btn-red" id="addSubmitBtn" type="submit" style="width:100%;justify-content:center;">스토어에 등록하기</button>
@@ -1276,6 +1305,152 @@
   const I18N = window.FOSSIL_LOCALES || {};
   let lang = localStorage.getItem("site_lang") || "ko";
   if (!I18N[lang]) lang = "ko";
+
+  // ===== 국가별 배송지 형식 =====
+  // st/ct: 주·도와 도시 칸을 쓰는 국가인지. zk/sk/ck/a1/a2: 그 국가 주소에 맞는 라벨 키.
+  // 국가 이름은 원어 + English 병기(번역 불필요), 주소 라벨만 선택 언어로 번역된다.
+  const COUNTRY_LIST = [
+    { c: "KR", f: "🇰🇷", n: "대한민국", e: "South Korea", d: "+82", zk: "addrZipLabel", st: false, ct: false, a1: "addr1KR", a2: "addr2KR" },
+    { c: "JP", f: "🇯🇵", n: "日本", e: "Japan", d: "+81", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "CN", f: "🇨🇳", n: "中国", e: "China", d: "+86", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "TW", f: "🇹🇼", n: "台灣", e: "Taiwan", d: "+886", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "HK", f: "🇭🇰", n: "香港", e: "Hong Kong", d: "+852", zk: "addrZipLabel", st: false, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "MO", f: "🇲🇴", n: "澳門", e: "Macau", d: "+853", zk: "addrZipLabel", st: false, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "SG", f: "🇸🇬", n: "Singapore", d: "+65", zk: "addrZipLabel", st: false, ct: false, a1: "addr1Label", a2: "addr2Label" },
+    { c: "MY", f: "🇲🇾", n: "Malaysia", d: "+60", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "TH", f: "🇹🇭", n: "ไทย", e: "Thailand", d: "+66", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "VN", f: "🇻🇳", n: "Việt Nam", e: "Vietnam", d: "+84", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "ID", f: "🇮🇩", n: "Indonesia", d: "+62", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "PH", f: "🇵🇭", n: "Philippines", d: "+63", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "IN", f: "🇮🇳", n: "India", d: "+91", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "AE", f: "🇦🇪", n: "الإمارات", e: "UAE", d: "+971", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "SA", f: "🇸🇦", n: "السعودية", e: "Saudi Arabia", d: "+966", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "IL", f: "🇮🇱", n: "ישראל", e: "Israel", d: "+972", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "TR", f: "🇹🇷", n: "Türkiye", e: "Turkey", d: "+90", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "EG", f: "🇪🇬", n: "مصر", e: "Egypt", d: "+20", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "ZA", f: "🇿🇦", n: "South Africa", d: "+27", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "GB", f: "🇬🇧", n: "United Kingdom", d: "+44", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "IE", f: "🇮🇪", n: "Ireland", d: "+353", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "DE", f: "🇩🇪", n: "Deutschland", e: "Germany", d: "+49", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "FR", f: "🇫🇷", n: "France", d: "+33", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "IT", f: "🇮🇹", n: "Italia", e: "Italy", d: "+39", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "ES", f: "🇪🇸", n: "España", e: "Spain", d: "+34", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "PT", f: "🇵🇹", n: "Portugal", d: "+351", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "NL", f: "🇳🇱", n: "Nederland", e: "Netherlands", d: "+31", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "BE", f: "🇧🇪", n: "België", e: "Belgium", d: "+32", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "CH", f: "🇨🇭", n: "Schweiz", e: "Switzerland", d: "+41", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "AT", f: "🇦🇹", n: "Österreich", e: "Austria", d: "+43", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "PL", f: "🇵🇱", n: "Polska", e: "Poland", d: "+48", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "CZ", f: "🇨🇿", n: "Česko", e: "Czechia", d: "+420", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "SK", f: "🇸🇰", n: "Slovensko", e: "Slovakia", d: "+421", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "HU", f: "🇭🇺", n: "Magyarország", e: "Hungary", d: "+36", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "SE", f: "🇸🇪", n: "Sverige", e: "Sweden", d: "+46", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "NO", f: "🇳🇴", n: "Norge", e: "Norway", d: "+47", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "DK", f: "🇩🇰", n: "Danmark", e: "Denmark", d: "+45", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "FI", f: "🇫🇮", n: "Suomi", e: "Finland", d: "+358", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "GR", f: "🇬🇷", n: "Ελλάδα", e: "Greece", d: "+30", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "RU", f: "🇷🇺", n: "Россия", e: "Russia", d: "+7", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "UA", f: "🇺🇦", n: "Україна", e: "Ukraine", d: "+380", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "US", f: "🇺🇸", n: "United States", d: "+1", zk: "addrZipUS", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "CA", f: "🇨🇦", n: "Canada", d: "+1", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "MX", f: "🇲🇽", n: "México", e: "Mexico", d: "+52", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "BR", f: "🇧🇷", n: "Brasil", e: "Brazil", d: "+55", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "AR", f: "🇦🇷", n: "Argentina", d: "+54", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "CL", f: "🇨🇱", n: "Chile", d: "+56", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "AU", f: "🇦🇺", n: "Australia", d: "+61", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "NZ", f: "🇳🇿", n: "New Zealand", d: "+64", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "OTHER", f: "🌍", n: "기타 국가", e: "Other country", d: "+", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+  ];
+
+  function countryInfo(code) {
+    const key = String(code || "KR").trim().toUpperCase();
+    return COUNTRY_LIST.find(x => x.c === key) || COUNTRY_LIST[COUNTRY_LIST.length - 1];
+  }
+
+  function countryOptionLabel(x) {
+    const key = "ct" + x.c;
+    const translated = (I18N[lang] && I18N[lang][key]) ? t(key) : "";
+    if (translated) return `${x.f} ${translated}`;
+    return x.e && x.e !== x.n ? `${x.f} ${x.n} · ${x.e}` : `${x.f} ${x.n}`;
+  }
+
+  function fillCountrySelect(sel, value) {
+    if (!sel) return;
+    sel.innerHTML = COUNTRY_LIST.map(x => `<option value="${x.c}">${escapeHtml(countryOptionLabel(x))}</option>`).join("");
+    sel.value = countryInfo(value).c;
+  }
+
+  // 선택 국가에 맞춰 주소 칸 라벨·표시 여부를 바꿔 준다 (prof / order 두 모달 공통)
+  function applyCountryFormat(prefix, code) {
+    const info = countryInfo(code);
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setDisp = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? "" : "none"; };
+    setTxt(prefix + "ZipLabel", t(info.zk));
+    setTxt(prefix + "StateLabel", t(info.sk || "addrStateLabel"));
+    setTxt(prefix + "CityLabel", t(info.ck || "addrCityLabel"));
+    setTxt(prefix + "Addr1Label", t(info.a1));
+    setTxt(prefix + "Addr2Label", t(info.a2));
+    setDisp(prefix + "StateWrap", !!info.st);
+    setDisp(prefix + "CityWrap", !!info.ct);
+    setDisp(prefix + "OtherWrap", info.c === "OTHER");
+  }
+
+  // ===== 배송 주소 구조화 저장 =====
+  // DB 스키마 그대로 profiles.address 한 칸에 "[국가|기타국가명|우편번호|주·도|도시] 기본주소 / 상세주소"로 저장한다.
+  // 예전 평문 주소나 "[KR] (30153) 주소" 형식도 읽어서 기본 주소로 옮긴다.
+  function packAddress(o) {
+    const clean = (v) => String(v == null ? "" : v).replace(/\|/g, "/").replace(/\s+/g, " ").trim();
+    const info = countryInfo(o.country);
+    // 그 국가에서 쓰지 않는 칸(한국의 주·도·도시, 기타 국가명 등)은 저장하지 않는다
+    const head = [
+      info.c,
+      info.c === "OTHER" ? clean(o.otherName) : "",
+      clean(o.zip),
+      info.st ? clean(o.state) : "",
+      info.ct ? clean(o.city) : ""
+    ].join("|");
+    const body = [clean(o.addr1), clean(o.addr2)].filter(Boolean).join(" / ");
+    return `[${head}] ${body}`.trim();
+  }
+
+  function stripIslandNote(v) {
+    const parts = String(v || "").split(/\s+·\s+/);
+    while (parts.length > 1 && /제주|도서|울릉|island|remote|isla|île|insel|島|岛/i.test(parts[parts.length - 1])) parts.pop();
+    return parts.join(" · ").trim();
+  }
+
+  function unpackAddress(raw) {
+    const out = { country: "KR", otherName: "", zip: "", state: "", city: "", addr1: "", addr2: "" };
+    const s = String(raw == null ? "" : raw).trim();
+    if (!s) return out;
+    const cut = (body) => {
+      const i = body.indexOf(" / ");
+      if (i >= 0) { out.addr1 = body.slice(0, i).trim(); out.addr2 = body.slice(i + 3).trim(); }
+      else out.addr1 = body.trim();
+    };
+    const bracket = s.match(/^\[([^\]]*)\]\s*([\s\S]*)$/);
+    if (bracket) {
+      const parts = bracket[1].split("|");
+      if (parts.length >= 3) {
+        out.country = (parts[0] || "KR").trim().toUpperCase();
+        out.otherName = (parts[1] || "").trim();
+        out.zip = (parts[2] || "").trim();
+        out.state = (parts[3] || "").trim();
+        out.city = (parts[4] || "").trim();
+        cut((bracket[2] || "").trim());
+        return out;
+      }
+      const old = s.match(/^\[([A-Za-z]{2,6})\]\s*\(([^)]*)\)\s*([\s\S]*)$/);
+      if (old) {
+        out.country = old[1].toUpperCase();
+        out.zip = old[2].trim();
+        cut(stripIslandNote(old[3]));
+        return out;
+      }
+    }
+    out.addr1 = s; // 예전 평문 주소
+    return out;
+  }
 
   let products = [];
   let myCoupons = [];
@@ -1422,7 +1597,20 @@
     renderSiteNotice();
     renderNoticeAdmin();
     renderCart();
-    if (typeof syncOrderCountryFormat === "function" && document.getElementById("orderCountry")) syncOrderCountryFormat();
+    // 국가 드롭다운 이름과 주소 라벨을 현재 언어로 다시 그린다(입력 중인 값은 그대로)
+    if (document.getElementById("orderCountry")) {
+      const oc = document.getElementById("orderCountry");
+      const keepOrder = oc.value;
+      fillCountrySelect(oc, keepOrder);
+      syncOrderCountryFormat();
+      syncJejuVisibility();
+    }
+    if (document.getElementById("profCountry")) {
+      const pc = document.getElementById("profCountry");
+      const keepProf = pc.value;
+      fillCountrySelect(pc, keepProf);
+      applyCountryFormat("prof", pc.value);
+    }
     renderGrid();
     renderDrawer();
     renderRecent();
@@ -2205,23 +2393,18 @@
     document.getElementById("orderTotalDisp").textContent = formatWon(finalTotal);
   }
 
-  function syncOrderCountryFormat() {
+  function syncOrderCountryFormat(preferredDial) {
     const sel = document.getElementById("orderCountry");
-    const opt = sel.options[sel.selectedIndex];
-    if (!opt) return;
-    document.getElementById("orderDial").value = opt.dataset.dial || "+82";
-    const zipEl = document.getElementById("orderZip");
-    const addrEl = document.getElementById("orderAddr");
-    if (lang === "ko") {
-      zipEl.placeholder = opt.dataset.zip || "";
-      addrEl.placeholder = opt.dataset.addr || "";
-    } else {
-      zipEl.placeholder = t("orderZipPh");
-      addrEl.placeholder = t("orderAddrPh");
+    if (!sel) return;
+    const code = sel.value;
+    applyCountryFormat("order", code);
+    if (preferredDial !== undefined) {
+      const dialEl = document.getElementById("orderDial");
+      if (dialEl) dialEl.value = preferredDial || countryInfo(code).d;
     }
   }
   document.getElementById("orderCountry").addEventListener("change", () => {
-    syncOrderCountryFormat();
+    syncOrderCountryFormat(countryInfo(document.getElementById("orderCountry").value).d);
     syncJejuVisibility();
     updateCheckoutTotal();
   });
@@ -2277,8 +2460,21 @@
     document.getElementById("orderQty").value = lines[0].qty;
     document.getElementById("orderName").value = myProfile.full_name || "";
     document.getElementById("orderEmail").value = currentUser.email || "";
-    document.getElementById("orderPhone").value = myProfile.phone || "";
-    document.getElementById("orderAddr").value = myProfile.address || "";
+    // 프로필에 저장한 휴대폰은 "+82 010-..." 형태로 보관될 수 있어 국가코드와 분리한다
+    const savedPhone = String(myProfile.phone || "").trim();
+    const dialMatch = savedPhone.match(/^(\+\d{1,4})\s*(.*)$/);
+    document.getElementById("orderPhone").value = dialMatch ? dialMatch[2] : savedPhone;
+    // 내 프로필에 저장한 주소를 국가·우편번호·주·도·도시·기본·상세 그대로 채워 넣는다
+    const savedAddr = unpackAddress(myProfile.address);
+    fillCountrySelect(document.getElementById("orderCountry"), savedAddr.country);
+    document.getElementById("orderCountryOther").value = savedAddr.otherName || "";
+    document.getElementById("orderZip").value = savedAddr.zip || "";
+    document.getElementById("orderState").value = savedAddr.state || "";
+    document.getElementById("orderCity").value = savedAddr.city || "";
+    document.getElementById("orderAddr").value = savedAddr.addr1 || "";
+    document.getElementById("orderAddr2").value = savedAddr.addr2 || "";
+    syncOrderCountryFormat(dialMatch ? dialMatch[1] : countryInfo(savedAddr.country).d);
+    syncJejuVisibility();
     document.getElementById("orderItemSummary").innerHTML = lines.length === 1
       ? `${escapeHtml(lines[0].item.title)} (${formatWon(effectivePrice(lines[0].item))})`
       : `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${escapeHtml(tt("multiOrderNote", { n: lines.length }))}</div>`
@@ -2319,12 +2515,18 @@
     const buyer_name = document.getElementById("orderName").value.trim();
     const contact_email = document.getElementById("orderEmail").value.trim();
     const countryCode = document.getElementById("orderCountry").value;
+    const otherCountry = document.getElementById("orderCountryOther").value.trim();
     const zip = document.getElementById("orderZip").value.trim();
+    const stateVal = document.getElementById("orderState").value.trim();
+    const cityVal = document.getElementById("orderCity").value.trim();
+    const addr1Val = document.getElementById("orderAddr").value.trim();
+    const addr2Val = document.getElementById("orderAddr2").value.trim();
     const dial = document.getElementById("orderDial").value.trim();
     const buyer_phone = `${dial} ${document.getElementById("orderPhone").value.trim()}`;
     const jejuChecked = !!(document.getElementById("orderJeju") && document.getElementById("orderJeju").checked);
     const islandNote = jejuChecked || zip.startsWith("63") ? " · " + t("islandNote") : "";
-    const buyer_address = `[${countryCode}] (${zip}) ${document.getElementById("orderAddr").value.trim()}${islandNote}`;
+    const countryLabel = countryCode === "OTHER" ? (otherCountry || "OTHER") : countryCode;
+    const buyer_address = `[${countryLabel}] (${zip}) ${[addr1Val, addr2Val].filter(Boolean).join(" ")}${islandNote}`;
 
     const productTitle = orderItems.map(l => `${l.item.title} × ${l.qty}`).join(" + ").slice(0, 300);
     const productId = orderItems.length === 1 ? orderItems[0].item.id : "MULTI-" + orderItems.length;
@@ -2338,7 +2540,8 @@
 
     await sb.from("profiles").upsert({
       id: currentUser.id, email: currentUser.email,
-      full_name: buyer_name, phone: buyer_phone, address: buyer_address
+      full_name: buyer_name, phone: buyer_phone,
+      address: packAddress({ country: countryCode, otherName: otherCountry, zip, state: stateVal, city: cityVal, addr1: addr1Val, addr2: addr2Val })
     });
 
     if (couponId) {
@@ -2362,6 +2565,7 @@
     await fetchUserData();
     const { data: myOrders } = await sb.from("orders").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
 
+    const savedAddr = unpackAddress(myProfile.address);
     const couponsHtml = myCoupons.length
       ? myCoupons.map(c => `<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">🎟️ ${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">${formatWon(c.min_order_amount)}+ → -${formatWon(c.discount_amount)}</div></div>`).join("")
       : `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">${escapeHtml(t("noCoupons"))}</div>`;
@@ -2390,24 +2594,45 @@
     box.innerHTML = `
       <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);margin-bottom:10px;">${escapeHtml(currentUser.email)}</div>
       <form id="profileForm" style="margin-bottom:16px;">
-        <div class="form-group"><label>${escapeHtml(t("buyerNameLabel"))}</label><input class="form-control" id="profName" value="${escapeHtml(myProfile.full_name || "")}"></div>
-        <div class="form-group"><label>${escapeHtml(t("buyerPhoneLabel"))}</label><input class="form-control" id="profPhone" value="${escapeHtml(myProfile.phone || "")}"></div>
-        <div class="form-group"><label>${escapeHtml(t("buyerAddrLabel"))}</label><input class="form-control" id="profAddr" value="${escapeHtml(myProfile.address || "")}"></div>
-        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">${escapeHtml(t("saveProfile"))}</button>
+        <div class="form-group"><label for="profName" data-i18n="buyerNameLabel">${escapeHtml(t("buyerNameLabel"))}</label><input class="form-control" id="profName" value="${escapeHtml(myProfile.full_name || "")}"></div>
+        <div class="form-group"><label for="profPhone" data-i18n="buyerPhoneLabel">${escapeHtml(t("buyerPhoneLabel"))}</label><input class="form-control" id="profPhone" type="tel" value="${escapeHtml(myProfile.phone || "")}"></div>
+        <div class="form-group"><label for="profCountry" data-i18n="addrCountryLabel">${escapeHtml(t("addrCountryLabel"))}</label><select class="form-control" id="profCountry"></select></div>
+        <div class="form-group" id="profOtherWrap" style="display:none;"><label for="profCountryOther" data-i18n="otherCountryLabel">${escapeHtml(t("otherCountryLabel"))}</label><input class="form-control" id="profCountryOther" value="${escapeHtml(savedAddr.otherName || "")}"></div>
+        <div class="form-group"><label for="profZip" id="profZipLabel">${escapeHtml(t(countryInfo(savedAddr.country).zk))}</label><input class="form-control" id="profZip" value="${escapeHtml(savedAddr.zip || "")}"></div>
+        <div class="form-group" id="profStateWrap"><label for="profState" id="profStateLabel">${escapeHtml(t("addrStateLabel"))}</label><input class="form-control" id="profState" value="${escapeHtml(savedAddr.state || "")}"></div>
+        <div class="form-group" id="profCityWrap"><label for="profCity" id="profCityLabel">${escapeHtml(t("addrCityLabel"))}</label><input class="form-control" id="profCity" value="${escapeHtml(savedAddr.city || "")}"></div>
+        <div class="form-group"><label for="profAddr1" id="profAddr1Label">${escapeHtml(t(countryInfo(savedAddr.country).a1))}</label><input class="form-control" id="profAddr1" value="${escapeHtml(savedAddr.addr1 || "")}"></div>
+        <div class="form-group"><label for="profAddr2" id="profAddr2Label">${escapeHtml(t(countryInfo(savedAddr.country).a2))}</label><input class="form-control" id="profAddr2" value="${escapeHtml(savedAddr.addr2 || "")}"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;" data-i18n="saveProfile">${escapeHtml(t("saveProfile"))}</button>
       </form>
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">${escapeHtml(t("myCoupons"))}</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;" data-i18n="myCoupons">${escapeHtml(t("myCoupons"))}</div>
       ${couponsHtml}
-      <div style="font-weight:700;font-size:14px;margin:14px 0 8px;">${escapeHtml(t("myOrders"))}</div>
+      <div style="font-weight:700;font-size:14px;margin:14px 0 8px;" data-i18n="myOrders">${escapeHtml(t("myOrders"))}</div>
       ${ordersHtml}
     `;
 
+    fillCountrySelect(document.getElementById("profCountry"), savedAddr.country);
+    applyCountryFormat("prof", savedAddr.country);
+    document.getElementById("profCountry").addEventListener("change", () => {
+      applyCountryFormat("prof", document.getElementById("profCountry").value);
+    });
+
     document.getElementById("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
       await sb.from("profiles").upsert({
         id: currentUser.id, email: currentUser.email,
-        full_name: document.getElementById("profName").value.trim(),
-        phone: document.getElementById("profPhone").value.trim(),
-        address: document.getElementById("profAddr").value.trim()
+        full_name: val("profName"),
+        phone: val("profPhone"),
+        address: packAddress({
+          country: document.getElementById("profCountry").value,
+          otherName: val("profCountryOther"),
+          zip: val("profZip"),
+          state: val("profState"),
+          city: val("profCity"),
+          addr1: val("profAddr1"),
+          addr2: val("profAddr2")
+        })
       });
       await fetchUserData();
       openProfileModal();
@@ -2755,13 +2980,13 @@
     if (isSign) {
       emailLabelEl.textContent = t("emailLabel");
       emailInput.type = "email";
-      emailInput.placeholder = "example@gmail.com";
+      emailInput.placeholder = "";
       emailInput.setAttribute("autocomplete", "email");
     } else {
       const loginLabel = t("loginIdLabel");
       emailLabelEl.textContent = loginLabel;
       emailInput.type = "text";
-      emailInput.placeholder = loginLabel;
+      emailInput.placeholder = "";
       emailInput.setAttribute("autocomplete", "username");
     }
     const findLinks = document.getElementById("authFindLinks");
@@ -3064,6 +3289,10 @@
     document.getElementById("addModal").classList.add("open");
   });
 
+  // 사진을 고르거나 ‘자동 검은색 배경 처리’를 켜고 끚 때마다 저장될 결과를 미리 보여 준다
+  document.getElementById("addPhoto").addEventListener("change", () => { renderAddPhotoPreview(); });
+  document.getElementById("addBlackBg").addEventListener("change", () => { renderAddPhotoPreview(); });
+
   document.getElementById("editFullBtn").addEventListener("click", () => {
     const item = products.find(i => i.id === currentId);
     if (!item || !isAdmin()) return;
@@ -3087,11 +3316,104 @@
     await fetchProducts();
   });
 
+  // ===== 상품 사진 배경 처리: 네 테두리에서 시작하는 flood-fill =====
+  // 외곽 1px 테두리와 색 거리 임계값 안에서 이어진 바깥 배경만 #111215로 바꾼다.
+  // 표본 내부 픽셀(밝기·채도·색조)은 건드리지 않고, 경계 바깥 배경 1~2px만 살짝 섞어 계단을 없앤다.
+  function blackBgFloodFill(imgData) {
+    const d = imgData.data, w = imgData.width, h = imgData.height;
+    const n = w * h;
+    if (!n) return { changed: 0, skipped: true, threshold: 0 };
+    const BG_R = 17, BG_G = 18, BG_B = 21; // #111215
+    const at = (x, y) => (y * w + x) * 4;
+    const clear = (i) => d[i + 3] < 12; // 투명 PNG 배경도 배경으로 간주
+
+    // 1) 기준색 = 테두리 1px 픽셀들의 채널별 중앙값(평균보다 모서리 이물질에 강함)
+    const frame = [];
+    for (let x = 0; x < w; x++) { frame.push(at(x, 0)); frame.push(at(x, h - 1)); }
+    for (let y = 1; y < h - 1; y++) { frame.push(at(0, y)); frame.push(at(w - 1, y)); }
+    const median = (arr) => { const s = Float64Array.from(arr).sort(); return s[s.length >> 1]; };
+    const refR = median(frame.map(i => d[i]));
+    const refG = median(frame.map(i => d[i + 1]));
+    const refB = median(frame.map(i => d[i + 2]));
+    const distOf = (i) => clear(i) ? 0
+      : Math.sqrt((d[i] - refR) ** 2 + (d[i + 1] - refG) ** 2 + (d[i + 2] - refB) ** 2);
+
+    // 2) 임계값 = 테두리 자체의 색 편차(종이색 두 톤·그림자·비네팅)에 맞춰 자동 조절
+    const frameDist = frame.map(distOf).sort((a, b) => a - b);
+    const pick = (q) => frameDist[Math.min(frameDist.length - 1, Math.floor(q * (frameDist.length - 1)))];
+    // 테두리가 배경이 아니라 표본으로 꽉 차 있으면(배경이 없는 사진) 아무것도 바꾸지 않는다
+    const farShare = frameDist.filter(v => v > 64).length / frameDist.length;
+    if (farShare > 0.6) return { changed: 0, skipped: true, threshold: 0 };
+    const thr = Math.min(96, Math.max(26, pick(0.9) * 1.6, pick(0.99) * 1.15));
+    const thr2 = thr * thr;
+    const near = (i) => clear(i)
+      || ((d[i] - refR) ** 2 + (d[i + 1] - refG) ** 2 + (d[i + 2] - refB) ** 2) <= thr2;
+
+    // 3) 테두리에서 시작하는 BFS — 바깥과 이어진 픽셀만 배경으로 확정
+    const mask = new Uint8Array(n);
+    const queue = new Int32Array(n);
+    let qt = 0;
+    for (let k = 0; k < frame.length; k++) {
+      const i = frame[k], p = i >> 2;
+      if (!mask[p] && near(i)) { mask[p] = 1; queue[qt++] = p; }
+    }
+    for (let qh = 0; qh < qt; qh++) {
+      const p = queue[qh], x = p % w, y = (p - x) / w;
+      if (x > 0) { const j = p - 1; if (!mask[j] && near(j << 2)) { mask[j] = 1; queue[qt++] = j; } }
+      if (x < w - 1) { const j = p + 1; if (!mask[j] && near(j << 2)) { mask[j] = 1; queue[qt++] = j; } }
+      if (y > 0) { const j = p - w; if (!mask[j] && near(j << 2)) { mask[j] = 1; queue[qt++] = j; } }
+      if (y < h - 1) { const j = p + w; if (!mask[j] && near(j << 2)) { mask[j] = 1; queue[qt++] = j; } }
+    }
+
+    // 4) 경계 바깥 1~2px 페더링 — 표본 픽셀은 그대로, 배경 쪽만 부드럽게
+    const ring1 = new Uint8Array(n);
+    for (let p = 0; p < n; p++) {
+      if (!mask[p]) continue;
+      const x = p % w, y = (p - x) / w;
+      for (let dy = -1; dy <= 1 && !ring1[p]; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= w || (!dx && !dy)) continue;
+          if (!mask[yy * w + xx]) { ring1[p] = 1; break; }
+        }
+      }
+    }
+    let changed = 0;
+    for (let p = 0; p < n; p++) {
+      if (!mask[p]) continue;
+      const i = p << 2;
+      let keep = 0;
+      if (ring1[p]) keep = 0.42;
+      else {
+        const x = p % w, y = (p - x) / w;
+        for (let dy = -1; dy <= 1 && !keep; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            if (xx < 0 || xx >= w || (!dx && !dy)) continue;
+            if (ring1[yy * w + xx]) { keep = 0.74; break; }
+          }
+        }
+      }
+      d[i] = Math.round(d[i] * keep + BG_R * (1 - keep));
+      d[i + 1] = Math.round(d[i + 1] * keep + BG_G * (1 - keep));
+      d[i + 2] = Math.round(d[i + 2] * keep + BG_B * (1 - keep));
+      d[i + 3] = 255;
+      changed++;
+    }
+    return { changed, skipped: false, threshold: thr };
+  }
+
   function compressImage(file, makeBlackBg) {
     return new Promise((resolve) => {
       const reader = new FileReader();
+      reader.onerror = () => resolve(null);
       reader.onload = () => {
         const img = new Image();
+        img.onerror = () => resolve(null);
         img.onload = () => {
           const max = 720;
           let w = img.width, h = img.height;
@@ -3099,52 +3421,20 @@
             if (w >= h) { h = Math.round(h * max / w); w = max; }
             else { w = Math.round(w * max / h); h = max; }
           }
+          if (!w || !h) { resolve(null); return; }
           const canvas = document.createElement("canvas");
           canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
 
           if (makeBlackBg) {
-            const imgData = ctx.getImageData(0, 0, w, h);
-            const d = imgData.data;
-            // Sample 4 corners to detect background color
-            const corners = [
-              0,
-              (w - 1) * 4,
-              ((h - 1) * w) * 4,
-              ((h - 1) * w + (w - 1)) * 4
-            ];
-            let br = 0, bg = 0, bb = 0;
-            corners.forEach(idx => { br += d[idx]; bg += d[idx + 1]; bb += d[idx + 2]; });
-            br /= 4; bg /= 4; bb /= 4;
-
-            const bgR = 17, bgG = 18, bgB = 21; // #111215
-            const cx = w / 2, cy = h / 2;
-            const maxDist = Math.hypot(cx, cy);
-
-            for (let y = 0; y < h; y++) {
-              for (let x = 0; x < w; x++) {
-                const i = (y * w + x) * 4;
-                const r = d[i], g = d[i + 1], b = d[i + 2];
-                const colorDiff = Math.hypot(r - br, g - bg, b - bb);
-                const radial = Math.hypot(x - cx, y - cy) / maxDist;
-                // Stronger removal near edges or when close to corner background color
-                let alpha = 1;
-                if (colorDiff < 42) {
-                  alpha = 0;
-                } else if (colorDiff < 72) {
-                  alpha = (colorDiff - 42) / 30;
-                }
-                if (radial > 0.72) {
-                  const edgeFade = Math.max(0, 1 - (radial - 0.72) / 0.28);
-                  alpha *= edgeFade;
-                }
-                d[i] = Math.round(r * alpha + bgR * (1 - alpha));
-                d[i + 1] = Math.round(g * alpha + bgG * (1 - alpha));
-                d[i + 2] = Math.round(b * alpha + bgB * (1 - alpha));
-              }
+            try {
+              const imgData = ctx.getImageData(0, 0, w, h);
+              blackBgFloodFill(imgData);
+              ctx.putImageData(imgData, 0, 0);
+            } catch (err) {
+              console.warn("배경 처리 실패 — 원본으로 저장합니다:", err);
             }
-            ctx.putImageData(imgData, 0, 0);
           }
 
           resolve(canvas.toDataURL("image/jpeg", 0.82));
@@ -3155,6 +3445,48 @@
     });
   }
 
+  // ===== 업로드 즉시 미리보기 (실제로 저장될 결과 이미지) =====
+  // 고른 File을 기억해 두고 체크를 켜고 끌 때마다 다시 렌더링한다.
+  const photoPreviewCache = new WeakMap();
+  let previewToken = 0;
+
+  function previewUrlFor(file, makeBlackBg) {
+    let entry = photoPreviewCache.get(file);
+    if (!entry) { entry = {}; photoPreviewCache.set(file, entry); }
+    const key = makeBlackBg ? "black" : "orig";
+    if (!(key in entry)) entry[key] = compressImage(file, makeBlackBg);
+    return entry[key];
+  }
+
+  async function renderAddPhotoPreview() {
+    const input = document.getElementById("addPhoto");
+    const wrap = document.getElementById("addPreviewWrap");
+    const grid = document.getElementById("addPreviewGrid");
+    const note = document.getElementById("addPreviewNote");
+    const box = document.getElementById("addBlackBg");
+    if (!input || !wrap || !grid || !note || !box) return;
+    const files = Array.from(input.files || []).slice(0, 4);
+    const makeBlack = !!box.checked;
+    const token = ++previewToken;
+    if (!files.length) {
+      wrap.style.display = "none";
+      grid.innerHTML = "";
+      note.textContent = "";
+      return;
+    }
+    wrap.style.display = "";
+    grid.innerHTML = files.map((_, i) => `<div class="add-preview-cell loading"></div>`).join("");
+    note.textContent = "미리보기를 만드는 중…";
+    const urls = await Promise.all(files.map(f => previewUrlFor(f, makeBlack).catch(() => null)));
+    if (token !== previewToken) return; // 그 사이 다시 그렸으면 버린다
+    grid.innerHTML = urls.map((u, i) => u
+      ? `<div class="add-preview-cell"><img src="${u}" alt="사진 ${i + 1} 미리보기"><span>${i + 1} · ${makeBlack ? "검은 배경" : "원본"}</span></div>`
+      : `<div class="add-preview-cell"><span>${i + 1} · 처리 실패</span></div>`).join("");
+    note.textContent = makeBlack
+      ? "위 미리보기 그대로 저장됩니다. 표본 색이 변했거나 지워진 부분이 보이면 체크를 끄면 원본 그대로 저장됩니다."
+      : "체크를 끈 상태(원본 색감)로 저장됩니다. 배경만 어둡게 하려면 체크를 켜세요.";
+  }
+
   function resetAddModalToCreate() {
     editingId = null;
     document.getElementById("addForm").reset();
@@ -3162,12 +3494,22 @@
     document.getElementById("addSubmitBtn").textContent = "스토어에 등록하기";
     const d = document.getElementById("addDisc");
     if (d) d.value = 0;
+    const bb = document.getElementById("addBlackBg");
+    if (bb) bb.checked = false; // 기본값: 원본 그대로
+    previewToken++;
+    const wrap = document.getElementById("addPreviewWrap");
+    if (wrap) wrap.style.display = "none";
+    const grid = document.getElementById("addPreviewGrid");
+    if (grid) grid.innerHTML = "";
+    const note = document.getElementById("addPreviewNote");
+    if (note) note.textContent = "";
   }
 
   function openEditModal(item) {
     if (!item || !isAdmin()) return;
     editingId = item.id;
     document.getElementById("addForm").reset();
+    document.getElementById("addBlackBg").checked = false; // 수정 시에도 기본은 원본
     document.getElementById("addModalTitle").textContent = "상품 수정";
     document.getElementById("addSubmitBtn").textContent = "수정 내용 저장";
     document.getElementById("addTitle").value = item.title || "";
@@ -3195,7 +3537,10 @@
     const makeBlack = document.getElementById("addBlackBg").checked;
     const photos = [];
     for (const f of files) {
-      photos.push(await compressImage(f, makeBlack));
+      // 미리보기에서 이미 만든 결과가 있으면 그대로 재사용한다
+      const url = await previewUrlFor(f, makeBlack);
+      if (!url) { alert("사진을 처리하지 못했습니다: " + (f.name || "선택한 사진") + "\n다른 사진으로 다시 시도해 주세요."); return; }
+      photos.push(url);
     }
     const photo = photos.length === 0 ? undefined : (photos.length === 1 ? photos[0] : JSON.stringify(photos));
     const originVal = document.getElementById("addOrigin").value.trim();
@@ -3344,6 +3689,7 @@
   });
 
   async function init() {
+    fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
     updateCartBadge();
