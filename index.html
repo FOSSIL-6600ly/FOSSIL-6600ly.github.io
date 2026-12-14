@@ -1894,7 +1894,7 @@
     if (!tr.number) return "";
     const name = tr.courier ? escapeHtml(courierName(tr.courier)) + " · " : "";
     return `<div class="track-box">${name}<span style="user-select:all;">${escapeHtml(tr.number)}</span>
-      <a class="track-link" href="${escapeHtml(trackUrl(tr))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("trackBtn"))}</a></div>`;
+      <a class="track-link" href="${escapeHtml(safeHref(trackUrl(tr)))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("trackBtn"))}</a></div>`;
   }
 
   // ===== 구매 후기 (inquiries 테이블 재사용, title = [REVIEW:상품id:별점]) =====
@@ -2008,6 +2008,16 @@
     if (!currentUser) return 0;
     return floor100(Math.min(myPointBalance(), Math.max(0, Number(beforePoints) || 0)));
   }
+  // 링크/이미지 주소 화이트리스트: javascript:·data:text 등 위험한 스킴을 막는다
+  function safeHref(u) {
+    const v = String(u == null ? "" : u).trim();
+    return /^https?:\/\//i.test(v) || /^mailto:/i.test(v) ? v : "";
+  }
+  function safeImgSrc(u) {
+    const v = String(u == null ? "" : u).trim();
+    return /^https?:\/\//i.test(v) || /^data:image\//i.test(v) ? v : "";
+  }
+
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, s =>({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
   }
@@ -2345,10 +2355,10 @@
     const foot = document.getElementById("siteLinksFoot");
     const links = siteLinks || [];
     if (top) top.innerHTML = links.map(l =>
-      `<a class="icon-btn" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(linkName(l))}" title="${escapeHtml(linkName(l))}">${platSvg(linkPlatform(l), 16)}</a>`
+      (safeHref(l.url) ? `<a class="icon-btn" href="${escapeHtml(safeHref(l.url))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(linkName(l))}" title="${escapeHtml(linkName(l))}">${platSvg(linkPlatform(l), 16)}</a>` : "")
     ).join("");
     if (foot) foot.innerHTML = links.length
-      ? links.map(l =>`<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;">${platSvg(linkPlatform(l), 14)}<span>${escapeHtml(linkName(l))}</span></a>`).join("")
+      ? links.filter(l => safeHref(l.url)).map(l =>`<a href="${escapeHtml(safeHref(l.url))}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;">${platSvg(linkPlatform(l), 14)}<span>${escapeHtml(linkName(l))}</span></a>`).join("")
       : `<span style="font-size:12.5px;">${escapeHtml(t("noLinks"))}</span>`;
   }
   function renderLinksAdmin() {
@@ -2589,7 +2599,7 @@
     sec.style.display = "block";
     box.innerHTML = items.map(item =>{
       const photos = parsePhotos(item.photo);
-      const media = photos.length ? `<img src="${photos[0]}" alt="">` : (SVGS[item.category] || SVGS.tooth);
+      const media = photos.length ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="">` : (SVGS[item.category] || SVGS.tooth);
       return `<button class="recent-card" type="button" data-recent="${escapeHtml(item.id)}">
           <div class="recent-card-media">${media}</div>
           <div class="recent-card-body">
@@ -2734,7 +2744,7 @@
     }
     list.innerHTML = lines.map(({ item, qty }) =>{
       const photos = parsePhotos(item.photo);
-      const thumb = photos.length ? `<img src="${photos[0]}" alt="">` : (SVGS[item.category] || SVGS.tooth);
+      const thumb = photos.length ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="">` : (SVGS[item.category] || SVGS.tooth);
       const sold = item.status === "sold";
       return `
       <div class="cart-row" data-id="${escapeHtml(item.id)}">
@@ -2835,7 +2845,7 @@
     grid.innerHTML = sorted.map(item =>{
       const st = statusInfo(item.status);
       const photos = parsePhotos(item.photo);
-      const media = photos.length ? `<img src="${photos[0]}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
+      const media = photos.length ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
       const disc = parseAuthNote(item.auth_note).discount;
       const finalPrice = effectivePrice(item);
       return `
@@ -2890,10 +2900,10 @@
     galleryPhotos = photos.slice();
     galleryIdx = 0;
     if (photos.length) {
-      mediaEl.innerHTML = `<img id="pdMainImg" src="${photos[0]}" alt="${escapeHtml(item.title)}">`;
+      mediaEl.innerHTML = `<img id="pdMainImg" src="${escapeHtml(safeImgSrc(photos[0]))}" alt="${escapeHtml(item.title)}">`;
       if (photos.length >1 && thumbsEl) {
         thumbsEl.style.display = "flex";
-        thumbsEl.innerHTML = photos.map((p, idx) =>`<button type="button" class="pd-thumb ${idx === 0 ? "active" : ""}" data-idx="${idx}"><img src="${p}" alt="thumb"></button>`).join("");
+        thumbsEl.innerHTML = photos.map((p, idx) =>`<button type="button" class="pd-thumb ${idx === 0 ? "active" : ""}" data-idx="${idx}"><img src="${escapeHtml(safeImgSrc(p))}" alt="thumb"></button>`).join("");
         thumbsEl.querySelectorAll(".pd-thumb").forEach(btn =>{
           btn.addEventListener("click", () =>{
             galleryIdx = Number(btn.dataset.idx) || 0;
@@ -3517,12 +3527,23 @@
       return;
     }
 
-    // 사용한 포인트 차감(서버 컴럼이 없으면 조용히 건너뜀)
+    // 사용한 포인트 차감: 서버 RPC(security definer) 우선 → 없으면 직접 업데이트 폴백
     if (pointsRecorded) {
-      const newBalance = Math.max(0, myPointBalance() - usedPoints);
-      const { error: pErr } = await sb.from("profiles").update({ points: newBalance }).eq("id", currentUser.id);
-      if (pErr) pointsRecorded = false;
-      else myProfile.points = newBalance;
+      let deducted = false;
+      try {
+        const { data: rpcData, error: rpcErr } = await sb.rpc("use_order_points", { p_order_id: orderId, p_points: usedPoints });
+        if (!rpcErr && rpcData) {
+          const left = Number((rpcData.points_left != null) ? rpcData.points_left : rpcData.points);
+          if (Number.isFinite(left)) myProfile.points = left;
+          deducted = true;
+        }
+      } catch (e) {}
+      if (!deducted) {
+        const newBalance = Math.max(0, myPointBalance() - usedPoints);
+        const { error: pErr } = await sb.from("profiles").update({ points: newBalance }).eq("id", currentUser.id);
+        if (pErr) pointsRecorded = false;
+        else myProfile.points = newBalance;
+      }
     }
 
     if (currentUser) {
@@ -4843,7 +4864,7 @@
     const urls = await Promise.all(files.map(f =>previewUrlFor(f, makeBlack).catch(() =>null)));
     if (token !== previewToken) return; // 그 사이 다시 그렸으면 버린다
     grid.innerHTML = urls.map((u, i) =>u
-      ? `<div class="add-preview-cell"><img src="${u}" alt="사진 ${i + 1}미리보기"><span>${i + 1}</span></div>`
+      ? `<div class="add-preview-cell"><img src="${escapeHtml(safeImgSrc(u))}" alt="사진 ${i + 1}미리보기"><span>${i + 1}</span></div>`
       : `<div class="add-preview-cell"><span>${i + 1} · 실패</span></div>`).join("");
     const totalBytes = urls.reduce((sum, u) =>sum + (u ? u.length : 0), 0);
     const modeText = makeBlack
@@ -5035,6 +5056,7 @@
     if (!isAdmin()) return;
     const url = document.getElementById("linkUrl").value.trim();
     if (!url) return;
+    if (!safeHref(url)) { alert(t("linkUrlInvalid")); return; }   // javascript: 등 위험한 스킴 차단
     const platform = document.getElementById("linkPlatform").value;
     const label = document.getElementById("linkLabel").value.trim();
     siteLinks.push({ url, platform, label });
