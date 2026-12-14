@@ -5098,7 +5098,7 @@
   }
 
   // ── 분류 선택: 기존 분류 + 추천 분류, 맨 아래에 "+ 새 분류 직접 추가" ──
-  const BASE_CATEGORIES = ["화석 (이빨·뼈)", "현생 표본·박제", "암모나이트"];
+  const BASE_CATEGORIES = [];
   function categoryChoices() {
     const existing = products.map(p =>String(p.category || "").trim())
       .filter(c =>c && c !== "system" && c !== "-");
@@ -5115,7 +5115,7 @@
       + `<option value="__new__">${escapeHtml(t("catAddNew"))}</option>`;
     if (pick && cats.indexOf(pick) >= 0) sel.value = pick;
     else if (pick) { sel.value = "__new__"; const inp = document.getElementById("addCatNew"); if (inp) inp.value = pick; }
-    else sel.value = cats[0];
+    else sel.value = cats.length ? cats[0] : "__new__";
     syncCategoryInput();
   }
   function syncCategoryInput() {
