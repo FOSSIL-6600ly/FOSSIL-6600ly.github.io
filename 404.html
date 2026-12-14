@@ -641,7 +641,8 @@
 
   /* ===== 상품 사진 업로드 미리보기 ===== */
   .photo-pick-hint { font-size: 11.5px; color: var(--ink-muted); margin: 4px 0 0 24px; line-height: 1.5; }
-  .add-preview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .add-preview-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+  @media (max-width: 520px) { .add-preview-grid { gap: 6px; } }
   .add-preview-cell {
     position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
     border: 1px solid var(--line-strong); background: #111215;
@@ -649,7 +650,8 @@
   .add-preview-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .add-preview-cell span {
     position: absolute; left: 4px; bottom: 4px; font-size: 10px; font-weight: 700;
-    padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.66); color: #fff;
+    min-width: 15px; text-align: center;
+    padding: 1px 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.66); color: #fff;
   }
   .add-preview-cell.loading::after {
     content: "처리 중…"; position: absolute; inset: 0; display: flex; align-items: center;
@@ -1278,7 +1280,7 @@
             <option value="대표 이미지 (Representative)">대표 이미지 (동일 등급 랜덤 발송)</option>
           </select>
         </div>
-        <div class="form-group"><label>사진 첨부 (최대 4장 선택 가능)</label><input class="form-control" id="addPhoto" type="file" accept="image/*" multiple></div>
+        <div class="form-group"><label>사진 첨부 (최대 10장 선택 가능)</label><input class="form-control" id="addPhoto" type="file" accept="image/*" multiple></div>
         <div class="form-group" style="margin-top:-4px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="addBlackBg" style="width:16px;height:16px;accent-color:var(--red);">
@@ -4040,6 +4042,18 @@
     return { changed, skipped: false, threshold: thr, dropped: droppedTotal, haloCut };
   }
 
+  // 상품 사진은 최대 10장까지 저장한다 (리사이즈·압축 후 Base64)
+  const MAX_PHOTOS = 10;
+  // 사진 1장 Base64 상한(약 195KB). 10장을 올려도 photo 컬럼이 2MB를 넘지 않게 한다.
+  const MAX_PHOTO_CHARS = 200000;
+  const MAX_PHOTO_EDGE = 720;
+
+  function formatBytes(n) {
+    if (!n) return "0 KB";
+    if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + " KB";
+    return (n / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
   function compressImage(file, makeBlackBg) {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -4048,7 +4062,7 @@
         const img = new Image();
         img.onerror = () => resolve(null);
         img.onload = () => {
-          const max = 720;
+          const max = MAX_PHOTO_EDGE;
           let w = img.width, h = img.height;
           if (w > max || h > max) {
             if (w >= h) { h = Math.round(h * max / w); w = max; }
@@ -4070,7 +4084,14 @@
             }
           }
 
-          resolve(canvas.toDataURL("image/jpeg", 0.82));
+          // 기본 품질 0.82. 사진이 너무 무거우면(상한 초과) 품질만 단계적으로 낮춘다.
+          let quality = 0.82;
+          let out = canvas.toDataURL("image/jpeg", quality);
+          while (out.length > MAX_PHOTO_CHARS && quality > 0.62) {
+            quality = Math.round((quality - 0.06) * 100) / 100;
+            out = canvas.toDataURL("image/jpeg", quality);
+          }
+          resolve(out);
         };
         img.src = reader.result;
       };
@@ -4098,7 +4119,9 @@
     const note = document.getElementById("addPreviewNote");
     const box = document.getElementById("addBlackBg");
     if (!input || !wrap || !grid || !note || !box) return;
-    const files = Array.from(input.files || []).slice(0, 4);
+    const all = Array.from(input.files || []);
+    const files = all.slice(0, MAX_PHOTOS);
+    const overflow = all.length > files.length;
     const makeBlack = !!box.checked;
     const token = ++previewToken;
     if (!files.length) {
@@ -4113,11 +4136,14 @@
     const urls = await Promise.all(files.map(f => previewUrlFor(f, makeBlack).catch(() => null)));
     if (token !== previewToken) return; // 그 사이 다시 그렸으면 버린다
     grid.innerHTML = urls.map((u, i) => u
-      ? `<div class="add-preview-cell"><img src="${u}" alt="사진 ${i + 1} 미리보기"><span>${i + 1} · ${makeBlack ? "검은 배경" : "원본"}</span></div>`
-      : `<div class="add-preview-cell"><span>${i + 1} · 처리 실패</span></div>`).join("");
-    note.textContent = makeBlack
+      ? `<div class="add-preview-cell"><img src="${u}" alt="사진 ${i + 1} 미리보기"><span>${i + 1}</span></div>`
+      : `<div class="add-preview-cell"><span>${i + 1} · 실패</span></div>`).join("");
+    const totalBytes = urls.reduce((sum, u) => sum + (u ? u.length : 0), 0);
+    const modeText = makeBlack
       ? "위 미리보기 그대로 저장됩니다. 표본 색이 변했거나 지워진 부분이 보이면 체크를 끄면 원본 그대로 저장됩니다."
       : "체크를 끈 상태(원본 색감)로 저장됩니다. 배경만 어둡게 하려면 체크를 켜세요.";
+    note.textContent = (overflow ? `고른 사진 ${all.length}장 중 앞 ${MAX_PHOTOS}장만 저장됩니다. ` : "")
+      + `${files.length}장 · 저장 용량 약 ${formatBytes(totalBytes)}. ` + modeText;
   }
 
   function resetAddModalToCreate() {
@@ -4166,7 +4192,8 @@
   document.getElementById("addForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!isAdmin()) return;
-    const files = Array.from(document.getElementById("addPhoto").files).slice(0, 4);
+    const allFiles = Array.from(document.getElementById("addPhoto").files || []);
+    const files = allFiles.slice(0, MAX_PHOTOS);
     const makeBlack = document.getElementById("addBlackBg").checked;
     const photos = [];
     for (const f of files) {
