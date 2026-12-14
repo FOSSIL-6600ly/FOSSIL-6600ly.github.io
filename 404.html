@@ -618,16 +618,42 @@
     display: grid; place-items: center; transition: opacity 0.45s ease, visibility 0.45s ease;
   }
   #bootLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  #bootLoader .boot-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   #bootLoader .boot-logo {
-    width: 76px; height: 76px; object-fit: contain; opacity: 0.9;
+    width: 72px; height: 72px; object-fit: contain; opacity: 0.9;
     animation: bootPulse 1.9s ease-in-out infinite;
   }
   @keyframes bootPulse {
     0%, 100% { opacity: 0.45; transform: scale(0.97); }
     50% { opacity: 0.95; transform: scale(1.02); }
   }
+  /* 공책에 그린 듯한 수각류 이빨이 빙글빙글 */
+  #bootLoader .boot-tooth {
+    width: 34px; height: 44px; color: var(--gold); opacity: 0.95; margin-top: -2px;
+    transform-origin: 50% 45%;
+    animation: bootToothSpin 2s linear infinite;
+  }
+  @keyframes bootToothSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  #bootLoader .boot-bar {
+    width: 150px; height: 2px; border-radius: 2px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.10);
+  }
+  #bootLoader .boot-bar span {
+    display: block; width: 42%; height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, rgba(217,155,67,0), var(--gold), rgba(217,155,67,0));
+    animation: bootBar 1.35s ease-in-out infinite;
+  }
+  @keyframes bootBar {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(360%); }
+  }
   @media (prefers-reduced-motion: reduce) {
     #bootLoader .boot-logo { animation: none; opacity: 0.8; }
+    #bootLoader .boot-tooth { animation: none; }
+    #bootLoader .boot-bar span { animation: none; width: 100%; opacity: 0.6; }
   }
 
   /* ===== 상단 공지 배너 ===== */
@@ -840,7 +866,17 @@
 </head>
 <body>
   <!-- 첫 렌더부터 상품이 준비될 때까지 덮는 로딩 오버레이 -->
-  <div id="bootLoader" aria-hidden="true"><img class="boot-logo" src="logo.png" alt=""></div>
+  <div id="bootLoader" aria-hidden="true">
+    <div class="boot-inner">
+      <img class="boot-logo" src="logo.png" alt="">
+      <svg class="boot-tooth" viewBox="0 0 26 36" aria-hidden="true">
+        <path fill="currentColor" d="M3 4.4c0-1.4.9-2.1 2.3-2.3C9 1.7 17 1.7 20.7 2.1c1.4.2 2.3.9 2.3 2.3 0 4.6-1.5 9-3.9 13.1-1.7 2.9-3.2 6-4.4 9.4l-1 2.8c-.3.9-.7 1.3-1.4 1.3s-1.1-.4-1.4-1.3l-1-2.8c-1.2-3.4-2.7-6.5-4.4-9.4C3.5 13.4 2 9 2 4.4Z"/>
+        <path d="M6.2 10.6 4.7 8.7M9 15.9l-1.6-1.9M11.7 21.4l-1.5-1.8" stroke="#000000" stroke-width="1.25" stroke-linecap="round" fill="none"/>
+        <path d="M19 7.2c-.6 4.3-2 8.2-4.2 11.7" stroke="rgba(0,0,0,0.25)" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div class="boot-bar"><span></span></div>
+    </div>
+  </div>
 
   <!-- 상단 한 줄 공지 배너 (관리자 __site_notice__ 레코드로 문구·표시 여부 제어) -->
   <div class="notice-bar" id="siteNoticeBar" style="display:none;">
