@@ -965,7 +965,7 @@
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
               <button class="btn btn-primary" id="saveDetailBtn" type="button" style="flex:1;justify-content:center;">저장</button>
-              <button class="btn" id="editFullBtn" type="button">✏ 상품 수정</button>
+              <button class="btn" id="editFullBtn" type="button">상품 수정</button>
               <button class="btn btn-danger" id="deleteDetailBtn" type="button">삭제</button>
             </div>
           </div>
@@ -1013,7 +1013,7 @@
         </div>
         <p style="margin:0 0 12px;font-size:12.5px;line-height:1.65;" data-i18n="footAbout">모든 표본은 실제 사진과 상세 정보로 안내하며, 주문 전 궁금한 점은 언제든 문의해 주세요.</p>
         <div class="foot-list">
-          <a href="mailto:jimingi9797@gmail.com">✉ jimingi9797@gmail.com</a>
+          <a href="mailto:jimingi9797@gmail.com">jimingi9797@gmail.com</a>
           <button class="foot-linkish" id="footerInquiriesBtn" type="button" data-i18n="footInquiries">고객 문의 센터 바로가기</button>
         </div>
       </div>
@@ -2282,8 +2282,13 @@
   function isSystemRecord(id) { return String(id || "").indexOf("__site_") === 0; }
 
   // ── 상단 공지 배너 ────────────────────
+  // 저장된 공지 문구에 섞인 그림 이모지는 표시 단계에서 제거한다
+  function stripEmoji(str) {
+    return String(str || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{231A}-\u{23FF}\u{FE0F}]/gu, "")
+      .replace(/\s{2,}/g, " ").trim();
+  }
   function noticeDisplayText() {
-    const custom = String((siteNotice && siteNotice.text) || "").trim();
+    const custom = stripEmoji((siteNotice && siteNotice.text) || "");
     return custom || t("noticeText");
   }
   function renderSiteNotice() {
@@ -4026,13 +4031,11 @@
     if (isSign) {
       emailLabelEl.textContent = t("emailLabel");
       emailInput.type = "email";
-      emailInput.placeholder = "";
       emailInput.setAttribute("autocomplete", "email");
     } else {
       const loginLabel = t("loginIdLabel");
       emailLabelEl.textContent = loginLabel;
       emailInput.type = "text";
-      emailInput.placeholder = "";
       emailInput.setAttribute("autocomplete", "username");
     }
     const findLinks = document.getElementById("authFindLinks");
