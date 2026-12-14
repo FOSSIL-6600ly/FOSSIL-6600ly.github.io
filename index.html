@@ -2837,7 +2837,11 @@
       qty: totalQty, subtotal, discount_amount: discount, total,
       coupon_id: couponId, buyer_name, buyer_phone, buyer_address, status: "pending"
     });
-    if (error) { alert("Error: " + error.message); return; }
+    if (error) {
+      // 비회원 주문은 Supabase에 guest insert 정책(supabase-guest-order.sql)이 있어야 저장된다
+      alert(t("orderFail") + (isGuest ? "\n(관리자: supabase-guest-order.sql 실행 필요)" : "") + "\n\n" + error.message);
+      return;
+    }
 
     if (currentUser) {
       await sb.from("profiles").upsert({

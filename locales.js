@@ -128,6 +128,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "주문번호와 전화번호를 모두 입력해 주세요.",
     guestLookupErr: "조회 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     guestLookupNone: "일치하는 주문이 없습니다.",
+    orderFail: "주문을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   },
   en: {
     name: "English", login: "Sign In", logout: "Sign Out",
@@ -258,6 +259,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Enter both the order number and phone number.",
     guestLookupErr: "Lookup failed. Please try again shortly.",
     guestLookupNone: "No matching order found.",
+    orderFail: "Could not place the order. Please try again shortly.",
   },
   ja: {
     name: "日本語", login: "ログイン", logout: "ログアウト",
@@ -388,6 +390,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "注文番号と電話番号を入力してください。",
     guestLookupErr: "照会中にエラーが発生しました。後でもう一度お試しください。",
     guestLookupNone: "一致する注文がありません。",
+    orderFail: "注文を受け付けできませんでした。後でもう一度お試しください。",
   },
   "zh-CN": {
     name: "中文（简体）", login: "登入", logout: "登出",
@@ -518,6 +521,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "请输入订单号和电话。",
     guestLookupErr: "查询出错，请稍后重试。",
     guestLookupNone: "未找到匹配的订单。",
+    orderFail: "无法受理订单，请稍后重试。",
   },
   "zh-TW": {
     name: "中文（繁體）", login: "登入", logout: "登出",
@@ -648,6 +652,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "請輸入訂單號和電話。",
     guestLookupErr: "查詢出錯，請稍後再試。",
     guestLookupNone: "找不到符合的訂單。",
+    orderFail: "無法受理訂單，請稍後再試。",
   },
   de: {
     name: "Deutsch", login: "Anmelden", logout: "Abmelden",
@@ -778,6 +783,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Bestellnummer und Telefonnummer eingeben.",
     guestLookupErr: "Fehler beim Suchen. Bitte später erneut versuchen.",
     guestLookupNone: "Keine passende Bestellung.",
+    orderFail: "Bestellung konnte nicht aufgegeben werden. Bitte später erneut versuchen.",
   },
   fr: {
     name: "Français", login: "Connexion", logout: "Déconnexion",
@@ -908,6 +914,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Saisissez le n° de commande et le téléphone.",
     guestLookupErr: "Échec de la recherche. Réessayez plus tard.",
     guestLookupNone: "Aucune commande trouvée.",
+    orderFail: "Impossible d'enregistrer la commande. Réessayez plus tard.",
   },
   es: {
     name: "Español", login: "Iniciar sesión", logout: "Salir",
@@ -1038,6 +1045,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Introduce el n.º de pedido y el teléfono.",
     guestLookupErr: "Error al buscar. Inténtalo más tarde.",
     guestLookupNone: "No se encontró el pedido.",
+    orderFail: "No se pudo registrar el pedido. Inténtalo más tarde.",
   },
   pt: {
     name: "Português", login: "Entrar", logout: "Sair",
@@ -1168,6 +1176,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Informe o nº do pedido e o telefone.",
     guestLookupErr: "Erro na consulta. Tente mais tarde.",
     guestLookupNone: "Nenhum pedido encontrado.",
+    orderFail: "Não foi possível registrar o pedido. Tente mais tarde.",
   },
   it: {
     name: "Italiano", login: "Accedi", logout: "Esci",
@@ -1298,6 +1307,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Inserisci numero e telefono.",
     guestLookupErr: "Errore nella ricerca. Riprova più tardi.",
     guestLookupNone: "Nessun ordine trovato.",
+    orderFail: "Impossibile registrare l'ordine. Riprova più tardi.",
   },
   nl: {
     name: "Nederlands", login: "Inloggen", logout: "Uitloggen",
@@ -1428,6 +1438,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Voer bestelnummer en telefoon in.",
     guestLookupErr: "Zoeken mislukt. Probeer het later.",
     guestLookupNone: "Geen bestelling gevonden.",
+    orderFail: "Bestelling kon niet worden geplaatst. Probeer het later.",
   },
   pl: {
     name: "Polski", login: "Zaloguj", logout: "Wyloguj",
@@ -1558,6 +1569,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Podaj numer i telefon.",
     guestLookupErr: "Błąd wyszukiwania. Spróbuj później.",
     guestLookupNone: "Nie znaleziono zamówienia.",
+    orderFail: "Nie udało się złożyć zamówienia. Spróbuj później.",
   },
   ru: {
     name: "Русский", login: "Войти", logout: "Выйти",
@@ -1688,6 +1700,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Введите номер заказа и телефон.",
     guestLookupErr: "Ошибка поиска. Повторите позже.",
     guestLookupNone: "Заказ не найден.",
+    orderFail: "Не удалось оформить заказ. Повторите позже.",
   },
   uk: {
     name: "Українська", login: "Увійти", logout: "Вийти",
@@ -1818,6 +1831,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Введіть номер замовлення і телефон.",
     guestLookupErr: "Помилка пошуку. Спробуйте пізніше.",
     guestLookupNone: "Замовлення не знайдено.",
+    orderFail: "Не вдалося оформити замовлення. Спробуйте пізніше.",
   },
   cs: {
     name: "Čeština", login: "Přihlásit", logout: "Odhlásit",
@@ -1948,6 +1962,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Zadejte číslo a telefon.",
     guestLookupErr: "Chyba hledání. Zkuste to později.",
     guestLookupNone: "Objednávka nenalezena.",
+    orderFail: "Objednávku se nepodařilo odeslat. Zkuste to později.",
   },
   sv: {
     name: "Svenska", login: "Logga in", logout: "Logga ut",
@@ -2078,6 +2093,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Ange ordernummer och telefon.",
     guestLookupErr: "Sökningen misslyckades. Försök igen senare.",
     guestLookupNone: "Ingen matchande order.",
+    orderFail: "Kunde inte lägga ordern. Försök igen senare.",
   },
   no: {
     name: "Norsk", login: "Logg inn", logout: "Logg ut",
@@ -2208,6 +2224,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Oppgi ordrenummer og telefon.",
     guestLookupErr: "Søket feilet. Prøv igjen senere.",
     guestLookupNone: "Ingen ordre funnet.",
+    orderFail: "Kunne ikke legge inn bestillingen. Prøv igjen senere.",
   },
   da: {
     name: "Dansk", login: "Log ind", logout: "Log ud",
@@ -2338,6 +2355,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Angiv ordrenummer og telefon.",
     guestLookupErr: "Søgning mislykkedes. Prøv igen senere.",
     guestLookupNone: "Ingen ordre fundet.",
+    orderFail: "Kunne ikke afgive ordren. Prøv igen senere.",
   },
   fi: {
     name: "Suomi", login: "Kirjaudu", logout: "Kirjaudu ulos",
@@ -2468,6 +2486,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Anna tilausnumero ja puhelin.",
     guestLookupErr: "Haku epäonnistui. Yritä myöhemmin.",
     guestLookupNone: "Tilausta ei löytynyt.",
+    orderFail: "Tilausta ei voitu tehdä. Yritä myöhemmin.",
   },
   el: {
     name: "Ελληνικά", login: "Σύνδεση", logout: "Αποσύνδεση",
@@ -2598,6 +2617,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Εισάγετε αριθμό και τηλέφωνο.",
     guestLookupErr: "Σφάλμα αναζήτησης. Δοκιμάστε αργότερα.",
     guestLookupNone: "Δεν βρέθηκε παραγγελία.",
+    orderFail: "Δεν ήταν δυνατή η καταχώριση. Δοκιμάστε αργότερα.",
   },
   tr: {
     name: "Türkçe", login: "Giriş Yap", logout: "Çıkış",
@@ -2728,6 +2748,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Sipariş no ve telefon girin.",
     guestLookupErr: "Arama hatası. Sonra tekrar deneyin.",
     guestLookupNone: "Eşleşen sipariş yok.",
+    orderFail: "Sipariş oluşturulamadı. Sonra tekrar deneyin.",
   },
   ar: {
     name: "العربية", login: "تسجيل الدخول", logout: "خروج",
@@ -2858,6 +2879,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "أدخل رقم الطلب والهاتف.",
     guestLookupErr: "فشل البحث. حاول لاحقًا.",
     guestLookupNone: "لا يوجد طلب مطابق.",
+    orderFail: "تعذّر تسجيل الطلب. حاول لاحقًا.",
   },
   he: {
     name: "עברית", login: "התחברות", logout: "התנתקות",
@@ -2988,6 +3010,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "הזן מספר הזמנה וטלפון.",
     guestLookupErr: "החיפוש נכשל. נסה שוב מאוחר יותר.",
     guestLookupNone: "לא נמצאה הזמנה.",
+    orderFail: "לא ניתן היה לרשום את ההזמנה. נסה שוב מאוחר יותר.",
   },
   hi: {
     name: "हिन्दी", login: "लॉग इन", logout: "लॉग आउट",
@@ -3118,6 +3141,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "ऑर्डर नंबर और फ़ोन दोनों डालें।",
     guestLookupErr: "खोज में त्रुटि। थोड़ी देर बाद पुनः प्रयास करें।",
     guestLookupNone: "कोई मिलता ऑर्डर नहीं।",
+    orderFail: "ऑर्डर दर्ज नहीं हो सका। थोड़ी देर बाद पुनः प्रयास करें।",
   },
   th: {
     name: "ไทย", login: "เข้าสู่ระบบ", logout: "ออก",
@@ -3248,6 +3272,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "กรอกทั้งเลขที่ออเดอร์และเบอร์โทร",
     guestLookupErr: "ค้นหาไม่สำเร็จ ลองอีกครั้งภายหลัง",
     guestLookupNone: "ไม่พบออเดอร์ที่ตรงกัน",
+    orderFail: "รับออเดอร์ไม่สำเร็จ ลองอีกครั้งภายหลัง",
   },
   vi: {
     name: "Tiếng Việt", login: "Đăng nhập", logout: "Đăng xuất",
@@ -3378,6 +3403,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Nhập cả mã đơn và số điện thoại.",
     guestLookupErr: "Tra cứu lỗi. Thử lại sau.",
     guestLookupNone: "Không tìm thấy đơn.",
+    orderFail: "Không thể tạo đơn. Thử lại sau.",
   },
   id: {
     name: "Bahasa Indonesia", login: "Masuk", logout: "Keluar",
@@ -3508,6 +3534,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Masukkan nomor pesanan dan telepon.",
     guestLookupErr: "Pencarian gagal. Coba lagi nanti.",
     guestLookupNone: "Pesanan tidak ditemukan.",
+    orderFail: "Pesanan gagal dibuat. Coba lagi nanti.",
   },
   ms: {
     name: "Bahasa Melayu", login: "Log Masuk", logout: "Log Keluar",
@@ -3638,6 +3665,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Masukkan nombor pesanan dan telefon.",
     guestLookupErr: "Carian gagal. Cuba lagi nanti.",
     guestLookupNone: "Pesanan tidak ditemui.",
+    orderFail: "Pesanan gagal dibuat. Cuba lagi nanti.",
   },
   tl: {
     name: "Filipino", login: "Mag-login", logout: "Mag-logout",
@@ -3768,6 +3796,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Ilagay ang order number at telepono.",
     guestLookupErr: "Nabigo ang paghahanap. Subukan muli mamaya.",
     guestLookupNone: "Walang nahanap na order.",
+    orderFail: "Hindi naisumite ang order. Subukan muli mamaya.",
   },
   hu: {
     name: "Magyar", login: "Belépés", logout: "Kilépés",
@@ -3898,6 +3927,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Add meg a rendelésszámot és a telefont.",
     guestLookupErr: "Keresési hiba. Próbáld később.",
     guestLookupNone: "Nincs egyező rendelés.",
+    orderFail: "A rendelést nem sikerült rögzíteni. Próbáld később.",
   },
   ro: {
     name: "Română", login: "Autentificare", logout: "Deconectare",
@@ -4028,6 +4058,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Introdu numărul și telefonul.",
     guestLookupErr: "Căutarea a eșuat. Încearcă mai târziu.",
     guestLookupNone: "Nicio comandă găsită.",
+    orderFail: "Comanda nu a putut fi înregistrată. Încearcă mai târziu.",
   },
   sk: {
     name: "Slovenčina", login: "Prihlásiť", logout: "Odhlásiť",
@@ -4158,6 +4189,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Zadajte číslo a telefón.",
     guestLookupErr: "Hľadanie zlyhalo. Skúste neskôr.",
     guestLookupNone: "Objednávka sa nenašla.",
+    orderFail: "Objednávku sa nepodarilo odoslať. Skúste neskôr.",
   },
   bg: {
     name: "Български", login: "Вход", logout: "Изход",
@@ -4288,6 +4320,7 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Въведете номер и телефон.",
     guestLookupErr: "Грешка при търсене. Опитайте по-късно.",
     guestLookupNone: "Няма намерена поръчка.",
+    orderFail: "Поръчката не можа да бъде приета. Опитайте по-късно.",
   },
   hr: {
     name: "Hrvatski", login: "Prijava", logout: "Odjava",
@@ -4418,5 +4451,6 @@ window.FOSSIL_LOCALES = {
     guestLookupNeedBoth: "Unesite broj i telefon.",
     guestLookupErr: "Greška pri pretrazi. Pokušajte kasnije.",
     guestLookupNone: "Nema odgovarajuće narudžbe.",
+    orderFail: "Narudžbu nije moguće zaprimiti. Pokušajte kasnije.",
   }
 };
