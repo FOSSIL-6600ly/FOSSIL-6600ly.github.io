@@ -1335,8 +1335,18 @@
       </div>
       <form id="inquiryForm" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line-strong);">
         <div class="form-group">
-          <label for="inqTitle" data-i18n="inqTitleLabel">문의 제목 *</label>
-          <input class="form-control" id="inqTitle" required placeholder="예: 배송·표본 상태 문의" data-i18n-placeholder="inqTitlePh">
+          <label for="inqType" data-i18n="inqTypeLabel">문의 유형 *</label>
+          <select class="form-control" id="inqType">
+            <option value="delivery" data-i18n="inqTypeDelivery">배송 문의</option>
+            <option value="payment" data-i18n="inqTypePayment">구매·입금 문의</option>
+            <option value="product" data-i18n="inqTypeProduct">상품·진품 문의</option>
+            <option value="refund" data-i18n="inqTypeRefund">교환·환불 문의</option>
+            <option value="other" data-i18n="inqTypeOther">기타 질문</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inqTitle" data-i18n="inqTitleLabel">문의 제목</label>
+          <input class="form-control" id="inqTitle" placeholder="예: 배송·표본 상태 문의" data-i18n-placeholder="inqTitlePh">
         </div>
         <div class="form-group">
           <label for="inqBody" data-i18n="inqBodyLabel">문의 내용 *</label>
@@ -1816,6 +1826,15 @@
     // 언어가 바뀌면 가격 옆 예상 환율과 후기 영역도 새 언어로 다시 그린다
     refreshApproxEverywhere();
     if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) renderReviews(currentId);
+    // 열려 있는 프로필·문의 모달도 새 언어로 다시 그린다(입력 중인 폼은 유지)
+    const pModal = document.getElementById("profileModal");
+    if (pModal && pModal.classList.contains("open") && currentUser) {
+      const pf = document.getElementById("profileForm");
+      const focused = document.activeElement;
+      if (!(pf && focused && pf.contains(focused))) openProfileModal();
+    }
+    const iModal = document.getElementById("inquiriesModal");
+    if (iModal && iModal.classList.contains("open") && sb) openInquiriesModal();
   }
 
   function syncAuthUI() {
@@ -2534,11 +2553,13 @@
     const form = document.getElementById("pdReviewForm");
     const sum = document.getElementById("pdReviewSummary");
     if (!list || !form) return;
-    const reviews = await loadReviews(productId);
+    const allReviews = await loadReviews(productId);
+    // 비밀 후기는 본인·관리자에게만 보이고, 개수·평균에서도 제외한다
+    const reviews = allReviews.filter(r => !r.is_secret || isAdmin() || (currentUser && r.user_id === currentUser.id));
     const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
     if (sum) sum.textContent = reviews.length ? tt("reviewSummary", { n: reviews.length, avg: avg.toFixed(1) }) : t("reviewNone");
 
-    const mine = currentUser ? reviews.find(r => r.user_id === currentUser.id) : null;
+    const mine = currentUser ? allReviews.find(r => r.user_id === currentUser.id) : null;
     let canWrite = false;
     if (currentUser) {
       if (isAdmin()) canWrite = true;
@@ -2562,6 +2583,10 @@
             ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="${n <= reviewFormRating ? "on" : ""}" aria-label="${n}">★</button>`).join("")}
           </div>
           <textarea class="form-control" id="reviewBody" rows="2" maxlength="300"></textarea>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px;cursor:pointer;">
+            <input type="checkbox" id="reviewSecret" style="width:15px;height:15px;accent-color:var(--red);">
+            <span>${escapeHtml(t("reviewPrivateLabel"))}</span>
+          </label>
           <button class="btn btn-primary" id="reviewSubmit" type="button" style="width:100%;justify-content:center;margin-top:8px;">${escapeHtml(t("reviewSubmit"))}</button>
         </div>`;
       form.querySelectorAll("#reviewStars button").forEach(b => b.addEventListener("click", () => {
@@ -2577,7 +2602,7 @@
           author_name: (myProfile.full_name || currentUser.email.split("@")[0]),
           title: `${REVIEW_TAG}${productId}:${reviewFormRating}]`,
           body,
-          is_secret: false
+          is_secret: !!(document.getElementById("reviewSecret") && document.getElementById("reviewSecret").checked)
         });
         if (error) { alert("Error: " + error.message); return; }
         reviewFormRating = 5;
@@ -2587,10 +2612,12 @@
 
     list.innerHTML = reviews.length ? reviews.map(r => {
       const canDel = isAdmin() || (currentUser && r.user_id === currentUser.id);
+      const lock = r.is_secret ? `<span style="font-size:11px;color:var(--gold);font-weight:700;">🔒 ${escapeHtml(t("reviewPrivateBadge"))}</span>` : "";
       return `<div class="review-card">
         <div class="review-top">
           <span class="review-stars">${starStr(r.rating)}</span>
           <span class="review-author">${escapeHtml(r.author_name || "")}</span>
+          ${lock}
           ${canDel ? `<button class="review-del" type="button" data-rid="${escapeHtml(r.id)}">${escapeHtml(t("reviewDelete"))}</button>` : ""}
         </div>
         <div class="review-body">${escapeHtml(r.body || "")}</div>
@@ -3688,11 +3715,14 @@
       return;
     }
     const id = "INQ-" + String(Date.now()).slice(-6);
+    const typeKey = document.getElementById("inqType").value || "other";
+    const typeLabel = t("inqType" + typeKey.charAt(0).toUpperCase() + typeKey.slice(1));
+    const rawTitle = document.getElementById("inqTitle").value.trim();
     const { error } = await sb.from("inquiries").insert({
       id,
       user_id: currentUser.id,
       author_name: myProfile.full_name || currentUser.email.split("@")[0],
-      title: document.getElementById("inqTitle").value.trim(),
+      title: rawTitle ? `[${typeLabel}] ${rawTitle}` : `[${typeLabel}]`,
       body: document.getElementById("inqBody").value.trim(),
       is_secret: document.getElementById("inqSecret").checked
     });
