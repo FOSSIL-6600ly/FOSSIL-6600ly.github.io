@@ -6409,7 +6409,14 @@
       const ast = document.getElementById("addAucStep");
       if (ast) ast.value = note.auction.step || 1000;
       const ae = document.getElementById("addAucEnd");
-      if (ae) ae.value = String(note.auction.end || "").slice(0, 16);
+      // 태그는 UTC ISO 로 저장되므로, 입력칸에는 방문자 시간대로 바꿔 보여 준다
+      if (ae) {
+        const ms = auctionEndMs(note.auction);
+        if (ms) {
+          const d = new Date(ms), q = n => String(n).padStart(2, "0");
+          ae.value = `${d.getFullYear()}-${q(d.getMonth() + 1)}-${q(d.getDate())}T${q(d.getHours())}:${q(d.getMinutes())}`;
+        } else ae.value = "";
+      }
     }
     document.getElementById("addModal").classList.add("open");
   }
