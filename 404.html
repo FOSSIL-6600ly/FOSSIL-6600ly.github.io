@@ -3526,7 +3526,8 @@
   // ── 상품 상세 조회수 기록 (설치된 통계 RPC 를 그대로 사용) ────────────────────
   //  record_page_view 는 세션당 1행만 허용하므로, 상세 열기에는 새 UUID 를 써서 상품별로 쌓는다.
   function recordProductView(id) {
-    if (!sb || !analyticsReady || !id) return;
+    // 상품 조회 행은 통계 설치 표식(supabase-product-report.sql)이 있을 때만 기록한다
+    if (!sb || !productStatsReady || !id) return;
     if (isAdmin() || looksLikeAdminSession()) return;
     try {
       const payload = {
