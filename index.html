@@ -1215,6 +1215,21 @@
   .auc-note { font-size: 11px; line-height: 1.55; color: var(--ink-muted); margin-top: 8px; }
   .auc-note.err { color: #FF8B86; }
   .auc-note.ok { color: #8FD182; }
+  /* 경매 종료: 상품은 그대로 남고 '종료' 안내와 비활성 입찰 폼만 보인다 */
+  .auc-ended {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(110, 116, 128, 0.14); border: 1px solid rgba(110, 116, 128, 0.45);
+  }
+  .auc-ended-title {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #C7CBD3; display: flex; align-items: center; gap: 6px;
+  }
+  .auc-ended-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8A909B; display: inline-block; }
+  .auc-ended-sub { margin-top: 5px; font-size: 12px; line-height: 1.6; color: var(--ink-muted); }
+  .auc-form-closed .form-control, .auc-form-closed button[type="submit"] {
+    opacity: 0.5; cursor: not-allowed; pointer-events: none;
+  }
+  .auc-form-closed { border-top-style: solid; }
 
   /* --- 넓은 모달(타임라인 · 지도 · 백과사전) --- */
   .modal.modal-wide { max-width: 1000px; }
@@ -9383,8 +9398,22 @@
     }
     if (!live) {
       const winner = bids.length ? bids[0] : null;
+      // 경매가 끝나도 상품·가격·기록은 그대로 두고, '경매 종료' 안내와 비활성 입찰 폼만 보여 준다
       return head
-        + `<div class="auc-note">${escapeHtml(t("aucClosedNote"))}${winner ? " · " + escapeHtml(t("aucWinner")) + " " + escapeHtml(maskedBidder(winner.bidder_name)) + " · " + escapeHtml(formatWon(winner.amount)) : ""}</div>`
+        + `<div class="auc-ended">
+            <div class="auc-ended-title">${escapeHtml(t("aucEnded"))}</div>
+            <div class="auc-ended-sub">${escapeHtml(t("aucClosedNote"))}${winner ? " · " + escapeHtml(t("aucWinner")) + " " + escapeHtml(maskedBidder(winner.bidder_name)) + " · " + escapeHtml(formatWon(winner.amount)) : ""}</div>
+          </div>`
+        + `<form class="auc-form auc-form-closed" id="aucBidForm" data-pid="${escapeHtml(item.id)}" aria-disabled="true">
+            <div class="spec-grid">
+              <div class="form-group"><label>${escapeHtml(t("aucName"))}</label><input class="form-control" id="aucName" value="${escapeHtml(name)}" disabled></div>
+              <div class="form-group"><label>${escapeHtml(t("aucPhone"))}</label><input class="form-control" id="aucPhone" value="${escapeHtml(phone)}" disabled></div>
+            </div>
+            <div class="form-group"><label>${escapeHtml(t("aucEmail"))}</label><input class="form-control" id="aucEmail" type="email" value="${escapeHtml(email)}" disabled></div>
+            <div class="form-group"><label>${escapeHtml(tt("aucYourBidLabel", { p: formatWon(Math.max(0, Number(info.start) || 0)) }))}</label><input class="form-control" id="aucAmount" type="number" value="${Math.max(0, Number(info.start) || 0)}" disabled></div>
+            <button class="btn" type="submit" disabled>${escapeHtml(t("aucEnded"))}</button>
+            <div class="auc-note" id="aucNote">${escapeHtml(t("aucClosedNote"))}</div>
+          </form>`
         + `<div class="auc-list">${bids.length ? bids.map(b => `<div class="auc-line"><span>${escapeHtml(maskedBidder(b.bidder_name))} · ${escapeHtml(bidTimeText(b.created_at))}</span><b>${escapeHtml(formatWon(b.amount))}</b></div>`).join("") : `<div class="auc-line">${escapeHtml(t("aucNoHistory"))}</div>`}</div>`;
     }
     return head
@@ -9503,8 +9532,27 @@
         renderGrid();
       }
     }, 15000);
-    // 1초마다 남은 시간만 갱신
-    setInterval(refreshAuctionMarks, 1000);
+    // 1초마다 남은 시간만 갱신 + 경매가 막 끝나면 카드·상세를 다시 그려 '경매 종료'로 바꾼다
+    auctionEndedSeen = auctionEndedCount();
+    setInterval(() => {
+      refreshAuctionMarks();
+      const ended = auctionEndedCount();
+      if (ended === auctionEndedSeen) return;
+      auctionEndedSeen = ended;
+      renderGrid();
+      const openItem = currentId ? products.find(p => String(p.id) === String(currentId)) : null;
+      if (openItem && auctionInfoOf(openItem) && document.getElementById("productPage").classList.contains("open")) {
+        renderDetailAuction(openItem);
+      }
+    }, 1000);
+  }
+  // 경매 시간이 지난 상품 수 (상품은 내리지 않고 배지만 '종료'로 바뀐다)
+  let auctionEndedSeen = -1;
+  function auctionEndedCount() {
+    return products.filter(p =>{
+      const info = auctionInfoOf(p);
+      return !!info && auctionEndMs(info) >0 && !auctionIsLive(info);
+    }).length;
   }
   async function primeAuctions() {
     if (!auctionReady || !sb) return;
