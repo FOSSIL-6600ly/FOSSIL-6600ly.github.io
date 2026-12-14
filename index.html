@@ -1544,7 +1544,6 @@
   .enc-search { flex: 1 1 160px; min-width: 130px; }
   .enc-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin: 2px 0 10px; }
   .enc-count b { color: var(--gold); }
-  .enc-featured-head { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 4px 0 8px; }
   .enc-card .enc-latin { display: flex; align-items: center; gap: 2px; }
   .enc-desc { font-size: 11.5px; line-height: 1.55; color: var(--ink-muted); margin: 5px 0 7px; }
   .enc-links { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
@@ -1559,6 +1558,35 @@
   .enc-card.mini .enc-art { aspect-ratio: 16 / 10; }
   .enc-card.mini .enc-body { padding: 8px 10px 10px; }
   .enc-card.mini .enc-name { font-size: 13px; }
+  /* 사진 출처(위키미디어 공용) — 카드 사진 위에 아주 작게 얹는다 */
+  .enc-photo-credit {
+    position: absolute; right: 4px; bottom: 3px; z-index: 2; max-width: calc(100% - 8px);
+    padding: 1px 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.62);
+    font-family: var(--font-mono); font-size: 7.5px; line-height: 1.5; letter-spacing: 0.01em;
+    color: rgba(245, 245, 247, 0.52); text-decoration: none;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .enc-photo-credit:hover { color: var(--gold); }
+  .enc-art[data-dex-open], .enc-name[data-dex-open] { cursor: pointer; }
+  .enc-card:hover .enc-art img { opacity: 0.92; }
+  /* 카드를 눌러 열리는 표본 상세 */
+  .dex-detail {
+    position: absolute; inset: 0; z-index: 3; display: none;
+    align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.86);
+  }
+  .dex-detail.open { display: flex; }
+  .dex-detail-inner {
+    position: relative; width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius-md);
+    padding: 16px 18px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  }
+  .dex-detail-inner .modal-close { position: absolute; right: 12px; top: 12px; }
+  .dex-detail-art {
+    position: relative; display: grid; place-items: center; overflow: hidden;
+    aspect-ratio: 4 / 3; margin: 0 0 12px; border-radius: 8px; background: #000; border: 1px solid var(--line);
+  }
+  .dex-detail-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .dex-detail-inner .btn { width: 100%; justify-content: center; margin-top: 4px; }
 
   /* 좁은 화면: 비교 모달 2열 유지하되 글자를 줄인다 */
   @media (max-width: 460px) {
@@ -1567,9 +1595,7 @@
     .cmp-row span:first-child { font-size: 10px; }
     .card-flags { max-width: calc(100% - 84px); }
     .enc-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px; }
-    /* 대표 표본은 모바일에서 옆으로 넘겨 보는 띠로 보여 준다(도감 목록이 너무 아래로 밀리지 않게) */
-    #encFeaturedGrid { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-    #encFeaturedGrid .enc-card { flex: 0 0 auto; width: 62vw; max-width: 230px; scroll-snap-align: start; }
+    .enc-photo-credit { font-size: 7px; }
     .enc-name { font-size: 13px; }
     .enc-desc { font-size: 11px; }
   }
@@ -2536,7 +2562,6 @@
         <select class="mini-select" id="encEra" data-i18n-aria="filterEra" aria-label="시대"></select>
       </div>
       <div class="enc-count" id="encCount"></div>
-      <div id="encFeatured"></div>
       <div class="enc-grid" id="encGrid"></div>
       <div class="enc-more-wrap" id="encMoreWrap" style="display:none;">
         <button class="btn" id="encMoreBtn" type="button" data-i18n="encMore">더 보기</button>
@@ -2877,12 +2902,14 @@
       return (v === "auto" || CURRENCY_CHOICES.indexOf(v) > -1) ? v : "auto";
     } catch (e) { return "auto"; }
   })();
+  // '자동'은 언어와 상관없이 미국 달러(USD)로 보여 준다(원화는 항상 함께 표시된다).
+  const AUTO_CURRENCY = "USD";
   function currentCurrency() {
     if (curSel && curSel !== "auto") return curSel;
-    return LANG_CURRENCY[lang] || "KRW";
+    return AUTO_CURRENCY;
   }
   function populateCurrencyOptions() {
-    const autoLabel = t("curAuto") + " · " + (LANG_CURRENCY[lang] || "KRW");
+    const autoLabel = t("curAuto") + " · " + AUTO_CURRENCY;
     const html = `<option value="auto">${escapeHtml(autoLabel)}</option>`
       + CURRENCY_CHOICES.map(c => `<option value="${c}">${c}</option>`).join("");
     ["curSelectTop", "curSelectFoot"].forEach(id => {
@@ -7920,7 +7947,7 @@
   function renderCoaQuickList() {
     const box = document.getElementById("coaLookupRecent");
     if (!box) return;
-    const list = products.filter(p => String(p.id || "").indexOf("item-") === 0).slice(0, 6);
+    const list = products.filter(p => String(p.id || "").indexOf("item-") === 0);
     if (!list.length) { box.innerHTML = ""; return; }
     box.innerHTML = `<div class="auc-label" style="margin-bottom:7px;">${escapeHtml(t("coaQuickList"))}</div>`
       + `<div class="mini-list">` + list.map(p => miniItemHtml(p)).join("") + `</div>`;
@@ -8127,111 +8154,8 @@
     document.getElementById("mapModal").classList.add("open");
   }
 
-  /* ---------- 공룡·고생물 백과사전 ---------- */
-  function encArt(key) {
-    const eye = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r || 2.6}" fill="#0A0B0D"/>`;
-    const arts = {
-      // 티라노사우루스: 큰 머리 + 두 다리 + 긴 꼬리
-      trex: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <ellipse cx="86" cy="72" rx="36" ry="23"/>
-          <path d="M54 66 L8 50 L13 66 L54 86 Z"/>
-          <path d="M106 62 C110 44 120 32 136 28 C152 24 170 30 180 42 L181 54 C168 62 150 68 136 70 L114 74 Z"/>
-          <path d="M132 66 L180 55 L180 63 L134 75 Z" opacity=".9"/>
-          <path d="M72 92 L63 118 H77 L82 94 Z"/>
-          <path d="M95 94 L89 118 H102 L105 96 Z"/>
-          <path d="M112 78 L128 82 L126 88 L110 84 Z"/>
-        </g>${eye(160, 40, 3)}</svg>`,
-      // 스피노사우루스: 등지느러미(돛) + 악어처럼 긴 머리
-      spino: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <ellipse cx="82" cy="78" rx="32" ry="20"/>
-          <path d="M50 72 L6 60 L11 74 L50 90 Z"/>
-          <path d="M46 68 C52 22 74 8 92 10 C110 12 118 34 118 58 Z"/>
-          <path d="M104 70 C108 56 118 46 132 44 C150 41 168 47 184 58 L185 66 C170 70 150 72 134 72 L112 76 Z"/>
-          <path d="M130 68 L184 60 L184 66 L132 74 Z" opacity=".9"/>
-          <path d="M70 96 L61 120 H74 L79 98 Z"/>
-          <path d="M92 98 L86 120 H99 L102 100 Z"/>
-        </g>${eye(160, 54, 2.8)}</svg>`,
-      // 모사사우루스: 긴 몸 + 지느러미
-      mosa: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <path d="M16 76 C36 58 64 52 94 58 C118 62 138 70 162 66 C150 82 122 88 96 84 C68 80 38 84 16 76 Z"/>
-          <path d="M150 62 L188 52 L178 70 L152 72 Z"/>
-          <path d="M30 78 L4 90 L22 66 Z"/>
-          <path d="M62 80 L50 100 L76 86 Z"/>
-          <path d="M104 82 L96 102 L118 88 Z"/>
-          <path d="M86 60 L76 42 L100 58 Z"/>
-        </g>${eye(174, 60, 2.6)}</svg>`,
-      // 케이쵸우사우루스: 작은 수생 파충류
-      keicho: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <ellipse cx="90" cy="70" rx="30" ry="13"/>
-          <path d="M118 64 C130 56 142 56 152 60 L172 68 C158 74 144 76 128 76 Z"/>
-          <path d="M62 66 C46 58 28 56 10 58 C26 68 40 74 60 78 Z"/>
-          <path d="M76 82 L68 98 L86 86 Z"/>
-          <path d="M104 82 L100 98 L116 86 Z"/>
-          <path d="M82 58 L74 44 L92 56 Z"/>
-        </g>${eye(152, 62, 2.2)}</svg>`,
-      // 매머드: 둥근 몸 + 코 + 엄니
-      mammoth: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <ellipse cx="86" cy="64" rx="46" ry="32"/>
-          <ellipse cx="140" cy="60" rx="22" ry="24"/>
-          <path d="M146 80 C160 90 164 106 154 118 C147 125 136 121 135 111 C143 103 143 92 136 84 Z"/>
-          <rect x="54" y="86" width="14" height="32" rx="6"/>
-          <rect x="74" y="88" width="14" height="30" rx="6"/>
-          <rect x="102" y="88" width="14" height="30" rx="6"/>
-          <rect x="120" y="86" width="14" height="32" rx="6"/>
-          <path d="M42 54 C34 48 28 46 20 48 C28 56 34 60 42 62 Z"/>
-          <path d="M152 72 C164 84 170 98 168 110" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-        </g>${eye(146, 52, 2.4)}</svg>`,
-      // 원시 말: 작은 몸 + 네 다리
-      horse: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <ellipse cx="92" cy="60" rx="40" ry="19"/>
-          <path d="M126 52 C132 42 140 36 150 34 L166 38 L160 50 C152 54 144 58 136 60 Z"/>
-          <path d="M52 62 C42 56 32 54 22 56 C30 62 40 66 50 68 Z"/>
-          <rect x="64" y="74" width="9" height="34" rx="4"/>
-          <rect x="80" y="76" width="9" height="32" rx="4"/>
-          <rect x="102" y="76" width="9" height="32" rx="4"/>
-          <rect x="116" y="74" width="9" height="34" rx="4"/>
-        </g>${eye(156, 40, 2.2)}</svg>`,
-      // 상어
-      shark: `<svg viewBox="0 0 200 130"><g fill="currentColor">
-          <path d="M20 78 C42 58 70 44 100 44 C130 44 156 56 178 74 C152 88 122 94 92 90 C60 86 36 84 20 78 Z"/>
-          <path d="M92 44 L104 14 L118 44 Z"/>
-          <path d="M56 84 L42 110 L74 92 Z"/>
-          <path d="M20 78 L0 58 L5 84 L0 100 Z"/>
-          <path d="M140 84 L156 104 L120 90 Z" opacity=".9"/>
-        </g>${eye(126, 60, 3)}</svg>`,
-      // 암모나이트: 나선 껍데기
-      ammonite: `<svg viewBox="0 0 200 130"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-          <path d="M104 62c0-10 8-18 18-18 14 0 24 12 24 26 0 18-14 32-32 32-22 0-38-18-38-40 0-26 20-46 46-46 30 0 52 24 52 54 0 6-1 12-2 18"/>
-          <path d="M104 62c0 6 4 10 10 10 7 0 12-6 12-13 0-9-8-16-18-16-12 0-20 10-20 22 0 14 12 26 28 26"/>
-          <path d="M104 62 86 48M104 62l16 14"/>
-        </g></svg>`
-    };
-    return arts[key] || arts.ammonite;
-  }
-  const ENCYCLOPEDIA = [
-    { key: "encTrex", art: "trex", latin: "Tyrannosaurus rex", era: "tlCretaceous", size: "12 m", traits: ["tCarnivore", "tBipedal", "tApex"], kw: ["tyranno", "t-rex", "trex", "티라노", "rex"],
-      photo: "assets/ency/trex.jpg", credit: "© Zissoudisctrucker · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:FMNH_Tyrannosaurus_rex_Sue.jpg" },
-    { key: "encSpino", art: "spino", latin: "Spinosaurus aegyptiacus", era: "tlCretaceous", size: "15 m", traits: ["tCarnivore", "tSemiaquatic", "tSail"], kw: ["spino", "스피노"],
-      photo: "assets/ency/spino.jpg", credit: "© Didier Descouens · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Spinosaurus_Crane.jpg" },
-    { key: "encMosa", art: "mosa", latin: "Mosasaurus hoffmannii", era: "tlCretaceous", size: "17 m", traits: ["tMarine", "tCarnivore", "tApex"], kw: ["mosa", "모사사우루스"],
-      photo: "assets/ency/mosa.jpg", credit: "© Vassil · CC0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Maastricht_Mosasaurus_26092015_07.jpg" },
-    { key: "encKeicho", art: "keicho", latin: "Keichousaurus hui", era: "tlTriassic", size: "30 cm", traits: ["tMarine", "tSmall", "tCarnivore"], kw: ["keicho", "케이쵸", "케추", "케 이쵸"],
-      photo: "assets/ency/keicho.jpg", credit: "© Ethmostigmus · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Keichousaurus_hui_fossil_at_Melbourne_Museum.jpg" },
-    { key: "encMammoth", art: "mammoth", latin: "Mammuthus primigenius", era: "tlQuaternary", size: "3.4 m", traits: ["tHerbivore", "tIceAge", "tTusks"], kw: ["mammoth", "매머드", "mammuthus"],
-      photo: "assets/ency/mammoth.jpg", credit: "© Etemenanki3 · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Mammuthus_primigenius_Museum_of_Ancient_Life_1.jpg" },
-    { key: "encHorse", art: "horse", latin: "Hyracotherium (Eohippus)", era: "tlCenozoic", size: "60 cm", traits: ["tHerbivore", "tQuadrupedal", "tEarly"], kw: ["hippo", "hyracotherium", "eohippus", "mesohippus", "horse", "원시 말", "말 이빨"],
-      photo: "assets/ency/horse.jpg", credit: "© James St. John · CC BY 2.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Hyracotherium_vasacciense_skeleton.jpg" },
-    { key: "encShark", art: "shark", latin: "Otodus megalodon", era: "tlCenozoic", size: "18 m", traits: ["tMarine", "tApex", "tGiant"], kw: ["shark", "상어", "otodus", "megalodon", "메갈로돈"],
-      photo: "assets/ency/shark.jpg", credit: "© WorldwrestlingfederationVKM · CC BY-SA 3.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Megalodon_shark_tooth_fossil.jpg" },
-    { key: "encAmmonite", art: "ammonite", latin: "Ammonoidea", era: "tlJurassic", size: "5 – 30 cm", traits: ["tMarine", "tShell", "tSmall"], kw: ["ammon", "암모나이트"],
-      photo: "assets/ency/ammonite.jpg", credit: "© Captmondo · CC BY-SA 3.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Fossil_Ammonite_Shell_(Anapachydiscus_peninsularis)_-_San_Diego_Natural_History_Museum.jpg" }
-  ];
-  function relatedForEnc(entry) {
-    return products.filter(p => {
-      const hay = [p.title, p.latin, p.category, p.description].map(v => String(v || "")).join(" ").toLowerCase();
-      return entry.kw.some(w => hay.indexOf(w) > -1);
-    });
-  }
+  /* 대표 표본(티라노사우루스·스피노사우루스 등)은 대도감 데이터(assets/dex/taxa.json)로 병합되어
+     같은 그리드에 실물 표본 사진으로 나온다. */
 
   /* ---------- 대도감: 2,100여 속(공룡·익룡·조류)을 모달을 열 때만 지연 로딩 ---------- */
   const DEX_PAGE = 30;
@@ -8249,9 +8173,10 @@
     { k: "cretaceous", i18n: "tlCretaceous" },
     { k: "jurassic", i18n: "tlJurassic" },
     { k: "triassic", i18n: "tlTriassic" },
-    { k: "permian", i18n: "tlPermian" }
+    { k: "permian", i18n: "tlPermian" },
+    { k: "paleozoic", i18n: "tlPaleozoic" }
   ];
-  const DEX_ERA_TABS = ["quaternary", "cenozoic", "cretaceous", "jurassic", "triassic"];
+  const DEX_ERA_TABS = ["quaternary", "cenozoic", "cretaceous", "jurassic", "triassic", "paleozoic"];
   function dexPeriodLabel(k) {
     const p = DEX_PERIODS.find(x => x.k === k);
     return p ? t(p.i18n) : t("tlCenozoic");
@@ -8260,29 +8185,64 @@
   const CLADE_LATIN = {
     theropoda: "Theropoda", sauropoda: "Sauropoda", ceratopsia: "Ceratopsia",
     ornithopoda: "Ornithopoda", thyreophora: "Thyreophora", pterosauria: "Pterosauria",
-    aves: "Aves", dinosauria: "Dinosauria"
+    aves: "Aves", dinosauria: "Dinosauria",
+    mosasauria: "Mosasauria", chondrichthyes: "Chondrichthyes", mammalia: "Mammalia",
+    sauropterygia: "Sauropterygia", ammonoidea: "Ammonoidea"
   };
   const CLADE_KO = {
     theropoda: "수각류", sauropoda: "용각류", ceratopsia: "각룡류",
     ornithopoda: "조각류", thyreophora: "곡룡류", pterosauria: "익룡류",
-    aves: "조류", dinosauria: "공룡류"
+    aves: "조류", dinosauria: "공룡류",
+    mosasauria: "모사사우루스류", chondrichthyes: "연골어류", mammalia: "포유류",
+    sauropterygia: "수장룡류", ammonoidea: "암모나이트류"
   };
+  // '공룡' 탭에는 공룡 계통군만 넣는다(모사사우루스·매머드 같은 다른 계통은 '전체'에만)
+  const DINO_CLADES = ["theropoda", "sauropoda", "ceratopsia", "ornithopoda", "thyreophora", "dinosauria"];
   function dexCladeLabel(c) {
     if (lang === "ko") return CLADE_KO[c] || CLADE_LATIN[c] || c;
     return CLADE_LATIN[c] || c;
   }
-  function dexArt(clade) {
-    const arts = {
-      theropoda: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="86" cy="72" rx="34" ry="21"/><path d="M56 66 L12 50 L17 66 L56 86 Z"/><path d="M104 62 C108 42 120 30 138 27 C156 24 174 32 184 44 L185 56 C170 63 152 69 138 71 L112 74 Z"/><path d="M134 66 L184 55 L184 63 L136 75 Z" opacity=".85"/><path d="M74 92 L65 118 H79 L84 94 Z"/><path d="M97 94 L91 118 H104 L107 96 Z"/></g><circle cx="164" cy="40" r="3" fill="#0A0B0D"/></svg>`,
-      sauropoda: `<svg viewBox="0 0 200 130"><g fill="currentColor"><path d="M18 74 C40 54 84 48 116 56 C136 61 152 72 160 78 C144 88 112 94 84 90 C54 86 32 82 18 74 Z"/><path d="M150 68 C166 58 174 40 176 22 C178 12 186 10 190 16 C194 24 188 34 182 40 C176 52 168 66 158 74 Z"/><rect x="46" y="84" width="13" height="34" rx="6"/><rect x="76" y="88" width="13" height="30" rx="6"/><rect x="106" y="86" width="13" height="32" rx="6"/><rect x="128" y="82" width="13" height="36" rx="6"/><path d="M18 74 L4 96 L20 84 Z"/></g><circle cx="184" cy="17" r="2.4" fill="#0A0B0D"/></svg>`,
-      ceratopsia: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="96" cy="76" rx="50" ry="30"/><path d="M132 60 C146 48 164 44 178 48 C172 60 158 70 142 74 Z"/><path d="M170 50 L186 40 L182 56 Z"/><path d="M150 44 L158 26 L166 44 Z"/><path d="M44 62 C34 54 22 52 12 56 C20 66 34 72 48 72 Z"/><rect x="62" y="96" width="14" height="26" rx="6"/><rect x="94" y="100" width="14" height="22" rx="6"/><rect x="122" y="94" width="14" height="28" rx="6"/></g><circle cx="158" cy="58" r="2.6" fill="#0A0B0D"/></svg>`,
-      ornithopoda: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="90" cy="70" rx="40" ry="24"/><path d="M120 58 C128 42 140 32 154 28 C168 25 180 30 186 38 L180 46 C168 50 152 56 140 62 Z"/><path d="M46 68 C36 54 24 44 10 42 C20 56 32 66 50 76 Z"/><rect x="64" y="88" width="12" height="30" rx="5"/><rect x="96" y="90" width="12" height="28" rx="5"/></g><circle cx="172" cy="38" r="2.4" fill="#0A0B0D"/></svg>`,
-      thyreophora: `<svg viewBox="0 0 200 130"><g fill="currentColor"><path d="M24 78 C40 58 76 48 112 52 C140 55 160 66 176 78 C154 90 120 94 88 90 C58 86 38 84 24 78 Z"/><path d="M60 54 L68 34 L78 52 Z"/><path d="M84 50 L94 26 L104 50 Z"/><path d="M110 50 L120 30 L130 52 Z"/><path d="M136 56 L146 38 L154 58 Z"/><path d="M176 78 L196 68 L190 84 Z"/></g><circle cx="40" cy="68" r="2.2" fill="#0A0B0D"/></svg>`,
-      pterosauria: `<svg viewBox="0 0 200 130"><g fill="currentColor"><path d="M100 60 C84 34 54 16 8 16 C30 36 46 52 56 66 C70 84 88 90 100 86 Z"/><path d="M100 60 C116 34 146 16 192 16 C170 36 154 52 144 66 C130 84 112 90 100 86 Z"/><path d="M100 52 C104 40 112 30 124 24 C136 18 150 18 158 24 L152 34 C142 34 132 38 126 44 C120 50 112 54 104 58 Z"/><path d="M152 24 L186 14 L156 32 Z"/><path d="M100 86 L100 112" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></g><circle cx="150" cy="30" r="2.4" fill="#0A0B0D"/></svg>`,
-      aves: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="92" cy="70" rx="34" ry="24"/><path d="M118 58 C126 44 136 34 148 30 C160 26 172 30 178 38 L172 46 C160 48 146 54 136 62 Z"/><path d="M148 30 L176 22 L152 38 Z"/><path d="M64 56 C50 40 34 30 14 28 C28 44 42 56 60 66 Z"/><path d="M96 90 L88 116 H100 L104 92 Z"/><path d="M140 80 C154 92 166 104 170 118 C154 112 140 102 132 90 Z"/></g><circle cx="162" cy="38" r="2.2" fill="#0A0B0D"/></svg>`,
-      dinosauria: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="88" cy="72" rx="38" ry="23"/><path d="M116 60 C122 46 132 36 146 32 C160 28 172 32 178 40 L172 48 C160 52 146 58 136 64 Z"/><path d="M50 68 L10 54 L15 68 L50 84 Z"/><rect x="66" y="92" width="12" height="26" rx="5"/><rect x="96" y="94" width="12" height="24" rx="5"/></g><circle cx="164" cy="40" r="2.3" fill="#0A0B0D"/></svg>`
-    };
-    return arts[clade] || arts.dinosauria;
+  // 사진: 속별 실물 화석 사진이 있으면 그것, 없으면 계통군 대표 골격 사진
+  function dexPhoto(name, clade) {
+    const d = dexData || {};
+    const own = d.genus && d.genus[name];
+    if (own && own.f) return own;
+    const cs = d.clades || {};
+    return cs[clade] || cs.dinosauria || null;
+  }
+  function dexCreditText(ph) {
+    if (!ph || !ph.a) return "";
+    return "© " + ph.a + (ph.l ? " · " + ph.l : "");
+  }
+  function dexArtHtml(name, clade) {
+    const ph = dexPhoto(name, clade);
+    if (!ph) return "";
+    const img = `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(name)} fossil skeleton" loading="lazy" decoding="async">`;
+    const credit = ph.a
+      ? `<a class="enc-photo-credit" href="${escapeHtml(ph.u || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(dexCreditText(ph))}</a>`
+      : "";
+    return img + credit;
+  }
+  function dexCreditLine(name, clade) {
+    const ph = dexPhoto(name, clade);
+    if (!ph || !ph.a) return "";
+    return `<div class="enc-credit"><a href="${escapeHtml(ph.u || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(dexCreditText(ph))} · Wikimedia Commons</a></div>`;
+  }
+  // PBDB(고생물학 데이터베이스) · GBIF(생물다양성정보기구) · CoL(생물종목록)
+  function dexLinksHtml(name, tn) {
+    const pbdb = tn
+      ? `<a class="enc-src" href="https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${encodeURIComponent(tn)}" target="_blank" rel="noopener noreferrer" title="Paleobiology Database">PBDB</a>`
+      : `<a class="enc-src" href="https://paleobiodb.org/classic/displaySearchTaxa?taxon_name=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer" title="Paleobiology Database">PBDB</a>`;
+    return pbdb
+      + `<a class="enc-src" href="https://www.gbif.org/taxon/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer" title="GBIF">GBIF</a>`
+      + `<a class="enc-src" href="https://www.catalogueoflife.org/data/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer" title="Catalogue of Life">CoL</a>`;
+  }
+  function dexDescFor(name, clade, period, from, to, noc) {
+    const noGenus = (dexData && dexData.noGenus) || [];
+    const variant = noGenus.indexOf(name) > -1 ? "dexDesc1"
+      : ((name.length + name.charCodeAt(0)) % 2 ? "dexDesc2" : "dexDesc1");
+    const ma = from === to ? String(from) : from + "–" + to;
+    return tt(variant, { clade: dexCladeLabel(clade), period: dexPeriodLabel(period), ma: ma, n: noc });
   }
   function dexRelated(name) {
     const q = String(name || "").toLowerCase();
@@ -8295,71 +8255,97 @@
   function dexCardHtml(taxon) {
     const [name, clade, period, from, to, noc, tn] = taxon;
     const rel = dexRelated(name);
-    const variant = (name.length + name.charCodeAt(0)) % 2 ? "dexDesc2" : "dexDesc1";
     const ma = from === to ? String(from) : from + "–" + to;
-    const desc = tt(variant, { clade: dexCladeLabel(clade), period: dexPeriodLabel(period), ma: ma, n: noc });
+    const desc = dexDescFor(name, clade, period, from, to, noc);
+    const safeName = escapeHtml(name);
     return `<article class="enc-card mini">
-      <div class="enc-art">${dexArt(clade)}</div>
+      <div class="enc-art" data-dex-open="${safeName}" role="button" tabindex="0" aria-label="${safeName}">${dexArtHtml(name, clade)}</div>
       <div class="enc-body">
-        <div class="enc-name" style="font-style:italic;">${escapeHtml(name)}</div>
-        <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}<button class="pron-btn" type="button" data-pron="${escapeHtml(name)}" data-i18n-aria="pronAria" aria-label="${escapeHtml(t("pronAria"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+        <div class="enc-name" style="font-style:italic;" data-dex-open="${safeName}">${safeName}</div>
+        <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}<button class="pron-btn" type="button" data-pron="${safeName}" data-i18n-aria="pronAria" aria-label="${escapeHtml(t("pronAria"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
         <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · ${escapeHtml(ma)} Ma</div>
         <div class="enc-desc">${escapeHtml(desc)}</div>
-        <div class="enc-links">
-          ${tn ? `<a class="enc-src" href="https://paleobiodb.org/classic/checkTaxonInfo?taxon_no=${encodeURIComponent(tn)}" target="_blank" rel="noopener noreferrer">PBDB</a>` : ""}
-          <a class="enc-src" href="https://www.gbif.org/species/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">GBIF</a>
-          <a class="enc-src" href="https://www.catalogueoflife.org/data/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">CoL</a>
-        </div>
-        <button class="btn${rel.length ? "" : " disabled"}" type="button" data-dex-rel="${escapeHtml(name)}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
+        <div class="enc-links">${dexLinksHtml(name, tn)}</div>
+        <button class="btn${rel.length ? "" : " disabled"}" type="button" data-dex-rel="${safeName}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
       </div>
     </article>`;
   }
-  function renderEncFeatured() {
-    const grid = document.getElementById("encGrid");
-    const box = document.getElementById("encFeatured");
-    if (!grid || !box) return;
-    box.innerHTML = `<div class="enc-featured-head">${escapeHtml(t("encFeatured"))}</div><div class="enc-grid" id="encFeaturedGrid"></div>`;
-    const fg = document.getElementById("encFeaturedGrid");
-    fg.innerHTML = ENCYCLOPEDIA.map(e => {
-      const rel = relatedForEnc(e);
-      return `<article class="enc-card">
-        <div class="enc-art">${e.photo ? `<img src="${e.photo}" alt="${escapeHtml(e.latin)}" loading="lazy" decoding="async">` : encArt(e.art)}</div>
-        <div class="enc-body">
-          <div class="enc-name">${escapeHtml(t(e.key))}</div>
-          <div class="enc-latin">${escapeHtml(e.latin)}<button class="pron-btn" type="button" data-pron="${escapeHtml(e.latin)}" data-i18n-aria="pronAria" aria-label="${escapeHtml(t("pronAria"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
-          <div class="enc-meta">${escapeHtml(t(e.era))} · ${escapeHtml(e.size)}</div>
-          <div class="enc-tags">${e.traits.map(k => `<span class="enc-tag">${escapeHtml(t(k))}</span>`).join("")}</div>
-          <button class="btn${rel.length ? "" : " disabled"}" type="button" data-enc="${e.key}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
-          ${e.credit ? `<div class="enc-credit"><a href="${e.creditUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(e.credit)}</a></div>` : ""}
-        </div>
-      </article>`;
-    }).join("");
-    fg.querySelectorAll("[data-enc]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const e = ENCYCLOPEDIA.find(x => x.key === btn.dataset.enc);
-        if (!e) return;
-        const rel = relatedForEnc(e);
-        if (!rel.length) return;
-        if (rel.length === 1) { goToProductFromModal(rel[0].id); return; }
-        let box2 = document.getElementById("encRelatedBox");
-        if (!box2) {
-          box2 = document.createElement("div");
-          box2.id = "encRelatedBox";
-          box2.className = "tl-results";
-          document.getElementById("encyclopediaModal").querySelector(".modal").appendChild(box2);
-        }
-        box2.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(t(e.key))}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
-        box2.scrollIntoView({ behavior: "smooth", block: "start" });
-        openMiniItemsInto(document.getElementById("encRelatedList"), rel, goToProductFromModal);
+  // 관련 판매 표본 목록을 도감 모달 안에 펼친다
+  function openDexRelated(name) {
+    const rel = dexRelated(name);
+    if (!rel.length) return;
+    if (rel.length === 1) { goToProductFromModal(rel[0].id); return; }
+    const modal = document.getElementById("encyclopediaModal");
+    let box2 = document.getElementById("encRelatedBox");
+    if (!box2) {
+      box2 = document.createElement("div");
+      box2.id = "encRelatedBox";
+      box2.className = "tl-results";
+      modal.querySelector(".modal").appendChild(box2);
+    }
+    box2.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
+    box2.scrollIntoView({ behavior: "smooth", block: "start" });
+    openMiniItemsInto(document.getElementById("encRelatedList"), rel, goToProductFromModal);
+  }
+  // 카드를 누르면 표본 상세(큰 사진 + 분류·시대 + 외부 링크 + 관련 표본)
+  function openDexDetail(name) {
+    const rows = (dexData && dexData.taxa) || [];
+    const taxon = rows.find(tx => tx[0] === name);
+    if (!taxon) return;
+    const [nm, clade, period, from, to, noc, tn] = taxon;
+    const rel = dexRelated(nm);
+    const ma = from === to ? String(from) : from + "–" + to;
+    const ph = dexPhoto(nm, clade);
+    let box = document.getElementById("dexDetail");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "dexDetail";
+      box.className = "dex-detail";
+      document.getElementById("encyclopediaModal").appendChild(box);
+      box.addEventListener("click", ev => {
+        if (ev.target === box || ev.target.closest("[data-dex-close]")) { box.classList.remove("open"); return; }
+        const relBtn = ev.target.closest("[data-dex-rel]");
+        if (relBtn) { ev.preventDefault(); openDexRelated(relBtn.dataset.dexRel); }
       });
+    }
+    box.innerHTML = `<div class="dex-detail-inner">
+      <button class="modal-close" type="button" data-dex-close aria-label="close">×</button>
+      <div class="dex-detail-art">${ph ? `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(nm)} fossil skeleton" loading="lazy" decoding="async">` : ""}</div>
+      <div class="enc-name" style="font-style:italic;font-size:17px;">${escapeHtml(nm)}</div>
+      <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}</div>
+      <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · ${escapeHtml(ma)} Ma</div>
+      <div class="enc-desc">${escapeHtml(dexDescFor(nm, clade, period, from, to, noc))}</div>
+      <div class="enc-links">${dexLinksHtml(nm, tn)}</div>
+      ${rel.length
+        ? `<button class="btn" type="button" data-dex-rel="${escapeHtml(nm)}">${escapeHtml(tt("encSeeRelated", { n: rel.length }))}</button>`
+        : `<div class="enc-desc">${escapeHtml(t("encNoRelated"))}</div>`}
+      ${dexCreditLine(nm, clade)}
+    </div>`;
+    box.classList.add("open");
+    box.querySelector(".dex-detail-inner").scrollTop = 0;
+  }
+  function bindDexGrid() {
+    const grid = document.getElementById("encGrid");
+    if (!grid || grid.dataset.bound) return;
+    grid.dataset.bound = "1";
+    grid.addEventListener("click", ev => {
+      const relBtn = ev.target.closest("[data-dex-rel]");
+      if (relBtn) { ev.preventDefault(); openDexRelated(relBtn.dataset.dexRel); return; }
+      const openEl = ev.target.closest("[data-dex-open]");
+      if (openEl) { ev.preventDefault(); openDexDetail(openEl.dataset.dexOpen); }
+    });
+    grid.addEventListener("keydown", ev => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const openEl = ev.target.closest("[data-dex-open]");
+      if (openEl) { ev.preventDefault(); openDexDetail(openEl.dataset.dexOpen); }
     });
   }
   function dexFiltered() {
     const rows = (dexData && dexData.taxa) || [];
     const q = dexQuery.trim().toLowerCase();
+    const alias = (dexData && dexData.alias) || {};
     return rows.filter(tx => {
-      if (dexTab === "dinosauria" && tx[1] === "pterosauria") return false;
-      if (dexTab === "dinosauria" && tx[1] === "aves") return false;
+      if (dexTab === "dinosauria" && DINO_CLADES.indexOf(tx[1]) < 0) return false;
       if (dexTab === "pterosauria" && tx[1] !== "pterosauria") return false;
       if (dexTab === "aves" && tx[1] !== "aves") return false;
       if (dexEra) {
@@ -8367,7 +8353,11 @@
         if (dexEra === "cenozoic") { if (p !== "neogene" && p !== "paleogene") return false; }
         else if (p !== dexEra) return false;
       }
-      if (q && String(tx[0]).toLowerCase().indexOf(q) < 0) return false;
+      if (q) {
+        const al = alias[tx[0]] || [];
+        const hay = (String(tx[0]) + " " + al.join(" ")).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
       return true;
     });
   }
@@ -8414,32 +8404,12 @@
     if (cnt) cnt.innerHTML = `<b>${rows.length.toLocaleString("en-US")}</b> ${escapeHtml(t("encCountUnit"))}`;
     grid.innerHTML = shown.length ? shown.map(dexCardHtml).join("") : `<div class="enc-noresult" style="grid-column:1/-1;">${escapeHtml(t("encNoResult"))}</div>`;
     if (more) more.style.display = rows.length > shown.length ? "flex" : "none";
-    grid.querySelectorAll("[data-dex-rel]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const rel = dexRelated(btn.dataset.dexRel);
-        if (!rel.length) return;
-        if (rel.length === 1) { goToProductFromModal(rel[0].id); return; }
-        let box2 = document.getElementById("encRelatedBox");
-        if (!box2) {
-          box2 = document.createElement("div");
-          box2.id = "encRelatedBox";
-          box2.className = "tl-results";
-          document.getElementById("encyclopediaModal").querySelector(".modal").appendChild(box2);
-        }
-        box2.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(btn.dataset.dexRel)}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
-        box2.scrollIntoView({ behavior: "smooth", block: "start" });
-        openMiniItemsInto(document.getElementById("encRelatedList"), rel, goToProductFromModal);
-      });
-    });
+    bindDexGrid();
   }
   async function renderEncyclopedia() {
     const grid = document.getElementById("encGrid");
-    const box = document.getElementById("encFeatured");
     if (!grid) return;
     renderDexTabs();
-    const featuredOn = dexTab === "all" && !dexQuery.trim() && !dexEra && dexPage === 1;
-    if (box) box.style.display = featuredOn ? "" : "none";
-    if (featuredOn) renderEncFeatured();
     if (!dexData) {
       grid.innerHTML = `<div class="enc-loading" style="grid-column:1/-1;">${escapeHtml(t("encLoading"))}</div>`;
       const cnt0 = document.getElementById("encCount");
@@ -8464,6 +8434,8 @@
   function openEncyclopedia() {
     const box = document.getElementById("encRelatedBox");
     if (box) box.remove();
+    const dt = document.getElementById("dexDetail");
+    if (dt) dt.classList.remove("open");
     dexPage = 1;
     renderEncyclopedia();
     document.getElementById("encyclopediaModal").classList.add("open");
