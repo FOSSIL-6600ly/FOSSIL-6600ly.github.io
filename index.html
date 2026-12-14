@@ -612,6 +612,24 @@
   }
   .admin-points-line { font-size: 11.5px; color: var(--gold); margin-top: 6px; font-family: var(--font-mono); }
 
+  /* ===== 첫 화면 로딩 오버레이 (상품을 불러오는 동안 빈 목록이 깜빡이지 않게) ===== */
+  #bootLoader {
+    position: fixed; inset: 0; z-index: 200; background: #000000;
+    display: grid; place-items: center; transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #bootLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  #bootLoader .boot-logo {
+    width: 76px; height: 76px; object-fit: contain; opacity: 0.9;
+    animation: bootPulse 1.9s ease-in-out infinite;
+  }
+  @keyframes bootPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.97); }
+    50% { opacity: 0.95; transform: scale(1.02); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #bootLoader .boot-logo { animation: none; opacity: 0.8; }
+  }
+
   /* ===== 상단 공지 배너 ===== */
   .notice-bar {
     background: linear-gradient(90deg, rgba(217, 155, 67, 0.22), rgba(217, 155, 67, 0.07) 55%, rgba(217, 155, 67, 0.22));
@@ -821,6 +839,9 @@
 </style>
 </head>
 <body>
+  <!-- 첫 렌더부터 상품이 준비될 때까지 덮는 로딩 오버레이 -->
+  <div id="bootLoader" aria-hidden="true"><img class="boot-logo" src="logo.png" alt=""></div>
+
   <!-- 상단 한 줄 공지 배너 (관리자 __site_notice__ 레코드로 문구·표시 여부 제어) -->
   <div class="notice-bar" id="siteNoticeBar" style="display:none;">
     <div class="notice-bar-inner"><span id="siteNoticeText"></span></div>
@@ -1829,6 +1850,7 @@
   let currentUser = null;
   let activeFilter = "all";
   let searchQuery = "";
+  let isInitialLoading = true;   // 상품 첫 로드 전에는 "표본 없음"을 그리지 않는다
   let currentId = null;
   let authMode = "login";
   let findMode = null;
@@ -2110,8 +2132,25 @@
     document.getElementById("guestToast").classList.add("show");
   }
 
+  // 첫 로딩 오버레이: 상품이 준비되면(최소 0.4초 뒤) 부드럽게 걷어 낸다
+  const bootStartedAt = Date.now();
+  let bootFinished = false;
+  function finishBoot() {
+    if (bootFinished) return;
+    bootFinished = true;
+    isInitialLoading = false;
+    const el = document.getElementById("bootLoader");
+    const wait = Math.max(0, 420 - (Date.now() - bootStartedAt));
+    setTimeout(() => {
+      renderGrid();
+      if (!el) return;
+      el.classList.add("hide");
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
+    }, wait);
+  }
+
   async function fetchProducts() {
-    if (!sb) return;
+    if (!sb) { finishBoot(); return; }
     const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false });
     if (!error && data) {
       const linkRow = data.find(d =>d.id === SITE_LINKS_ID);
@@ -2139,6 +2178,7 @@
     renderPointsAdmin();
     renderGrid();
     renderRecent();
+    finishBoot();
   }
 
   async function fetchUserData() {
@@ -2702,6 +2742,7 @@
     });
 
     if (!filtered.length) {
+      if (isInitialLoading && !q) { grid.innerHTML = ""; return; }   // 첫 로드 중에는 빈 안내를 그리지 않는다
       grid.innerHTML = q
         ? `<div class="empty-state">${escapeHtml(tt("searchEmpty", { q: searchQuery.trim() }))}</div>`
         : `<div class="empty-state">${t("emptyStore")}</div>`;
@@ -4996,6 +5037,7 @@
   });
 
   async function init() {
+    setTimeout(finishBoot, 6000);   // 네트워크가 막혀도 화면이 갇히지 않게
     fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
