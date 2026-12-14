@@ -529,6 +529,8 @@
 
   /* ===== 검색어 지우기 ===== */
   .search-input { padding-right: 40px; }
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
   .search-clear {
     position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
     width: 24px; height: 24px; border-radius: 50%; border: 0;
@@ -1984,7 +1986,9 @@
     });
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="empty-state">${t("emptyStore")}</div>`;
+      grid.innerHTML = q
+        ? `<div class="empty-state">${escapeHtml(tt("searchEmpty", { q: searchQuery.trim() }))}</div>`
+        : `<div class="empty-state">${t("emptyStore")}</div>`;
       return;
     }
 

@@ -90,6 +90,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "배송 준비/중",
     ordTabDone: "완료/취소",
     sumRevenue: "총 매출",
+    searchEmpty: "{q} 검색 결과가 없습니다.",
   },
   en: {
     name: "English", login: "Sign In", logout: "Sign Out",
@@ -182,6 +183,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Preparing / shipping",
     ordTabDone: "Done / cancelled",
     sumRevenue: "Total revenue",
+    searchEmpty: "No specimens match “{q}”.",
   },
   ja: {
     name: "日本語", login: "ログイン", logout: "ログアウト",
@@ -274,6 +276,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "発送準備/配送中",
     ordTabDone: "完了/キャンセル",
     sumRevenue: "総売上",
+    searchEmpty: "「{q}」に一致する標本はありません。",
   },
   "zh-CN": {
     name: "中文（简体）", login: "登入", logout: "登出",
@@ -366,6 +369,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "备货/配送中",
     ordTabDone: "完成/取消",
     sumRevenue: "总销售额",
+    searchEmpty: "没有与“{q}”相符的标本。",
   },
   "zh-TW": {
     name: "中文（繁體）", login: "登入", logout: "登出",
@@ -458,6 +462,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "備貨/配送中",
     ordTabDone: "完成/取消",
     sumRevenue: "總銷售額",
+    searchEmpty: "沒有與「{q}」相符的標本。",
   },
   de: {
     name: "Deutsch", login: "Anmelden", logout: "Abmelden",
@@ -550,6 +555,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "In Vorbereitung / Versand",
     ordTabDone: "Abgeschlossen / storniert",
     sumRevenue: "Gesamtumsatz",
+    searchEmpty: "Keine Exemplare für „{q}“ gefunden.",
   },
   fr: {
     name: "Français", login: "Connexion", logout: "Déconnexion",
@@ -642,6 +648,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "En préparation / expédié",
     ordTabDone: "Terminé / annulé",
     sumRevenue: "Chiffre d'affaires",
+    searchEmpty: "Aucun spécimen ne correspond à « {q} ».",
   },
   es: {
     name: "Español", login: "Iniciar sesión", logout: "Salir",
@@ -734,6 +741,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "En preparación / enviado",
     ordTabDone: "Completado / cancelado",
     sumRevenue: "Ventas totales",
+    searchEmpty: "Ningún espécimen coincide con «{q}».",
   },
   pt: {
     name: "Português", login: "Entrar", logout: "Sair",
@@ -826,6 +834,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Em preparação / enviado",
     ordTabDone: "Concluído / cancelado",
     sumRevenue: "Receita total",
+    searchEmpty: "Nenhum exemplar corresponde a “{q}”.",
   },
   it: {
     name: "Italiano", login: "Accedi", logout: "Esci",
@@ -918,6 +927,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "In preparazione / spedito",
     ordTabDone: "Completato / annullato",
     sumRevenue: "Fatturato totale",
+    searchEmpty: "Nessun esemplare corrisponde a “{q}”.",
   },
   nl: {
     name: "Nederlands", login: "Inloggen", logout: "Uitloggen",
@@ -1010,6 +1020,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "In voorbereiding / verzonden",
     ordTabDone: "Afgerond / geannuleerd",
     sumRevenue: "Totale omzet",
+    searchEmpty: "Geen exemplaren gevonden voor ‘{q}’.",
   },
   pl: {
     name: "Polski", login: "Zaloguj", logout: "Wyloguj",
@@ -1102,6 +1113,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "W przygotowaniu / wysłane",
     ordTabDone: "Zrealizowane / anulowane",
     sumRevenue: "Łączny przychód",
+    searchEmpty: "Brak okazów pasujących do „{q}”.",
   },
   ru: {
     name: "Русский", login: "Войти", logout: "Выйти",
@@ -1194,6 +1206,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Готовится / в пути",
     ordTabDone: "Завершено / отменено",
     sumRevenue: "Общая выручка",
+    searchEmpty: "Нет образцов, соответствующих «{q}».",
   },
   uk: {
     name: "Українська", login: "Увійти", logout: "Вийти",
@@ -1286,6 +1299,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Готується / у дорозі",
     ordTabDone: "Завершено / скасовано",
     sumRevenue: "Загальний дохід",
+    searchEmpty: "Немає зразків, що відповідають «{q}».",
   },
   cs: {
     name: "Čeština", login: "Přihlásit", logout: "Odhlásit",
@@ -1378,6 +1392,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Připravuje se / odesláno",
     ordTabDone: "Dokončeno / zrušeno",
     sumRevenue: "Celkový obrat",
+    searchEmpty: "Žádné vzorky neodpovídají „{q}“.",
   },
   sv: {
     name: "Svenska", login: "Logga in", logout: "Logga ut",
@@ -1470,6 +1485,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Förbereds / skickad",
     ordTabDone: "Klar / avbruten",
     sumRevenue: "Total omsättning",
+    searchEmpty: "Inga exemplar matchar ”{q}”.",
   },
   no: {
     name: "Norsk", login: "Logg inn", logout: "Logg ut",
@@ -1562,6 +1578,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Under forberedelse / sendt",
     ordTabDone: "Fullført / kansellert",
     sumRevenue: "Total omsetning",
+    searchEmpty: "Ingen eksemplarer samsvarer med «{q}».",
   },
   da: {
     name: "Dansk", login: "Log ind", logout: "Log ud",
@@ -1654,6 +1671,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Under forberedelse / sendt",
     ordTabDone: "Afsluttet / annulleret",
     sumRevenue: "Samlet omsætning",
+    searchEmpty: "Ingen eksemplarer matcher »{q}«.",
   },
   fi: {
     name: "Suomi", login: "Kirjaudu", logout: "Kirjaudu ulos",
@@ -1746,6 +1764,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Valmistellaan / lähetetty",
     ordTabDone: "Valmis / peruutettu",
     sumRevenue: "Myynti yhteensä",
+    searchEmpty: "Ei hakutuloksia haulle ”{q}”.",
   },
   el: {
     name: "Ελληνικά", login: "Σύνδεση", logout: "Αποσύνδεση",
@@ -1838,6 +1857,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Σε προετοιμασία / απεστάλη",
     ordTabDone: "Ολοκληρώθηκε / ακυρώθηκε",
     sumRevenue: "Συνολικά έσοδα",
+    searchEmpty: "Κανένα δείγμα δεν ταιριάζει με «{q}».",
   },
   tr: {
     name: "Türkçe", login: "Giriş Yap", logout: "Çıkış",
@@ -1930,6 +1950,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Hazırlanıyor / kargoda",
     ordTabDone: "Tamamlandı / iptal",
     sumRevenue: "Toplam ciro",
+    searchEmpty: "“{q}” ile eşleşen örnek yok.",
   },
   ar: {
     name: "العربية", login: "تسجيل الدخول", logout: "خروج",
@@ -2022,6 +2043,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "قيد التجهيز / قيد الشحن",
     ordTabDone: "مكتمل / ملغى",
     sumRevenue: "إجمالي المبيعات",
+    searchEmpty: "لا توجد عينات مطابقة لـ «{q}».",
   },
   he: {
     name: "עברית", login: "התחברות", logout: "התנתקות",
@@ -2114,6 +2136,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "בהכנה / נשלח",
     ordTabDone: "הושלם / בוטל",
     sumRevenue: "סך המכירות",
+    searchEmpty: "אין פריטים התואמים ל־״{q}״.",
   },
   hi: {
     name: "हिन्दी", login: "लॉग इन", logout: "लॉग आउट",
@@ -2206,6 +2229,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "तैयारी में / भेज दिया",
     ordTabDone: "पूर्ण / रद्द",
     sumRevenue: "कुल बिक्री",
+    searchEmpty: "“{q}” से मेल खाने वाला कोई नमूना नहीं है।",
   },
   th: {
     name: "ไทย", login: "เข้าสู่ระบบ", logout: "ออก",
@@ -2298,6 +2322,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "กำลังเตรียม / จัดส่ง",
     ordTabDone: "เสร็จสิ้น / ยกเลิก",
     sumRevenue: "ยอดขายรวม",
+    searchEmpty: "ไม่พบตัวอย่างที่ตรงกับ “{q}”",
   },
   vi: {
     name: "Tiếng Việt", login: "Đăng nhập", logout: "Đăng xuất",
@@ -2390,6 +2415,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Đang chuẩn bị / đang gửi",
     ordTabDone: "Hoàn tất / đã huỷ",
     sumRevenue: "Tổng doanh thu",
+    searchEmpty: "Không có mẫu nào khớp với “{q}”.",
   },
   id: {
     name: "Bahasa Indonesia", login: "Masuk", logout: "Keluar",
@@ -2482,6 +2508,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Disiapkan / dikirim",
     ordTabDone: "Selesai / dibatalkan",
     sumRevenue: "Total penjualan",
+    searchEmpty: "Tidak ada spesimen yang cocok dengan “{q}”.",
   },
   ms: {
     name: "Bahasa Melayu", login: "Log Masuk", logout: "Log Keluar",
@@ -2574,6 +2601,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Sedang disediakan / dihantar",
     ordTabDone: "Selesai / dibatalkan",
     sumRevenue: "Jumlah jualan",
+    searchEmpty: "Tiada spesimen sepadan dengan “{q}”.",
   },
   tl: {
     name: "Filipino", login: "Mag-login", logout: "Mag-logout",
@@ -2666,6 +2694,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Inihahanda / ipinadala",
     ordTabDone: "Tapos / kinansela",
     sumRevenue: "Kabuuang benta",
+    searchEmpty: "Walang specimen na tumutugma sa “{q}”.",
   },
   hu: {
     name: "Magyar", login: "Belépés", logout: "Kilépés",
@@ -2758,6 +2787,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Előkészítés alatt / elküldve",
     ordTabDone: "Teljesítve / törölve",
     sumRevenue: "Teljes árbevétel",
+    searchEmpty: "Nincs a(z) „{q}” keresésnek megfelelő példány.",
   },
   ro: {
     name: "Română", login: "Autentificare", logout: "Deconectare",
@@ -2850,6 +2880,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "În pregătire / expediat",
     ordTabDone: "Finalizat / anulat",
     sumRevenue: "Vânzări totale",
+    searchEmpty: "Niciun specimen nu corespunde cu „{q}”.",
   },
   sk: {
     name: "Slovenčina", login: "Prihlásiť", logout: "Odhlásiť",
@@ -2942,6 +2973,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "Pripravuje sa / odoslané",
     ordTabDone: "Dokončené / zrušené",
     sumRevenue: "Celkový obrat",
+    searchEmpty: "Žiadne vzorky nezodpovedajú „{q}“.",
   },
   bg: {
     name: "Български", login: "Вход", logout: "Изход",
@@ -3034,6 +3066,7 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "В подготовка / изпратено",
     ordTabDone: "Завършено / отказано",
     sumRevenue: "Общ оборот",
+    searchEmpty: "Няма образци, отговарящи на „{q}“.",
   },
   hr: {
     name: "Hrvatski", login: "Prijava", logout: "Odjava",
@@ -3126,5 +3159,6 @@ window.FOSSIL_LOCALES = {
     ordTabPreparing: "U pripremi / poslano",
     ordTabDone: "Završeno / otkazano",
     sumRevenue: "Ukupan prihod",
+    searchEmpty: "Nema primjeraka koji odgovaraju „{q}”.",
   }
 };
