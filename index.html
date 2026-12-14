@@ -617,8 +617,9 @@
 
   /* ===== 공유 링크 토스트 ===== */
   .share-toast {
+    /* 모달(#profileModal 등, z-index 50)·라이트박스(90)보다 위에 떠야 저장 완료 알림이 가려지지 않는다 */
     position: fixed; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom));
-    transform: translateX(-50%) translateY(10px); z-index: 95;
+    transform: translateX(-50%) translateY(10px); z-index: 120;
     width: min(420px, calc(100vw - 32px)); background: #202226;
     border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
@@ -626,6 +627,18 @@
   }
   .share-toast.show { display: block; opacity: 1; transform: translateX(-50%) translateY(0); }
   .share-toast-msg { font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+
+  /* ===== 내 정보 저장 완료 피드백(버튼 아래) ===== */
+  .save-feedback {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #8FD182;
+  }
+  .save-feedback.show { display: flex; animation: saveFbIn 0.18s ease; }
+  @keyframes saveFbIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  .btn.is-saved { background: #2E7D32 !important; border-color: #2E7D32 !important; color: #fff !important; }
+
+  /* 공개 화면 작성자 이름: 마스킹 + (관리자에게만 원명 병기) */
+  .author-real { font-size: 11px; font-weight: 600; color: var(--gold); opacity: 0.9; }
   .share-toast input {
     width: 100%; background: var(--bg-deep); border: 1px solid var(--line-strong);
     border-radius: 6px; padding: 8px 10px; color: var(--ink);
@@ -1706,6 +1719,7 @@
   let galleryIdx = 0;
   let lbIdx = 0;
   let shareToastTimer = null;
+  let profileSavedTimer = null;
   let adminOrders = [];
   let adminOrderFilter = "all";
 
@@ -1726,6 +1740,40 @@
   function formatWon(n) { return "₩" + Number(n || 0).toLocaleString("ko-KR"); }
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+  }
+
+  // ── 작성자 이름 마스킹(공개 문의·리뷰의 개인정보 보호) ───────────────
+  //  지민기 → 지*기 · 김철수 → 김*수 · 남궁민수 → 남**수 · 민기 → 민*
+  //  yolseu → yo**** · jimingi@mail.com → ji****
+  function maskNameToken(tok) {
+    const s = String(tok || "");
+    if (!s) return s;
+    if (/^[가-힣]+$/.test(s)) {                 // 한글 이름
+      if (s.length === 1) return s;            // 1글자는 그대로
+      if (s.length === 2) return s[0] + "*";   // 민기 → 민*
+      return s[0] + "*".repeat(s.length - 2) + s.slice(-1); // 지민기 → 지*기
+    }
+    if (s.length === 1) return s;              // 영문/기타 아이디
+    if (s.length === 2) return s[0] + "*";
+    return s.slice(0, 2) + "****";             // yolseu → yo****
+  }
+  function maskAuthorName(name) {
+    let raw = String(name == null ? "" : name).trim();
+    if (!raw) return "";
+    const at = raw.indexOf("@");
+    if (at > 0) raw = raw.slice(0, at);        // 이메일은 @ 앞부분만 남겨 마스킹
+    if (/\s/.test(raw)) return raw.split(/\s+/).map(maskNameToken).join(" ");
+    return maskNameToken(raw);
+  }
+  // 공개 화면 표기: 일반 방문자에게는 마스킹, 관리자에게는 원명을 괄호로 병기(응대용)
+  function authorLabel(row, guestKey) {
+    const raw = String((row && (row.author_name || row.user_email || row.email || row.username)) || "").trim();
+    if (!raw) return guestKey ? escapeHtml(t(guestKey)) : "";
+    const masked = maskAuthorName(raw) || raw;
+    const adminNote = (isAdmin() && raw !== masked)
+      ? ` <span class="author-real">(${escapeHtml(raw)})</span>`
+      : "";
+    return escapeHtml(masked) + adminNote;
   }
 
   // 할인율은 DB 스키마 변경 없이 auth_note 끝의 [DISC:20] 태그로 저장한다.
@@ -2083,9 +2131,25 @@
     m.textContent = msg || "";
     inp.value = url || "";
     inp.style.display = url ? "block" : "none";
+    m.style.marginBottom = url ? "6px" : "0";
     el.classList.add("show");
     clearTimeout(shareToastTimer);
     shareToastTimer = setTimeout(() => el.classList.remove("show"), url ? 12000 : 3200);
+  }
+  // 내 정보 저장 성공 피드백: 상단토스트(모달 위) + 버튼 아래 '✓ 저장됨'
+  function flashProfileSaved() {
+    showShareToast(t("profileSaved"), null);
+    const fb = document.getElementById("profSaveFeedback");
+    const btn = document.getElementById("profSaveBtn");
+    if (btn) btn.classList.add("is-saved");
+    if (fb) fb.classList.add("show");
+    clearTimeout(profileSavedTimer);
+    profileSavedTimer = setTimeout(() => {
+      const fb2 = document.getElementById("profSaveFeedback");
+      const btn2 = document.getElementById("profSaveBtn");
+      if (btn2) btn2.classList.remove("is-saved");
+      if (fb2) fb2.classList.remove("show");
+    }, 2200);
   }
   async function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2618,7 +2682,7 @@
       return `<div class="review-card">
         <div class="review-top">
           <span class="review-stars">${starStr(r.rating)}</span>
-          <span class="review-author">${escapeHtml(r.author_name || "")}</span>
+          <span class="review-author">${authorLabel(r)}</span>
           ${lock}
           ${canDel ? `<button class="review-del" type="button" data-rid="${escapeHtml(r.id)}">${escapeHtml(t("reviewDelete"))}</button>` : ""}
         </div>
@@ -3059,7 +3123,8 @@
         <div class="form-group" id="profCityWrap"><label for="profCity" id="profCityLabel">${escapeHtml(t("addrCityLabel"))}</label><input class="form-control" id="profCity" value="${escapeHtml(savedAddr.city || "")}"></div>
         <div class="form-group"><label for="profAddr1" id="profAddr1Label">${escapeHtml(t(countryInfo(savedAddr.country).a1))}</label><input class="form-control" id="profAddr1" value="${escapeHtml(savedAddr.addr1 || "")}"></div>
         <div class="form-group"><label for="profAddr2" id="profAddr2Label">${escapeHtml(t(countryInfo(savedAddr.country).a2))}</label><input class="form-control" id="profAddr2" value="${escapeHtml(savedAddr.addr2 || "")}"></div>
-        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;" data-i18n="saveProfile">${escapeHtml(t("saveProfile"))}</button>
+        <button class="btn btn-primary" id="profSaveBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="saveProfile">${escapeHtml(t("saveProfile"))}</button>
+        <div class="save-feedback" id="profSaveFeedback" role="status" aria-live="polite"><span aria-hidden="true">✓</span><span>${escapeHtml(t("profileSavedShort"))}</span></div>
       </form>
       <div style="font-weight:700;font-size:14px;margin-bottom:8px;" data-i18n="myCoupons">${escapeHtml(t("myCoupons"))}</div>
       ${couponsHtml}
@@ -3075,8 +3140,11 @@
 
     document.getElementById("profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const form = e.currentTarget;
       const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
-      await sb.from("profiles").upsert({
+      const saveBtn = form.querySelector('button[type="submit"]');
+      if (saveBtn) saveBtn.disabled = true;
+      const { error } = await sb.from("profiles").upsert({
         id: currentUser.id, email: currentUser.email,
         full_name: val("profName"),
         phone: val("profPhone"),
@@ -3090,8 +3158,13 @@
           addr2: val("profAddr2")
         })
       });
-      await fetchUserData();
-      openProfileModal();
+      if (saveBtn) saveBtn.disabled = false;
+      if (error) {
+        alert("Error: " + error.message);
+        return;
+      }
+      await openProfileModal();      // 저장된 값으로 모달 다시 그림
+      flashProfileSaved();            // 토스트 + 버튼 ✓ 저장됨 피드백
     });
 
     document.getElementById("profileModal").classList.add("open");
@@ -3686,7 +3759,7 @@
               <strong style="font-size:14px;">${q.is_secret ? "🔒 " : ""}${escapeHtml(q.title)}</strong>
               ${badge}
             </div>
-            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;">${escapeHtml(q.author_name || t("inqAuthorGuest"))}</div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;">${authorLabel(q, "inqAuthorGuest")}</div>
             <div style="font-size:13px;white-space:pre-line;">${escapeHtml(q.body)}</div>
             ${replyBlock}
             ${adminReplyForm}
