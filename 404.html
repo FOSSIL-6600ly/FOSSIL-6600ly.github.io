@@ -11,6 +11,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="googlebot" content="index, follow">
 <meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <link rel="canonical" href="https://fossil-6600ly.github.io/">
 <link rel="alternate" hreflang="ko" href="https://fossil-6600ly.github.io/?lang=ko">
 <link rel="alternate" hreflang="en" href="https://fossil-6600ly.github.io/?lang=en">
@@ -1834,6 +1835,25 @@
     html, body { background: #fff !important; }
   }
 
+  /* --- 결제 요약(주소·제출 버튼 바로 위) --- */
+  .check-summary {
+    margin: 14px 0 10px; padding: 11px 13px; border-radius: 10px;
+    border: 1px solid var(--gold-line);
+    background: linear-gradient(180deg, rgba(217, 155, 67, 0.10), rgba(0, 0, 0, 0.28));
+  }
+  .check-summary .cs-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding-bottom: 8px; border-bottom: 1px dashed var(--line-strong);
+    font-size: 12px; font-weight: 700; color: var(--ink-muted);
+  }
+  .check-summary .cs-head b { font-family: var(--font-mono); font-size: 16.5px; font-weight: 700; color: var(--gold); text-align: right; }
+  .check-summary .cs-head b .fx-approx { display: block; font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+  .check-summary .cs-rows { margin-top: 8px; display: grid; gap: 4px; font-size: 11.5px; }
+  .check-summary .cs-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--ink-muted); }
+  .check-summary .cs-rows b { font-family: var(--font-mono); font-weight: 700; color: var(--ink); text-align: right; }
+  .check-summary .cs-rows b .fx-approx { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); }
+  .bank-num { text-decoration: none !important; color: inherit !important; -webkit-text-fill-color: inherit; }
+
   /* 좁은 화면: 비교 모달 2열 유지하되 글자를 줄인다 */
   @media (max-width: 460px) {
     .cmp-grid { gap: 7px; }
@@ -2468,7 +2488,7 @@
         </div>
         <div class="form-group">
           <label for="orderMemo" data-i18n="deliveryMemoLabel">배송 메모</label>
-          <input class="form-control" id="orderMemo" data-i18n-placeholder="deliveryMemoPh" placeholder="예: 문 앞에 놓아 주세요 · 부재 시 경비실">
+          <input class="form-control" id="orderMemo">
         </div>
         <div class="customs-box" id="customsWrap" style="display:none;">
           <input type="checkbox" id="orderCustoms">
@@ -2480,6 +2500,17 @@
           <div class="bank-num" style="margin-top:6px;">06520132813635</div>
           <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
           <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;" data-i18n="orderTimeoutNote">주문 접수 후 24시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
+        </div>
+
+        <!-- 주소·제출 버튼 바로 위 요약: 국가별 배송비와 최종 합계를 여기서도 바로 보이게 -->
+        <div class="check-summary" id="checkSummary">
+          <div class="cs-head"><span data-i18n="totalLabel">최종 입금액</span><b id="csTotal">-</b></div>
+          <div class="cs-rows">
+            <div><span id="csShipLabel" data-i18n="payShipping">배송비</span><b id="csShip">-</b></div>
+            <div><span data-i18n="paySubtotal">상품 금액 (할인 적용)</span><b id="csSubtotal">-</b></div>
+            <div id="csDiscRow"><span data-i18n="payCoupon">할인권 할인</span><b id="csDiscount">-</b></div>
+            <div id="csPointsRow2" style="display:none;"><span data-i18n="pointsUse">포인트 사용</span><b id="csPoints">-</b></div>
+          </div>
         </div>
 
         <button class="btn btn-red" type="submit" style="width:100%;justify-content:center;" data-i18n="submitOrder">입금 완료 · 주문 접수</button>
@@ -5600,6 +5631,21 @@
     if (shipNote) shipNote.textContent = document.getElementById("orderCountry").value === "KR" ? t("shipNoteKR") : t("shipNoteEMS");
     set("payTotal", priceWithApprox(finalTotal, true));
     document.getElementById("orderTotalDisp").innerHTML = priceWithApprox(finalTotal, true);
+    // 주소·제출 버튼 바로 위 요약도 같이 갱신 (국가·제주를 바꾸면 배송비가 즉시 바뀐다)
+    const csShipLabel = document.getElementById("csShipLabel");
+    const orderCountryEl = document.getElementById("orderCountry");
+    const cInfo = countryInfo(orderCountryEl ? orderCountryEl.value : "KR");
+    if (csShipLabel) {
+      const prefix = cInfo.c === "KR" ? "" : "EMS ";
+      csShipLabel.textContent = prefix + t("payShipping") + " (" + countryOptionLabel(cInfo) + ")";
+    }
+    set("csTotal", priceWithApprox(finalTotal, true));
+    set("csShip", priceWithApprox(shipping));
+    set("csSubtotal", priceWithApprox(subtotal));
+    set("csDiscount", discount >0 ? `-${formatWon(discount)}` : formatWon(0));
+    set("csPoints", usedPoints >0 ? `-${formatWon(usedPoints)}` : formatWon(0));
+    const pr2 = document.getElementById("csPointsRow2");
+    if (pr2) pr2.style.display = (currentUser && usedPoints >0) ? "" : (currentUser ? "" : "none");
     renderPointsUi(subtotal, beforePoints);
   }
 
