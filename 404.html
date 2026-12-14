@@ -1237,7 +1237,7 @@
   .enc-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); letter-spacing: 0.03em; margin-top: 3px; }
   .enc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 7px 0 9px; }
   .enc-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: var(--ink-muted); }
-  .enc-card .btn { margin-top: auto; justify-content: center; font-size: 12px; height: 34px; }
+  .enc-card .btn { margin-top: auto; justify-content: center; font-size: 11.5px; height: auto; min-height: 32px; padding: 5px 8px; line-height: 1.25; white-space: normal; text-align: center; }
 
   /* --- 정품 인증서: 상품 사진 · 설명 · QR · 금박 인장 --- */
   /* 인증서 사진: 높이는 고정하고 사진은 absolute + inset:0 + contain 으로 전체를 보여 준다.
@@ -1322,7 +1322,258 @@
     .coa-seal { width: 27mm; height: 27mm; }
     .coa-guarantee { font-size: 9pt; margin-top: 5mm; padding-right: 0; break-inside: avoid; page-break-inside: avoid; }
   }
-</style>
+
+  /* ==========================================================================
+     3차 기능: 통화 선택 · 타임세일 · 표본 비교 · 알림 · 주문취소/영수증 · 루페 ·
+               상품 Q&A · 기본 FAQ · 시대/산지 필터 · 배송 메모 · 학명 발음 · 다각도 사진
+     ========================================================================== */
+
+  /* --- 통화 선택 (상단·푸터) --- */
+  .cur-select {
+    background: var(--bg-deep); color: var(--ink); border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 7px 6px; font-size: 11px; font-weight: 700;
+    font-family: var(--font-mono); cursor: pointer; outline: none; letter-spacing: 0.02em;
+  }
+  .top-actions .cur-select { height: 34px; padding: 0 4px; max-width: 74px; }
+  .foot-lang { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .foot-lang .cur-select { max-width: 92px; }
+  @media (max-width: 560px) {
+    .top-actions .cur-select { max-width: 62px; font-size: 10px; }
+  }
+
+  /* --- 상품 카드 오버레이 통일: 상태=좌상단, 찜=우상단, 배지/할인=좌하단, 각인=우하단 --- */
+  .card-media::before { bottom: 6px !important; right: 7px !important; }   /* 각인은 항상 같은 자리 */
+  .card-media:has(.disc-pill)::before { bottom: 6px !important; }
+  .card-flags {
+    position: absolute; left: 8px; bottom: 8px; z-index: 3;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    max-width: calc(100% - 92px); pointer-events: none;
+  }
+  .card-flags .ts-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .card-flags > * { position: static !important; right: auto !important; bottom: auto !important; top: auto !important; }
+  .card-flags .auc-badge { padding: 3px 7px; }
+  .card-media .disc-pill,
+  .card-media .card-badge { position: static; display: inline-block; }
+
+  /* --- 타임세일 --- */
+  .ts-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.03em;
+    padding: 3px 6px; border-radius: 4px; line-height: 1.25;
+    background: rgba(228, 80, 74, 0.94); color: #fff; white-space: nowrap;
+  }
+  .ts-chip b { font-variant-numeric: tabular-nums; }
+  .pd-sale {
+    display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px;
+    padding: 8px 12px; border-radius: 8px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    color: #FFD3D0; background: rgba(228, 80, 74, 0.14); border: 1px solid rgba(228, 80, 74, 0.45);
+  }
+  .pd-sale b { color: #fff; font-variant-numeric: tabular-nums; font-size: 15px; }
+
+  /* --- 표본 비교 --- */
+  .cmp-btn {
+    margin-left: auto; flex: 0 0 auto; border: 1px solid var(--line-strong); background: transparent;
+    color: var(--ink-muted); border-radius: 6px; font-family: var(--font-mono); font-size: 10px;
+    font-weight: 700; padding: 3px 6px; cursor: pointer; letter-spacing: 0.02em;
+  }
+  .cmp-btn.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .cmp-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; z-index: 70;
+    display: none; align-items: center; gap: 8px; padding: 8px 10px;
+    background: rgba(12, 13, 16, 0.96); border: 1px solid var(--gold-line); border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); max-width: calc(100vw - 24px);
+  }
+  @media (min-width: 861px) { .cmp-bar { bottom: 84px; } }
+  .cmp-bar.show { display: flex; }
+  .cmp-bar .cmp-bar-label { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .cmp-bar .btn { height: 32px; padding: 0 12px; font-size: 12px; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cmp-col { border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: var(--bg-deep); display: flex; flex-direction: column; }
+  .cmp-photo { position: relative; aspect-ratio: 1 / 1; background: #000; display: grid; place-items: center; overflow: hidden; }
+  .cmp-photo img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain !important; background: #000; }
+  .cmp-body { padding: 10px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+  .cmp-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding-bottom: 4px; }
+  .cmp-row span:first-child { color: var(--ink-muted); font-size: 11px; flex: 0 0 auto; }
+  .cmp-row span:last-child { text-align: right; word-break: break-word; }
+  .cmp-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .cmp-price { font-family: var(--font-mono); font-weight: 700; color: var(--gold); }
+
+  /* --- 재입고 · 경매 마감 알림 --- */
+  .alert-box {
+    margin: 0 0 16px; padding: 13px 14px; border-radius: 9px;
+    background: linear-gradient(180deg, rgba(217, 155, 67, 0.12), rgba(0, 0, 0, 0.22));
+    border: 1px solid var(--gold-line);
+  }
+  .alert-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+  .alert-head svg { width: 14px; height: 14px; }
+  .alert-row { display: flex; gap: 6px; }
+  .alert-row input { flex: 1 1 auto; min-width: 0; }
+  .alert-note { font-size: 11px; line-height: 1.55; color: var(--ink-muted); margin-top: 7px; }
+  .alert-note.ok { color: #8FD182; }
+  .alert-note.err { color: #FF8B86; }
+
+  /* --- 주문 취소 · 영수증 --- */
+  .order-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .order-actions .btn { height: 30px; padding: 0 10px; font-size: 11.5px; }
+  .receipt-card {
+    background: #FBFAF6; color: #1B1A17; border-radius: 8px; padding: 20px 20px 22px;
+    font-family: var(--font-serif);
+  }
+  .rc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-bottom: 2px solid #1B1A17; padding-bottom: 10px; }
+  .rc-brand { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+  .rc-brand small { display: block; font-family: var(--font-mono); font-size: 8.6px; letter-spacing: 0.16em; color: #6B6558; margin-top: 3px; }
+  .rc-kind { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-align: right; }
+  .rc-no { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; margin-top: 9px; }
+  .rc-meta { font-family: var(--font-mono); font-size: 10.5px; color: #5B564B; margin-top: 3px; }
+  .rc-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 11.5px; }
+  .rc-table th, .rc-table td { border-bottom: 1px solid #C9C3B4; padding: 6px 4px; text-align: left; vertical-align: top; }
+  .rc-table th { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B564B; }
+  .rc-table td.num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+  .rc-sum { margin-top: 10px; margin-left: auto; width: 62%; min-width: 210px; }
+  .rc-sum div { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 3px 0; }
+  .rc-sum div.total { border-top: 2px solid #1B1A17; margin-top: 4px; padding-top: 7px; font-size: 14px; font-weight: 700; }
+  .rc-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 18px; }
+  .rc-note { font-size: 10px; line-height: 1.55; color: #5B564B; max-width: 64%; }
+  .rc-stamp {
+    flex: 0 0 auto; border: 2px solid #8C2F2A; color: #8C2F2A; border-radius: 6px;
+    padding: 6px 9px; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.12em; transform: rotate(-5deg); text-align: center; line-height: 1.35;
+  }
+  @media print {
+    body > *:not(#coaModal):not(#receiptModal) { display: none !important; }
+    #receiptModal {
+      display: block !important; position: static !important; inset: auto !important;
+      background: #fff !important; backdrop-filter: none !important; padding: 0 !important; overflow: visible !important;
+    }
+    #receiptModal .modal {
+      max-width: none !important; max-height: none !important; overflow: visible !important;
+      margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+    }
+    #receiptModal .modal-head, #receiptModal .rc-toolbar { display: none !important; }
+    .receipt-card { border-radius: 0; page-break-inside: avoid; }
+  }
+
+  /* --- 화석 루페 (1× · 2× · 3×) --- */
+  .lb-tools {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 4px; padding: 4px;
+    background: rgba(20, 20, 22, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px;
+  }
+  .lb-zoom {
+    border: 0; background: transparent; color: #EDEDEF; font-family: var(--font-mono);
+    font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .lb-zoom.on { background: var(--gold); color: #14120F; }
+  .lb-frame { overflow: hidden; cursor: grab; touch-action: none; }
+  .lb-frame.zoomed { cursor: grab; }
+  .lb-frame.panning { cursor: grabbing; }
+  .lb-frame img { transition: transform 0.06s linear; will-change: transform; }
+  .lb-frame img.no-anim { transition: none; }
+  .lb-zoom-hint { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); font-size: 10.5px; color: rgba(255,255,255,0.7); font-family: var(--font-mono); text-align: center; }
+
+  /* --- 상품 Q&A --- */
+  .qna-zone { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .qna-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .qna-head strong { font-size: 15px; }
+  .qna-empty { font-size: 12.5px; color: var(--ink-muted); padding: 6px 0 10px; }
+  .qna-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: var(--bg-deep); }
+  .qna-q { display: flex; gap: 6px; font-size: 13px; line-height: 1.5; }
+  .qna-q .qmark { color: var(--gold); font-family: var(--font-mono); font-weight: 700; }
+  .qna-meta { font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; font-family: var(--font-mono); }
+  .qna-a { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--dino-soft); font-size: 12.5px; line-height: 1.55; }
+  .qna-a strong { display: block; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #8FD182; margin-bottom: 3px; font-family: var(--font-mono); }
+  .qna-form { display: grid; gap: 8px; margin-top: 10px; }
+  .qna-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .qna-note { font-size: 11px; color: var(--ink-muted); }
+  .qna-note.ok { color: #8FD182; } .qna-note.err { color: #FF8B86; }
+
+  /* --- 기본 FAQ --- */
+  .faq-zone { margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px dashed var(--line-strong); }
+  .faq-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 8px; font-family: var(--font-mono); letter-spacing: 0.06em; }
+  .faq-item { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; background: var(--bg-deep); }
+  .faq-item summary { cursor: pointer; padding: 9px 11px; font-size: 12.5px; font-weight: 600; line-height: 1.45; list-style: none; display: flex; gap: 7px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary .fnum { font-family: var(--font-mono); color: var(--gold); font-size: 10.5px; flex: 0 0 auto; padding-top: 2px; }
+  .faq-item[open] summary { color: var(--gold); border-bottom: 1px dashed var(--line); }
+  .faq-item p { margin: 0; padding: 9px 11px 11px 28px; font-size: 12px; line-height: 1.65; color: var(--ink-muted); white-space: pre-line; }
+
+  /* --- 시대 · 산지 필터 --- */
+  .filter-selects { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+  .mini-select {
+    background: var(--bg-deep); color: var(--ink); border: 1px solid var(--line-strong);
+    border-radius: 999px; padding: 6px 10px; font-size: 11.5px; font-weight: 600;
+    font-family: var(--font-sans); cursor: pointer; outline: none; max-width: 46vw;
+  }
+  .mini-select.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+
+  /* --- 배송 메모 · 통관 확인 --- */
+  .customs-box { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: rgba(217, 155, 67, 0.09); border: 1px solid var(--gold-line); }
+  .customs-box input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--gold); flex: 0 0 auto; }
+  .customs-box label { font-size: 12px; line-height: 1.5; cursor: pointer; }
+
+  /* --- 학명 발음 버튼 --- */
+  .pron-btn {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 5px;
+    border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.05);
+    color: var(--gold); cursor: pointer; vertical-align: middle; padding: 0; flex: 0 0 auto;
+  }
+  .pron-btn svg { width: 12px; height: 12px; }
+  .pron-btn:hover { border-color: var(--gold); }
+  .detail-latin-row { display: flex; align-items: center; gap: 2px; font-style: italic; color: var(--ink-muted); font-size: 14px; margin-bottom: 8px; }
+
+  /* --- 다각도 사진 슬라이더 --- */
+  .angle-bar { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+  .angle-bar input[type="range"] {
+    flex: 1 1 auto; -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer;
+  }
+  .angle-bar input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--gold-line), rgba(255,255,255,0.14)); }
+  .angle-bar input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); border: 2px solid #14120F; margin-top: -6px; }
+  .angle-bar input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+  .angle-bar input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 2px solid #14120F; border-radius: 50%; background: var(--gold); }
+  .angle-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+  .pd-gallery { touch-action: pan-y; }
+
+  /* --- 백과사전 대도감 --- */
+  .enc-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -4px 0 12px; }
+  .enc-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+  .enc-tab {
+    border: 1px solid var(--line-strong); background: var(--bg-deep); color: var(--ink-muted);
+    border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: var(--font-sans);
+  }
+  .enc-tab.active { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .enc-search { flex: 1 1 160px; min-width: 130px; }
+  .enc-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin: 2px 0 10px; }
+  .enc-count b { color: var(--gold); }
+  .enc-featured-head { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 4px 0 8px; }
+  .enc-card .enc-latin { display: flex; align-items: center; gap: 2px; }
+  .enc-desc { font-size: 11.5px; line-height: 1.55; color: var(--ink-muted); margin: 5px 0 7px; }
+  .enc-links { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+  .enc-src {
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.04em; color: var(--ink-muted);
+    border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px 6px; text-decoration: none;
+  }
+  .enc-src:hover { border-color: var(--gold); color: var(--gold); }
+  .enc-more-wrap { display: flex; justify-content: center; margin: 14px 0 4px; }
+  .enc-loading { text-align: center; padding: 30px 10px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+  .enc-noresult { text-align: center; padding: 26px 10px; font-size: 13px; color: var(--ink-muted); }
+  .enc-card.mini .enc-art { aspect-ratio: 16 / 10; }
+  .enc-card.mini .enc-body { padding: 8px 10px 10px; }
+  .enc-card.mini .enc-name { font-size: 13px; }
+
+  /* 좁은 화면: 비교 모달 2열 유지하되 글자를 줄인다 */
+  @media (max-width: 460px) {
+    .cmp-grid { gap: 7px; }
+    .cmp-body { padding: 8px; font-size: 11.5px; }
+    .cmp-row span:first-child { font-size: 10px; }
+    .card-flags { max-width: calc(100% - 84px); }
+    .enc-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px; }
+    /* 대표 표본은 모바일에서 옆으로 넘겨 보는 띠로 보여 준다(도감 목록이 너무 아래로 밀리지 않게) */
+    #encFeaturedGrid { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    #encFeaturedGrid .enc-card { flex: 0 0 auto; width: 62vw; max-width: 230px; scroll-snap-align: start; }
+    .enc-name { font-size: 13px; }
+    .enc-desc { font-size: 11px; }
+  }
+</style> 
 </head>
 <body>
   <!-- 첫 렌더부터 상품이 준비될 때까지 덮는 로딩 오버레이 -->
@@ -1421,6 +1672,7 @@
       <div class="top-actions">
         <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="장바구니" data-i18n-aria="ariaCart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.5a2 2 0 0 0 2-1.55L20.5 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg><span class="cart-badge zero" id="cartCount">0</span></button>
         <span id="siteLinksTop" style="display:contents;"></span>
+        <select class="cur-select" id="curSelectTop" data-i18n-aria="curLabel" aria-label="통화"></select>
         <button class="btn btn-primary" id="authBtn" type="button" data-i18n="login">로그인</button>
       </div>
     </div>
@@ -1473,6 +1725,11 @@
           <button class="chip active" data-filter="all" type="button" data-i18n="filterAll">전체</button>
           <button class="chip" data-filter="sale" type="button" data-i18n="filterSale">구매 가능</button>
         </div>
+        <!-- 시대 · 산지 필터 (등록된 상품에서 자동으로 채운다) -->
+        <div class="filter-selects">
+          <select class="mini-select" id="eraFilter" data-i18n-aria="filterEra" aria-label="시대"></select>
+          <select class="mini-select" id="originFilter" data-i18n-aria="filterOrigin" aria-label="산지"></select>
+        </div>
       </section>
 
       <section class="grid" id="specimenGrid"></section>
@@ -1498,6 +1755,11 @@
         <div class="pd-media">
           <div class="pd-gallery" id="detailMedia"></div>
           <div class="pd-thumbs" id="detailThumbs" style="display:none;"></div>
+          <!-- 다각도 사진 스크러버 (2장 이상일 때만) -->
+          <div class="angle-bar" id="angleBar" style="display:none;">
+            <input type="range" id="angleRange" min="1" max="1" value="1" step="1" data-i18n-aria="angleLabel" aria-label="각도">
+            <span class="angle-count" id="angleCount">1 / 1</span>
+          </div>
           <div class="pd-video-head" id="detailVideoHead" style="display:none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5v-5Z"/></svg>
             <span data-i18n="videoTitle">실물 영상</span>
@@ -1506,10 +1768,18 @@
         </div>
         <div>
           <h1 class="pd-title" id="detailTitle"></h1>
-          <div id="detailLatin" style="font-style:italic;color:var(--ink-muted);font-size:14px;margin-bottom:8px;"></div>
+          <div class="detail-latin-row">
+            <span id="detailLatin"></span>
+            <button class="pron-btn" id="pdPronBtn" type="button" data-i18n-aria="pronAria" aria-label="학명 발음 듣기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+            </button>
+          </div>
           <div class="pd-price" id="detailPriceText"></div>
+          <div class="pd-sale" id="detailSale" style="display:none;"></div>
           <div class="pd-stock" id="detailStock" style="display:none;"></div>
           <div class="auc-panel" id="detailAuction" style="display:none;"></div>
+          <!-- 품절 · 경매 상품: 재입고 / 마감 알림 신청 -->
+          <div class="alert-box" id="detailAlert" style="display:none;"></div>
 
           <div style="margin:-6px 0 14px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" id="pdWishBtn" type="button" data-i18n="wishAdd">♡ 찜하기</button>
@@ -1587,6 +1857,26 @@
         <div id="pdReviewForm"></div>
         <div id="pdReviewList"></div>
       </div>
+
+      <!-- 상품 Q&A (공개 / 비밀) -->
+      <div class="qna-zone" id="pdQna">
+        <div class="qna-head">
+          <strong data-i18n="qnaTitle">상품 Q&amp;A</strong>
+          <span class="qna-note" id="qnaCount"></span>
+        </div>
+        <div id="qnaList"></div>
+        <form class="qna-form" id="qnaForm">
+          <textarea class="form-control" id="qnaBody" rows="2" required data-i18n-placeholder="qnaPlaceholder" placeholder="표본에 대해 궁금한 점을 남겨 주세요."></textarea>
+          <div class="qna-row">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="qnaSecret" style="width:15px;height:15px;accent-color:var(--red);">
+              <span data-i18n="qnaPrivate">비밀글</span>
+            </label>
+            <span class="qna-note" id="qnaNote" style="flex:1 1 auto;"></span>
+            <button class="btn btn-red" type="submit" id="qnaSubmitBtn" data-i18n="qnaSubmit" style="height:34px;padding:0 16px;">질문 등록</button>
+          </div>
+        </form>
+      </div>
     </section>
 
     <!-- Site Footer -->
@@ -1643,6 +1933,7 @@
         <div class="foot-lang">
           <label class="foot-h" for="langSelect" style="margin:0;">Language</label>
           <select class="lang-select" id="langSelect" aria-label="Language"></select>
+          <select class="cur-select" id="curSelectFoot" data-i18n-aria="curLabel" aria-label="통화"></select>
         </div>
       </div>
     </footer>
@@ -1887,6 +2178,14 @@
           <label for="orderAddr2" id="orderAddr2Label">상세 주소</label>
           <input class="form-control" id="orderAddr2">
         </div>
+        <div class="form-group">
+          <label for="orderMemo" data-i18n="deliveryMemoLabel">배송 메모</label>
+          <input class="form-control" id="orderMemo" data-i18n-placeholder="deliveryMemoPh" placeholder="예: 문 앞에 놓아 주세요 · 부재 시 경비실">
+        </div>
+        <div class="customs-box" id="customsWrap" style="display:none;">
+          <input type="checkbox" id="orderCustoms">
+          <label for="orderCustoms" data-i18n="customsCheck">해외 배송 통관·관세 규정을 확인했습니다. (필수)</label>
+        </div>
 
         <div class="bank-box">
           <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">입금 계좌 안내 (입금 확인 후 배송 준비)</div>
@@ -2090,6 +2389,11 @@
           </div>
         </div>
         <div class="form-group">
+          <label for="addSaleEnd" data-i18n="saleEndLabel">타임세일 종료 일시 (선택)</label>
+          <input class="form-control" id="addSaleEnd" type="datetime-local">
+          <div style="font-size:11px;color:var(--ink-muted);margin-top:4px;" data-i18n="saleEndHint">비워 두면 타임세일 없이 판매합니다. 지정하면 카드·상세에 남은 시간이 실시간으로 표시되고, 끝나면 자동으로 사라집니다.</div>
+        </div>
+        <div class="form-group">
           <label>사진 유형</label>
           <select class="form-control" id="addPhotoType">
             <option value="실물 사진 (Exact Specimen)">실물 사진 (사진 속 바로 그 표본 발송)</option>
@@ -2226,7 +2530,17 @@
         <button class="modal-close" data-close="encyclopediaModal" type="button">×</button>
       </div>
       <p class="modal-sub" data-i18n="encSub">대표 고생물의 학명·서식 시대·크기·특징을 보고, 관련 판매 표본으로 바로 이동하세요.</p>
+      <div class="enc-tools">
+        <div class="enc-tabs" id="encTabs"></div>
+        <input class="form-control enc-search" id="encSearch" type="search" data-i18n-placeholder="encSearchPh" data-i18n-aria="encSearchPh" aria-label="학명·속명 검색" placeholder="학명·속명 검색 (예: Tyrannosaurus)" autocomplete="off">
+        <select class="mini-select" id="encEra" data-i18n-aria="filterEra" aria-label="시대"></select>
+      </div>
+      <div class="enc-count" id="encCount"></div>
+      <div id="encFeatured"></div>
       <div class="enc-grid" id="encGrid"></div>
+      <div class="enc-more-wrap" id="encMoreWrap" style="display:none;">
+        <button class="btn" id="encMoreBtn" type="button" data-i18n="encMore">더 보기</button>
+      </div>
     </div>
   </div>
 
@@ -2236,6 +2550,10 @@
       <div class="modal-head">
         <strong style="font-size:16px;" data-i18n="inqTitle">고객 문의 센터</strong>
         <button class="modal-close" data-close="inquiriesModal" type="button">×</button>
+      </div>
+      <div class="faq-zone" id="faqZone">
+        <div class="faq-title"><span>FAQ</span><span data-i18n="faqTitle">자주 묻는 질문</span></div>
+        <div id="faqBox"></div>
       </div>
       <form id="inquiryForm" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line-strong);">
         <div class="form-group">
@@ -2268,10 +2586,50 @@
     </div>
   </div>
 
+  <!-- 표본 2종 나란히 비교 -->
+  <div class="modal-backdrop" id="cmpModal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <strong style="font-size:16px;" data-i18n="compareTitle">표본 비교</strong>
+        <button class="modal-close" data-close="cmpModal" type="button">×</button>
+      </div>
+      <div class="cmp-grid" id="cmpGrid"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <button class="btn" id="cmpModalClear" type="button" data-i18n="compareClear" style="flex:1;justify-content:center;">비교 비우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 주문 영수증 (A4 인쇄) -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <strong style="font-size:15px;" data-i18n="receiptTitle">거래 영수증</strong>
+        <button class="modal-close" data-close="receiptModal" type="button">×</button>
+      </div>
+      <div class="receipt-card" id="receiptCard"></div>
+      <div class="rc-toolbar" style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-gold" id="receiptPrintBtn" type="button" data-i18n="receiptPrint" style="flex:1;justify-content:center;">인쇄 / PDF 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 표본 비교 플로팅 바 -->
+  <div class="cmp-bar" id="cmpBar" role="status" aria-live="polite">
+    <span class="cmp-bar-label" id="cmpBarLabel">0 / 2</span>
+    <button class="btn btn-gold" id="cmpOpenBtn" type="button" data-i18n="compareOpen">비교하기</button>
+    <button class="btn" id="cmpClearBtn" type="button" data-i18n="compareClear">비교 비우기</button>
+  </div>
+
   <!-- 사진 전체화면 확대(라이트박스) -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
     <button class="lb-close" id="lbClose" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
     <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="이전 사진" data-i18n-aria="lightboxPrev">‹</button>
+    <div class="lb-tools" id="lbTools">
+      <button class="lb-zoom on" type="button" data-zoom="1">1×</button>
+      <button class="lb-zoom" type="button" data-zoom="2">2×</button>
+      <button class="lb-zoom" type="button" data-zoom="3">3×</button>
+    </div>
     <div class="lb-frame" id="lbFrame">
       <img id="lbImg" src="" alt="">
       <span class="wm-layer" id="lbWm" aria-hidden="true"></span>
@@ -2511,7 +2869,35 @@
     }
   }
 
-  function currentCurrency() { return LANG_CURRENCY[lang] || "KRW"; }
+  // 통화 선택: 언어별 기본 통화(auto) 또는 방문자가 직접 고른 통화. 금액 자체는 원화로 저장·입금한다.
+  const CURRENCY_CHOICES = ["KRW", "USD", "JPY", "EUR", "GBP", "CNY"];
+  let curSel = (function () {
+    try {
+      const v = localStorage.getItem("site_currency") || "auto";
+      return (v === "auto" || CURRENCY_CHOICES.indexOf(v) > -1) ? v : "auto";
+    } catch (e) { return "auto"; }
+  })();
+  function currentCurrency() {
+    if (curSel && curSel !== "auto") return curSel;
+    return LANG_CURRENCY[lang] || "KRW";
+  }
+  function populateCurrencyOptions() {
+    const autoLabel = t("curAuto") + " · " + (LANG_CURRENCY[lang] || "KRW");
+    const html = `<option value="auto">${escapeHtml(autoLabel)}</option>`
+      + CURRENCY_CHOICES.map(c => `<option value="${c}">${c}</option>`).join("");
+    ["curSelectTop", "curSelectFoot"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = html;
+      el.value = curSel;
+    });
+  }
+  function setCurrency(v) {
+    curSel = (v === "auto" || CURRENCY_CHOICES.indexOf(v) > -1) ? v : "auto";
+    try { localStorage.setItem("site_currency", curSel); } catch (e) {}
+    populateCurrencyOptions();
+    refreshApproxEverywhere();
+  }
 
   function approxPrice(won) {
     const cur = currentCurrency();
@@ -2523,9 +2909,9 @@
     let num;
     if (v >= 1000) num = Math.round(v / 100) * 100;
     else if (v >= 100) num = Math.round(v);
-    else if (v >= 10) num = Math.round(v * 10) / 10;
+    else if (v >= 10) num = Math.round(v);
     else num = Math.round(v * 100) / 100;
-    return "≈ " + (FX_SYMBOL[cur] || "") + num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return (fxLive ? "≈ " : "≈ ") + (FX_SYMBOL[cur] || "") + num.toLocaleString("en-US", { maximumFractionDigits: 2 });
   }
 
   // 가격 표시: 원화 + (≈ 외화) — ko 이거나 환율이 없으면 원화만
@@ -2540,6 +2926,8 @@
     renderCart();
     if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) updateDetailPrice();
     if (document.getElementById("orderModal") && document.getElementById("orderModal").classList.contains("open") && orderItems.length) updateCheckoutTotal();
+    const cmpM = document.getElementById("cmpModal");
+    if (cmpM && cmpM.classList.contains("open")) renderCompareModal();
   }
 
   // ===== 택배사 · 운송장 바로 조회 =====
@@ -2926,6 +3314,8 @@
           end: String((s.match(/\[END:([^\]]+)\]/i) || [0, ""])[1] || "").trim()
         }
       : null;
+    // 타임세일 종료 일시도 스키마 변경 없이 같은 auth_note 끝 태그([SALEEND:ISO])로 저장한다
+    const saleEnd = String((s.match(/\[SALEEND:([^\]]+)\]/i) || [0, ""])[1] || "").trim();
     const clean = s.replace(/\[DISC:\d{1,2}\]/gi, "")
       .replace(/\[STOCK:\d{1,3}\]/gi, "")
       .replace(/\[BADGE:(?:NEW|RARE|BEST)\]/gi, "")
@@ -2934,8 +3324,9 @@
       .replace(/\[START:\d+\]/gi, "")
       .replace(/\[STEP:\d+\]/gi, "")
       .replace(/\[END:[^\]]+\]/gi, "")
+      .replace(/\[SALEEND:[^\]]+\]/gi, "")
       .replace(/\s+/g, " ").replace(/[·\-–]\s*$/, "").trim();
-    return { discount, stock, badge, video, auction, clean };
+    return { discount, stock, badge, video, auction, saleEnd, clean };
   }
   function withDisc(authNote, disc) {
     return withTags(authNote, { disc });
@@ -2950,11 +3341,13 @@
     const bg = String(o.badge != null ? o.badge : parsed.badge || "").toUpperCase();
     const video = String(o.video != null ? o.video : (parsed.video || "")).trim();
     const auc = (o.auction !== undefined) ? o.auction : parsed.auction;
+    const saleEnd = String(o.saleEnd !== undefined ? o.saleEnd : (parsed.saleEnd || "")).trim();
     let out = base;
     if (d > 0) out += `[DISC:${d}]`;
     out += `[STOCK:${st}]`;
     if (/^(NEW|RARE|BEST)$/.test(bg)) out += `[BADGE:${bg}]`;
     if (video) out += `[VIDEO:${video}]`;
+    if (saleEnd) out += `[SALEEND:${saleEnd}]`;
     if (auc && auc.end) {
       out += `[AUCTION:1][START:${Math.max(0, Math.round(Number(auc.start) || 0))}]`
         + `[STEP:${Math.max(1, Math.round(Number(auc.step) || 1000))}][END:${String(auc.end).trim()}]`;
@@ -3025,6 +3418,7 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = (lang === "ar" || lang === "he") ? "rtl" : "ltr";
     document.getElementById("langSelect").value = lang;
+    populateCurrencyOptions();
     document.querySelectorAll("[data-i18n]").forEach(el =>{
       const flag = el.dataset.i18nFlag ? el.dataset.i18nFlag + " " : "";
       el.textContent = flag + t(el.dataset.i18n);
@@ -3046,6 +3440,7 @@
     renderSiteNotice();
     renderNoticeAdmin();
     renderCart();
+    renderFaq();
     // 국가 드롭다운 이름과 주소 라벨을 현재 언어로 다시 그린다(입력 중인 값은 그대로)
     if (document.getElementById("orderCountry")) {
       const oc = document.getElementById("orderCountry");
@@ -3223,7 +3618,10 @@
       pending: { text: t("ordPending"), color: "var(--gold)" },
       preparing: { text: t("ordPreparing"), color: "#60A5FA" },
       shipping: { text: t("ordShipping"), color: "#8FD182" },
-      done: { text: t("ordDone"), color: "var(--ink-muted)" }
+      done: { text: t("ordDone"), color: "var(--ink-muted)" },
+      cancelled: { text: t("cancelDone"), color: "var(--ink-muted)" },
+      canceled: { text: t("cancelDone"), color: "var(--ink-muted)" },
+      refunded: { text: t("cancelDone"), color: "var(--ink-muted)" }
     };
     return map[st] || map.pending;
   }
@@ -4073,6 +4471,7 @@
   function renderGrid() {
     renderFilterChips();
     renderTopNav();
+    renderFilterSelects();
     const grid = document.getElementById("specimenGrid");
     const stTotal = document.getElementById("statTotal");
     const stSale = document.getElementById("statSale");
@@ -4085,6 +4484,8 @@
       if (activeFilter === "sale") { if (item.status !== "sale") return false; }
       else if (activeFilter === "wish") { if (!isWished(item.id)) return false; }
       else if (activeFilter !== "all") { if ((item.category || "") !== activeFilter) return false; }
+      if (eraFilterVal && eraKeyOf(item) !== eraFilterVal) return false;
+      if (originFilterVal && countryKeyOf(item) !== originFilterVal) return false;
       if (!q) return true;
       // 상품명·학명(subtitle)·설명·카테고리·시대·산지까지 대소문자 무시 실시간 검색
       const hay = [item.title, item.subtitle, item.latin, item.description, item.category, item.era, item.origin]
@@ -4119,23 +4520,27 @@
       const st = statusInfo(item.status);
       const photos = parsePhotos(item.photo);
       const media = photos.length ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
-      const disc = parseAuthNote(item.auth_note).discount;
       const note = parseAuthNote(item.auth_note);
+      const disc = note.discount;
       const finalPrice = effectivePrice(item);
       const stock = note.stock;
       const auc = note.auction;
       const aucMark = auc ? auctionCardMarks(item) : null;
       const aucTop = auc ? auctionTopOf(item.id) : 0;
       const shownPrice = auc ? (aucTop > 0 ? aucTop : auc.start) : finalPrice;
+      const flags = [
+        saleChipHtml(item),
+        aucMark ? aucMark.badge : "",
+        note.badge ? `<span class="card-badge badge-${note.badge.toLowerCase()}">${note.badge}</span>` : "",
+        disc > 0 && !auc ? `<span class="disc-pill">${disc}% OFF</span>` : ""
+      ].filter(Boolean).join("");
       return `
         <article class="card" data-id="${escapeHtml(item.id)}">
           <div class="card-media">
             ${media}
             <span class="status-pill ${st.cls}">${st.text}</span>
-            ${aucMark ? aucMark.badge : ""}
-            ${note.badge ? `<span class="card-badge badge-${note.badge.toLowerCase()}">${note.badge}</span>` : ""}
             <button class="wish-btn ${isWished(item.id) ? "on" : ""}" type="button" data-wish="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("ariaWish"))}">♥</button>
-            ${disc >0 && !auc ? `<span class="disc-pill">${disc}% OFF</span>` : ""}
+            ${flags ? `<div class="card-flags">${flags}</div>` : ""}
             ${item.status === "sold" ? `<span class="sold-out-badge">SOLD OUT</span>` : ""}
           </div>
           <div class="card-body">
@@ -4147,6 +4552,7 @@
               ${item.status !== "sold" && !auc ? `<span class="card-stock ${stockClass(stock)}">${escapeHtml(stockText(stock))}</span>` : ""}
             </div>
             ${aucMark ? aucMark.line : ""}
+            <button class="cmp-btn ${cmpIds.indexOf(item.id) > -1 ? "on" : ""}" type="button" data-cmp="${escapeHtml(item.id)}">${escapeHtml(t(cmpIds.indexOf(item.id) > -1 ? "compareOn" : "compareAdd"))}</button>
           </div>
         </article>
       `;
@@ -4154,7 +4560,7 @@
 
     grid.querySelectorAll(".card").forEach(el =>{
       el.addEventListener("click", (e) =>{
-        if (e.target.closest(".wish-btn")) return;
+        if (e.target.closest(".wish-btn") || e.target.closest(".cmp-btn")) return;
         openProductPage(el.dataset.id);
       });
     });
@@ -4164,6 +4570,13 @@
         toggleWish(btn.dataset.wish);
       });
     });
+    grid.querySelectorAll(".cmp-btn").forEach(btn =>{
+      btn.addEventListener("click", (e) =>{
+        e.stopPropagation();
+        toggleCompare(btn.dataset.cmp);
+      });
+    });
+    syncSaleChips();
   }
 
   // 상세 페이지의 언어 의존 문구(빵부스러기·제목+진품 보증 배지)를 현재 언어로 그린다
@@ -4189,6 +4602,9 @@
     renderDetailStock(item);
     renderDetailVideo(item);
     renderDetailAuction(item);
+    renderDetailSale(item);
+    renderDetailAlert(item);
+    renderQna(item.id);
     const sg = document.getElementById("detailSizeGuide");
     if (sg) { const sgHtml = sizeGuideHtml(item); sg.innerHTML = sgHtml; sg.style.display = sgHtml ? "" : "none"; }
     syncWishButton();
@@ -4237,10 +4653,7 @@
         thumbsEl.innerHTML = photos.map((p, idx) =>`<button type="button" class="pd-thumb ${idx === 0 ? "active" : ""}" data-idx="${idx}"><img src="${escapeHtml(safeImgSrc(p))}" alt="thumb"></button>`).join("");
         thumbsEl.querySelectorAll(".pd-thumb").forEach(btn =>{
           btn.addEventListener("click", () =>{
-            galleryIdx = Number(btn.dataset.idx) || 0;
-            document.getElementById("pdMainImg").src = photos[galleryIdx];
-            thumbsEl.querySelectorAll(".pd-thumb").forEach(b =>b.classList.remove("active"));
-            btn.classList.add("active");
+            setGalleryIndex(Number(btn.dataset.idx) || 0);
           });
         });
       } else if (thumbsEl) {
@@ -4257,7 +4670,21 @@
       if (thumbsEl) { thumbsEl.style.display = "none"; thumbsEl.innerHTML = ""; }
     }
 
+    // 다각도 사진: 2장 이상이면 각도 스크러버를 켜고, 좌우 스와이프도 붙인다
+    const angleBar = document.getElementById("angleBar");
+    const angleRange = document.getElementById("angleRange");
+    if (angleBar) angleBar.style.display = photos.length > 1 ? "flex" : "none";
+    if (angleRange) { angleRange.max = String(Math.max(1, photos.length)); angleRange.value = "1"; }
+    const angleCnt = document.getElementById("angleCount");
+    if (angleCnt) angleCnt.textContent = "1 / " + Math.max(1, photos.length);
+    bindAngleSlider();
+
     document.getElementById("detailLatin").textContent = item.latin || "";
+    const pronBtn = document.getElementById("pdPronBtn");
+    if (pronBtn) {
+      pronBtn.style.display = item.latin ? "inline-grid" : "none";
+      pronBtn.onclick = () => speakLatin(item.latin || item.title);
+    }
     updateDetailPrice();
     document.getElementById("pdSku").textContent = item.id;
     document.getElementById("detailEra").textContent = item.era || "-";
@@ -4274,6 +4701,9 @@
     if (sgBox) { const sgHtml = sizeGuideHtml(item); sgBox.innerHTML = sgHtml; sgBox.style.display = sgHtml ? "" : "none"; }
     renderDetailVideo(item);
     renderDetailAuction(item);
+    renderDetailSale(item);
+    renderDetailAlert(item);
+    renderQna(item.id);
 
     const isSoldOut = item.status === "sold";
     const isAuction = !!auctionInfoOf(item);
@@ -4563,6 +4993,12 @@
       const dialEl = document.getElementById("orderDial");
       if (dialEl) dialEl.value = preferredDial || countryInfo(code).d;
     }
+    // 해외 배송이면 통관·관세 확인 체크를 보여 준다(국내면 숨기고 체크 해제)
+    const wrap = document.getElementById("customsWrap");
+    const box = document.getElementById("orderCustoms");
+    const overseas = code !== "KR";
+    if (wrap) wrap.style.display = overseas ? "flex" : "none";
+    if (box && !overseas) box.checked = false;
   }
   document.getElementById("orderCountry").addEventListener("change", () =>{
     syncOrderCountryFormat(countryInfo(document.getElementById("orderCountry").value).d);
@@ -4883,8 +5319,17 @@
     const buyer_phone = `${dial} ${document.getElementById("orderPhone").value.trim()}`;
     const jejuChecked = !!(document.getElementById("orderJeju") && document.getElementById("orderJeju").checked);
     const islandNote = jejuChecked || zip.startsWith("63") ? " · " + t("islandNote") : "";
+    // 배송 메모 · 해외 통관 확인
+    const memoVal = (document.getElementById("orderMemo").value || "").trim();
+    const extraNotes = [];
+    if (memoVal) extraNotes.push(`[${t("deliveryMemoLabel")}] ${memoVal}`);
+    if (countryCode !== "KR") {
+      const cbox = document.getElementById("orderCustoms");
+      if (!cbox || !cbox.checked) { alert(t("customsNeed")); return; }
+      extraNotes.push("[CUSTOMS:1]");
+    }
     const countryLabel = countryCode === "OTHER" ? (otherCountry || "OTHER") : countryCode;
-    const buyer_address = `[${countryLabel}] (${zip}) ${[addr1Val, addr2Val].filter(Boolean).join(" ")}${islandNote}`;
+    const buyer_address = `[${countryLabel}] (${zip}) ${[addr1Val, addr2Val].filter(Boolean).join(" ")}${islandNote}${extraNotes.length ? "\n" + extraNotes.join(" · ") : ""}`;
 
     const productTitle = (orderItems.map(l =>`${l.item.title} × ${l.qty}`).join(" + ") + (wantGift ? " + [서비스 화석: 랜덤]" : "")).slice(0, 300);
     const productId = orderItems.length === 1 ? orderItems[0].item.id : "MULTI-" + orderItems.length;
@@ -5080,18 +5525,21 @@
     }
     const st = orderStatusInfo(row.status);
     const canCoa = registerCoa(row);
+    cacheOrders([row]);
     res.innerHTML = `
       <div class="order-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
           <strong style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(row.id)}</strong>
-          <span style="font-size:12px;font-weight:700;color:${st.color};">${escapeHtml(st.text)}</span>
+          <span data-order-status style="font-size:12px;font-weight:700;color:${st.color};">${escapeHtml(st.text)}</span>
         </div>
         <div style="font-weight:700;font-size:14px;">${escapeHtml(row.product_title || "")} × ${escapeHtml(row.qty || 1)}</div>
         <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${priceWithApprox(row.total)}</div>
         ${trackBoxHtml(row)}
         ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${escapeHtml(row.id)}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
+        ${orderActionsHtml(row, phone)}
       </div>`;
     res.querySelectorAll(".coa-btn").forEach(b =>b.addEventListener("click", () =>openCoa(b.dataset.oid)));
+    bindOrderActions(res);
   }
 
   document.getElementById("guestLookupBtn").addEventListener("click", lookupGuestOrder);
@@ -5124,17 +5572,19 @@
             <div class="order-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                 <strong style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(o.id)}</strong>
-                <span style="font-size:12px;font-weight:700;color:${st.color};">${st.text}</span>
+                <span data-order-status style="font-size:12px;font-weight:700;color:${st.color};">${st.text}</span>
               </div>
               <div style="font-weight:700;font-size:14px;">${escapeHtml(o.product_title)} × ${o.qty}</div>
               <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${formatWon(o.total)}</div>
               <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(o.buyer_name)} · ${escapeHtml(o.buyer_phone)}<br>${fullAddressHtml(o.buyer_address)}</div>
               ${trackInfo}
               ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${escapeHtml(o.id)}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
+              ${orderActionsHtml(o)}
             </div>
           `;
         }).join("")
       : `<div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(t("noOrders"))}</div>`;
+    cacheOrders(myOrders);
 
     box.innerHTML = `
       <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);margin-bottom:10px;">${escapeHtml(currentUser.email)}</div>
@@ -5165,6 +5615,7 @@
     fillCountrySelect(document.getElementById("profCountry"), savedAddr.country);
     applyCountryFormat("prof", savedAddr.country);
     box.querySelectorAll(".coa-btn").forEach(b =>b.addEventListener("click", () =>openCoa(b.dataset.oid)));
+    bindOrderActions(box);
     document.getElementById("profCountry").addEventListener("change", () =>{
       applyCountryFormat("prof", document.getElementById("profCountry").value);
     });
@@ -5878,9 +6329,10 @@
 
   async function openInquiriesModal() {
     const box = document.getElementById("inquiriesList");
+    renderFaq();
     const { data: rawList, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
-    // 구매 후기([REVIEW:...])는 문의 목록에서 제외
-    const list = (rawList || []).filter(q =>!isReviewRow(q));
+    // 구매 후기([REVIEW:]) · 재입고/경매 알림([ALERT:]) · 상품 Q&A([QNA:])는 문의 목록에서 제외
+    const list = (rawList || []).filter(q =>!isReviewRow(q) && !/^\[(ALERT|QNA):/.test(String(q.title || "")));
     if (error) {
       box.innerHTML = `<div class="notice-box">${escapeHtml(t("inqNeedsSetup"))}</div>`;
     } else if (!list || !list.length) {
@@ -6467,6 +6919,8 @@
     if (ast) ast.value = 1000;
     const ae = document.getElementById("addAucEnd");
     if (ae) ae.value = "";
+    const se = document.getElementById("addSaleEnd");
+    if (se) se.value = "";
     previewToken++;
     const wrap = document.getElementById("addPreviewWrap");
     if (wrap) wrap.style.display = "none";
@@ -6503,6 +6957,14 @@
     document.getElementById("addDesc").value = item.description || "";
     const vidEl = document.getElementById("addVideo");
     if (vidEl) vidEl.value = note.video || "";
+    const seEl = document.getElementById("addSaleEnd");
+    if (seEl) {
+      const ms = note.saleEnd ? new Date(String(note.saleEnd).replace(" ", "T")).getTime() : 0;
+      if (ms && !isNaN(ms) && ms > Date.now()) {
+        const d = new Date(ms), q = n => String(n).padStart(2, "0");
+        seEl.value = `${d.getFullYear()}-${q(d.getMonth() + 1)}-${q(d.getDate())}T${q(d.getHours())}:${q(d.getMinutes())}`;
+      } else seEl.value = "";
+    }
     setSaleType(note.auction ? "auction" : "sale");
     if (note.auction) {
       const as = document.getElementById("addAucStart");
@@ -6617,6 +7079,8 @@
     if (videoRaw && !videoId && !postUrl) { alert(t("videoInvalid")); return; }
     const videoVal = videoId ? (isShortsUrl(videoRaw) ? `https://youtube.com/shorts/${videoId}` : `https://youtu.be/${videoId}`) : (postUrl || "");
     const saleType = document.getElementById("addSaleType").value === "auction" ? "auction" : "sale";
+    const saleEndRaw = (document.getElementById("addSaleEnd") || {}).value || "";
+    if (saleEndRaw && new Date(saleEndRaw).getTime() <= Date.now()) { alert(t("saleEndPast")); return; }
     let auctionVal = null;
     if (saleType === "auction") {
       const aucStart = Math.max(0, Math.round(Number(document.getElementById("addAucStart").value) || 0));
@@ -6641,7 +7105,7 @@
       origin: originCombined,
       size: document.getElementById("addSize").value.trim() || "-",
       price: Number(document.getElementById("addPrice").value) || 0,
-      auth_note: withTags(`Authentic · ${photoType}`, { disc, stock: stockVal, badge: badgeVal, video: videoVal, auction: auctionVal }),
+      auth_note: withTags(`Authentic · ${photoType}`, { disc, stock: stockVal, badge: badgeVal, video: videoVal, auction: auctionVal, saleEnd: saleEndRaw ? new Date(saleEndRaw).toISOString() : "" }),
       description: document.getElementById("addDesc").value.trim()
     };
     if (photo !== undefined) payload.photo = photo;
@@ -6823,6 +7287,7 @@
       const id = btn.dataset.close;
       if (id === "addModal") { closeAddModal(); return; }   // 닫을 때 수정 상태도 함께 비운다
       document.getElementById(id).classList.remove("open");
+      if (id === "cmpModal") syncCompareBar();
     });
   });
   document.querySelectorAll(".modal-backdrop").forEach(m =>{
@@ -6830,6 +7295,7 @@
       if (e.target !== m) return;
       if (m.id === "addModal") { closeAddModal(); return; }
       m.classList.remove("open");
+      if (m.id === "cmpModal") syncCompareBar();
     });
   });
 
@@ -7766,16 +8232,101 @@
       return entry.kw.some(w => hay.indexOf(w) > -1);
     });
   }
-  function renderEncyclopedia() {
+
+  /* ---------- 대도감: 2,100여 속(공룡·익룡·조류)을 모달을 열 때만 지연 로딩 ---------- */
+  const DEX_PAGE = 30;
+  let dexData = null;
+  let dexLoading = null;
+  let dexTab = "all";
+  let dexEra = "";
+  let dexQuery = "";
+  let dexPage = 1;
+
+  const DEX_PERIODS = [
+    { k: "quaternary", i18n: "tlQuaternary" },
+    { k: "neogene", i18n: "tlCenozoic" },
+    { k: "paleogene", i18n: "tlCenozoic" },
+    { k: "cretaceous", i18n: "tlCretaceous" },
+    { k: "jurassic", i18n: "tlJurassic" },
+    { k: "triassic", i18n: "tlTriassic" },
+    { k: "permian", i18n: "tlPermian" }
+  ];
+  const DEX_ERA_TABS = ["quaternary", "cenozoic", "cretaceous", "jurassic", "triassic"];
+  function dexPeriodLabel(k) {
+    const p = DEX_PERIODS.find(x => x.k === k);
+    return p ? t(p.i18n) : t("tlCenozoic");
+  }
+  // 계통군 이름은 학술 분류명이라 대부분 언어에서 라틴어 그대로 쓰고, 한국어만 우리말로 적는다.
+  const CLADE_LATIN = {
+    theropoda: "Theropoda", sauropoda: "Sauropoda", ceratopsia: "Ceratopsia",
+    ornithopoda: "Ornithopoda", thyreophora: "Thyreophora", pterosauria: "Pterosauria",
+    aves: "Aves", dinosauria: "Dinosauria"
+  };
+  const CLADE_KO = {
+    theropoda: "수각류", sauropoda: "용각류", ceratopsia: "각룡류",
+    ornithopoda: "조각류", thyreophora: "곡룡류", pterosauria: "익룡류",
+    aves: "조류", dinosauria: "공룡류"
+  };
+  function dexCladeLabel(c) {
+    if (lang === "ko") return CLADE_KO[c] || CLADE_LATIN[c] || c;
+    return CLADE_LATIN[c] || c;
+  }
+  function dexArt(clade) {
+    const arts = {
+      theropoda: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="86" cy="72" rx="34" ry="21"/><path d="M56 66 L12 50 L17 66 L56 86 Z"/><path d="M104 62 C108 42 120 30 138 27 C156 24 174 32 184 44 L185 56 C170 63 152 69 138 71 L112 74 Z"/><path d="M134 66 L184 55 L184 63 L136 75 Z" opacity=".85"/><path d="M74 92 L65 118 H79 L84 94 Z"/><path d="M97 94 L91 118 H104 L107 96 Z"/></g><circle cx="164" cy="40" r="3" fill="#0A0B0D"/></svg>`,
+      sauropoda: `<svg viewBox="0 0 200 130"><g fill="currentColor"><path d="M18 74 C40 54 84 48 116 56 C136 61 152 72 160 78 C144 88 112 94 84 90 C54 86 32 82 18 74 Z"/><path d="M150 68 C166 58 174 40 176 22 C178 12 186 10 190 16 C194 24 188 34 182 40 C176 52 168 66 158 74 Z"/><rect x="46" y="84" width="13" height="34" rx="6"/><rect x="76" y="88" width="13" height="30" rx="6"/><rect x="106" y="86" width="13" height="32" rx="6"/><rect x="128" y="82" width="13" height="36" rx="6"/><path d="M18 74 L4 96 L20 84 Z"/></g><circle cx="184" cy="17" r="2.4" fill="#0A0B0D"/></svg>`,
+      ceratopsia: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="96" cy="76" rx="50" ry="30"/><path d="M132 60 C146 48 164 44 178 48 C172 60 158 70 142 74 Z"/><path d="M170 50 L186 40 L182 56 Z"/><path d="M150 44 L158 26 L166 44 Z"/><path d="M44 62 C34 54 22 52 12 56 C20 66 34 72 48 72 Z"/><rect x="62" y="96" width="14" height="26" rx="6"/><rect x="94" y="100" width="14" height="22" rx="6"/><rect x="122" y="94" width="14" height="28" rx="6"/></g><circle cx="158" cy="58" r="2.6" fill="#0A0B0D"/></svg>`,
+      ornithopoda: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="90" cy="70" rx="40" ry="24"/><path d="M120 58 C128 42 140 32 154 28 C168 25 180 30 186 38 L180 46 C168 50 152 56 140 62 Z"/><path d="M46 68 C36 54 24 44 10 42 C20 56 32 66 50 76 Z"/><rect x="64" y="88" width="12" height="30" rx="5"/><rect x="96" y="90" width="12" height="28" rx="5"/></g><circle cx="172" cy="38" r="2.4" fill="#0A0B0D"/></svg>`,
+      thyreophora: `<svg viewBox="0 0 200 130"><g fill="currentColor"><path d="M24 78 C40 58 76 48 112 52 C140 55 160 66 176 78 C154 90 120 94 88 90 C58 86 38 84 24 78 Z"/><path d="M60 54 L68 34 L78 52 Z"/><path d="M84 50 L94 26 L104 50 Z"/><path d="M110 50 L120 30 L130 52 Z"/><path d="M136 56 L146 38 L154 58 Z"/><path d="M176 78 L196 68 L190 84 Z"/></g><circle cx="40" cy="68" r="2.2" fill="#0A0B0D"/></svg>`,
+      pterosauria: `<svg viewBox="0 0 200 130"><g fill="currentColor"><path d="M100 60 C84 34 54 16 8 16 C30 36 46 52 56 66 C70 84 88 90 100 86 Z"/><path d="M100 60 C116 34 146 16 192 16 C170 36 154 52 144 66 C130 84 112 90 100 86 Z"/><path d="M100 52 C104 40 112 30 124 24 C136 18 150 18 158 24 L152 34 C142 34 132 38 126 44 C120 50 112 54 104 58 Z"/><path d="M152 24 L186 14 L156 32 Z"/><path d="M100 86 L100 112" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></g><circle cx="150" cy="30" r="2.4" fill="#0A0B0D"/></svg>`,
+      aves: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="92" cy="70" rx="34" ry="24"/><path d="M118 58 C126 44 136 34 148 30 C160 26 172 30 178 38 L172 46 C160 48 146 54 136 62 Z"/><path d="M148 30 L176 22 L152 38 Z"/><path d="M64 56 C50 40 34 30 14 28 C28 44 42 56 60 66 Z"/><path d="M96 90 L88 116 H100 L104 92 Z"/><path d="M140 80 C154 92 166 104 170 118 C154 112 140 102 132 90 Z"/></g><circle cx="162" cy="38" r="2.2" fill="#0A0B0D"/></svg>`,
+      dinosauria: `<svg viewBox="0 0 200 130"><g fill="currentColor"><ellipse cx="88" cy="72" rx="38" ry="23"/><path d="M116 60 C122 46 132 36 146 32 C160 28 172 32 178 40 L172 48 C160 52 146 58 136 64 Z"/><path d="M50 68 L10 54 L15 68 L50 84 Z"/><rect x="66" y="92" width="12" height="26" rx="5"/><rect x="96" y="94" width="12" height="24" rx="5"/></g><circle cx="164" cy="40" r="2.3" fill="#0A0B0D"/></svg>`
+    };
+    return arts[clade] || arts.dinosauria;
+  }
+  function dexRelated(name) {
+    const q = String(name || "").toLowerCase();
+    if (!q) return [];
+    return products.filter(p => {
+      const hay = [p.title, p.latin, p.description].map(v => String(v || "")).join(" ").toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+  }
+  function dexCardHtml(taxon) {
+    const [name, clade, period, from, to, noc, tn] = taxon;
+    const rel = dexRelated(name);
+    const variant = (name.length + name.charCodeAt(0)) % 2 ? "dexDesc2" : "dexDesc1";
+    const ma = from === to ? String(from) : from + "–" + to;
+    const desc = tt(variant, { clade: dexCladeLabel(clade), period: dexPeriodLabel(period), ma: ma, n: noc });
+    return `<article class="enc-card mini">
+      <div class="enc-art">${dexArt(clade)}</div>
+      <div class="enc-body">
+        <div class="enc-name" style="font-style:italic;">${escapeHtml(name)}</div>
+        <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}<button class="pron-btn" type="button" data-pron="${escapeHtml(name)}" data-i18n-aria="pronAria" aria-label="${escapeHtml(t("pronAria"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+        <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · ${escapeHtml(ma)} Ma</div>
+        <div class="enc-desc">${escapeHtml(desc)}</div>
+        <div class="enc-links">
+          ${tn ? `<a class="enc-src" href="https://paleobiodb.org/classic/checkTaxonInfo?taxon_no=${encodeURIComponent(tn)}" target="_blank" rel="noopener noreferrer">PBDB</a>` : ""}
+          <a class="enc-src" href="https://www.gbif.org/species/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">GBIF</a>
+          <a class="enc-src" href="https://www.catalogueoflife.org/data/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">CoL</a>
+        </div>
+        <button class="btn${rel.length ? "" : " disabled"}" type="button" data-dex-rel="${escapeHtml(name)}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
+      </div>
+    </article>`;
+  }
+  function renderEncFeatured() {
     const grid = document.getElementById("encGrid");
-    if (!grid) return;
-    grid.innerHTML = ENCYCLOPEDIA.map(e => {
+    const box = document.getElementById("encFeatured");
+    if (!grid || !box) return;
+    box.innerHTML = `<div class="enc-featured-head">${escapeHtml(t("encFeatured"))}</div><div class="enc-grid" id="encFeaturedGrid"></div>`;
+    const fg = document.getElementById("encFeaturedGrid");
+    fg.innerHTML = ENCYCLOPEDIA.map(e => {
       const rel = relatedForEnc(e);
       return `<article class="enc-card">
         <div class="enc-art">${e.photo ? `<img src="${e.photo}" alt="${escapeHtml(e.latin)}" loading="lazy" decoding="async">` : encArt(e.art)}</div>
         <div class="enc-body">
           <div class="enc-name">${escapeHtml(t(e.key))}</div>
-          <div class="enc-latin">${escapeHtml(e.latin)}</div>
+          <div class="enc-latin">${escapeHtml(e.latin)}<button class="pron-btn" type="button" data-pron="${escapeHtml(e.latin)}" data-i18n-aria="pronAria" aria-label="${escapeHtml(t("pronAria"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
           <div class="enc-meta">${escapeHtml(t(e.era))} · ${escapeHtml(e.size)}</div>
           <div class="enc-tags">${e.traits.map(k => `<span class="enc-tag">${escapeHtml(t(k))}</span>`).join("")}</div>
           <button class="btn${rel.length ? "" : " disabled"}" type="button" data-enc="${e.key}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
@@ -7783,31 +8334,138 @@
         </div>
       </article>`;
     }).join("");
-    grid.querySelectorAll("[data-enc]").forEach(btn => {
+    fg.querySelectorAll("[data-enc]").forEach(btn => {
       btn.addEventListener("click", () => {
         const e = ENCYCLOPEDIA.find(x => x.key === btn.dataset.enc);
         if (!e) return;
         const rel = relatedForEnc(e);
         if (!rel.length) return;
         if (rel.length === 1) { goToProductFromModal(rel[0].id); return; }
-        const modal = document.getElementById("encyclopediaModal");
-        let box = document.getElementById("encRelatedBox");
-        if (!box) {
-          box = document.createElement("div");
-          box.id = "encRelatedBox";
-          box.className = "tl-results";
-          modal.querySelector(".modal").appendChild(box);
+        let box2 = document.getElementById("encRelatedBox");
+        if (!box2) {
+          box2 = document.createElement("div");
+          box2.id = "encRelatedBox";
+          box2.className = "tl-results";
+          document.getElementById("encyclopediaModal").querySelector(".modal").appendChild(box2);
         }
-        box.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(t(e.key))}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
-        box.scrollIntoView({ behavior: "smooth", block: "start" });
+        box2.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(t(e.key))}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
+        box2.scrollIntoView({ behavior: "smooth", block: "start" });
         openMiniItemsInto(document.getElementById("encRelatedList"), rel, goToProductFromModal);
       });
     });
   }
+  function dexFiltered() {
+    const rows = (dexData && dexData.taxa) || [];
+    const q = dexQuery.trim().toLowerCase();
+    return rows.filter(tx => {
+      if (dexTab === "dinosauria" && tx[1] === "pterosauria") return false;
+      if (dexTab === "dinosauria" && tx[1] === "aves") return false;
+      if (dexTab === "pterosauria" && tx[1] !== "pterosauria") return false;
+      if (dexTab === "aves" && tx[1] !== "aves") return false;
+      if (dexEra) {
+        const p = tx[2];
+        if (dexEra === "cenozoic") { if (p !== "neogene" && p !== "paleogene") return false; }
+        else if (p !== dexEra) return false;
+      }
+      if (q && String(tx[0]).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function renderDexTabs() {
+    const tabs = document.getElementById("encTabs");
+    if (!tabs) return;
+    const defs = [
+      { k: "all", label: t("encTabAll") },
+      { k: "dinosauria", label: t("encTabDino") },
+      { k: "pterosauria", label: t("encTabPtero") },
+      { k: "aves", label: t("encTabAves") }
+    ];
+    tabs.innerHTML = defs.map(d => `<button class="enc-tab${dexTab === d.k ? " active" : ""}" type="button" data-enctab="${d.k}">${escapeHtml(d.label)}</button>`).join("");
+    tabs.querySelectorAll("[data-enctab]").forEach(b => b.addEventListener("click", () => {
+      dexTab = b.dataset.enctab;
+      dexPage = 1;
+      renderEncyclopedia();
+    }));
+    const eraSel = document.getElementById("encEra");
+    if (eraSel && !eraSel.dataset.built) {
+      eraSel.dataset.built = "1";
+      eraSel.innerHTML = `<option value="">${escapeHtml(t("filterAllEra"))}</option>`
+        + DEX_ERA_TABS.map(k => `<option value="${k}">${escapeHtml(dexPeriodLabel(k))}</option>`).join("");
+      eraSel.addEventListener("change", () => { dexEra = eraSel.value; dexPage = 1; renderEncyclopedia(); });
+    }
+    if (eraSel) eraSel.value = dexEra;
+    const search = document.getElementById("encSearch");
+    if (search && !search.dataset.built) {
+      search.dataset.built = "1";
+      let timer = null;
+      search.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { dexQuery = search.value || ""; dexPage = 1; renderDexList(); }, 160);
+      });
+    }
+  }
+  function renderDexList() {
+    const grid = document.getElementById("encGrid");
+    const cnt = document.getElementById("encCount");
+    const more = document.getElementById("encMoreWrap");
+    if (!grid) return;
+    const rows = dexFiltered();
+    const shown = rows.slice(0, dexPage * DEX_PAGE);
+    if (cnt) cnt.innerHTML = `<b>${rows.length.toLocaleString("en-US")}</b> ${escapeHtml(t("encCountUnit"))}`;
+    grid.innerHTML = shown.length ? shown.map(dexCardHtml).join("") : `<div class="enc-noresult" style="grid-column:1/-1;">${escapeHtml(t("encNoResult"))}</div>`;
+    if (more) more.style.display = rows.length > shown.length ? "flex" : "none";
+    grid.querySelectorAll("[data-dex-rel]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const rel = dexRelated(btn.dataset.dexRel);
+        if (!rel.length) return;
+        if (rel.length === 1) { goToProductFromModal(rel[0].id); return; }
+        let box2 = document.getElementById("encRelatedBox");
+        if (!box2) {
+          box2 = document.createElement("div");
+          box2.id = "encRelatedBox";
+          box2.className = "tl-results";
+          document.getElementById("encyclopediaModal").querySelector(".modal").appendChild(box2);
+        }
+        box2.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(btn.dataset.dexRel)}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
+        box2.scrollIntoView({ behavior: "smooth", block: "start" });
+        openMiniItemsInto(document.getElementById("encRelatedList"), rel, goToProductFromModal);
+      });
+    });
+  }
+  async function renderEncyclopedia() {
+    const grid = document.getElementById("encGrid");
+    const box = document.getElementById("encFeatured");
+    if (!grid) return;
+    renderDexTabs();
+    const featuredOn = dexTab === "all" && !dexQuery.trim() && !dexEra && dexPage === 1;
+    if (box) box.style.display = featuredOn ? "" : "none";
+    if (featuredOn) renderEncFeatured();
+    if (!dexData) {
+      grid.innerHTML = `<div class="enc-loading" style="grid-column:1/-1;">${escapeHtml(t("encLoading"))}</div>`;
+      const cnt0 = document.getElementById("encCount");
+      if (cnt0) cnt0.textContent = "";
+      const more0 = document.getElementById("encMoreWrap");
+      if (more0) more0.style.display = "none";
+      const data = await loadDex();
+      if (!data) { grid.innerHTML = `<div class="enc-noresult" style="grid-column:1/-1;">${escapeHtml(t("encLoadFail"))}</div>`; return; }
+    }
+    renderDexList();
+  }
+  function loadDex() {
+    if (dexData) return Promise.resolve(dexData);
+    if (dexLoading) return dexLoading;
+    dexLoading = fetch("assets/dex/taxa.json", { cache: "force-cache" })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { dexData = j; return j; })
+      .catch(() => null)
+      .then(v => { if (!v) dexLoading = null; return v; });
+    return dexLoading;
+  }
   function openEncyclopedia() {
-    renderEncyclopedia();
     const box = document.getElementById("encRelatedBox");
     if (box) box.remove();
+    dexPage = 1;
+    renderEncyclopedia();
     document.getElementById("encyclopediaModal").classList.add("open");
   }
 
@@ -8053,12 +8711,589 @@
   }
 
   /* ---------- 탐색 메뉴 열기 ---------- */
+  /* ==========================================================================
+     3차 기능 구현부
+     ========================================================================== */
+
+  /* ---------- 시대 · 산지 필터 ---------- */
+  let eraFilterVal = "";
+  let originFilterVal = "";
+  function renderFilterSelects() {
+    const eraSel = document.getElementById("eraFilter");
+    const orgSel = document.getElementById("originFilter");
+    if (eraSel) {
+      const counts = {};
+      products.forEach(p => { const k = eraKeyOf(p); if (k) counts[k] = (counts[k] || 0) + 1; });
+      const keys = GEOLOGIC_ERAS.map(e => e.k).filter(k => counts[k] > 0);
+      if (eraFilterVal && keys.indexOf(eraFilterVal) < 0) eraFilterVal = "";
+      eraSel.innerHTML = `<option value="">${escapeHtml(t("filterAllEra"))}</option>`
+        + keys.map(k => `<option value="${k}">${escapeHtml(t(k))} (${counts[k]})</option>`).join("");
+      eraSel.value = eraFilterVal;
+      eraSel.classList.toggle("on", !!eraFilterVal);
+    }
+    if (orgSel) {
+      const counts = {};
+      products.forEach(p => { const k = countryKeyOf(p); if (k) counts[k] = (counts[k] || 0) + 1; });
+      const keys = MAP_COUNTRIES.map(c => c.iso).filter(k => counts[k] > 0);
+      if (originFilterVal && keys.indexOf(originFilterVal) < 0) originFilterVal = "";
+      orgSel.innerHTML = `<option value="">${escapeHtml(t("filterAllOrigin"))}</option>`
+        + keys.map(k => {
+          const c = MAP_ISO_SET[k];
+          return `<option value="${k}">${escapeHtml(mapCountryLabel(c))} (${counts[k]})</option>`;
+        }).join("");
+      orgSel.value = originFilterVal;
+      orgSel.classList.toggle("on", !!originFilterVal);
+    }
+  }
+
+  /* ---------- 타임세일 카운트다운 ---------- */
+  function saleEndMsOf(item) {
+    const s = parseAuthNote(item && item.auth_note).saleEnd;
+    if (!s) return 0;
+    const ms = new Date(String(s).replace(" ", "T")).getTime();
+    return isNaN(ms) ? 0 : ms;
+  }
+  function saleActive(item) { return saleEndMsOf(item) > Date.now(); }
+  function pad2d(n) { return String(Math.max(0, Math.floor(n))).padStart(2, "0"); }
+  function saleLeftText(ms, compact) {
+    const left = Math.max(0, ms - Date.now());
+    const d = Math.floor(left / 86400000);
+    const h = Math.floor((left % 86400000) / 3600000);
+    const m = Math.floor((left % 3600000) / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    // 카드처럼 좁은 자리에서는 초·분을 줄여 각인과 겹치지 않게 한다
+    if (compact) return d > 0 ? (d + t("tsDayShort") + " " + pad2d(h) + ":" + pad2d(m)) : (pad2d(h) + ":" + pad2d(m) + ":" + pad2d(s));
+    const dd = d > 0 ? d + t("tsDayShort") + " " : "";
+    return dd + pad2d(h) + ":" + pad2d(m) + ":" + pad2d(s);
+  }
+  function saleChipHtml(item) {
+    const ms = saleEndMsOf(item);
+    if (!ms || ms <= Date.now()) return "";
+    return `<span class="ts-chip" data-saleend="${ms}" data-sale-compact="1">⏳ <b data-sale-left>${escapeHtml(saleLeftText(ms, true))}</b></span>`;
+  }
+  function syncSaleChips() {
+    document.querySelectorAll("[data-sale-left]").forEach(b => {
+      const box = b.closest("[data-saleend]");
+      const ms = Number(box && box.dataset.saleend) || 0;
+      if (!ms) return;
+      if (ms <= Date.now()) {
+        box.style.display = "none";
+        const host = box.closest(".pd-sale");
+        if (host) host.style.display = "none";
+      } else {
+        box.style.display = "";
+        b.textContent = saleLeftText(ms, box.dataset.saleCompact === "1");
+      }
+    });
+  }
+  let saleTicker = null;
+  function startSaleTicker() {
+    if (saleTicker) return;
+    saleTicker = setInterval(syncSaleChips, 1000);
+  }
+  function renderDetailSale(item) {
+    const el = document.getElementById("detailSale");
+    if (!el) return;
+    const ms = saleEndMsOf(item);
+    if (!ms || ms <= Date.now()) {
+      el.style.display = "none"; el.innerHTML = ""; el.removeAttribute("data-saleend"); return;
+    }
+    el.dataset.saleend = String(ms);
+    el.style.display = "inline-flex";
+    el.innerHTML = `⏳ ${escapeHtml(t("tsLabel"))} · <b data-sale-left>${escapeHtml(saleLeftText(ms))}</b>`;
+  }
+
+  /* ---------- 표본 2종 비교 ---------- */
+  let cmpIds = (function () {
+    try {
+      const a = JSON.parse(sessionStorage.getItem("fossil_cmp") || "[]");
+      return Array.isArray(a) ? a.slice(0, 2).map(String) : [];
+    } catch (e) { return []; }
+  })();
+  function saveCmp() {
+    try { sessionStorage.setItem("fossil_cmp", JSON.stringify(cmpIds)); } catch (e) {}
+    syncCompareBar();
+  }
+  function toggleCompare(id) {
+    if (!id) return;
+    const i = cmpIds.indexOf(id);
+    if (i > -1) cmpIds.splice(i, 1);
+    else {
+      cmpIds.push(id);
+      if (cmpIds.length > 2) cmpIds = cmpIds.slice(-2);
+    }
+    saveCmp();
+    renderGrid();
+    const m = document.getElementById("cmpModal");
+    if (m && m.classList.contains("open")) renderCompareModal();
+  }
+  function syncCompareBar() {
+    const bar = document.getElementById("cmpBar");
+    if (!bar) return;
+    const label = document.getElementById("cmpBarLabel");
+    const openBtn = document.getElementById("cmpOpenBtn");
+    const n = cmpIds.length;
+    const modal = document.getElementById("cmpModal");
+    const modalOpen = !!(modal && modal.classList.contains("open"));
+    if (label) label.textContent = n + " / 2";
+    bar.classList.toggle("show", n > 0 && !modalOpen);
+    if (openBtn) openBtn.disabled = n < 2;
+  }
+  function compareColHtml(item) {
+    if (!item) return `<div class="cmp-col"><div class="cmp-photo">${SVGS.tooth}</div><div class="cmp-body"><div class="cmp-title">${escapeHtml(t("compareEmpty"))}</div></div></div>`;
+    const photos = parsePhotos(item.photo);
+    const note = parseAuthNote(item.auth_note);
+    const stock = stockOf(item);
+    const media = photos.length ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="${escapeHtml(item.title)}">` : (SVGS[item.category] || SVGS.tooth);
+    return `<div class="cmp-col">
+      <div class="cmp-photo">${media}</div>
+      <div class="cmp-body">
+        <div class="cmp-title">${escapeHtml(item.title)}</div>
+        ${item.latin ? `<div style="font-style:italic;font-size:11.5px;color:var(--ink-muted);">${escapeHtml(item.latin)}</div>` : ""}
+        <div class="cmp-price">${priceWithApprox(effectivePrice(item))}</div>
+        <div class="cmp-row"><span>${escapeHtml(t("specSize"))}</span><span>${escapeHtml(item.size || "-")}</span></div>
+        <div class="cmp-row"><span>${escapeHtml(t("specEra"))}</span><span>${escapeHtml(item.era || "-")}</span></div>
+        <div class="cmp-row"><span>${escapeHtml(t("specOrigin"))}</span><span>${escapeHtml(item.origin || "-")}</span></div>
+        <div class="cmp-row"><span>${escapeHtml(t("stockLabel"))}</span><span>${escapeHtml(item.status === "sold" ? t("stSold") : stockText(stock))}</span></div>
+        ${note.badge ? `<div class="cmp-row"><span>BADGE</span><span>${escapeHtml(note.badge)}</span></div>` : ""}
+        <button class="btn" type="button" data-cmp-view="${escapeHtml(item.id)}" style="margin-top:auto;justify-content:center;font-size:12px;height:32px;">${escapeHtml(t("compareView"))}</button>
+      </div>
+    </div>`;
+  }
+  function renderCompareModal() {
+    const grid = document.getElementById("cmpGrid");
+    if (!grid) return;
+    const items = cmpIds.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
+    grid.innerHTML = compareColHtml(items[0]) + compareColHtml(items[1]);
+    grid.querySelectorAll("[data-cmp-view]").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("cmpModal").classList.remove("open");
+      goToProductFromModal(b.dataset.cmpView);
+    }));
+  }
+  function openCompare() {
+    if (cmpIds.length < 2) return;
+    renderCompareModal();
+    document.getElementById("cmpModal").classList.add("open");
+    syncCompareBar();
+  }
+
+  /* ---------- 학명 발음 ---------- */
+  function speakLatin(text) {
+    const s = String(text || "").trim();
+    if (!s) return;
+    try {
+      if (!("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(s);
+      u.lang = "en-US";
+      u.rate = 0.85;
+      u.pitch = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- 다각도 사진: 스크러버 + 좌우 스와이프 ---------- */
+  function setGalleryIndex(idx) {
+    const n = galleryPhotos.length;
+    if (!n) return;
+    galleryIdx = ((Number(idx) || 0) % n + n) % n;
+    const img = document.getElementById("pdMainImg");
+    if (img) img.src = galleryPhotos[galleryIdx];
+    const thumbs = document.getElementById("detailThumbs");
+    if (thumbs) thumbs.querySelectorAll(".pd-thumb").forEach((b, i) => b.classList.toggle("active", i === galleryIdx));
+    const range = document.getElementById("angleRange");
+    const count = document.getElementById("angleCount");
+    if (range) range.value = String(galleryIdx + 1);
+    if (count) count.textContent = (galleryIdx + 1) + " / " + n;
+  }
+  function bindAngleSlider() {
+    const range = document.getElementById("angleRange");
+    if (range && !range.dataset.bound) {
+      range.dataset.bound = "1";
+      range.addEventListener("input", () => setGalleryIndex(Number(range.value) - 1));
+    }
+    const gallery = document.getElementById("detailMedia");
+    if (gallery && !gallery.dataset.swipe) {
+      gallery.dataset.swipe = "1";
+      let sx = 0, sy = 0, tracking = false;
+      const start = (x, y) => { sx = x; sy = y; tracking = true; };
+      const end = (x, y) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = x - sx, dy = y - sy;
+        if (Math.abs(dx) < 34 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (galleryPhotos.length < 2) return;
+        setGalleryIndex(galleryIdx + (dx < 0 ? 1 : -1));
+      };
+      gallery.addEventListener("touchstart", (e) => { const t0 = e.touches[0]; if (t0) start(t0.clientX, t0.clientY); }, { passive: true });
+      gallery.addEventListener("touchend", (e) => { const t0 = e.changedTouches[0]; if (t0) end(t0.clientX, t0.clientY); }, { passive: true });
+      gallery.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") start(e.clientX, e.clientY); });
+      gallery.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") end(e.clientX, e.clientY); });
+    }
+  }
+
+  /* ---------- 재입고 · 경매 마감 이메일 알림 ---------- */
+  function renderDetailAlert(item) {
+    const box = document.getElementById("detailAlert");
+    if (!box || !item) return;
+    const auc = auctionInfoOf(item);
+    const soldOut = item.status === "sold";
+    const live = !!(auc && auctionIsLive(auc));
+    if (!soldOut && !live) { box.style.display = "none"; box.innerHTML = ""; return; }
+    const kind = soldOut ? "restock" : "auction";
+    const prefill = (currentUser && currentUser.email) || getGuestInfo().email || "";
+    box.style.display = "block";
+    box.dataset.alertKind = kind;
+    box.innerHTML = `<div class="alert-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 0 0-12 0c0 6-2.2 7.5-2.2 7.5h16.4S18 14.5 18 8.5Z"/><path d="M10.2 20a2.1 2.1 0 0 0 3.6 0"/></svg>
+        ${escapeHtml(t(kind === "restock" ? "alertRestock" : "alertAuction"))}
+      </div>
+      <div class="alert-row">
+        <input class="form-control" id="alertEmail" type="email" autocomplete="email" inputmode="email" placeholder="${escapeHtml(t("alertEmailPh"))}" value="${escapeHtml(prefill)}">
+        <button class="btn btn-gold" id="alertSubmitBtn" type="button">${escapeHtml(t("alertSubmit"))}</button>
+      </div>
+      <div class="alert-note" id="alertNote">${escapeHtml(t("alertHint"))}</div>`;
+    const btn = document.getElementById("alertSubmitBtn");
+    if (btn) btn.addEventListener("click", () => submitAlert(item, kind));
+  }
+  async function submitAlert(item, kind) {
+    const inp = document.getElementById("alertEmail");
+    const note = document.getElementById("alertNote");
+    const btn = document.getElementById("alertSubmitBtn");
+    const email = (inp && inp.value || "").trim();
+    const setNote = (msg, cls) => { if (note) { note.textContent = msg; note.className = "alert-note" + (cls ? " " + cls : ""); } };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setNote(t("alertInvalid"), "err"); if (inp) inp.focus(); return; }
+    if (!sb) { setNote(t("alertFail"), "err"); return; }
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+    try {
+      const { error } = await sb.from("inquiries").insert({
+        id: "ALT-" + String(Date.now()).slice(-6),
+        user_id: currentUser ? currentUser.id : null,
+        author_name: email,
+        title: `[ALERT:${item.id}]`,
+        body: `${kind}|${email}`,
+        is_secret: true
+      });
+      if (error) {
+        setNote(t("alertFail") + " — " + t("alertLoginHint"), "err");
+        return;
+      }
+      sendMailEvent("alert", {
+        alert: { kind, email, item: item.title, item_id: item.id, created_at: new Date().toISOString(), lang }
+      });
+      setNote(t("alertDone"), "ok");
+      if (inp) inp.value = email;
+    } finally {
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    }
+  }
+
+  /* ---------- 주문 취소 · 영수증 ---------- */
+  function canCancelOrder(o) { return !!o && String(o.status) === "pending"; }
+  function orderActionsHtml(o, phone) {
+    const cancel = canCancelOrder(o)
+      ? `<button class="btn btn-danger order-cancel-btn" type="button" data-oid="${escapeHtml(o.id)}" data-phone="${escapeHtml(phone || o.buyer_phone || "")}">${escapeHtml(t("cancelOrder"))}</button>`
+      : "";
+    const receipt = `<button class="btn order-receipt-btn" type="button" data-oid="${escapeHtml(o.id)}">${escapeHtml(t("receiptPrint"))}</button>`;
+    return `<div class="order-actions">${cancel}${receipt}</div>`;
+  }
+  async function restoreOrderStock(order) {
+    const ids = String(order.product_id || "").split(",").map(s => s.trim()).filter(Boolean);
+    const qty = Math.max(1, Number(order.qty) || 1);
+    for (const pid of ids) {
+      if (/^(MULTI-|item_)/.test(pid) && pid.startsWith("MULTI-")) continue;
+      const item = products.find(p => String(p.id) === pid);
+      if (!item) continue;
+      const note = parseAuthNote(item.auth_note);
+      const next = Math.min(999, Math.max(0, Number(note.stock) || 0) + qty);
+      const auth = withTags(item.auth_note, { stock: next });
+      await sb.from("products").update({ auth_note: auth }).eq("id", pid);
+      item.auth_note = auth;
+    }
+  }
+  async function cancelOrder(oid, phone) {
+    if (!sb || !oid) return false;
+    if (!window.confirm(t("cancelConfirm"))) return false;
+    const row = orderCache[oid] || {};
+    let ok = false;
+    try {
+      const { data, error } = await sb.rpc("cancel_order", { p_order_id: oid, p_phone: phone || null });
+      if (!error) ok = true;
+    } catch (e) {}
+    if (!ok) {
+      // RPC(supabase-order-cancel.sql)가 아직 없을 때: 로그인 본인이나 관리자만 직접 바꿈
+      if (!currentUser) { alert(t("cancelFail")); return false; }
+      const own = row.user_id && String(row.user_id) === String(currentUser.id);
+      if (!own && !isAdmin()) { alert(t("cancelFail")); return false; }
+      const { error } = await sb.from("orders").update({ status: "cancelled" }).eq("id", oid).eq("status", "pending");
+      if (error) { alert(t("cancelFail") + "\n" + error.message); return false; }
+      ok = true;
+    }
+    if (ok) {
+      try { await restoreOrderStock(row); } catch (e) {}
+      if (row.coupon_id && currentUser) {
+        try { await sb.from("coupons").update({ is_used: false, used_order_id: null }).eq("id", row.coupon_id); } catch (e) {}
+      }
+      await fetchProducts();
+    }
+    return ok;
+  }
+  const orderCache = {};
+  function cacheOrders(rows) { (rows || []).forEach(o => { if (o && o.id) orderCache[o.id] = o; }); }
+  function receiptHtml(o) {
+    const st = orderStatusInfo(o.status);
+    const subtotal = Number(o.subtotal) || 0;
+    const discount = Number(o.discount_amount) || 0;
+    const points = Number(o.points_used) || 0;
+    const total = Number(o.total) || 0;
+    const shipping = Math.max(0, total + points - (subtotal - discount));
+    const when = o.created_at ? new Date(o.created_at) : new Date();
+    const dateStr = isNaN(when.getTime()) ? "-" : when.getFullYear() + "-" + pad2d(when.getMonth() + 1) + "-" + pad2d(when.getDate()) + " " + pad2d(when.getHours()) + ":" + pad2d(when.getMinutes());
+    const paid = ["preparing", "shipping", "done"].indexOf(String(o.status)) > -1;
+    return `<div class="rc-head">
+        <div class="rc-brand">FOSSIL.6600ly<small>NATURAL HISTORY ARCHIVE · SEJONG, KR</small></div>
+        <div class="rc-kind">${escapeHtml(t("receiptKind"))}<br><span style="font-weight:400;letter-spacing:0.04em;">${escapeHtml(dateStr)}</span></div>
+      </div>
+      <div class="rc-no">${escapeHtml(o.id || "-")}</div>
+      <div class="rc-meta">${escapeHtml(t("receiptBuyer"))}: ${escapeHtml(o.buyer_name || "-")} · ${escapeHtml(o.buyer_phone || "-")}${o.user_email ? " · " + escapeHtml(o.user_email) : ""}</div>
+      <table class="rc-table">
+        <thead><tr><th style="width:56%;">${escapeHtml(t("receiptItem"))}</th><th style="width:14%;">${escapeHtml(t("qtyLabel"))}</th><th style="width:30%;text-align:right;">${escapeHtml(t("receiptAmount"))}</th></tr></thead>
+        <tbody><tr>
+          <td>${escapeHtml(o.product_title || "-")}</td>
+          <td>${Number(o.qty) || 1}</td>
+          <td class="num">${formatWon(subtotal)}</td>
+        </tr></tbody>
+      </table>
+      <div class="rc-sum">
+        <div><span>${escapeHtml(t("paySubtotal"))}</span><span>${formatWon(subtotal)}</span></div>
+        <div><span>${escapeHtml(t("payCoupon"))}</span><span>-${formatWon(discount)}</span></div>
+        <div><span>${escapeHtml(t("payShipping"))}</span><span>${formatWon(shipping)}</span></div>
+        ${points > 0 ? `<div><span>${escapeHtml(t("pointsUse"))}</span><span>-${formatWon(points)}</span></div>` : ""}
+        <div class="total"><span>${escapeHtml(t("totalLabel"))}</span><span>${formatWon(total)}</span></div>
+      </div>
+      <div class="rc-foot">
+        <div class="rc-note">${escapeHtml(t("receiptNote"))}</div>
+        <div class="rc-stamp">${escapeHtml(paid ? t("receiptPaid") : st.text)}</div>
+      </div>`;
+  }
+  function openReceipt(oid) {
+    const o = orderCache[oid];
+    const card = document.getElementById("receiptCard");
+    if (!o || !card) return;
+    card.innerHTML = receiptHtml(o);
+    document.getElementById("receiptModal").classList.add("open");
+  }
+  function bindOrderActions(scope) {
+    if (!scope) return;
+    scope.querySelectorAll(".order-cancel-btn").forEach(b => b.addEventListener("click", async () => {
+      const ok = await cancelOrder(b.dataset.oid, b.dataset.phone);
+      if (ok) {
+        b.textContent = t("cancelDone");
+        b.disabled = true;
+        const card = b.closest(".order-card");
+        if (card) { const badge = card.querySelector("[data-order-status]"); if (badge) { badge.textContent = orderStatusInfo("cancelled").text; badge.style.color = orderStatusInfo("cancelled").color; } }
+      }
+    }));
+    scope.querySelectorAll(".order-receipt-btn").forEach(b => b.addEventListener("click", () => openReceipt(b.dataset.oid)));
+  }
+
+  /* ---------- 라이트박스 루페 (1× · 2× · 3×) ---------- */
+  let lbZoom = 1;
+  let lbPanX = 0, lbPanY = 0;
+  function applyLbZoom() {
+    const img = document.getElementById("lbImg");
+    const frame = document.getElementById("lbFrame");
+    if (!img) return;
+    if (lbZoom <= 1) { lbPanX = 0; lbPanY = 0; }
+    img.style.transform = lbZoom > 1 ? `scale(${lbZoom}) translate(${lbPanX / lbZoom}px, ${lbPanY / lbZoom}px)` : "";
+    if (frame) frame.classList.toggle("zoomed", lbZoom > 1);
+    document.querySelectorAll(".lb-zoom").forEach(b => b.classList.toggle("on", Number(b.dataset.zoom) === lbZoom));
+  }
+  function setLbZoom(z) { lbZoom = [1, 2, 3].indexOf(Number(z)) > -1 ? Number(z) : 1; applyLbZoom(); }
+  function resetLbZoom() { lbZoom = 1; lbPanX = 0; lbPanY = 0; applyLbZoom(); }
+  function bindLoupe() {
+    document.querySelectorAll(".lb-zoom").forEach(b => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = "1";
+      b.addEventListener("click", (e) => { e.stopPropagation(); setLbZoom(Number(b.dataset.zoom)); });
+    });
+    const frame = document.getElementById("lbFrame");
+    if (!frame || frame.dataset.pan) return;
+    frame.dataset.pan = "1";
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    const down = (x, y) => { if (lbZoom <= 1) return; dragging = true; sx = x; sy = y; ox = lbPanX; oy = lbPanY; frame.classList.add("panning"); };
+    const move = (x, y) => {
+      if (!dragging) return;
+      lbPanX = ox + (x - sx);
+      lbPanY = oy + (y - sy);
+      const img = document.getElementById("lbImg");
+      if (img) img.style.transform = `scale(${lbZoom}) translate(${lbPanX / lbZoom}px, ${lbPanY / lbZoom}px)`;
+    };
+    const up = () => { dragging = false; frame.classList.remove("panning"); };
+    frame.addEventListener("pointerdown", (e) => { down(e.clientX, e.clientY); });
+    frame.addEventListener("pointermove", (e) => { move(e.clientX, e.clientY); });
+    frame.addEventListener("pointerup", up);
+    frame.addEventListener("pointercancel", up);
+    frame.addEventListener("pointerleave", up);
+  }
+
+  /* ---------- 상품 Q&A ---------- */
+  async function loadQna(productId) {
+    if (!sb || !productId) return [];
+    const { data, error } = await sb.from("inquiries").select("*").eq("title", `[QNA:${productId}]`).order("created_at", { ascending: true });
+    if (error || !data) return [];
+    return data;
+  }
+  function qnaItemHtml(q) {
+    const canView = !q.is_secret || isAdmin() || (currentUser && currentUser.id === q.user_id);
+    if (!canView) {
+      return `<div class="qna-item"><div class="qna-q"><span class="qmark">Q</span><span style="color:var(--ink-muted);">${escapeHtml(t("qnaSecretPost"))}</span></div></div>`;
+    }
+    const when = q.created_at ? String(q.created_at).slice(0, 10) : "";
+    const reply = q.admin_reply
+      ? `<div class="qna-a"><strong>${escapeHtml(t("qnaReply"))}</strong>${escapeHtml(q.admin_reply)}</div>`
+      : "";
+    const adminForm = isAdmin()
+      ? `<div style="display:flex;gap:6px;margin-top:8px;"><input class="form-control qna-reply-inp" data-qid="${escapeHtml(q.id)}" value="${escapeHtml(q.admin_reply || "")}" placeholder="${escapeHtml(t("qnaReplyPh"))}"><button class="btn btn-primary qna-reply-btn" type="button" data-qid="${escapeHtml(q.id)}">${escapeHtml(t("qnaReplySave"))}</button></div>`
+      : "";
+    return `<div class="qna-item">
+      <div class="qna-q"><span class="qmark">Q</span><span>${escapeHtml(q.body || "")}${q.is_secret ? ` <span style="font-size:10px;color:var(--gold);">🔒</span>` : ""}</span></div>
+      <div class="qna-meta">${authorLabel(q, "inqAuthorGuest")}${when ? " · " + escapeHtml(when) : ""}</div>
+      ${reply}${adminForm}
+    </div>`;
+  }
+  async function renderQna(productId) {
+    const box = document.getElementById("qnaList");
+    const cnt = document.getElementById("qnaCount");
+    if (!box) return;
+    const rows = await loadQna(productId);
+    if (cnt) cnt.textContent = rows.length ? rows.length + " Q&A" : "";
+    box.innerHTML = rows.length ? rows.map(qnaItemHtml).join("") : `<div class="qna-empty">${escapeHtml(t("qnaEmpty"))}</div>`;
+    box.querySelectorAll(".qna-reply-btn").forEach(b => b.addEventListener("click", async () => {
+      const id = b.dataset.qid;
+      const inp = box.querySelector(`.qna-reply-inp[data-qid="${id}"]`);
+      const val = inp ? inp.value.trim() : "";
+      await sb.from("inquiries").update({ admin_reply: val, replied_at: new Date().toISOString() }).eq("id", id);
+      renderQna(productId);
+    }));
+  }
+  async function submitQna(productId) {
+    const bodyEl = document.getElementById("qnaBody");
+    const note = document.getElementById("qnaNote");
+    const btn = document.getElementById("qnaSubmitBtn");
+    const body = (bodyEl && bodyEl.value || "").trim();
+    const setNote = (msg, cls) => { if (note) { note.textContent = msg; note.className = "qna-note" + (cls ? " " + cls : ""); } };
+    if (!body) return;
+    if (!currentUser) { setNote(t("qnaNeedLogin"), "err"); showAuthNotice(t("msgNeedLoginInquiry")); document.getElementById("authModal").classList.add("open"); return; }
+    const cdKey = "qna_" + String(currentUser.id).slice(0, 8);
+    if (!cdGuard(cdKey)) return;
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+    try {
+      const { error } = await sb.from("inquiries").insert({
+        id: "QNA-" + String(Date.now()).slice(-6),
+        user_id: currentUser.id,
+        author_name: myProfile.full_name || currentUser.email.split("@")[0],
+        title: `[QNA:${productId}]`,
+        body: body,
+        is_secret: !!(document.getElementById("qnaSecret") && document.getElementById("qnaSecret").checked)
+      });
+      if (error) { setNote(t("qnaFail") + " " + t("qnaLoginHint"), "err"); return; }
+      cdStart(cdKey);
+      cdLockButton(btn, cdKey);
+      if (bodyEl) bodyEl.value = "";
+      setNote(t("qnaDone"), "ok");
+      sendMailEvent("inquiry", { inquiry: { id: "QNA", title: "[QNA] " + (products.find(p => p.id === productId) || {}).title, type: "QNA", body, author: myProfile.full_name || currentUser.email, created_at: new Date().toISOString(), lang } });
+      renderQna(productId);
+    } finally {
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    }
+  }
+
+  /* ---------- 기본 FAQ 10문항 ---------- */
+  function renderFaq() {
+    const box = document.getElementById("faqBox");
+    if (!box) return;
+    // 이미 34개 언어로 번역돼 있는 정책 문구를 그대로 재사용하는 답변도 있다
+    const ANSWER = {
+      1: "faq1a", 2: "faq2a", 3: "polShipBody", 4: "polShipBody", 5: "polOrderBody",
+      6: "orderTimeoutNote", 7: "cartShipNote", 8: "aucRuleNote", 9: "giftDesc", 10: "faq10a"
+    };
+    box.innerHTML = Array.from({ length: 10 }, (_, i) => {
+      const n = i + 1;
+      return `<details class="faq-item"><summary><span class="fnum">${pad2d(n)}</span><span>${escapeHtml(t("faq" + n + "q"))}</span></summary><p>${escapeHtml(t(ANSWER[n]))}</p></details>`;
+    }).join("");
+  }
+
   function openExploreView(kind) {
     closeDrawer();
     if (kind === "timeline") { openTimeline(); return; }
     if (kind === "map") { openMapView(); return; }
     if (kind === "encyclopedia") { openEncyclopedia(); return; }
     if (kind === "coa") { openCoaLookup(); return; }
+  }
+
+  /* ---------- 3차 기능 초기 바인딩 ---------- */
+  function bindV11() {
+    populateCurrencyOptions();
+    ["curSelectTop", "curSelectFoot"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.dataset.bound) {
+        el.dataset.bound = "1";
+        el.addEventListener("change", () => setCurrency(el.value));
+      }
+    });
+    const eraSel = document.getElementById("eraFilter");
+    if (eraSel && !eraSel.dataset.bound) {
+      eraSel.dataset.bound = "1";
+      eraSel.addEventListener("change", () => { eraFilterVal = eraSel.value; renderGrid(); });
+    }
+    const orgSel = document.getElementById("originFilter");
+    if (orgSel && !orgSel.dataset.bound) {
+      orgSel.dataset.bound = "1";
+      orgSel.addEventListener("change", () => { originFilterVal = orgSel.value; renderGrid(); });
+    }
+    const cmpOpen = document.getElementById("cmpOpenBtn");
+    if (cmpOpen) cmpOpen.addEventListener("click", openCompare);
+    const cmpClear = document.getElementById("cmpClearBtn");
+    if (cmpClear) cmpClear.addEventListener("click", () => { cmpIds = []; saveCmp(); renderGrid(); });
+    const cmpModalClear = document.getElementById("cmpModalClear");
+    if (cmpModalClear) cmpModalClear.addEventListener("click", () => {
+      cmpIds = []; saveCmp(); renderGrid();
+      document.getElementById("cmpModal").classList.remove("open");
+    });
+    const more = document.getElementById("encMoreBtn");
+    if (more && !more.dataset.bound) {
+      more.dataset.bound = "1";
+      more.addEventListener("click", () => { dexPage += 1; renderDexList(); });
+    }
+    const printBtn = document.getElementById("receiptPrintBtn");
+    if (printBtn) printBtn.addEventListener("click", () => { try { window.print(); } catch (e) {} });
+    const qnaForm = document.getElementById("qnaForm");
+    if (qnaForm && !qnaForm.dataset.bound) {
+      qnaForm.dataset.bound = "1";
+      qnaForm.addEventListener("submit", (e) => { e.preventDefault(); if (currentId) submitQna(currentId); });
+    }
+    // 백과사전 카드의 발음 버튼(동적 생성)은 문서 단위 이벤트로 받는다
+    if (!document.documentElement.dataset.pronBound) {
+      document.documentElement.dataset.pronBound = "1";
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-pron]");
+        if (b) { e.preventDefault(); speakLatin(b.dataset.pron); }
+      });
+    }
+    syncCompareBar();
+    renderFaq();
+    startSaleTicker();
+    bindLoupe();
+    bindAngleSlider();
+    const lbM = document.getElementById("lightbox");
+    if (lbM) {
+      const obs = new MutationObserver(() => {
+        if (lbM.classList.contains("open")) { applyLbZoom(); }
+        else { resetLbZoom(); }
+      });
+      obs.observe(lbM, { attributes: true, attributeFilter: ["class"] });
+    }
   }
 
   async function init() {
@@ -8071,6 +9306,7 @@
     fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
+    bindV11();
     loadFxRates();
     updateCartBadge();
     renderSiteLinks();
