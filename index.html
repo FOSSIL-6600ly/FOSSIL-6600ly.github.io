@@ -463,6 +463,8 @@
   .pay-summary .pay-total span:last-child { font-family: var(--font-mono); color: var(--red); }
 
   /* Site Footer */
+  .share-toast.show { cursor: pointer; }
+  .share-toast #shareToastUrl { cursor: text; }
   .site-footer {
     margin-top: 36px; padding: 26px 0 96px; border-top: 1px solid var(--line);
     display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 26px 30px;
@@ -644,7 +646,7 @@
   }
   /* 실제 티라노사우루스 이빨 사진을 닮은 화석 톤 이빨이 빙글빙글 */
   #bootLoader .boot-tooth {
-    width: 34px; height: 76px; opacity: 0.97; margin-top: -8px;
+    width: 40px; height: 88px; opacity: 0.97; margin-top: -8px;
     transform-origin: 50% 46%;
     filter: drop-shadow(0 0 7px rgba(212, 175, 115, 0.22));
     animation: bootToothSpin 2.2s linear infinite;
@@ -3173,7 +3175,14 @@
     m.style.marginBottom = url ? "6px" : "0";
     el.classList.add("show");
     clearTimeout(shareToastTimer);
-    shareToastTimer = setTimeout(() =>el.classList.remove("show"), url ? 12000 : 3200);
+    // 자동으로 짧게 사라지고, 토스트를 톡 치면(입력창 선택 제외) 바로 닫힌다
+    shareToastTimer = setTimeout(() =>el.classList.remove("show"), url ? 4500 : 2200);
+    el.onclick = (ev) =>{
+      const target = ev.target;
+      if (target && (target.id === "shareToastUrl" || (target.closest && target.closest("#shareToastUrl")))) return;
+      clearTimeout(shareToastTimer);
+      el.classList.remove("show");
+    };
   }
   // 내 정보 저장 성공 피드백: 상단토스트(모달 위) + 버튼 아래 '✓ 저장됨'
   function flashProfileSaved() {
@@ -3219,7 +3228,9 @@
     //  링크 복사 = 항상 순수 URL만 복사한다(공유 시트를 거치면 이름만 복사되는 문제 방지)
     const url = itemShareUrl(item.id);
     const ok = await copyText(url);
-    showShareToast(ok ? t("shareCopied") : t("shareManual"), url);
+    // 복사에 성공했으면 URL 입력창 없이 짧은 안내만 띄워 2.2초 뒤 사라지게 한다
+    if (ok) showShareToast(t("shareCopied"), null);
+    else showShareToast(t("shareManual"), url);
   }
   function applyDeepLink() {
     let id = "";
