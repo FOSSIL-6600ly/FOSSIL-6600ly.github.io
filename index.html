@@ -9016,9 +9016,10 @@
     if (!window.confirm(t("cancelConfirm"))) return false;
     const row = orderCache[oid] || {};
     let ok = false;
+    let viaRpc = false;
     try {
       const { data, error } = await sb.rpc("cancel_order", { p_order_id: oid, p_phone: phone || null });
-      if (!error) ok = true;
+      if (!error) { ok = true; viaRpc = true; }
     } catch (e) {}
     if (!ok) {
       // RPC(supabase-order-cancel.sql)가 아직 없을 때: 로그인 본인이나 관리자만 직접 바꿈
@@ -9030,9 +9031,12 @@
       ok = true;
     }
     if (ok) {
-      try { await restoreOrderStock(row); } catch (e) {}
-      if (row.coupon_id && currentUser) {
-        try { await sb.from("coupons").update({ is_used: false, used_order_id: null }).eq("id", row.coupon_id); } catch (e) {}
+      // RPC는 서버에서 재고·할인권을 되돌리므로, 직접 업데이트했을 때만 여기서 복구한다(이중 복구 방지)
+      if (!viaRpc) {
+        try { await restoreOrderStock(row); } catch (e) {}
+        if (row.coupon_id && currentUser) {
+          try { await sb.from("coupons").update({ is_used: false, used_order_id: null }).eq("id", row.coupon_id); } catch (e) {}
+        }
       }
       await fetchProducts();
     }
