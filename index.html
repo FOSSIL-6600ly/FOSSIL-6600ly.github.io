@@ -78,14 +78,18 @@
   /* ===== 우하단 골드 각인 (모든 상품 사진) =====
      예전에 DB에 올라간 사진은 구운 워터마크가 없어서 도용되기 쉬웠다.
      그래서 카드 · 상세 대표사진 · 확대 화면 · 인증서 사진 오른쪽 아래에
-     또렷한 골드 FOSSIL.6600ly 를 항상 겹쳐 그린다. (누르기·확대·저장은 막지 않는다) */
+     또렷한 골드 FOSSIL.6600ly 를 항상 겹쳐 그린다. (누르기·확대·저장은 막지 않는다)
+     사진 자체에 이미 각인이 구워진 사진과 겹칠 때 서로 덮여 지저분해지지 않도록
+     얇은 어두운 받침 위에 올린다. */
   .card-media::before, .pd-gallery::before, .coa-photo::before, .recent-card-media::before,
   .lb-frame .wm-layer::after {
     content: "FOSSIL.6600ly";
     position: absolute; right: 7px; bottom: 6px; z-index: 4;
     font-family: var(--font-mono); font-weight: 700; font-size: 10px; line-height: 1;
     letter-spacing: 0.1em; white-space: nowrap; color: var(--wm-gold);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.7), 0 0 1px #000;
+    padding: 2px 5px; border-radius: 3px;
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(242, 201, 76, 0.32);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
     pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   /* 카드에 할인 배지가 있으면 그 위로 올려 겹치지 않게 */
@@ -1297,9 +1301,9 @@
     .coa-card { padding: 9mm 9mm 10mm !important; min-height: 0 !important; }
     .coa-photo { aspect-ratio: auto !important; height: 52mm; max-height: 52mm; margin-top: 4mm; }
     .coa-photo img { object-fit: contain !important; }
-    /* 인쇄 인증서는 흰 바탕이므로 겹침 패턴은 빼고, 우하단 각인만 진한 골드로 남긴다 */
+    /* 인쇄 인증서는 흰 바탕이므로 겹침 패턴·받침을 빼고 진한 골드 글씨만 남긴다 */
     .coa-photo::after { display: none !important; }
-    .coa-photo::before { color: #A9721A !important; text-shadow: none !important; font-size: 2.6mm !important; right: 2mm !important; bottom: 1.6mm !important; }
+    .coa-photo::before { color: #A9721A !important; background: none !important; border: 0 !important; text-shadow: none !important; padding: 0 !important; font-size: 2.6mm !important; right: 2mm !important; bottom: 1.6mm !important; }
     .coa-brand img { width: 13mm; height: 13mm; }
     .coa-brand-name { font-size: 15pt; }
     .coa-brand-sub { font-size: 6.8pt; }
