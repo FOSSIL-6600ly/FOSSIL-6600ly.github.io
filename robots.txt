@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# 관리자 전용 숨김 레코드/데이터 경로는 크롤링 대상이 아닙니다
+Disallow: /*?coa=
+
+# 검색엔진별 사이트맵 위치
+Sitemap: https://fossil-6600ly.github.io/sitemap.xml
+
+# Naver / Daum
+User-agent: Yeti
+Allow: /
+Sitemap: https://fossil-6600ly.github.io/sitemap.xml
+
+# Google
+User-agent: Googlebot
+Allow: /
+Sitemap: https://fossil-6600ly.github.io/sitemap.xml
