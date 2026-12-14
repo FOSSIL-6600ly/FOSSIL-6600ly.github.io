@@ -656,6 +656,55 @@
     justify-content: center; font-size: 10.5px; color: var(--ink-muted);
   }
   .add-preview-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; line-height: 1.5; }
+
+  /* ===== 예상 환율 표시 ===== */
+  .fx-approx { font-size: 11px; color: var(--ink-muted); font-weight: 500; white-space: nowrap; }
+  .fx-approx.lg { font-size: 12.5px; }
+
+  /* ===== 운송장 배송 조회 ===== */
+  .track-box {
+    margin-top: 6px; padding: 7px 9px; border-radius: 6px; background: var(--dino-soft);
+    font-size: 12px; color: #8FD182; font-weight: 700;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .track-link {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(143, 209, 130, 0.5);
+    background: rgba(143, 209, 130, 0.12); color: #8FD182; font-size: 11.5px; font-weight: 700;
+    text-decoration: none; white-space: nowrap;
+  }
+  .track-link:hover { background: rgba(143, 209, 130, 0.22); }
+
+  /* ===== 상품 후기 ===== */
+  .pd-reviews { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .pd-reviews-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pd-reviews-head strong { font-size: 15px; }
+  .pd-review-summary { font-size: 12.5px; color: var(--gold); font-weight: 700; }
+  .review-card {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .review-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .review-stars { color: var(--gold); font-size: 12.5px; letter-spacing: 1px; }
+  .review-author { font-size: 12px; color: var(--ink-muted); }
+  .review-body { font-size: 13px; white-space: pre-line; line-height: 1.55; }
+  .review-del {
+    margin-left: auto; background: none; border: none; color: var(--ink-muted);
+    font-size: 11.5px; cursor: pointer; text-decoration: underline; padding: 0;
+  }
+  .review-empty { font-size: 12.5px; color: var(--ink-muted); padding: 6px 0; }
+  .review-form { background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; padding: 11px 12px; margin-bottom: 12px; }
+  .review-stars-input { display: flex; gap: 4px; margin-bottom: 8px; }
+  .review-stars-input button { background: none; border: none; font-size: 22px; line-height: 1; color: #4A4E57; cursor: pointer; padding: 0 2px; }
+  .review-stars-input button.on { color: var(--gold); }
+
+  /* ===== 비회원 주문 완료 ===== */
+  .order-done-box { text-align: center; padding: 6px 0 2px; }
+  .order-done-no {
+    font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.04em; user-select: all; margin: 8px 0 4px; word-break: break-all;
+  }
+  .order-done-note { font-size: 12px; color: var(--ink-muted); line-height: 1.55; margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -827,6 +876,15 @@
           <p data-i18n="shipTabBody">결제하기에서 계좌이체 접수 후 입금이 확인되면 '배송 준비중' 상태로 바뀌며, 운송장 번호가 등록되면 내 프로필에서 바로 조회할 수 있습니다.</p>
         </div>
       </div>
+
+      <div class="pd-reviews" id="pdReviews">
+        <div class="pd-reviews-head">
+          <strong data-i18n="reviewsTitle">⭐ 구매 후기</strong>
+          <span class="pd-review-summary" id="pdReviewSummary"></span>
+        </div>
+        <div id="pdReviewForm"></div>
+        <div id="pdReviewList"></div>
+      </div>
     </section>
 
     <!-- Site Footer -->
@@ -960,6 +1018,7 @@
         <button class="btn" id="findIdBtn" type="button" style="flex:1;justify-content:center;font-size:12px;" data-i18n="findId">아이디 찾기</button>
         <button class="btn" id="findPwBtn" type="button" style="flex:1;justify-content:center;font-size:12px;" data-i18n="findPw">비밀번호 찾기</button>
       </div>
+      <button class="btn" id="authGuestLookupBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;font-size:12.5px;" data-i18n="guestLookupTitle">📦 비회원 주문 조회</button>
 
       <div id="authFindPanel" style="display:none;">
         <div style="font-weight:700;font-size:14px;margin-bottom:10px;" id="findPanelTitle" data-i18n="findIdTitle">아이디 찾기</div>
@@ -1012,6 +1071,7 @@
         <button class="modal-close" data-close="orderModal" type="button">×</button>
       </div>
       <div id="orderItemSummary" style="font-weight:700;font-size:14px;margin-bottom:10px;"></div>
+      <div id="orderGuestNote" class="notice-box" style="display:none;font-size:12px;line-height:1.55;" data-i18n="guestOrderNote">비회원 주문입니다. 주문 접수 후 발급되는 주문번호와 전화번호로 배송 조회할 수 있습니다.</div>
       <form id="orderForm">
         <div class="spec-grid">
           <div class="form-group" id="orderQtyWrap" style="margin-bottom:0;">
@@ -1024,7 +1084,7 @@
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" id="orderCouponWrap">
           <label for="orderCoupon" data-i18n="couponLabel">할인권 선택</label>
           <select class="form-control" id="orderCoupon"></select>
         </div>
@@ -1095,6 +1155,23 @@
 
         <button class="btn btn-red" type="submit" style="width:100%;justify-content:center;" data-i18n="submitOrder">입금 완료 · 주문 접수</button>
       </form>
+      <div id="orderSuccess" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Guest Order Lookup Modal -->
+  <div class="modal-backdrop" id="guestOrderModal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:430px;">
+      <div class="modal-head">
+        <strong style="font-size:16px;" data-i18n="guestLookupTitle">📦 비회원 주문 조회</strong>
+        <button class="modal-close" data-close="guestOrderModal" type="button">×</button>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;line-height:1.55;" data-i18n="guestLookupHint">주문번호와 주문 시 입력한 전화번호로 조회합니다.</div>
+      <div class="form-group"><label for="guestOrderNo" data-i18n="orderNoLabel">주문번호</label><input class="form-control" id="guestOrderNo"></div>
+      <div class="form-group"><label for="guestOrderPhone" data-i18n="buyerPhoneLabel">전화번호</label><input class="form-control" id="guestOrderPhone" type="tel"></div>
+      <button class="btn btn-primary" id="guestLookupBtn" type="button" style="width:100%;justify-content:center;" data-i18n="lookupBtn">조회하기</button>
+      <div id="guestOrderResult" style="margin-top:12px;"></div>
+      <div id="guestRecent" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -1452,6 +1529,127 @@
     return out;
   }
 
+  // ===== 예상 환율 (무료 공개 API 1회 조회 → 실패 시 내장 기본값) =====
+  const FX_FALLBACK = {
+    USD: 0.00073, JPY: 0.11, EUR: 0.00068, CNY: 0.0053, TWD: 0.023, GBP: 0.00058,
+    AUD: 0.0011, CAD: 0.001, HKD: 0.0057, SGD: 0.00098, PLN: 0.0029, RUB: 0.066,
+    UAH: 0.03, CZK: 0.017, SEK: 0.0077, NOK: 0.0078, DKK: 0.0051, TRY: 0.025,
+    AED: 0.0027, ILS: 0.0027, INR: 0.062, THB: 0.025, VND: 18.5, IDR: 11.8,
+    MYR: 0.0034, PHP: 0.042, HUF: 0.26, RON: 0.0034, BGN: 0.0013, BRL: 0.004
+  };
+  // 언어 → 대표 통화 (ko는 원화 그대로)
+  const LANG_CURRENCY = {
+    ko: "KRW", en: "USD", ja: "JPY", "zh-CN": "CNY", "zh-TW": "TWD",
+    de: "EUR", fr: "EUR", es: "EUR", pt: "EUR", it: "EUR", nl: "EUR", el: "EUR", fi: "EUR", sk: "EUR", hr: "EUR",
+    pl: "PLN", ru: "RUB", uk: "UAH", cs: "CZK", sv: "SEK", no: "NOK", da: "DKK", tr: "TRY",
+    ar: "AED", he: "ILS", hi: "INR", th: "THB", vi: "VND", id: "IDR", ms: "MYR", tl: "PHP", hu: "HUF", ro: "RON", bg: "BGN"
+  };
+  const FX_SYMBOL = {
+    USD: "$", JPY: "¥", EUR: "€", CNY: "¥", TWD: "NT$", GBP: "£", AUD: "A$", CAD: "C$",
+    PLN: "zł", RUB: "₽", UAH: "₴", CZK: "Kč", SEK: "kr", NOK: "kr", DKK: "kr", TRY: "₺",
+    AED: "AED ", ILS: "₪", INR: "₹", THB: "฿", VND: "₫", IDR: "Rp ", MYR: "RM ", PHP: "₱",
+    HUF: "Ft ", RON: "lei ", BGN: "лв "
+  };
+  let fxRates = Object.assign({}, FX_FALLBACK);
+  let fxLive = false;
+
+  async function loadFxRates() {
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/KRW", { cache: "no-store" });
+      if (!res.ok) return;
+      const j = await res.json();
+      if (j && j.rates && typeof j.rates.USD === "number") {
+        fxRates = Object.assign({}, FX_FALLBACK, j.rates);
+        fxLive = true;
+        refreshApproxEverywhere();
+      }
+    } catch (e) {
+      // 네트워크 실패 시 내장 기본 환율 유지
+    }
+  }
+
+  function currentCurrency() { return LANG_CURRENCY[lang] || "KRW"; }
+
+  function approxPrice(won) {
+    const cur = currentCurrency();
+    if (!cur || cur === "KRW") return "";
+    const rate = Number(fxRates[cur]);
+    if (!rate || !isFinite(rate)) return "";
+    const v = Number(won || 0) * rate;
+    if (!isFinite(v) || v <= 0) return "";
+    let num;
+    if (v >= 1000) num = Math.round(v / 100) * 100;
+    else if (v >= 100) num = Math.round(v);
+    else if (v >= 10) num = Math.round(v * 10) / 10;
+    else num = Math.round(v * 100) / 100;
+    return "≈ " + (FX_SYMBOL[cur] || "") + num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+
+  // 가격 표시: 원화 + (≈ 외화) — ko 이거나 환율이 없으면 원화만
+  function priceWithApprox(won, big) {
+    const a = approxPrice(won);
+    if (!a) return formatWon(won);
+    return `${formatWon(won)} <span class="fx-approx${big ? " lg" : ""}">(${escapeHtml(a)})</span>`;
+  }
+
+  function refreshApproxEverywhere() {
+    renderGrid();
+    renderCart();
+    if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) updateDetailPrice();
+    if (document.getElementById("orderModal") && document.getElementById("orderModal").classList.contains("open") && orderItems.length) updateCheckoutTotal();
+  }
+
+  // ===== 택배사 · 운송장 바로 조회 =====
+  const COURIERS = [
+    { k: "cj", ko: "CJ대한통운", en: "CJ Logistics", u: (n) => "https://www.cjlogistics.com/ko/tool/parcel/tracking?gnbInvcNo=" + encodeURIComponent(n) },
+    { k: "post", ko: "우체국택배", en: "Korea Post (EMS)", u: (n) => "https://service.epost.go.kr/trace.RetrieveDomRigiTraceList.comm?sid1=" + encodeURIComponent(n) + "&displayHeader=N" },
+    { k: "hanjin", ko: "한진택배", en: "Hanjin", u: (n) => "https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mCode=MN038&schLang=KR&wblnumText2=" + encodeURIComponent(n) },
+    { k: "lotte", ko: "롯데택배", en: "Lotte Global Logistics", u: (n) => "https://www.lotteglogis.com/home/reservation/tracking/linkView?InvNo=" + encodeURIComponent(n) },
+    { k: "logen", ko: "로젠택배", en: "Rogen", u: (n) => "https://www.ilogen.com/web/personal/trace/" + encodeURIComponent(n) },
+    { k: "auto", ko: "기타/자동조회", en: "Other / auto lookup", u: (n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(n) }
+  ];
+
+  function courierByKey(v) {
+    const key = String(v || "").trim();
+    if (!key) return null;
+    return COURIERS.find(x => x.k === key || x.ko === key || x.en === key) || null;
+  }
+  function courierName(x) { return !x ? "" : (lang === "ko" ? x.ko : x.en); }
+
+  // tracking_number 에는 "택배사키|송장번호"로 저장. 예전 번호만 있는 값도 그대로 읽는다.
+  function parseTracking(raw, fallbackCarrier) {
+    const v = String(raw || "").trim();
+    if (!v) return { courier: null, number: "" };
+    const i = v.indexOf("|");
+    if (i >= 0) return { courier: courierByKey(v.slice(0, i)) || courierByKey(fallbackCarrier), number: v.slice(i + 1).trim() };
+    return { courier: courierByKey(fallbackCarrier), number: v };
+  }
+  function packTracking(key, number) {
+    const n = String(number || "").trim();
+    if (!n) return "";
+    return (courierByKey(key) || COURIERS[COURIERS.length - 1]).k + "|" + n;
+  }
+  function trackUrl(parsed) {
+    const c = parsed.courier || COURIERS[COURIERS.length - 1];
+    return c.u(parsed.number || "");
+  }
+  function trackBoxHtml(o) {
+    const tr = parseTracking(o.tracking_number);
+    if (!tr.number) return "";
+    const name = tr.courier ? escapeHtml(courierName(tr.courier)) + " · " : "";
+    return `<div class="track-box">🚚 ${name}<span style="user-select:all;">${escapeHtml(tr.number)}</span>
+      <a class="track-link" href="${escapeHtml(trackUrl(tr))}" target="_blank" rel="noopener noreferrer">📦 ${escapeHtml(t("trackBtn"))}</a></div>`;
+  }
+
+  // ===== 구매 후기 (inquiries 테이블 재사용, title = [REVIEW:상품id:별점]) =====
+  const REVIEW_TAG = "[REVIEW:";
+  function parseReviewTitle(title) {
+    const m = String(title || "").match(/^\[REVIEW:([^:\]]+):([1-5])\]/);
+    return m ? { productId: m[1], rating: Number(m[2]) } : null;
+  }
+  function isReviewRow(q) { return String((q && q.title) || "").startsWith(REVIEW_TAG); }
+  function starStr(n) { const v = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); return "★".repeat(v) + "☆".repeat(5 - v); }
+
   let products = [];
   let myCoupons = [];
   let myProfile = { full_name: "", phone: "", address: "" };
@@ -1615,6 +1813,9 @@
     renderDrawer();
     renderRecent();
     if (document.getElementById("ordersModal") && document.getElementById("ordersModal").classList.contains("open")) renderAdminOrders();
+    // 언어가 바뀌면 가격 옆 예상 환율과 후기 영역도 새 언어로 다시 그린다
+    refreshApproxEverywhere();
+    if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) renderReviews(currentId);
   }
 
   function syncAuthUI() {
@@ -1885,11 +2086,8 @@
   async function shareCurrentItem() {
     const item = products.find(i => i.id === currentId);
     if (!item) return;
+    // 🔗 링크 복사 = 항상 순수 URL만 복사한다(공유 시트를 거치면 이름만 복사되는 문제 방지)
     const url = itemShareUrl(item.id);
-    if (navigator.share) {
-      try { await navigator.share({ title: item.title, text: item.title, url }); return; }
-      catch (e) { if (e && e.name === "AbortError") return; }
-    }
     const ok = await copyText(url);
     showShareToast(ok ? t("shareCopied") : t("shareManual"), url);
   }
@@ -2105,7 +2303,7 @@
         <div class="cart-thumb">${thumb}</div>
         <div class="cart-info">
           <div class="cart-title">${escapeHtml(item.title)}</div>
-          <div class="cart-price">${sold ? "SOLD OUT" : formatWon(effectivePrice(item) * qty)}</div>
+          <div class="cart-price">${sold ? "SOLD OUT" : priceWithApprox(effectivePrice(item) * qty)}</div>
           ${sold ? `<div style="font-size:11px;color:var(--red);">${escapeHtml(t("cartSoldExcluded"))}</div>` : ""}
         </div>
         <div class="cart-qty">
@@ -2119,7 +2317,7 @@
     const orderable = lines.filter(l => l.item.status !== "sold");
     const total = orderable.reduce((s, l) => s + effectivePrice(l.item) * l.qty, 0);
     foot.innerHTML = `
-      <div class="cart-total-row"><span>${escapeHtml(t("cartTotal"))}</span><strong>${formatWon(total)}</strong></div>
+      <div class="cart-total-row"><span>${escapeHtml(t("cartTotal"))}</span><strong>${priceWithApprox(total)}</strong></div>
       <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;">${escapeHtml(t("cartShipNote"))}</div>
       <button class="btn btn-red" id="cartOrderBtn" type="button" style="width:100%;justify-content:center;" ${orderable.length ? "" : "disabled"}>${escapeHtml(tt("cartOrderAll", { n: orderable.length }))}</button>
       <button class="btn" id="cartClearBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;">${escapeHtml(t("cartClear"))}</button>`;
@@ -2214,7 +2412,7 @@
             <div class="card-title">${escapeHtml(item.title)}</div>
             <div class="card-latin">${escapeHtml(item.latin || "")}</div>
             <div class="card-foot">
-              <span class="card-price">${disc > 0 ? `<s class="price-old">${formatWon(item.price)}</s> ${formatWon(finalPrice)}` : formatWon(item.price)}</span>
+              <span class="card-price">${disc > 0 ? `<s class="price-old">${formatWon(item.price)}</s> ${priceWithApprox(finalPrice)}` : priceWithApprox(item.price)}</span>
               <span class="card-size">${escapeHtml(item.size || "")}</span>
             </div>
           </div>
@@ -2281,10 +2479,7 @@
 
     document.getElementById("detailTitle").innerHTML = `<div class="auth-guarantee">${escapeHtml(t("authGuarantee"))}</div><br>${escapeHtml(item.title)}`;
     document.getElementById("detailLatin").textContent = item.latin || "";
-    const detailDisc = parseAuthNote(item.auth_note).discount;
-    document.getElementById("detailPriceText").innerHTML = detailDisc > 0
-      ? `<span class="disc-pill">${detailDisc}% OFF</span> <s class="price-old">${formatWon(item.price)}</s> ${formatWon(effectivePrice(item))}`
-      : formatWon(item.price);
+    updateDetailPrice();
     document.getElementById("pdSku").textContent = item.id;
     document.getElementById("detailEra").textContent = item.era || "-";
     document.getElementById("detailOrigin").textContent = item.origin || "-";
@@ -2307,8 +2502,106 @@
     document.getElementById("listPage").classList.add("hidden");
     document.getElementById("productPage").classList.add("open");
     pushRecent(id);
+    renderReviews(id);
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (!currentUser && Math.random() < 0.45) maybeShowGuestToast(false);
+  }
+
+  function updateDetailPrice() {
+    const item = products.find(i => i.id === currentId);
+    const el = document.getElementById("detailPriceText");
+    if (!item || !el) return;
+    const disc = parseAuthNote(item.auth_note).discount;
+    el.innerHTML = disc > 0
+      ? `<span class="disc-pill">${disc}% OFF</span> <s class="price-old">${formatWon(item.price)}</s> ${priceWithApprox(effectivePrice(item), true)}`
+      : priceWithApprox(item.price, true);
+  }
+
+  // -------- 구매 후기 --------
+  let reviewFormRating = 5;
+
+  async function loadReviews(productId) {
+    if (!sb) return [];
+    const { data, error } = await sb.from("inquiries").select("*").like("title", REVIEW_TAG + productId + ":%").order("created_at", { ascending: false });
+    if (error || !data) return [];
+    return data
+      .map(r => Object.assign({}, r, { rating: (parseReviewTitle(r.title) || {}).rating || 0 }))
+      .filter(r => r.rating > 0);
+  }
+
+  async function renderReviews(productId) {
+    const list = document.getElementById("pdReviewList");
+    const form = document.getElementById("pdReviewForm");
+    const sum = document.getElementById("pdReviewSummary");
+    if (!list || !form) return;
+    const reviews = await loadReviews(productId);
+    const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+    if (sum) sum.textContent = reviews.length ? tt("reviewSummary", { n: reviews.length, avg: avg.toFixed(1) }) : t("reviewNone");
+
+    const mine = currentUser ? reviews.find(r => r.user_id === currentUser.id) : null;
+    let canWrite = false;
+    if (currentUser) {
+      if (isAdmin()) canWrite = true;
+      else if (sb) {
+        const { data: myOrders } = await sb.from("orders").select("id,status,product_id").eq("user_id", currentUser.id);
+        canWrite = (myOrders || []).some(o => String(o.product_id) === String(productId) && o.status === "done");
+      }
+    }
+
+    if (mine) {
+      form.innerHTML = `<div class="review-empty">${escapeHtml(t("reviewAlready"))}</div>`;
+    } else if (!currentUser) {
+      form.innerHTML = `<div class="review-empty">${escapeHtml(t("reviewNeedLogin"))}</div>`;
+    } else if (!canWrite) {
+      form.innerHTML = `<div class="review-empty">${escapeHtml(t("reviewNeedDelivered"))}</div>`;
+    } else {
+      form.innerHTML = `
+        <div class="review-form">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">${escapeHtml(t("reviewWriteTitle"))}</div>
+          <div class="review-stars-input" id="reviewStars">
+            ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="${n <= reviewFormRating ? "on" : ""}" aria-label="${n}">★</button>`).join("")}
+          </div>
+          <textarea class="form-control" id="reviewBody" rows="2" maxlength="300"></textarea>
+          <button class="btn btn-primary" id="reviewSubmit" type="button" style="width:100%;justify-content:center;margin-top:8px;">${escapeHtml(t("reviewSubmit"))}</button>
+        </div>`;
+      form.querySelectorAll("#reviewStars button").forEach(b => b.addEventListener("click", () => {
+        reviewFormRating = Number(b.dataset.star) || 5;
+        form.querySelectorAll("#reviewStars button").forEach(x => x.classList.toggle("on", Number(x.dataset.star) <= reviewFormRating));
+      }));
+      form.querySelector("#reviewSubmit").addEventListener("click", async () => {
+        const body = document.getElementById("reviewBody").value.trim();
+        if (!body) return;
+        const { error } = await sb.from("inquiries").insert({
+          id: "RV-" + Date.now(),
+          user_id: currentUser.id,
+          author_name: (myProfile.full_name || currentUser.email.split("@")[0]),
+          title: `${REVIEW_TAG}${productId}:${reviewFormRating}]`,
+          body,
+          is_secret: false
+        });
+        if (error) { alert("Error: " + error.message); return; }
+        reviewFormRating = 5;
+        renderReviews(productId);
+      });
+    }
+
+    list.innerHTML = reviews.length ? reviews.map(r => {
+      const canDel = isAdmin() || (currentUser && r.user_id === currentUser.id);
+      return `<div class="review-card">
+        <div class="review-top">
+          <span class="review-stars">${starStr(r.rating)}</span>
+          <span class="review-author">${escapeHtml(r.author_name || "")}</span>
+          ${canDel ? `<button class="review-del" type="button" data-rid="${escapeHtml(r.id)}">${escapeHtml(t("reviewDelete"))}</button>` : ""}
+        </div>
+        <div class="review-body">${escapeHtml(r.body || "")}</div>
+      </div>`;
+    }).join("") : `<div class="review-empty">${escapeHtml(t("reviewEmpty"))}</div>`;
+
+    list.querySelectorAll(".review-del").forEach(b => b.addEventListener("click", async () => {
+      if (!confirm(t("reviewDeleteConfirm"))) return;
+      await sb.from("inquiries").delete().eq("id", b.dataset.rid);
+      renderReviews(productId);
+    }));
   }
 
   function closeProductPage() {
@@ -2385,12 +2678,12 @@
     }
     const shipping = currentShipping();
     const finalTotal = Math.max(0, subtotal - discount) + shipping;
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    set("paySubtotal", formatWon(subtotal));
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+    set("paySubtotal", priceWithApprox(subtotal));
     set("payCoupon", discount > 0 ? `-${formatWon(discount)}` : formatWon(0));
-    set("payShipping", formatWon(shipping));
-    set("payTotal", formatWon(finalTotal));
-    document.getElementById("orderTotalDisp").textContent = formatWon(finalTotal);
+    set("payShipping", priceWithApprox(shipping));
+    set("payTotal", priceWithApprox(finalTotal, true));
+    document.getElementById("orderTotalDisp").innerHTML = priceWithApprox(finalTotal, true);
   }
 
   function syncOrderCountryFormat(preferredDial) {
@@ -2441,31 +2734,38 @@
   });
 
   function openOrderModal(inputs) {
-    if (!currentUser) {
-      showAuthNotice(t("needLoginOrder"));
-      document.getElementById("authModal").classList.add("open");
-      return;
-    }
     const lines = (inputs || []).map(l => {
       const item = products.find(i => i.id === l.id);
       return item ? { item, qty: Math.max(1, Number(l.qty) || 1) } : null;
     }).filter(Boolean);
     if (!lines.length) return;
     orderItems = lines;
+    const isGuest = !currentUser;
     document.getElementById("orderForm").reset();
+    document.getElementById("orderForm").style.display = "";
+    const successBox = document.getElementById("orderSuccess");
+    successBox.style.display = "none";
+    successBox.innerHTML = "";
+    const guestNote = document.getElementById("orderGuestNote");
+    if (guestNote) guestNote.style.display = isGuest ? "block" : "none";
+    const couponWrap = document.getElementById("orderCouponWrap");
+    if (couponWrap) couponWrap.style.display = isGuest ? "none" : "";
     syncOrderCountryFormat();
     syncJejuVisibility();
     const qtyWrap = document.getElementById("orderQtyWrap");
     if (qtyWrap) qtyWrap.style.display = lines.length > 1 ? "none" : "";
     document.getElementById("orderQty").value = lines[0].qty;
-    document.getElementById("orderName").value = myProfile.full_name || "";
-    document.getElementById("orderEmail").value = currentUser.email || "";
-    // 프로필에 저장한 휴대폰은 "+82 010-..." 형태로 보관될 수 있어 국가코드와 분리한다
-    const savedPhone = String(myProfile.phone || "").trim();
-    const dialMatch = savedPhone.match(/^(\+\d{1,4})\s*(.*)$/);
-    document.getElementById("orderPhone").value = dialMatch ? dialMatch[2] : savedPhone;
-    // 내 프로필에 저장한 주소를 국가·우편번호·주·도·도시·기본·상세 그대로 채워 넣는다
-    const savedAddr = unpackAddress(myProfile.address);
+
+    // 회원: 저장된 프로필 / 비회원: 직전에 입력한 값으로 채운다
+    const guestInfo = isGuest ? getGuestInfo() : {};
+    const srcName = isGuest ? (guestInfo.name || "") : (myProfile.full_name || "");
+    const srcEmail = isGuest ? (guestInfo.email || "") : (currentUser.email || "");
+    const srcPhone = isGuest ? (guestInfo.phone || "") : String(myProfile.phone || "");
+    document.getElementById("orderName").value = srcName;
+    document.getElementById("orderEmail").value = srcEmail;
+    const dialMatch = srcPhone.trim().match(/^(\+\d{1,4})\s*(.*)$/);
+    document.getElementById("orderPhone").value = dialMatch ? dialMatch[2] : srcPhone.trim();
+    const savedAddr = unpackAddress(isGuest ? (guestInfo.address || "") : myProfile.address);
     fillCountrySelect(document.getElementById("orderCountry"), savedAddr.country);
     document.getElementById("orderCountryOther").value = savedAddr.otherName || "";
     document.getElementById("orderZip").value = savedAddr.zip || "";
@@ -2481,7 +2781,7 @@
         + lines.map(l => `<div style="font-size:12.5px;font-weight:600;">· ${escapeHtml(l.item.title)} × ${l.qty}</div>`).join("");
 
     const sel = document.getElementById("orderCoupon");
-    sel.innerHTML = `<option value="">${escapeHtml(t("noCoupon"))}</option>` + myCoupons.map(c =>
+    sel.innerHTML = `<option value="">${escapeHtml(t("noCoupon"))}</option>` + (isGuest ? [] : myCoupons).map(c =>
       `<option value="${c.id}" data-discount="${c.discount_amount}" data-min="${c.min_order_amount}">${escapeHtml(c.title)}</option>`
     ).join("");
     updateCheckoutTotal();
@@ -2496,8 +2796,9 @@
 
   document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!sb || !currentUser) return;
+    if (!sb) return;
     if (!orderItems.length) return;
+    const isGuest = !currentUser;
 
     const subtotal = orderSubtotal(orderItems);
     const totalQty = orderItems.reduce((s, l) => s + l.qty, 0);
@@ -2531,28 +2832,152 @@
     const productTitle = orderItems.map(l => `${l.item.title} × ${l.qty}`).join(" + ").slice(0, 300);
     const productId = orderItems.length === 1 ? orderItems[0].item.id : "MULTI-" + orderItems.length;
     const { error } = await sb.from("orders").insert({
-      id: orderId, user_id: currentUser.id, user_email: contact_email || currentUser.email,
+      id: orderId, user_id: currentUser ? currentUser.id : null, user_email: contact_email || (currentUser ? currentUser.email : ""),
       product_id: productId, product_title: productTitle,
       qty: totalQty, subtotal, discount_amount: discount, total,
       coupon_id: couponId, buyer_name, buyer_phone, buyer_address, status: "pending"
     });
     if (error) { alert("Error: " + error.message); return; }
 
-    await sb.from("profiles").upsert({
-      id: currentUser.id, email: currentUser.email,
-      full_name: buyer_name, phone: buyer_phone,
-      address: packAddress({ country: countryCode, otherName: otherCountry, zip, state: stateVal, city: cityVal, addr1: addr1Val, addr2: addr2Val })
-    });
+    if (currentUser) {
+      await sb.from("profiles").upsert({
+        id: currentUser.id, email: currentUser.email,
+        full_name: buyer_name, phone: buyer_phone,
+        address: packAddress({ country: countryCode, otherName: otherCountry, zip, state: stateVal, city: cityVal, addr1: addr1Val, addr2: addr2Val })
+      });
+    } else {
+      saveGuestInfo({ name: buyer_name, email: contact_email, phone: buyer_phone, address: packAddress({ country: countryCode, otherName: otherCountry, zip, state: stateVal, city: cityVal, addr1: addr1Val, addr2: addr2Val }) });
+      addGuestOrder(orderId);
+    }
 
-    if (couponId) {
+    if (couponId && currentUser) {
       await sb.from("coupons").update({ is_used: true, used_order_id: orderId }).eq("id", couponId);
     }
 
-    await fetchUserData();
     cart = cart.filter(c => !orderItems.some(l => l.item.id === c.id));
     saveCart();
+
+    if (isGuest) {
+      showOrderSuccess(orderId, true);
+      return;
+    }
+    await fetchUserData();
     document.getElementById("orderModal").classList.remove("open");
     openProfileModal();
+  });
+
+  // -------- 비회원 주문 보조 --------
+  function getGuestInfo() {
+    try { return JSON.parse(localStorage.getItem("guest_info") || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveGuestInfo(info) {
+    try { localStorage.setItem("guest_info", JSON.stringify(Object.assign({}, getGuestInfo(), info || {}))); } catch (e) {}
+  }
+  function guestOrders() {
+    try { const a = JSON.parse(localStorage.getItem("guest_orders") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function addGuestOrder(id) {
+    try {
+      const list = guestOrders().filter(x => x !== id);
+      list.unshift(id);
+      localStorage.setItem("guest_orders", JSON.stringify(list.slice(0, 5)));
+    } catch (e) {}
+  }
+
+  function showOrderSuccess(orderId, isGuest) {
+    const form = document.getElementById("orderForm");
+    const box = document.getElementById("orderSuccess");
+    if (!form || !box) return;
+    form.style.display = "none";
+    box.style.display = "block";
+    box.innerHTML = `
+      <div class="order-done-box">
+        <div style="font-size:32px;">✅</div>
+        <div style="font-weight:700;font-size:16px;">${escapeHtml(t("orderDone"))}</div>
+        <div class="order-done-no" id="orderDoneNo">${escapeHtml(orderId)}</div>
+        <button class="btn btn-gold" id="copyOrderNo" type="button" style="width:100%;justify-content:center;margin-bottom:10px;">${escapeHtml(t("copyOrderNo"))}</button>
+        <div class="order-done-note">${escapeHtml(t("orderDoneNote"))}</div>
+        <button class="btn" id="gotoGuestLookup" type="button" style="width:100%;justify-content:center;">${escapeHtml(t("gotoLookup"))}</button>
+      </div>
+      <div class="bank-box" style="margin-top:12px;">
+        <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">${escapeHtml(t("bankGuide"))}</div>
+        <div class="bank-num" style="margin-top:6px;">06520132813635</div>
+        <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">${escapeHtml(t("bankOwner"))}</div>
+      </div>`;
+    const copyBtn = document.getElementById("copyOrderNo");
+    if (copyBtn) copyBtn.addEventListener("click", async () => {
+      const ok = await copyText(orderId);
+      copyBtn.textContent = ok ? t("copied") : t("copyFailed");
+      setTimeout(() => { copyBtn.textContent = t("copyOrderNo"); }, 1800);
+    });
+    const goto = document.getElementById("gotoGuestLookup");
+    if (goto) goto.addEventListener("click", () => {
+      document.getElementById("orderModal").classList.remove("open");
+      document.getElementById("guestOrderNo").value = orderId;
+      const g = getGuestInfo();
+      if (g.phone) document.getElementById("guestOrderPhone").value = g.phone;
+      openGuestLookup();
+    });
+  }
+
+  function openGuestLookup() {
+    const recent = guestOrders();
+    const box = document.getElementById("guestRecent");
+    if (box) {
+      box.innerHTML = recent.length
+        ? `<div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:4px;">${escapeHtml(t("recentGuestOrders"))}</div>` +
+          recent.map(id => `<button class="btn" type="button" data-goid="${escapeHtml(id)}" style="width:100%;justify-content:center;margin-bottom:6px;font-size:12px;font-family:var(--font-mono);">${escapeHtml(id)}</button>`).join("")
+        : "";
+      box.querySelectorAll("[data-goid]").forEach(b => b.addEventListener("click", () => {
+        document.getElementById("guestOrderNo").value = b.dataset.goid;
+        const g = getGuestInfo();
+        if (g.phone) document.getElementById("guestOrderPhone").value = g.phone;
+        lookupGuestOrder();
+      }));
+    }
+    const res = document.getElementById("guestOrderResult");
+    if (res) res.innerHTML = "";
+    document.getElementById("guestOrderModal").classList.add("open");
+  }
+
+  async function lookupGuestOrder() {
+    const res = document.getElementById("guestOrderResult");
+    const id = document.getElementById("guestOrderNo").value.trim().toUpperCase();
+    const phone = document.getElementById("guestOrderPhone").value.trim();
+    if (!res) return;
+    if (!id || !phone) {
+      res.innerHTML = `<div class="notice-box">${escapeHtml(t("guestLookupNeedBoth"))}</div>`;
+      return;
+    }
+    if (!sb) return;
+    res.innerHTML = `<div style="font-size:12px;color:var(--ink-muted);">…</div>`;
+    const { data, error } = await sb.rpc("track_guest_order", { p_order_id: id, p_phone: phone });
+    if (error) {
+      res.innerHTML = `<div class="notice-box">${escapeHtml(t("guestLookupErr"))}</div>`;
+      return;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row || !row.id) {
+      res.innerHTML = `<div class="notice-box">${escapeHtml(t("guestLookupNone"))}</div>`;
+      return;
+    }
+    const st = orderStatusInfo(row.status);
+    res.innerHTML = `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <strong style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(row.id)}</strong>
+          <span style="font-size:12px;font-weight:700;color:${st.color};">${escapeHtml(st.text)}</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;">${escapeHtml(row.product_title || "")} × ${escapeHtml(row.qty || 1)}</div>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${priceWithApprox(row.total)}</div>
+        ${trackBoxHtml(row)}
+      </div>`;
+  }
+
+  document.getElementById("guestLookupBtn").addEventListener("click", lookupGuestOrder);
+  document.getElementById("authGuestLookupBtn").addEventListener("click", () => {
+    document.getElementById("authModal").classList.remove("open");
+    openGuestLookup();
   });
 
   async function openProfileModal() {
@@ -2573,9 +2998,7 @@
     const ordersHtml = (myOrders && myOrders.length)
       ? myOrders.map(o => {
           const st = orderStatusInfo(o.status);
-          const trackInfo = o.tracking_number
-            ? `<div style="margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--dino-soft);font-size:12px;color:#8FD182;font-weight:700;">🚚 ${escapeHtml(o.carrier || "")} · <span style="user-select:all;">${escapeHtml(o.tracking_number)}</span></div>`
-            : "";
+          const trackInfo = trackBoxHtml(o);
           return `
             <div class="order-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
@@ -2696,6 +3119,8 @@
 
     box.innerHTML = list.map(o => {
       const st = orderStatusInfo(o.status);
+      const trk = parseTracking(o.tracking_number);
+      const curKey = trk.courier ? trk.courier.k : "cj";
       return `
         <div class="order-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -2708,8 +3133,8 @@
             주소: ${escapeHtml(o.buyer_address)}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin-top:8px;">
-            <input class="form-control adm-carrier" data-oid="${escapeHtml(o.id)}" value="${escapeHtml(o.carrier || "")}" placeholder="택배사 (예: CJ대한통운)">
-            <input class="form-control adm-track" data-oid="${escapeHtml(o.id)}" value="${escapeHtml(o.tracking_number || "")}" placeholder="운송장 번호">
+            <select class="form-control adm-carrier" data-oid="${escapeHtml(o.id)}">${COURIERS.map(c => `<option value="${c.k}"${curKey === c.k ? " selected" : ""}>${escapeHtml(c.ko)}</option>`).join("")}</select>
+            <input class="form-control adm-track" data-oid="${escapeHtml(o.id)}" value="${escapeHtml(trk.number)}" placeholder="운송장 번호">
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
             ${o.status === "pending" ? `<button class="btn btn-gold adm-confirm" data-oid="${escapeHtml(o.id)}" type="button" style="flex:1;justify-content:center;">입금 확인 → 배송 준비</button>` : ""}
@@ -2726,8 +3151,11 @@
   }
 
   async function updateOrder(oid, nextStatus) {
-    const carrier = document.querySelector(`.adm-carrier[data-oid="${oid}"]`)?.value.trim() || "";
-    const tracking_number = document.querySelector(`.adm-track[data-oid="${oid}"]`)?.value.trim() || "";
+    const key = document.querySelector(`.adm-carrier[data-oid="${oid}"]`)?.value || "";
+    const number = document.querySelector(`.adm-track[data-oid="${oid}"]`)?.value.trim() || "";
+    const courier = courierByKey(key);
+    const carrier = courier ? courier.ko : "";
+    const tracking_number = packTracking(key, number);
     await sb.from("orders").update({ status: nextStatus, carrier, tracking_number }).eq("id", oid);
     await fetchUserData();
     await loadAdminOrders();
@@ -3182,12 +3610,17 @@
     }
   });
 
-  document.getElementById("openProfileBtn").addEventListener("click", openProfileModal);
+  document.getElementById("openProfileBtn").addEventListener("click", () => {
+    if (currentUser) openProfileModal();
+    else openGuestLookup();
+  });
   document.getElementById("openOrdersAdminBtn").addEventListener("click", openAdminOrdersModal);
 
   async function openInquiriesModal() {
     const box = document.getElementById("inquiriesList");
-    const { data: list, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
+    const { data: rawList, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
+    // 구매 후기([REVIEW:...])는 문의 목록에서 제외
+    const list = (rawList || []).filter(q => !isReviewRow(q));
     if (error) {
       box.innerHTML = `<div class="notice-box">${escapeHtml(t("inqNeedsSetup"))}</div>`;
     } else if (!list || !list.length) {
@@ -3692,6 +4125,7 @@
     fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
+    loadFxRates();
     updateCartBadge();
     renderSiteLinks();
     renderSiteNotice();
