@@ -3413,7 +3413,8 @@
   function cartLines() {
     return cart.map(c =>{
       const item = products.find(i =>i.id === c.id);
-      return item ? { item, qty: Math.max(1, Number(c.qty) || 1) } : null;
+      // 재고보다 많은 수량은 장바구니 표시·합계에서도 재고까지만 인정한다
+      return item ? { item, qty: Math.min(Math.max(1, Number(c.qty) || 1), Math.max(1, stockOf(item))) } : null;
     }).filter(Boolean);
   }
   function addToCart(id, qty) {
