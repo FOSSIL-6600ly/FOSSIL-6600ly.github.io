@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://fossil-6600ly.github.io/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="locales.js"></script>
@@ -46,7 +46,24 @@
     --gold-soft: rgba(217, 155, 67, 0.10);
     --font-sans: 'Pretendard', 'Inter', 'Noto Sans JP', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* 정품 인증서용 세리프 페어링 (라틴은 Cinzel / Cormorant, 한글은 Noto Serif KR) */
+    --font-display: 'Cinzel', 'Cormorant Garamond', 'Noto Serif KR', Georgia, 'Times New Roman', serif;
+    --font-serif: 'Cormorant Garamond', 'Noto Serif KR', Georgia, 'Times New Roman', serif;
+    /* 도용 방지 워터마크 타일 (사진 위에 겹쳐 그리는 패턴) */
+    --wm-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='172' height='96'%3E%3Cg transform='rotate(-27 86 48)'%3E%3Ctext x='86' y='45' text-anchor='middle' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5' fill='%23000' fill-opacity='0.45' dx='0.7' dy='0.7'%3EFOSSIL.6600ly%3C/text%3E%3Ctext x='86' y='45' text-anchor='middle' font-family='ui-monospace,monospace' font-size='11' font-weight='700' letter-spacing='1.5' fill='%23FFFFFF' fill-opacity='0.70'%3EFOSSIL.6600ly%3C/text%3E%3C/g%3E%3C/svg%3E");
   }
+
+  /* ===== 도용 방지 워터마크 오버레이 =====
+     새로 올린 사진은 저장할 때 이미 합성되지만, 그 전에 DB에 있던 사진은 워터마크가 없다.
+     그래서 카드 · 상세 갤러리 · 확대 화면 · 인증서에서는 사진 위에 항상 같은 패턴을 겹쳐 보여 준다.
+     (pointer-events:none 이라 누르기 · 확대 · 저장을 막지 않는다) */
+  .card-media::after, .pd-gallery::after, .coa-photo::after, .wm-layer {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    background-image: var(--wm-tile); background-repeat: repeat; background-position: center center;
+    opacity: 0.27; z-index: 3;
+  }
+  .wm-layer { display: block; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -162,7 +179,7 @@
     display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line);
   }
   .cart-thumb { width: 56px; height: 56px; border-radius: 6px; overflow: hidden; background: var(--bg-deep); flex-shrink: 0; display: grid; place-items: center; }
-  .cart-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cart-thumb img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: #000000; display: block; }
   .cart-thumb svg { width: 60%; height: 60%; color: var(--ink-muted); }
   .cart-info { flex: 1 1 auto; min-width: 0; }
   .cart-title { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -209,7 +226,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
   .hero-left { display: flex; align-items: center; gap: 14px; }
-  .hero-logo { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line-strong); }
+  .hero-logo { width: 56px; height: 56px; border-radius: 10px; object-fit: contain; background: #000000; border: 1px solid var(--line-strong); }
   .hero h1 { font-size: 20px; font-weight: 700; margin: 0 0 2px; letter-spacing: -0.02em; }
   .hero p { margin: 0; font-size: 13px; color: var(--ink-muted); }
   .hero-stats { display: flex; gap: 20px; }
@@ -734,6 +751,7 @@
     display: none; align-items: center; justify-content: center; padding: 16px;
   }
   .lightbox.open { display: flex; }
+  .lb-frame { position: relative; display: inline-flex; align-items: center; justify-content: center; max-width: 94vw; max-height: 86vh; }
   .lightbox img {
     max-width: 94vw; max-height: 86vh; object-fit: contain; border-radius: 6px;
     background: #000; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
@@ -855,7 +873,10 @@
     position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
     border: 1px solid var(--line-strong); background: #000000;
   }
-  .add-preview-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .add-preview-cell img {
+    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    object-fit: contain !important; object-position: center center; background: #000000; display: block;
+  }
   .add-preview-cell span {
     position: absolute; left: 4px; bottom: 4px; font-size: 10px; font-weight: 700;
     min-width: 15px; text-align: center;
@@ -980,25 +1001,17 @@
   }
   .coa-brand { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
   .coa-brand img { width: 38px; height: 38px; border-radius: 6px; object-fit: contain; }
-  .coa-brand-name { font-family: var(--font-mono); font-size: 14.5px; font-weight: 700; letter-spacing: 0.05em; }
-  .coa-brand-sub { font-size: 8.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
-  .coa-title { text-align: center; margin: 18px 0 3px; font-size: 13.5px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; }
-  .coa-title-sub { text-align: center; font-size: 8.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ink-muted); }
+  .coa-brand-name { font-family: var(--font-serif); font-size: 17px; font-weight: 600; letter-spacing: 0.06em; }
+  .coa-brand-sub { font-family: var(--font-display); font-size: 8.9px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+  .coa-title { text-align: center; margin: 19px 0 4px; font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; }
+  .coa-title-sub { text-align: center; font-family: var(--font-serif); font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted); }
   .coa-rule { height: 1px; margin: 14px 0 13px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.65; }
-  .coa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .coa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 16px; }
   .coa-field.wide { grid-column: 1 / -1; }
-  .coa-k { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
-  .coa-v { font-size: 12.5px; font-weight: 600; line-height: 1.4; word-break: break-word; }
-  .coa-guarantee { margin-top: 18px; padding-right: 78px; font-size: 10.5px; line-height: 1.5; letter-spacing: 0.08em; color: #F0C06A; }
-  .coa-guarantee strong { display: block; font-size: 11.5px; letter-spacing: 0.12em; }
-  .coa-seal {
-    position: absolute; right: 16px; bottom: 16px; width: 70px; height: 70px; border-radius: 50%;
-    border: 2px solid var(--gold); display: grid; place-items: center; text-align: center;
-    font-family: var(--font-mono); font-size: 7.5px; line-height: 1.3; letter-spacing: 0.06em;
-    color: var(--gold); transform: rotate(-8deg); opacity: 0.92;
-    box-shadow: inset 0 0 0 3px rgba(217, 155, 67, 0.16);
-  }
-  .coa-seal strong { display: block; font-size: 10px; letter-spacing: 0.04em; }
+  .coa-k { font-family: var(--font-serif); font-size: 9.4px; font-weight: 600; line-height: 1.2; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .coa-v { font-family: var(--font-serif); font-size: 15px; font-weight: 600; line-height: 1.42; word-break: break-word; }
+  .coa-guarantee { margin-top: 18px; padding-right: 0; font-family: var(--font-serif); font-size: 12px; line-height: 1.55; letter-spacing: 0.06em; color: #F0C06A; }
+  .coa-guarantee strong { display: block; font-family: var(--font-display); font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; }
   .coa-toolbar { display: flex; gap: 8px; margin-top: 14px; }
   .coa-toolbar .btn { flex: 1; justify-content: center; }
   .coa-hint { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; }
@@ -1048,6 +1061,19 @@
   .pd-video.ratio-16 { aspect-ratio: 16 / 9; width: 100%; }
   .pd-video.ratio-9 { aspect-ratio: 9 / 16; width: min(330px, 100%); }
   .pd-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  /* 유튜브 게시물(커뮤니티 포스트) 링크 카드 */
+  .pd-video.yt-post { border-color: var(--gold-line); background: linear-gradient(180deg, rgba(217, 155, 67, 0.08), rgba(0, 0, 0, 0.2)); }
+  .yt-post-card {
+    display: flex; align-items: center; gap: 11px; padding: 13px 14px;
+    text-decoration: none; color: var(--ink); width: 100%;
+  }
+  .yt-post-card:hover { background: rgba(255, 255, 255, 0.045); }
+  .yt-post-icon { width: 40px; height: 28px; border-radius: 8px; background: #FF0033; display: grid; place-items: center; flex: 0 0 auto; }
+  .yt-post-icon svg { width: 14px; height: 14px; color: #fff; }
+  .yt-post-body { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+  .yt-post-label { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .yt-post-url { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: break-all; }
+  .yt-post-arrow { margin-left: auto; flex: 0 0 auto; color: var(--gold); font-size: 16px; line-height: 1; }
 
   /* --- 경매 --- */
   .auc-badge {
@@ -1154,11 +1180,21 @@
     background: linear-gradient(180deg, #111216, #0A0B0D);
   }
   .enc-art {
-    aspect-ratio: 16 / 10; display: grid; place-items: center;
-    background: radial-gradient(120% 120% at 50% 118%, #1d1a14 0%, #060607 72%);
-    border-bottom: 1px solid var(--line);
+    position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center;
+    background: #000000; border-bottom: 1px solid var(--line); overflow: hidden;
+  }
+  .enc-art img {
+    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    object-fit: contain !important; object-position: center center;
+    background: #000000; display: block;
   }
   .enc-art svg { width: 78%; height: 78%; color: var(--gold); }
+  .enc-credit {
+    font-family: var(--font-mono); font-size: 8.6px; line-height: 1.45; letter-spacing: 0.01em;
+    color: rgba(245, 245, 247, 0.42); margin-top: 5px; word-break: break-word;
+  }
+  .enc-credit a { color: rgba(217, 155, 67, 0.72); text-decoration: none; }
+  .enc-credit a:hover { text-decoration: underline; }
   .enc-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; }
   .enc-name { font-size: 14.5px; font-weight: 700; }
   .enc-latin { font-style: italic; font-size: 11.5px; color: var(--ink-muted); }
@@ -1168,29 +1204,38 @@
   .enc-card .btn { margin-top: auto; justify-content: center; font-size: 12px; height: 34px; }
 
   /* --- 정품 인증서: 상품 사진 · 설명 · QR · 금박 인장 --- */
+  /* 인증서 사진: 높이는 고정하고 사진은 absolute + inset:0 + contain 으로 전체를 보여 준다.
+     (aspect-ratio 박스 안의 height:100% 는 사진 원본 높이로 늘어나 위아래가 잘렸다) */
   .coa-photo {
-    margin: 12px 0 0; border: 1px solid rgba(217, 155, 67, 0.35); border-radius: 8px;
-    overflow: hidden; background: #000; aspect-ratio: 16 / 10; max-height: 260px;
+    position: relative; margin: 12px 0 0; border: 1px solid rgba(217, 155, 67, 0.35); border-radius: 8px;
+    overflow: hidden; background: #000; height: clamp(190px, 58vw, 288px);
     display: grid; place-items: center;
   }
-  .coa-photo img { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  .coa-photo img {
+    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    object-fit: contain !important; object-position: center center;
+    background: #000; display: block;
+  }
   .coa-photo svg { width: 44%; height: 44%; }
-  .coa-desc { margin-top: 10px; font-size: 11.5px; line-height: 1.68; color: #D9DCE2; white-space: pre-line; }
+  .coa-desc { margin-top: 12px; font-family: var(--font-serif); font-size: 14px; line-height: 1.62; color: #D9DCE2; white-space: pre-line; }
   .coa-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: 15px; }
   .coa-qr { flex: 0 0 auto; width: 126px; text-align: center; }
   .coa-qr-box { width: 126px; height: 126px; background: #fff; border-radius: 6px; padding: 6px; box-sizing: border-box; }
   .coa-qr-box svg { width: 100%; height: 100%; display: block; }
   .coa-qr-cap { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-top: 5px; line-height: 1.4; }
+  /* 금박 인장: 글자를 SVG 안에 넣어 원 밖으로 절대 넘치지 않게 한다 */
   .coa-seal {
-    position: static; width: 84px; height: 84px; border-radius: 50%; margin-left: auto;
-    display: grid; place-items: center; text-align: center; transform: rotate(-7deg);
-    font-family: var(--font-mono); font-size: 7px; line-height: 1.25; letter-spacing: 0.05em; font-weight: 700;
-    color: #4A3308; border: 1px solid #8a6520;
-    background: radial-gradient(circle at 34% 28%, #FFE9A8 0%, #F0C06A 34%, #C8922F 68%, #8B6517 100%);
-    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.42), inset 0 0 12px rgba(120, 80, 10, 0.4), 0 2px 8px rgba(0, 0, 0, 0.5);
+    position: static; flex: 0 0 auto; width: 88px; height: 88px; margin-left: auto;
+    transform: rotate(-7deg); filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
   }
-  .coa-seal strong { display: block; font-size: 9.5px; letter-spacing: 0.02em; }
-  .coa-seal em { display: block; font-style: normal; font-size: 6.4px; letter-spacing: 0.04em; opacity: 0.9; }
+  .coa-seal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .coa-seal text {
+    font-family: var(--font-display); font-weight: 700; fill: #46300A;
+    text-transform: uppercase;
+  }
+  .coa-seal .seal-top { font-size: 8.1px; letter-spacing: 0.32px; }
+  .coa-seal .seal-mid { font-size: 14px; letter-spacing: 0.6px; }
+  .coa-seal .seal-bot { font-size: 5.5px; letter-spacing: 0.12px; }
   .coa-serial {
     display: inline-block; margin-top: 4px; font-family: var(--font-mono); font-size: 12.5px;
     font-weight: 700; letter-spacing: 0.04em; color: #F0C06A; word-break: break-all;
@@ -1222,22 +1267,20 @@
     .coa-photo img { object-fit: contain !important; }
     .coa-brand img { width: 13mm; height: 13mm; }
     .coa-brand-name { font-size: 15pt; }
-    .coa-brand-sub { font-size: 6.5pt; }
-    .coa-title { font-size: 12pt; margin: 5mm 0 1mm; }
-    .coa-title-sub { font-size: 7pt; }
+    .coa-brand-sub { font-size: 6.8pt; }
+    .coa-title { font-size: 13pt; margin: 5mm 0 1.5mm; }
+    .coa-title-sub { font-size: 8pt; }
     .coa-rule { margin: 4mm 0 3mm; }
-    .coa-grid { gap: 3.6mm 8mm; }
-    .coa-k { font-size: 6.8pt; }
-    .coa-v { font-size: 10pt; }
+    .coa-grid { gap: 3.8mm 8mm; }
+    .coa-k { font-size: 7.4pt; }
+    .coa-v { font-size: 11pt; }
     .coa-serial { font-size: 11pt; }
-    .coa-desc { font-size: 9pt; line-height: 1.6; margin-top: 4mm; }
+    .coa-desc { font-size: 10pt; line-height: 1.6; margin-top: 4mm; }
     .coa-foot { margin-top: 5mm; align-items: center; break-inside: avoid; page-break-inside: avoid; }
     .coa-qr { width: 32mm; }
     .coa-qr-box { width: 32mm; height: 32mm; padding: 2mm; }
     .coa-qr-cap { font-size: 6.2pt; margin-top: 2mm; }
-    .coa-seal { width: 28mm; height: 28mm; font-size: 6.4pt; }
-    .coa-seal strong { font-size: 9pt; }
-    .coa-seal em { font-size: 5pt; }
+    .coa-seal { width: 27mm; height: 27mm; }
     .coa-guarantee { font-size: 9pt; margin-top: 5mm; padding-right: 0; break-inside: avoid; page-break-inside: avoid; }
   }
 </style>
@@ -2190,7 +2233,10 @@
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
     <button class="lb-close" id="lbClose" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
     <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="이전 사진" data-i18n-aria="lightboxPrev">‹</button>
-    <img id="lbImg" src="" alt="">
+    <div class="lb-frame" id="lbFrame">
+      <img id="lbImg" src="" alt="">
+      <span class="wm-layer" id="lbWm" aria-hidden="true"></span>
+    </div>
     <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="다음 사진" data-i18n-aria="lightboxNext">›</button>
     <div class="lb-count" id="lbCount">1 / 1</div>
   </div>
@@ -6496,8 +6542,9 @@
     const categoryVal = categoryValue();
     const videoRaw = (document.getElementById("addVideo").value || "").trim();
     const videoId = parseYouTubeId(videoRaw);
-    if (videoRaw && !videoId) { alert(t("videoInvalid")); return; }
-    const videoVal = videoId ? (isShortsUrl(videoRaw) ? `https://youtube.com/shorts/${videoId}` : `https://youtu.be/${videoId}`) : "";
+    const postUrl = videoId ? "" : parseYouTubePost(videoRaw);
+    if (videoRaw && !videoId && !postUrl) { alert(t("videoInvalid")); return; }
+    const videoVal = videoId ? (isShortsUrl(videoRaw) ? `https://youtube.com/shorts/${videoId}` : `https://youtu.be/${videoId}`) : (postUrl || "");
     const saleType = document.getElementById("addSaleType").value === "auction" ? "auction" : "sale";
     let auctionVal = null;
     if (saleType === "auction") {
@@ -7067,16 +7114,49 @@
     return "";
   }
   function isShortsUrl(url) { return /\/shorts\//i.test(String(url || "")); }
+  // 유튜브 게시물(커뮤니티 포스트)은 iframe 으로 넣을 수 없어 링크 카드로 보여 준다
+  function parseYouTubePost(url) {
+    let s = String(url || "").trim();
+    if (!s) return "";
+    if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+    if (!/(^|\/\/|\.)youtube\.com\//i.test(s)) return "";
+    s = s.replace(/^http:/i, "https:");
+    // youtube.com/post/Ugkx… · youtube.com/@handle/community · /channel/UC…/community · /c/…/community
+    if (/\/post\/[A-Za-z0-9_-]+/i.test(s)) return s;
+    if (/\/community(\/|$|\?|#)/i.test(s)) return s;
+    return "";
+  }
+  function ytPostPath(url) {
+    const p = parseYouTubePost(url);
+    if (!p) return "";
+    try { const u = new URL(p); return u.hostname.replace(/^www\./, "") + u.pathname + (u.search || ""); }
+    catch (e) { return p; }
+  }
   function renderDetailVideo(item) {
     const box = document.getElementById("detailVideo");
     const head = document.getElementById("detailVideoHead");
     if (!box) return;
     const raw = parseAuthNote(item && item.auth_note).video;
     const vid = parseYouTubeId(raw);
-    if (!vid) {
+    const post = vid ? "" : parseYouTubePost(raw);
+    if (!vid && !post) {
+      box.className = "pd-video";
       box.style.display = "none";
       box.innerHTML = "";
       if (head) head.style.display = "none";
+      return;
+    }
+    if (post) {
+      // 게시물: 9:16·16:9 비율 없이 누를 수 있는 카드로
+      box.className = "pd-video yt-post";
+      box.style.display = "block";
+      if (head) head.style.display = "flex";
+      box.innerHTML = `<a class="yt-post-card" href="${escapeHtml(post)}" target="_blank" rel="noopener noreferrer"`
+        + ` aria-label="${escapeHtml(t("ytPostOpen"))}">`
+        + `<span class="yt-post-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>`
+        + `<span class="yt-post-body"><span class="yt-post-label">${escapeHtml(t("ytPostOpen"))}</span>`
+        + `<span class="yt-post-url">${escapeHtml(ytPostPath(post))}</span></span>`
+        + `<span class="yt-post-arrow" aria-hidden="true">→</span></a>`;
       return;
     }
     box.className = "pd-video " + (isShortsUrl(raw) ? "ratio-9" : "ratio-16");
@@ -7146,6 +7226,26 @@
     return s.trim();
   }
   function coaNameOf(item) { return String((item && item.title) || "").trim() || "-"; }
+  // 금박 인장: 글자를 SVG 안에 그려서 원 밖으로 넘치지 않게 하고, 크기가 바뀌어도 같이 줄어든다
+  function coaSealSvg() {
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="100% Authentic Seal">
+      <defs>
+        <radialGradient id="coaSealGold" cx="34%" cy="27%" r="84%">
+          <stop offset="0%" stop-color="#FFEFBE"/>
+          <stop offset="30%" stop-color="#F3C877"/>
+          <stop offset="64%" stop-color="#C8922F"/>
+          <stop offset="100%" stop-color="#7E5A12"/>
+        </radialGradient>
+        <path id="coaSealArc" d="M 50 50 m -35 0 a 35 35 0 1 1 70 0"/>
+      </defs>
+      <circle cx="50" cy="50" r="49" fill="url(#coaSealGold)" stroke="#8A6520" stroke-width="1.2"/>
+      <circle cx="50" cy="50" r="43.5" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.6"/>
+      <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(74,48,10,0.32)" stroke-width="0.7"/>
+      <text class="seal-top"><textPath href="#coaSealArc" startOffset="50%" text-anchor="middle">100% AUTHENTIC</textPath></text>
+      <text class="seal-mid" x="50" y="54" text-anchor="middle">SEAL</text>
+      <text class="seal-bot" x="50" y="69" text-anchor="middle">NATURAL SPECIMEN</text>
+    </svg>`;
+  }
   function buildCoaHtml(model) {
     const item = (model && model.product) || {};
     const order = (model && model.order) || null;
@@ -7158,6 +7258,10 @@
       : (SVGS[item.category] || SVGS.tooth);
     const field = (k, v, wide) => `<div class="coa-field${wide ? " wide" : ""}"><div class="coa-k">${escapeHtml(k)}</div><div class="coa-v">${escapeHtml(v || "-")}</div></div>`;
     const desc = String(item.description || "").trim();
+    // 영어에서는 큰 제목과 번역 부제가 같은 글자가 되어 두 번 나오므로 부제를 생략한다
+    const coaTitleSub = String(t("coaTitle") || "").trim();
+    const coaTitleSubHtml = coaTitleSub.toLowerCase() === "certificate of authenticity"
+      ? "" : `<div class="coa-title-sub">${escapeHtml(coaTitleSub)}</div>`;
     return `
       <div class="coa-brand">
         <img src="./logo.png" alt="FOSSIL.6600ly">
@@ -7167,7 +7271,7 @@
         </div>
       </div>
       <div class="coa-title">CERTIFICATE OF AUTHENTICITY</div>
-      <div class="coa-title-sub">${escapeHtml(t("coaTitle"))}</div>
+      ${coaTitleSubHtml}
       <div class="coa-rule"></div>
       <div class="coa-photo">${media}</div>
       <div class="coa-grid">
@@ -7190,9 +7294,9 @@
           <div class="coa-qr-box">${qr || ""}</div>
           <div class="coa-qr-cap">${escapeHtml(t("coaScan"))}</div>
         </div>
-        <div class="coa-seal">100%<br>AUTHENTIC<strong>SEAL</strong><em>NATURAL SPECIMEN</em></div>
+        <div class="coa-seal" aria-label="100% Authentic Seal">${coaSealSvg()}</div>
       </div>
-      <div class="coa-guarantee"><strong>100% Authentic Natural Specimen</strong>${escapeHtml(t("coaGuarantee"))}</div>
+      <div class="coa-guarantee"><strong>100% Authentic Natural Specimen</strong>${lang === "en" ? "" : escapeHtml(t("coaGuarantee"))}</div>
     `;
   }
   let coaCurrentModel = null;
@@ -7545,14 +7649,22 @@
     return arts[key] || arts.ammonite;
   }
   const ENCYCLOPEDIA = [
-    { key: "encTrex", art: "trex", latin: "Tyrannosaurus rex", era: "tlCretaceous", size: "12 m", traits: ["tCarnivore", "tBipedal", "tApex"], kw: ["tyranno", "t-rex", "trex", "티라노", "rex"] },
-    { key: "encSpino", art: "spino", latin: "Spinosaurus aegyptiacus", era: "tlCretaceous", size: "15 m", traits: ["tCarnivore", "tSemiaquatic", "tSail"], kw: ["spino", "스피노"] },
-    { key: "encMosa", art: "mosa", latin: "Mosasaurus hoffmannii", era: "tlCretaceous", size: "17 m", traits: ["tMarine", "tCarnivore", "tApex"], kw: ["mosa", "모사사우루스"] },
-    { key: "encKeicho", art: "keicho", latin: "Keichousaurus hui", era: "tlTriassic", size: "30 cm", traits: ["tMarine", "tSmall", "tCarnivore"], kw: ["keicho", "케이쵸", "케추", "케 이쵸"] },
-    { key: "encMammoth", art: "mammoth", latin: "Mammuthus primigenius", era: "tlQuaternary", size: "3.4 m", traits: ["tHerbivore", "tIceAge", "tTusks"], kw: ["mammoth", "매머드", "mammuthus"] },
-    { key: "encHorse", art: "horse", latin: "Hyracotherium (Eohippus)", era: "tlCenozoic", size: "60 cm", traits: ["tHerbivore", "tQuadrupedal", "tEarly"], kw: ["hippo", "hyracotherium", "eohippus", "mesohippus", "horse", "원시 말", "말 이빨"] },
-    { key: "encShark", art: "shark", latin: "Otodus megalodon", era: "tlCenozoic", size: "18 m", traits: ["tMarine", "tApex", "tGiant"], kw: ["shark", "상어", "otodus", "megalodon", "메갈로돈"] },
-    { key: "encAmmonite", art: "ammonite", latin: "Ammonoidea", era: "tlJurassic", size: "5 – 30 cm", traits: ["tMarine", "tShell", "tSmall"], kw: ["ammon", "암모나이트"] }
+    { key: "encTrex", art: "trex", latin: "Tyrannosaurus rex", era: "tlCretaceous", size: "12 m", traits: ["tCarnivore", "tBipedal", "tApex"], kw: ["tyranno", "t-rex", "trex", "티라노", "rex"],
+      photo: "assets/ency/trex.jpg", credit: "© Zissoudisctrucker · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:FMNH_Tyrannosaurus_rex_Sue.jpg" },
+    { key: "encSpino", art: "spino", latin: "Spinosaurus aegyptiacus", era: "tlCretaceous", size: "15 m", traits: ["tCarnivore", "tSemiaquatic", "tSail"], kw: ["spino", "스피노"],
+      photo: "assets/ency/spino.jpg", credit: "© Didier Descouens · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Spinosaurus_Crane.jpg" },
+    { key: "encMosa", art: "mosa", latin: "Mosasaurus hoffmannii", era: "tlCretaceous", size: "17 m", traits: ["tMarine", "tCarnivore", "tApex"], kw: ["mosa", "모사사우루스"],
+      photo: "assets/ency/mosa.jpg", credit: "© Vassil · CC0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Maastricht_Mosasaurus_26092015_07.jpg" },
+    { key: "encKeicho", art: "keicho", latin: "Keichousaurus hui", era: "tlTriassic", size: "30 cm", traits: ["tMarine", "tSmall", "tCarnivore"], kw: ["keicho", "케이쵸", "케추", "케 이쵸"],
+      photo: "assets/ency/keicho.jpg", credit: "© Ethmostigmus · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Keichousaurus_hui_fossil_at_Melbourne_Museum.jpg" },
+    { key: "encMammoth", art: "mammoth", latin: "Mammuthus primigenius", era: "tlQuaternary", size: "3.4 m", traits: ["tHerbivore", "tIceAge", "tTusks"], kw: ["mammoth", "매머드", "mammuthus"],
+      photo: "assets/ency/mammoth.jpg", credit: "© Etemenanki3 · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Mammuthus_primigenius_Museum_of_Ancient_Life_1.jpg" },
+    { key: "encHorse", art: "horse", latin: "Hyracotherium (Eohippus)", era: "tlCenozoic", size: "60 cm", traits: ["tHerbivore", "tQuadrupedal", "tEarly"], kw: ["hippo", "hyracotherium", "eohippus", "mesohippus", "horse", "원시 말", "말 이빨"],
+      photo: "assets/ency/horse.jpg", credit: "© James St. John · CC BY 2.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Hyracotherium_vasacciense_skeleton.jpg" },
+    { key: "encShark", art: "shark", latin: "Otodus megalodon", era: "tlCenozoic", size: "18 m", traits: ["tMarine", "tApex", "tGiant"], kw: ["shark", "상어", "otodus", "megalodon", "메갈로돈"],
+      photo: "assets/ency/shark.jpg", credit: "© WorldwrestlingfederationVKM · CC BY-SA 3.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Megalodon_shark_tooth_fossil.jpg" },
+    { key: "encAmmonite", art: "ammonite", latin: "Ammonoidea", era: "tlJurassic", size: "5 – 30 cm", traits: ["tMarine", "tShell", "tSmall"], kw: ["ammon", "암모나이트"],
+      photo: "assets/ency/ammonite.jpg", credit: "© Captmondo · CC BY-SA 3.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Fossil_Ammonite_Shell_(Anapachydiscus_peninsularis)_-_San_Diego_Natural_History_Museum.jpg" }
   ];
   function relatedForEnc(entry) {
     return products.filter(p => {
@@ -7566,13 +7678,14 @@
     grid.innerHTML = ENCYCLOPEDIA.map(e => {
       const rel = relatedForEnc(e);
       return `<article class="enc-card">
-        <div class="enc-art">${encArt(e.art)}</div>
+        <div class="enc-art">${e.photo ? `<img src="${e.photo}" alt="${escapeHtml(e.latin)}" loading="lazy" decoding="async">` : encArt(e.art)}</div>
         <div class="enc-body">
           <div class="enc-name">${escapeHtml(t(e.key))}</div>
           <div class="enc-latin">${escapeHtml(e.latin)}</div>
           <div class="enc-meta">${escapeHtml(t(e.era))} · ${escapeHtml(e.size)}</div>
           <div class="enc-tags">${e.traits.map(k => `<span class="enc-tag">${escapeHtml(t(k))}</span>`).join("")}</div>
           <button class="btn${rel.length ? "" : " disabled"}" type="button" data-enc="${e.key}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
+          ${e.credit ? `<div class="enc-credit"><a href="${e.creditUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(e.credit)}</a></div>` : ""}
         </div>
       </article>`;
     }).join("");
