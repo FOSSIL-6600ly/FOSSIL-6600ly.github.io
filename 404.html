@@ -257,7 +257,14 @@
     position: relative; aspect-ratio: 1 / 1; background: #000000;
     display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--edge);
   }
-  .card-media img { width: 100%; height: 100%; object-fit: contain; background: #000000; display: block; }
+  /* aspect-ratio 박스 안에서는 img 의 height:100% 가 박스 높이로 풀리지 않고
+     사진 원본 비율만큼 늘어나(세로 사진 278×542 등) 위아래가 잘렸다.
+     → absolute + inset:0 으로 박스에 정확히 고정하고 contain 으로 전체를 보여 준다. */
+  .card-media img {
+    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    object-fit: contain !important; object-position: center center;
+    background: #000000; display: block;
+  }
   .card-media svg { width: 52%; height: 52%; opacity: 0.85; }
 
   .status-pill {
@@ -302,9 +309,13 @@
 
   .pd-gallery {
     background: #000000; border: 1px solid var(--edge); border-radius: var(--radius);
-    overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center;
+    overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center; position: relative;
   }
-  .pd-gallery img { width: 100%; height: 100%; object-fit: contain; background: #000000; display: block; }
+  .pd-gallery img {
+    position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    object-fit: contain !important; object-position: center center;
+    background: #000000; display: block; cursor: zoom-in;
+  }
   .pd-gallery svg { width: 50%; height: 50%; }
 
   .pd-title { font-size: clamp(20px, 3.2vw, 28px); font-weight: 700; line-height: 1.25; margin: 0 0 8px; }
@@ -629,7 +640,7 @@
   }
   /* 공책에 그린 듯한 수각류 이빨이 빙글빙글 */
   #bootLoader .boot-tooth {
-    width: 38px; height: 52px; color: var(--gold); opacity: 0.95; margin-top: -8px;
+    width: 30px; height: 68px; color: var(--gold); opacity: 0.95; margin-top: -6px;
     transform-origin: 50% 45%;
     animation: bootToothSpin 2s linear infinite;
   }
@@ -745,6 +756,10 @@
   /* ===== 관리자 주문 요약·상태 필터 ===== */
   .order-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
   @media (max-width: 520px) { .order-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* 관리자 방문자 통계 (오늘 방문 / 오늘 순 방문자 / 누적 방문) */
+  .admin-analytics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .admin-analytics .sum-card { border-color: rgba(217, 155, 67, 0.32); background: rgba(217, 155, 67, 0.05); }
+  .admin-analytics-note { grid-column: 1 / -1; font-size: 10.5px; color: var(--ink-muted); line-height: 1.5; }
   .sum-card { background: var(--bg-deep); border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; min-width: 0; }
   .sum-k { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sum-v { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -872,16 +887,36 @@
   <div id="bootLoader" aria-hidden="true">
     <div class="boot-inner">
       <img class="boot-logo" src="logo.png" alt="">
-      <svg class="boot-tooth" viewBox="0 0 32 44" aria-hidden="true">
-        <path fill="currentColor" d="M7 3.2c4.6-1.5 13.4-1.5 18 0 1.9.6 2.6 2.2 2.2 4.3-1.6 7.6-4.6 13.9-8.4 19.6-1.7 2.6-3 5.3-3.9 8.1-.4 1.2-.9 1.8-1.6 1.8s-1.2-.6-1.6-1.8c-.9-2.8-2.2-5.5-3.9-8.1C4.4 21.4 1.4 15.1-.2 7.5-.6 5.4.1 3.8 2 3.2c.6-.2 1.6-.4 5-.0Z"/>
-        <circle cx="2.6" cy="9.4" r="2.5" fill="currentColor"/>
-        <circle cx="2.4" cy="14.6" r="2.6" fill="currentColor"/>
-        <circle cx="3.2" cy="19.8" r="2.5" fill="currentColor"/>
-        <circle cx="4.8" cy="24.8" r="2.2" fill="currentColor"/>
-        <path d="M5.4 8.6c3.8-1.1 17.4-1.1 21.2 0" stroke="#000000" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <path d="M9.2 4.4v3.2M15 3.9v3.6M20.8 4.4v3.2" stroke="#000000" stroke-width="1.2" stroke-linecap="round" fill="none"/>
-        <path d="M6.4 10.6 5.2 12.2M6.2 15.8 4.9 17.4M7 21 5.8 22.7M8.4 25.9 7.5 27.3" stroke="#000000" stroke-width="1.15" stroke-linecap="round" fill="none"/>
-        <path d="M22.6 6.2c-1 5.4-3 10-5.8 14" stroke="rgba(0,0,0,0.22)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <svg class="boot-tooth" viewBox="8.07 3.4 15.47 35.2" aria-hidden="true">
+        <path fill="currentColor" d="M16.4 4.2 L16.5 4.35 L16.61 4.51 L16.71 4.66 L16.81 4.82 L16.91 4.97
+            L17.01 5.13 L17.11 5.29 L17.21 5.44 L17.3 5.6 L17.4 5.76 L17.5 5.92
+            L17.59 6.08 L17.68 6.24 L17.78 6.4 L17.87 6.57 L17.96 6.73 L18.05 6.89
+            L18.14 7.06 L18.23 7.22 L18.32 7.39 L18.41 7.55 L18.49 7.72 L18.58 7.89
+            L18.66 8.06 L18.9 8.15 L19.17 8.23 L19.42 8.32 L19.66 8.42 L19.88 8.53
+            L20.07 8.66 L20.22 8.8 L20.35 8.96 L20.43 9.14 L20.48 9.33 L20.49 9.53
+            L20.47 9.75 L20.42 9.99 L20.34 10.23 L20.24 10.47 L20.12 10.72 L19.99 10.98
+            L20.16 11.12 L20.41 11.23 L20.66 11.34 L20.89 11.47 L21.09 11.61 L21.27 11.75
+            L21.41 11.92 L21.52 12.09 L21.59 12.28 L21.62 12.47 L21.61 12.68 L21.57 12.9
+            L21.49 13.12 L21.38 13.36 L21.26 13.59 L21.11 13.83 L20.95 14.06 L21.08 14.23
+            L21.32 14.37 L21.56 14.52 L21.77 14.67 L21.96 14.84 L22.12 15.01 L22.24 15.19
+            L22.33 15.37 L22.38 15.57 L22.38 15.77 L22.35 15.98 L22.28 16.19 L22.18 16.41
+            L22.05 16.63 L21.89 16.85 L21.72 17.06 L21.53 17.28 L21.62 17.47 L21.84 17.64
+            L22.05 17.82 L22.25 18.01 L22.41 18.19 L22.55 18.39 L22.65 18.59 L22.71 18.79
+            L22.74 18.99 L22.72 19.2 L22.66 19.4 L22.57 19.61 L22.44 19.81 L22.28 20.02
+            L22.09 20.22 L21.89 20.41 L21.68 20.61 L21.59 20.8 L21.58 21 L21.57 21.2
+            L21.55 21.4 L21.54 21.59 L21.53 21.79 L21.51 21.99 L21.49 22.19 L21.47 22.39
+            L21.45 22.59 L21.42 22.79 L21.4 22.99 L21.37 23.19 L21.34 23.39 L21.31 23.6
+            L21.27 23.8 L21.24 24 L21.2 24.2 C20.9 26.2 20.6 29.2 20.2 31.9 C19.8 34.9 18.3 37 16.2 37.4 C13.8 37.8 12 36.1 11.6 33.3
+            C11.2 30.7 11.5 27.8 10.9 25.6 L10 24 L9.83 23.58 L9.67 23.15 L9.52 22.73 L9.39 22.3
+            L9.28 21.88 L9.18 21.45 L9.09 21.03 L9.02 20.6 L8.97 20.18 L8.92 19.76
+            L8.89 19.33 L8.88 18.91 L8.87 18.49 L8.89 18.06 L8.91 17.64 L8.95 17.22
+            L9 16.8 L9.06 16.38 L9.14 15.96 L9.23 15.54 L9.33 15.13 L9.45 14.71
+            L9.57 14.29 L9.71 13.88 L9.86 13.46 L10.03 13.05 L10.2 12.63 L10.39 12.22
+            L10.59 11.81 L10.8 11.4 L11.02 10.99 L11.25 10.58 L11.5 10.17 L11.75 9.76
+            L12.02 9.36 L12.29 8.95 L12.58 8.55 L12.88 8.15 L13.18 7.75 L13.5 7.35
+            L13.83 6.95 L14.17 6.55 L14.52 6.16 L14.87 5.76 L15.24 5.37 L15.62 4.98
+            L16 4.59 L16.4 4.2 Z"/>
+        <path d="M11.3 25.4 C14.6 26.9 18.0 26.7 20.6 24.9" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="0.9" stroke-linecap="round"/>
       </svg>
       <div class="boot-bar"><span></span></div>
     </div>
@@ -1524,6 +1559,7 @@
         <strong style="font-size:16px;">관리자 주문·배송 관리</strong>
         <button class="modal-close" data-close="ordersModal" type="button">×</button>
       </div>
+      <div class="admin-analytics" id="adminAnalytics"></div>
       <div class="order-summary" id="orderSummary"></div>
       <div class="order-tabs" id="orderTabs">
         <button class="order-tab active" data-otab="all" type="button" data-i18n="filterAll">전체</button>
@@ -1542,6 +1578,7 @@
         <strong style="font-size:16px;">관리자 회원 목록</strong>
         <button class="modal-close" data-close="usersModal" type="button">×</button>
       </div>
+      <div class="admin-analytics" id="adminAnalyticsUsers"></div>
       <div id="usersList"></div>
     </div>
   </div>
@@ -1941,6 +1978,9 @@
 
   // 사이트 운영 설정(포인트 적립률 등)도 같은 방식(숨김 레코드 id=__site_settings__)으로 description에 JSON 저장
   const SITE_SETTINGS_ID = "__site_settings__";
+  // 방문 통계가 설치되었는지 알려 주는 숨김 레코드(supabase-security-analytics.sql 이 생성)
+  const ANALYTICS_MARKER_ID = "__site_analytics__";
+  let analyticsReady = false;
   const DEFAULT_POINTS_RATE = 2;          // 기본 적립률 2%
   const POINTS_MIN_UNIT = 100;            // 100원 이상·100원 단위로만 사용
   const GIFT_MIN_SUBTOTAL = 100000;       // 10만 원 이상 구매 시 서비스 화석
@@ -1977,6 +2017,123 @@
   }
   function isAdmin() { return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL); }
   function formatWon(n) { return "₩" + Number(n || 0).toLocaleString("ko-KR"); }
+
+  // ===== 도배 방지: 같은 브라우저에서 30초에 한 번만 제출 =====
+  const SUBMIT_COOLDOWN_MS = 30000;
+  function cdLeft(kind) {
+    try {
+      const t0 = Number(localStorage.getItem("cd_" + kind) || 0);
+      const left = SUBMIT_COOLDOWN_MS - (Date.now() - t0);
+      return left >0 ? Math.ceil(left / 1000) : 0;
+    } catch (e) { return 0; }
+  }
+  function cdStart(kind) {
+    try { localStorage.setItem("cd_" + kind, String(Date.now())); } catch (e) {}
+  }
+  // 남은 시간이 있으면 안내만 하고 false(제출 중단)
+  function cdGuard(kind) {
+    const left = cdLeft(kind);
+    if (left >0) { alert(tt("cooldownWait", { s: left })); return false; }
+    return true;
+  }
+  // 쿨다운 동안 버튼을 잠그고 남은 초를 라벨에 보여 준다
+  function cdLockButton(btn, kind) {
+    if (!btn) return;
+    const original = btn.dataset.cdLabel || btn.textContent;
+    btn.dataset.cdLabel = original;
+    let timer = null;
+    const tick = () =>{
+      const left = cdLeft(kind);
+      if (left >0) {
+        btn.disabled = true;
+        btn.textContent = tt("cooldownWaitShort", { s: left });
+      } else {
+        btn.disabled = false;
+        btn.textContent = original;
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  // ===== 방문자 통계: 페이지 첫 로드 때 세션당 1번만 기록 =====
+  function pvUuid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c =>{
+      const r = Math.random() * 16 | 0, v = c === "x" ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  function pvVisitorId() {
+    try {
+      let v = localStorage.getItem("pv_visitor");
+      if (!v) { v = pvUuid(); localStorage.setItem("pv_visitor", v); }
+      return v;
+    } catch (e) { return "00000000-0000-4000-8000-000000000000"; }
+  }
+  function pvSessionId() {
+    try {
+      let v = sessionStorage.getItem("pv_session");
+      if (!v) { v = pvUuid(); sessionStorage.setItem("pv_session", v); }
+      return v;
+    } catch (e) { return pvUuid(); }
+  }
+  // 관리자 본인 방문은 통계에서 제외 (로그인 세션이 남아 있으면 저장된 auth 토큰에서 확인)
+  function looksLikeAdminSession() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (k.indexOf("sb-") === 0 && k.indexOf("auth-token") >-1) {
+          const raw = JSON.parse(localStorage.getItem(k) || "null");
+          const email = (raw && raw.user && raw.user.email) || "";
+          if (email && email.toLowerCase() === ADMIN_EMAIL) return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  function trackPageView() {
+    if (!sb || !analyticsReady) return;   // SQL 미실행이면 호출 자체를 하지 않는다(콘솔 404 방지)
+    try {
+      if (sessionStorage.getItem("pv_sent")) return;
+      sessionStorage.setItem("pv_sent", "1");
+    } catch (e) {}
+    if (looksLikeAdminSession()) return;
+    const payload = {
+      p_session: pvSessionId(),
+      p_visitor: pvVisitorId(),
+      p_path: String(location.pathname || "/").slice(0, 200),
+      p_lang: String(lang || "").slice(0, 12)
+    };
+    // supabase-security-analytics.sql 을 실행하지 않은 환경에서도 조용히 넘어간다
+    try { sb.rpc("record_page_view", payload).then(() =>{}, () =>{}); } catch (e) {}
+  }
+
+  // ===== 관리자: 오늘 방문 / 순 방문자 / 누적 방문 =====
+  let siteAnalytics = null;
+  async function loadSiteAnalytics() {
+    if (!isAdmin() || !sb) return;
+    if (!analyticsReady) { renderSiteAnalytics(); return; }   // SQL 미실행이면 RPC 호출 생략
+    try {
+      const { data, error } = await sb.rpc("admin_get_analytics");
+      if (!error && data) siteAnalytics = data;
+    } catch (e) {}
+    renderSiteAnalytics();
+  }
+  function renderSiteAnalytics() {
+    const boxes = [document.getElementById("adminAnalytics"), document.getElementById("adminAnalyticsUsers")].filter(Boolean);
+    if (!boxes.length) return;
+    const a = siteAnalytics || {};
+    const num = (v) =>Number(v || 0).toLocaleString("ko-KR");
+    const card = (k, v, color) =>`<div class="sum-card"><div class="sum-k">${escapeHtml(k)}</div><div class="sum-v" style="color:${color};" title="${escapeHtml(String(v))}">${escapeHtml(String(v))}</div></div>`;
+    const html = (a.today != null)
+      ? card(t("analyticsToday"), num(a.today), "var(--gold)")
+        + card(t("analyticsUnique"), num(a.today_visitors), "#60A5FA")
+        + card(t("analyticsTotal"), num(a.total), "var(--ink)")
+      : `<div class="admin-analytics-note">${escapeHtml(t("analyticsNeedsSetup"))}</div>`;
+    boxes.forEach(b =>{ b.innerHTML = html; });
+  }
 
   // ===== 포인트 (기본 적립률 2%, 100원 단위 사용) =====
   function parseSiteSettings(raw) {
@@ -2242,6 +2399,8 @@
       // __site_links__ / __site_notice__ 같은 숨김 시스템 레코드는 상품 목록에서 제외
       const settingsRow = data.find(d =>d.id === SITE_SETTINGS_ID);
       if (settingsRow) siteSettings = parseSiteSettings(settingsRow.description);
+      // supabase-security-analytics.sql 이 만드는 표식 레코드가 있으면 방문 통계 기능이 켜진 것으로 본다
+      analyticsReady = data.some(d =>d.id === ANALYTICS_MARKER_ID);
       products = data.filter(d =>!isSystemRecord(d.id));
     }
     renderSiteLinks();
@@ -3410,6 +3569,12 @@
     orderItems = lines;
     const isGuest = !currentUser;
     document.getElementById("orderForm").reset();
+    // 쿨다운으로 잠겨 있던 주문 버튼을 원래 라벨로 되돌린다(남은 시간이 있으면 다시 잠금)
+    const ordSubmitBtn = document.querySelector('#orderForm button[type="submit"]');
+    if (ordSubmitBtn && ordSubmitBtn.dataset.cdLabel) {
+      ordSubmitBtn.disabled = false;
+      ordSubmitBtn.textContent = ordSubmitBtn.dataset.cdLabel;
+    }
     document.getElementById("orderForm").style.display = "";
     const successBox = document.getElementById("orderSuccess");
     successBox.style.display = "none";
@@ -3467,6 +3632,10 @@
     if (!sb) return;
     if (!orderItems.length) return;
     const isGuest = !currentUser;
+    // 도배 방지: 같은 브라우저에서 30초 쿨다운 (서버 트리거가 한 번 더 막는다)
+    const orderCd = isGuest ? "order" : "order_" + String(currentUser.id).slice(0, 8);
+    if (!cdGuard(orderCd)) return;
+    const cdBtn = e.target.querySelector('button[type="submit"]');
 
     const subtotal = orderSubtotal(orderItems);
     const totalQty = orderItems.reduce((s, l) =>s + l.qty, 0);
@@ -3526,6 +3695,8 @@
       alert(t("orderFail") + (isGuest ? "\n(관리자: supabase-guest-order.sql 실행 필요)" : "") + "\n\n" + error.message);
       return;
     }
+    cdStart(orderCd);      // 주문 접수 성공 → 쿨다운 시작
+    cdLockButton(cdBtn, orderCd);
 
     // 사용한 포인트 차감: 서버 RPC(security definer) 우선 → 없으면 직접 업데이트 폴백
     if (pointsRecorded) {
@@ -3828,6 +3999,7 @@
     if (!isAdmin() || !sb) return;
     adminOrderFilter = "all";
     await loadAdminOrders();
+    loadSiteAnalytics();
     document.getElementById("ordersModal").classList.add("open");
   }
 
@@ -4443,6 +4615,10 @@
       document.getElementById("authModal").classList.add("open");
       return;
     }
+    // 도배 방지: 회원당 30초 쿨다운
+    const inqCd = "inquiry_" + String(currentUser.id).slice(0, 8);
+    if (!cdGuard(inqCd)) return;
+    const inqBtn = e.target.querySelector('button[type="submit"]');
     const id = "INQ-" + String(Date.now()).slice(-6);
     const typeKey = document.getElementById("inqType").value || "other";
     const typeLabel = t("inqType" + typeKey.charAt(0).toUpperCase() + typeKey.slice(1));
@@ -4456,11 +4632,14 @@
       is_secret: document.getElementById("inqSecret").checked
     });
     if (error) { alert("Error: " + error.message); return; }
+    cdStart(inqCd);          // 문의 등록 성공 → 쿨다운 시작
+    cdLockButton(inqBtn, inqCd);
     document.getElementById("inquiryForm").reset();
     openInquiriesModal();
   });
   document.getElementById("openUsersAdminBtn").addEventListener("click", async () =>{
     if (!isAdmin() || !sb) return;
+    loadSiteAnalytics();
     const { data: users, error } = await sb.from("profiles").select("*").order("created_at", { ascending: false });
     const box = document.getElementById("usersList");
     if (error) {
@@ -5161,6 +5340,7 @@
       });
     }
     await fetchProducts();
+    trackPageView();   // 방문자 통계: 세션당 1회 (SQL 설치 표식이 있을 때만)
     applyDeepLink();
   }
 
