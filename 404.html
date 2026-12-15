@@ -7742,6 +7742,24 @@
     openGuestLookup();
   });
 
+  // 프로필 모달의 보유 할인권 목록 HTML
+  function profileCouponsHtml() {
+    return myCoupons.length
+      ? myCoupons.map(c =>`<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">${formatWon(c.min_order_amount)} + → -${formatWon(c.discount_amount)}</div></div>`).join("")
+      : `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">${escapeHtml(t("noCoupons"))}</div>`;
+  }
+  // 코드 등록 직후: 모달을 닫았다 열지 않아도 할인권 목록·포인트 잔액을 그 자리에서 새로 그린다
+  function refreshCodePanels() {
+    try {
+      const list = document.getElementById("profCoupons");
+      if (list) list.innerHTML = profileCouponsHtml();
+    } catch (e) {}
+    try {
+      const pv = document.querySelector("#profPointsCard .pv");
+      if (pv) pv.textContent = formatWon(myPointBalance());
+    } catch (e) {}
+  }
+
   async function openProfileModal() {
     const box = document.getElementById("profileContent");
     if (!currentUser) {
@@ -7753,9 +7771,7 @@
     const { data: myOrders } = await sb.from("orders").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
 
     const savedAddr = unpackAddress(myProfile.address);
-    const couponsHtml = myCoupons.length
-      ? myCoupons.map(c =>`<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">${formatWon(c.min_order_amount)} + → -${formatWon(c.discount_amount)}</div></div>`).join("")
-      : `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">${escapeHtml(t("noCoupons"))}</div>`;
+    const couponsHtml = profileCouponsHtml();
 
     const ordersHtml = (myOrders && myOrders.length)
       ? myOrders.map(o =>{
@@ -7813,7 +7829,7 @@
       </div>
       <div class="promo-note" id="giftCodeNote" style="margin:6px 0 12px;">${escapeHtml(t("giftCodeHint"))}</div>
       <div style="font-weight:700;font-size:14px;margin-bottom:8px;" data-i18n="myCoupons">${escapeHtml(t("myCoupons"))}</div>
-      ${couponsHtml}
+      <div id="profCoupons">${couponsHtml}</div>
       <div style="font-weight:700;font-size:14px;margin:14px 0 8px;" data-i18n="myOrders">${escapeHtml(t("myOrders"))}</div>
       ${ordersHtml}
     `;
@@ -13573,6 +13589,7 @@
       }
       if (inp) inp.value = "";
       try { await fetchUserData(); } catch (e) {}
+      refreshCodePanels();      // 보유 할인권·포인트를 바로 새로 그린다
       playSound("click");
     } catch (e) {
       // SQL(supabase-gift-codes.sql)을 아직 실행하지 않은 경우
