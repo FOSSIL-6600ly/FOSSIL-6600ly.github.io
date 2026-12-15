@@ -7040,15 +7040,23 @@
   function updateCheckoutTotal() {
     if (!orderItems.length) return;
     const subtotal = orderSubtotal(orderItems);
+    const shipping = currentShipping();          // 배송 국가·제주 체크를 반영한 배송비
+    const couponBase = subtotal + shipping;      // 할인권 최소 주문 금액은 '배송비 포함 금액' 기준
     const sel = document.getElementById("orderCoupon");
     let discount = 0;
     const promoCut = promoDiscount();
     if (promoCut > 0) discount += promoCut;
+    // 국가·제주·금액이 바뀌면 프로모 코드 안내도 새 기준으로 다시 보여 준다
+    if (promoState) {
+      promoState.discount = promoCut;
+      if (promoCut > 0) renderPromoNote("", "ok");
+      else renderPromoNote(tt("promoMin", { p: formatWon(promoState.min || 0) }), "err");
+    }
 
     Array.from(sel.options).forEach(opt =>{
       if (!opt.value) return;
       const min = Number(opt.dataset.min || 0);
-      opt.disabled = subtotal < min;
+      opt.disabled = couponBase < min;
       if (opt.disabled && opt.selected) sel.value = "";
     });
 
@@ -7056,7 +7064,6 @@
       const opt = sel.options[sel.selectedIndex];
       if (opt && !opt.disabled) discount = Number(opt.dataset.discount || 0);
     }
-    const shipping = currentShipping();
     const beforePoints = Math.max(0, subtotal - discount) + shipping;
     const usedPoints = syncPointsInput(beforePoints);
     const finalTotal = Math.max(0, beforePoints - usedPoints);
@@ -7413,7 +7420,7 @@
         + lines.map(l =>`<div style="font-size:12.5px;font-weight:600;">· ${escapeHtml(l.item.title)}× ${l.qty}</div>`).join("");
 
     const sel = document.getElementById("orderCoupon");
-    sel.innerHTML = `<option value="">${escapeHtml(t("noCoupon"))}</option>` + (isGuest ? [] : myCoupons).map(c =>
+    sel.innerHTML = `<option value="">${escapeHtml(t("noCoupon"))}</option>` + (isGuest ? [] : availableCoupons()).map(c =>
       `<option value="${c.id}" data-discount="${c.discount_amount}" data-min="${c.min_order_amount}">${escapeHtml(c.title)}</option>`
     ).join("");
     updateCheckoutTotal();
@@ -7586,6 +7593,9 @@
 
     if (couponId && currentUser) {
       await sb.from("coupons").update({ is_used: true, used_order_id: orderId }).eq("id", couponId);
+      // 사용한 할인권은 바로 목록에서 사라지게 한다(프로필·주문서 둘 다)
+      myCoupons = (myCoupons || []).filter(c => String(c.id) !== String(couponId));
+      try { refreshCodePanels(); } catch (e) {}
     }
     if (promoState) {
       try { await sb.rpc("redeem_promo_code", { p_code: promoState.code, p_order_id: orderId }); } catch (e) {}
@@ -7743,10 +7753,14 @@
     openGuestLookup();
   });
 
-  // 프로필 모달의 보유 할인권 목록 HTML
+  // 프로필 모달의 보유 할인권 목록 HTML (이미 사용한 할인권은 목록에 보이지 않는다)
+  function availableCoupons() {
+    return (myCoupons || []).filter(c => !c.is_used);
+  }
   function profileCouponsHtml() {
-    return myCoupons.length
-      ? myCoupons.map(c =>`<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">${formatWon(c.min_order_amount)} + → -${formatWon(c.discount_amount)}</div></div>`).join("")
+    const list = availableCoupons();
+    return list.length
+      ? list.map(c =>`<div class="coupon-card"><div style="font-weight:700;font-size:13px;color:var(--gold);">${escapeHtml(c.title)}</div><div style="font-size:11px;color:var(--ink-muted);">${formatWon(c.min_order_amount)} + → -${formatWon(c.discount_amount)}</div></div>`).join("")
       : `<div style="font-size:13px;color:var(--ink-muted);margin-bottom:12px;">${escapeHtml(t("noCoupons"))}</div>`;
   }
   // 코드 등록 직후: 모달을 닫았다 열지 않아도 할인권 목록·포인트 잔액을 그 자리에서 새로 그린다
@@ -13616,21 +13630,23 @@
     const note = document.getElementById("promoNote");
     if (!note) return;
     note.className = "promo-note" + (kind ? " " + kind : "");
+    if (msg) { note.textContent = msg; return; }
     note.textContent = promoState
       ? tt("promoApplied", { code: promoState.code, p: formatWon(promoState.discount) })
-      : (msg || "");
+      : "";
   }
   async function applyPromoCode() {
     const inp = document.getElementById("promoInput");
     const code = String((inp && inp.value) || "").trim().toUpperCase();
     if (!code) return;
     const subtotal = orderSubtotal(orderItems);
+    const gateBase = subtotal + currentShipping();   // 최소 주문 금액은 배송비 포함 금액 기준
     const wrap = document.getElementById("promoClearBtn");
     if (!sb) { renderPromoNote(t("promoInvalid"), "err"); return; }
     if (!promoReady) { renderPromoNote(t("promoNeedsSetup"), "err"); return; }
     let res = null;
     try {
-      const { data, error } = await sb.rpc("check_promo_code", { p_code: code, p_subtotal: subtotal });
+      const { data, error } = await sb.rpc("check_promo_code", { p_code: code, p_subtotal: gateBase });
       if (error) throw error;
       res = Array.isArray(data) ? data[0] : data;
     } catch (e) {
@@ -13645,7 +13661,13 @@
       updateCheckoutTotal();
       return;
     }
-    promoState = { code, kind: res.kind, value: Number(res.value) || 0, discount: Number(res.discount) || 0, min: Number(res.min) || 0 };
+    // 할인액은 상품 금액 기준으로 다시 계산한다(서버는 배송비 포함 금액으로 최소 금액만 확인)
+    const pKind = res.kind === "percent" ? "percent" : "amount";
+    const pValue = Number(res.value) || 0;
+    const pDiscount = pKind === "percent"
+      ? Math.min(subtotal, Math.round(subtotal * Math.min(pValue, 90) / 100))
+      : Math.min(subtotal, pValue);
+    promoState = { code, kind: pKind, value: pValue, discount: pDiscount, min: Number(res.min) || 0 };
     if (wrap) wrap.style.display = "";
     renderPromoNote("", "ok");
     playSound("click");
@@ -13662,9 +13684,10 @@
   }
   function promoDiscount() {
     if (!promoState) return 0;
-    const base = orderSubtotal(orderItems);
-    if (promoState.min > 0 && base < promoState.min) return 0;
-    if (promoState.kind === "percent") return Math.min(base, Math.round(base * promoState.value / 100));
+    const base = orderSubtotal(orderItems);          // 할인액 계산은 상품 금액 기준
+    const gateBase = base + currentShipping();        // 최소 주문 금액 판단은 배송비 포함 금액 기준
+    if (promoState.min > 0 && gateBase < promoState.min) return 0;
+    if (promoState.kind === "percent") return Math.min(base, Math.round(base * Math.min(promoState.value, 90) / 100));
     return Math.min(base, promoState.value);
   }
   function initPromo() {
