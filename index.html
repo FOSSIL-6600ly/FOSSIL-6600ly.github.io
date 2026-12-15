@@ -101,7 +101,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261215d"></script>
+<script src="locales.js?v=20261215e"></script>
 <style>
   :root {
     --bg: #000000;
@@ -286,6 +286,21 @@
     .brand-domain { font-size: 12px; letter-spacing: -0.03em; }
     .top-actions { gap: 3px; }
     .top-actions .btn { padding: 8px 7px; font-size: 11.5px; }
+  }
+
+  @media (min-width: 681px) {
+    /* 상호명은 절대 잘리지 않게 고정하고, 넘치는 분류 링크 쪽이 줄어들며 가로 스크롤된다 */
+    .brand { flex: 0 0 auto; }
+    .nav-links { flex: 1 1 auto; }
+  }
+
+  /* 로그인한 아이디가 길어도(diko31417 등) 상호명 FOSSIL.6600ly 가 잘리지 않게: 버튼 폭을 제한하고 말줄임 */
+  .top-actions #authBtn {
+    display: inline-block; max-width: 122px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; text-align: center; line-height: 1.25;
+  }
+  @media (max-width: 430px) {
+    .top-actions #authBtn { max-width: 98px; padding: 8px 6px; font-size: 11px; }
   }
 
   .lang-select {
@@ -1311,7 +1326,8 @@
   .mini-empty { font-size: 12.5px; color: var(--ink-muted); padding: 10px 2px; }
 
   /* --- 지질 시대 타임라인 --- */
-  .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); gap: 9px; }
+  /* 카드 목록은 기존 모달 스크롤(.modal-scroll) 안에서 그대로 흐르고, 아코디언 목록이 펼쳐지면 그만큼 길어진다 */
+  .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); gap: 9px; align-content: start; }
   .tl-card {
     text-align: left; cursor: pointer; color: var(--ink);
     background: linear-gradient(180deg, #121317, #0A0B0D);
@@ -1325,7 +1341,16 @@
   .tl-count { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--gold); margin-top: 8px; }
   .tl-bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); margin-top: 7px; overflow: hidden; }
   .tl-bar span { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #7a4f1d, var(--gold)); }
-  .tl-results { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .tl-results { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .tl-results[hidden] { display: none; }
+  /* 아코디언: 누른 시대 카드 바로 아래에 그 시대 표본 목록이 펼쳐진다 */
+  .tl-panel {
+    grid-column: 1 / -1; border: 1px solid var(--gold-line); border-radius: 10px;
+    padding: 12px; background: linear-gradient(180deg, rgba(217, 155, 67, 0.10), rgba(217, 155, 67, 0.02));
+    animation: tlPanelOpen 0.16s ease-out;
+  }
+  @keyframes tlPanelOpen { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .tl-panel .tl-results-head { margin-bottom: 9px; }
   .tl-results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
   .tl-results-head strong { font-size: 13px; }
   .tl-results-head span { font-family: var(--font-mono); font-size: 11px; color: var(--gold); }
@@ -2073,14 +2098,13 @@
   .part-box b { color: var(--gold); }
   .part-head { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
 
-  /* --- 가격·크기 범위 필터 --- */
-  .range-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 10px; }
+  /* --- 가격대 필터 --- */
+  .range-wrap { display: grid; grid-template-columns: 1fr; gap: 8px 14px; margin-top: 10px; }
   .range-cell { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: rgba(255,255,255,0.02); }
   .range-cell .rc-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.02em; margin-bottom: 6px; }
   .range-cell .rc-head b { font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); font-weight: 700; }
   .range-cell input[type="range"] { width: 100%; accent-color: var(--gold); height: 16px; }
   .range-reset { margin-top: 8px; display: flex; justify-content: flex-end; }
-  @media (max-width: 560px) { .range-wrap { grid-template-columns: 1fr; } }
 
   /* --- 상세 필터 접기 --- */
   .filter-toggle-row { display: flex; justify-content: flex-start; margin-top: 10px; }
@@ -2241,13 +2265,9 @@
   .ship-count b { font-family: var(--font-mono); color: #E7F6E3; }
   .ship-count.closed { border-color: var(--line-strong); background: rgba(255,255,255,0.03); color: var(--ink-muted); }
 
-  /* 대륙 탭 · 연대 슬라이더 */
+  /* 대륙 탭 */
   .continent-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .continent-strip .chip { font-size: 11.5px; }
-  .tm-wrap { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: rgba(255,255,255,0.02); }
-  .tm-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; letter-spacing: 0.02em; }
-  .tm-head b { font-family: var(--font-mono); color: var(--gold); font-size: 10.5px; }
-  .tm-wrap input[type="range"] { width: 100%; accent-color: var(--gold); }
 
   /* 1열/2열 보기 */
   .grid.cols-1 { grid-template-columns: 1fr !important; }
@@ -2279,29 +2299,10 @@
   .sim-cell .sc-title { font-size: 11px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .sim-cell .sc-price { font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); margin-top: 3px; }
 
-  .tree-wrap { display: flex; flex-direction: column; gap: 8px; }
-  .tree-row { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: rgba(255,255,255,0.02); }
-  .tree-row .tr-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
-  .tree-row .tr-head span { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--ink-muted); }
-  .tree-row .tr-items { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tree-row .tr-items button { border: 1px solid var(--line-strong); background: #101216; color: var(--ink); font-size: 11px; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
-  .tree-row .tr-items button:hover { color: var(--gold); border-color: var(--gold-line); }
-  .tree-arrow { text-align: center; color: var(--ink-muted); font-size: 12px; line-height: 1; }
-
   .mag-item { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px; background: rgba(255,255,255,0.02); }
   .mag-item h5 { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
   .mag-item time { font-family: var(--font-mono); font-size: 10px; color: var(--gold); }
   .mag-item p { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink); white-space: pre-line; }
-
-  .quiz-q { font-size: 14px; font-weight: 700; line-height: 1.5; margin: 4px 0 12px; }
-  .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
-  .quiz-opt { text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: #101216; color: var(--ink); font-size: 13px; cursor: pointer; }
-  .quiz-opt:hover { border-color: var(--gold-line); }
-  .quiz-opt.right { border-color: #8FD182; color: #BFE6B8; background: rgba(143,209,130,0.12); }
-  .quiz-opt.wrong { border-color: #E4504A; color: #FF8B86; background: rgba(228,80,74,0.12); }
-  .quiz-opt:disabled { cursor: default; }
-  .quiz-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-bottom: 8px; letter-spacing: 0.06em; }
-  .quiz-note { font-size: 12px; margin-top: 10px; line-height: 1.6; color: var(--gold); }
 
   /* 로딩 스켈레톤 카드 */
   .skeleton-card { pointer-events: none; }
@@ -2520,21 +2521,12 @@
         </div>
 
         <div class="continent-strip" id="continentStrip"></div>
-        <div class="tm-wrap">
-          <div class="tm-head"><span data-i18n="tmTitle">연대 타임머신</span><b id="tmLabel">-</b></div>
-          <input type="range" id="tmRange" min="0" max="100" value="0" step="1" aria-label="연대">
-        </div>
 
         <div class="range-wrap">
           <div class="range-cell">
             <div class="rc-head"><span data-i18n="priceRange">가격대</span><b id="priceRangeLabel">₩0 – ₩0</b></div>
             <input type="range" id="priceMinRange" min="0" max="100" value="0" step="1" aria-label="최소 가격">
             <input type="range" id="priceMaxRange" min="0" max="100" value="100" step="1" aria-label="최대 가격">
-          </div>
-          <div class="range-cell">
-            <div class="rc-head"><span data-i18n="sizeRange">크기 (cm)</span><b id="sizeRangeLabel">0 – 0</b></div>
-            <input type="range" id="sizeMinRange" min="0" max="100" value="0" step="1" aria-label="최소 크기">
-            <input type="range" id="sizeMaxRange" min="0" max="100" value="100" step="1" aria-label="최대 크기">
           </div>
         </div>
         <div class="range-reset"><button class="btn" id="rangeResetBtn" type="button" data-i18n="resetFilters">필터 초기화</button></div>
@@ -2788,9 +2780,7 @@
           <button class="foot-linkish" data-open-view="gallery" type="button" data-i18n="galleryTitle">진열 인증샷 갤러리</button>
           <button class="foot-linkish" data-open-view="magazine" type="button" data-i18n="magTitle">화석 이야기 · 입고 소식</button>
           <button class="foot-linkish" data-open-view="about" type="button" data-i18n="aboutTitle">브랜드 소개</button>
-          <button class="foot-linkish" data-open-view="tree" type="button" data-i18n="treeTitle">진화 계통수</button>
           <button class="foot-linkish" data-open-view="glossary" type="button" data-i18n="glossTitle">고생물 용어 사전</button>
-          <button class="foot-linkish" data-open-view="quiz" type="button" data-i18n="quizTitle">고생물 미니 퀴즈</button>
         </div>
       </div>
 
@@ -3575,18 +3565,6 @@
     </div>
   </div>
 
-  <!-- 진화 계통수 -->
-  <div class="modal-backdrop" id="treeModal">
-    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="treeTitleEl">
-      <div class="modal-head">
-        <strong id="treeTitleEl" style="font-size:16px;" data-i18n="treeTitle">고생물 진화 계통수</strong>
-        <button class="modal-close" data-close="treeModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
-      </div>
-      <p class="modal-sub" data-i18n="treeSub">어류에서 조류까지, 주요 계통을 단계별로 살펴보세요.</p>
-      <div class="tree-wrap" id="treeBody"></div>
-    </div>
-  </div>
-
   <!-- 고생물 용어 사전 -->
   <div class="modal-backdrop" id="glossModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="glossTitleEl">
@@ -3596,18 +3574,6 @@
       </div>
       <input class="form-control" id="glossSearch" type="search" style="margin-bottom:10px;" data-i18n-placeholder="glossSearchPh" aria-label="glossary search" placeholder="">
       <div id="glossBody"></div>
-    </div>
-  </div>
-
-  <!-- 고생물 미니 퀴즈 -->
-  <div class="modal-backdrop" id="quizModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quizTitleEl">
-      <div class="modal-head">
-        <strong id="quizTitleEl" style="font-size:16px;" data-i18n="quizTitle">고생물 미니 퀴즈</strong>
-        <button class="modal-close" data-close="quizModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
-      </div>
-      <p class="modal-sub" data-i18n="quizIntro">5문제를 풀고 소액 포인트를 받아 보세요.</p>
-      <div id="quizBody"></div>
     </div>
   </div>
 
@@ -4436,6 +4402,8 @@
   let searchQuery = "";
   let isInitialLoading = true;   // 상품 첫 로드 전에는 "표본 없음"을 그리지 않는다
   let isProductsLoading = true;  // 첫 상품 조회가 끝나기 전 — 빈 화면 대신 스켈레톤을 보여 준다
+  let productsLoadFailed = false;   // 조회가 실패한 뒤 재시도 중 — 이때는 '표본 없음'을 그리지 않는다
+  let productsRetryTimer = null, productsRetryCount = 0, deepLinkPending = false;
   let currentId = null;
   let authMode = "login";
   let findMode = null;
@@ -5068,12 +5036,11 @@
     refreshAddonText();
   }
 
-  // 언어를 바꾸면 새로 만든 UI(발송 카운트다운·관심 분야·연대·가이드 등)도 즉시 새 언어로 다시 그린다
+  // 언어를 바꾸면 새로 만든 UI(발송 카운트다운·관심 분야·가이드 등)도 즉시 새 언어로 다시 그린다
   function refreshAddonText() {
     try { renderShipCountdown(); } catch (e) {}
     try { renderInterestStrip(); } catch (e) {}
     try { renderContinentStrip(); } catch (e) {}
-    try { renderTmLabel(); } catch (e) {}
     try { syncSoundToggle(); } catch (e) {}
     try { renderGuideQuick(); } catch (e) {}
     try {
@@ -5091,10 +5058,6 @@
     try {
       const mm = document.getElementById("magModal");
       if (mm && mm.classList.contains("open")) renderMagazine();
-    } catch (e) {}
-    try {
-      const tm = document.getElementById("treeModal");
-      if (tm && tm.classList.contains("open")) renderTree();
     } catch (e) {}
     try {
       const gl = document.getElementById("glossModal");
@@ -5203,6 +5166,10 @@
       rewardsReady = data.some(d => d.id === "__site_rewards__");
       products = data.filter(d =>!isSystemRecord(d.id));
       if (!isAdmin()) products = products.filter(visibleToCustomer);
+      productsLoadFailed = false;
+      productsRetryCount = 0;
+    } else {
+      productsLoadFailed = true;      // 목록을 못 받음 → 재시도하고, 그동안은 '표본 없음'을 보이지 않는다
     }
     renderSiteLinks();
     renderSitePhone();
@@ -5214,7 +5181,21 @@
     renderGrid();
     renderRecent();
     finishBoot();
+    // 네트워크가 잠깐 끊겨 목록을 못 받았으면 조용히 다시 시도한다(빈 가게처럼 보이지 않게)
+    if (productsLoadFailed) scheduleProductsRetry();
+    // 상품이 늦게 준비된 경우에도 공유 링크(?item=)로 들어온 상세를 열어 준다
+    if (deepLinkPending) { deepLinkPending = false; try { applyDeepLink(); } catch (e) {} }
   }
+  // 실패한 상품 조회 재시도 — 점점 간격을 늘려 최대 5번
+  function scheduleProductsRetry() {
+    if (productsRetryTimer || productsRetryCount >= 5) return;
+    productsRetryCount++;
+    productsRetryTimer = setTimeout(() => {
+      productsRetryTimer = null;
+      fetchProducts().catch(() => {});
+    }, 1200 * productsRetryCount);
+  }
+  window.addEventListener("online", () => { if (productsLoadFailed || !products.length) { productsRetryCount = 0; scheduleProductsRetry(); } });
 
   async function fetchUserData() {
     if (!sb || !currentUser) return;
@@ -6003,7 +5984,7 @@
     if (coa) { openCoaBySerial(normalizeCoaSerial(coa), true); return true; }
     const id = params.get("item") || "";
     if (!id) return false;
-    if (!products.some(p =>p.id === id)) return false;
+    if (!products.some(p =>p.id === id)) { if (!products.length) deepLinkPending = true; return false; }
     openProductPage(id);
     return true;
   }
@@ -6227,9 +6208,7 @@
       navRow("coa", t("navCoa")),
       navRow("guide", t("guideTitle")),
       navRow("gallery", t("galleryTitle")),
-      navRow("tree", t("treeTitle")),
       navRow("glossary", t("glossTitle")),
-      navRow("quiz", t("quizTitle")),
       navRow("magazine", t("magTitle")),
       navRow("about", t("aboutTitle")),
       `<div class="drawer-group-label">${escapeHtml(t("drawerQuick"))}</div>`,
@@ -6293,28 +6272,25 @@
     try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
     cart = [];
     saveCart();
-    // 필터·검색·정렬·타임머신·가격/크기 범위 · 관심분야 칩
+    // 필터·검색·정렬·가격대 범위 · 관심분야 칩
     activeFilter = "all";
     searchQuery = "";
     eraFilterVal = "";
     originFilterVal = "";
     continentFilter = "";
-    tmMaxMa = 0;
     try {
       const si = document.getElementById("searchInput");
       if (si) si.value = "";
-      const tm = document.getElementById("tmRange");
-      if (tm) tm.value = "0";
       searchQuery = "";
       if (document.getElementById("eraFilter")) document.getElementById("eraFilter").value = "";
       if (document.getElementById("originFilter")) document.getElementById("originFilter").value = "";
       if (document.getElementById("sortSelect")) document.getElementById("sortSelect").value = "priceDesc";
     } catch (e) {}
     try {
-      ["priceMinRange", "sizeMinRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
-      ["priceMaxRange", "sizeMaxRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 100; });
+      ["priceMinRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
+      ["priceMaxRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 100; });
       syncRangeLabels();
-    } catch (e) {}                              // 가격·크기 슬라이더 초기화
+    } catch (e) {}                              // 가격 슬라이더 초기화
     try { syncSearchClear(); } catch (e) {}
     try { renderRecent(); } catch (e) {}
     try { renderCart(); } catch (e) {}
@@ -6521,11 +6497,9 @@
       if (eraFilterVal && eraKeyOf(item) !== eraFilterVal) return false;
       if (originFilterVal && countryKeyOf(item) !== originFilterVal) return false;
       if (continentFilter && continentOf(item) !== continentFilter) return false;
-      if (tmMaxMa > 0) { const ma = eraMaOf(item); if (!ma || ma > tmMaxMa) return false; }
-      if (rg.pActive || rg.sActive) {
-        const pv = effectivePrice(item), sv = parseSizeCm(item.size);
-        if (rg.pActive && (pv < rg.pLo - 0.5 || pv > rg.pHi + 0.5)) return false;
-        if (rg.sActive && (sv <= 0 || sv < rg.sLo - 0.05 || sv > rg.sHi + 0.05)) return false;
+      if (rg.pActive) {
+        const pv = effectivePrice(item);
+        if (pv < rg.pLo - 0.5 || pv > rg.pHi + 0.5) return false;
       }
       if (!q) return true;
       // 상품명·학명(subtitle)·설명·카테고리·시대·산지까지 대소문자 무시 실시간 검색
@@ -6536,7 +6510,7 @@
 
     if (!filtered.length) {
       // 첫 로드 중에는 '표본 없음' 대신 스켈레톤 카드를 그린다(깜빡임 방지)
-      if ((isProductsLoading || isInitialLoading) && !q) { grid.innerHTML = skeletonCardsHtml(6); return; }
+      if ((isProductsLoading || isInitialLoading || productsLoadFailed) && !q) { grid.innerHTML = skeletonCardsHtml(6); return; }
       grid.innerHTML = q
         ? `<div class="empty-state">${escapeHtml(tt("searchEmpty", { q: searchQuery.trim() }))}</div>`
         : `<div class="empty-state">${t("emptyStore")}</div>`;
@@ -10855,20 +10829,41 @@
     grid.innerHTML = GEOLOGIC_ERAS.map(e => {
       const n = counts[e.k] || 0;
       const years = e.to > 0 ? `<span dir="ltr">${e.from} – ${e.to} Ma</span>` : `<span dir="ltr">${e.from} Ma</span> – ${escapeHtml(t("tlPresent"))}`;
-      return `<button class="tl-card${tlActive === e.k ? " active" : ""}" type="button" data-era="${e.k}">`
+      const open = tlActive === e.k;
+      const card = `<button class="tl-card${open ? " active" : ""}" type="button" data-era="${e.k}" aria-expanded="${open ? "true" : "false"}" aria-controls="tlPanel-${e.k}">`
         + `<div class="tl-name">${escapeHtml(t(e.k))}</div>`
         + `<div class="tl-years">${years}</div>`
         + `<div class="tl-count">${escapeHtml(tt("tlItems", { n: n }))}</div>`
         + `<div class="tl-bar"><span style="width:${Math.round(n / max * 100)}%"></span></div>`
         + `</button>`;
+      if (!open) return card;
+      // 아코디언: 누른 시대 카드 바로 아래에 그 시대 표본 목록이 펼쳐진다
+      const list = products.filter(p => eraKeyOf(p) === e.k);
+      return card
+        + `<div class="tl-panel" id="tlPanel-${e.k}" role="region" aria-label="${escapeHtml(t(e.k))}">`
+        + `<div class="tl-results-head"><strong>${escapeHtml(t(e.k))}</strong><span>${escapeHtml(tt("tlItems", { n: list.length }))}</span></div>`
+        + `<div id="tlList"></div></div>`;
     }).join("");
     grid.querySelectorAll(".tl-card").forEach(btn => {
-      btn.addEventListener("click", () => { tlActive = btn.dataset.era; renderTimeline(); });
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.era;
+        tlActive = tlActive === k ? "" : k;    // 열린 시대를 다시 누르면 접힌다
+        renderTimeline();
+        if (!tlActive) return;
+        const panel = document.getElementById("tlPanel-" + tlActive);
+        if (!panel) return;
+        // 펼친 목록이 화면 안에 들어오게 카드 목록만 살짝 스크롤한다(모달 전체는 움직이지 않음)
+        const scroller = panel.closest(".modal-scroll") || grid;
+        const sRect = scroller.getBoundingClientRect(), pRect = panel.getBoundingClientRect();
+        if (pRect.bottom > sRect.bottom || pRect.top < sRect.top) scroller.scrollTop += pRect.top - sRect.top - 6;
+      });
     });
-    if (!tlActive) { if (res) res.innerHTML = `<div class="mini-empty">${escapeHtml(t("tlPickHint"))}</div>`; return; }
+    if (!tlActive) {
+      if (res) { res.hidden = false; res.innerHTML = `<div class="mini-empty">${escapeHtml(t("tlPickHint"))}</div>`; }
+      return;
+    }
+    if (res) { res.hidden = true; res.innerHTML = ""; }
     const list = products.filter(p => eraKeyOf(p) === tlActive);
-    const era = GEOLOGIC_ERAS.find(e => e.k === tlActive);
-    if (res) res.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(t(tlActive))}</strong><span>${escapeHtml(tt("tlItems", { n: list.length }))}</span></div><div id="tlList"></div>`;
     openMiniItemsInto(document.getElementById("tlList"), list, goToProductFromModal);
   }
   function openTimeline() {
@@ -10964,7 +10959,14 @@
   function mapCountryLabel(c) {
     return regionName(MAP_ISO3_2[c.iso] || "", lang === "ko" ? c.ko : c.label);
   }
+  // 미스터리 박스는 산지가 정해진 실물 표본이 아니라서 지도 집계·목록에서 뺀다
+  function isMysteryBox(item) {
+    if (!item) return false;
+    if (/mystery\s*box|미스터리\s*박스/i.test(String(item.category || ""))) return true;
+    return !!parseAuthNote(item.auth_note).mystery;
+  }
   function countryKeyOf(item) {
+    if (isMysteryBox(item)) return "";      // 미스터리 박스는 정해진 산지가 없다(지도·산지·대륙 어디에도 넣지 않는다)
     const hay = [item && item.origin, item && item.description, item && item.title].map(v => String(v || "")).join(" ").toLowerCase();
     if (!hay.trim()) return "";
     for (const c of MAP_COUNTRIES) {
@@ -11007,7 +11009,8 @@
     const res = document.getElementById("mapResults");
     if (!wrap || !btns) return;
     const counts = {};
-    products.forEach(p => { const k = countryKeyOf(p); if (k) counts[k] = (counts[k] || 0) + 1; });
+    const mapItems = products.filter(p => !isMysteryBox(p));   // 미스터리 박스는 산지 지도에서 제외
+    mapItems.forEach(p => { const k = countryKeyOf(p); if (k) counts[k] = (counts[k] || 0) + 1; });
     wrap.innerHTML = mapSvgHtml(mapActive, counts);
     btns.innerHTML = `<button class="map-btn${mapActive === "" ? " active" : ""}" type="button" data-map-iso="">${escapeHtml(t("mapAll"))}</button>`
       + MAP_COUNTRIES.map(c => {
@@ -11022,7 +11025,7 @@
       mapActive = iso;
       renderMap();
     }));
-    const list = mapActive ? products.filter(p => countryKeyOf(p) === mapActive) : products;
+    const list = mapActive ? mapItems.filter(p => countryKeyOf(p) === mapActive) : mapItems;
     const cInfo = MAP_ISO_SET[mapActive];
     if (res) {
       res.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(mapActive ? mapCountryLabel(cInfo) : t("mapAll"))}</strong><span>${escapeHtml(tt("tlItems", { n: list.length }))}</span></div><div id="mapList"></div>`;
@@ -12291,9 +12294,7 @@
     if (kind === "gallery") { openPhotoWall(); return; }
     if (kind === "magazine") { renderMagazine(); document.getElementById("magModal").classList.add("open"); return; }
     if (kind === "about") { openAbout(); return; }
-    if (kind === "tree") { renderTree(); document.getElementById("treeModal").classList.add("open"); return; }
     if (kind === "glossary") { openGlossWord(); return; }
-    if (kind === "quiz") { openQuizModal(); return; }
   }
 
   /* ---------- 3차 기능 초기 바인딩 ---------- */
@@ -12669,32 +12670,23 @@
     const max = arr.length ? Math.max.apply(null, arr) : 100000;
     return { min: 0, max: Math.max(10000, Math.ceil(max / 10000) * 10000) };
   }
-  function sizeDomain() {
-    const arr = products.map(p => parseSizeCm(p.size)).filter(v => v > 0);
-    const max = arr.length ? Math.max.apply(null, arr) : 20;
-    return { min: 0, max: Math.max(10, Math.ceil(max)) };
-  }
   function rangeState() {
     const g = id => { const el = document.getElementById(id); return el ? Number(el.value) : 0; };
-    const pd = priceDomain(), sd = sizeDomain();
+    const pd = priceDomain();
     const pLoPct = g("priceMinRange"), pHiPct = g("priceMaxRange");
-    const sLoPct = g("sizeMinRange"), sHiPct = g("sizeMaxRange");
     return {
-      pd, sd,
+      pd,
       pLo: pd.min + (pd.max - pd.min) * pLoPct / 100, pHi: pd.min + (pd.max - pd.min) * pHiPct / 100,
-      sLo: sd.min + (sd.max - sd.min) * sLoPct / 100, sHi: sd.min + (sd.max - sd.min) * sHiPct / 100,
-      pActive: pLoPct > 0 || pHiPct < 100, sActive: sLoPct > 0 || sHiPct < 100
+      pActive: pLoPct > 0 || pHiPct < 100
     };
   }
   function syncRangeLabels() {
     const st = rangeState();
     const pl = document.getElementById("priceRangeLabel");
-    const sl = document.getElementById("sizeRangeLabel");
     if (pl) pl.textContent = formatWon(st.pLo) + " – " + formatWon(st.pHi);
-    if (sl) sl.textContent = (Math.round(st.sLo * 10) / 10) + " – " + (Math.round(st.sHi * 10) / 10) + " cm";
   }
   function initRangeFilters() {
-    ["priceMinRange", "priceMaxRange", "sizeMinRange", "sizeMaxRange"].forEach(id => {
+    ["priceMinRange", "priceMaxRange"].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("input", () => {
@@ -12702,18 +12694,14 @@
         if (lo && hi && Number(lo.value) > Number(hi.value)) {
           if (id === "priceMinRange") hi.value = lo.value; else lo.value = hi.value;
         }
-        const slo = document.getElementById("sizeMinRange"), shi = document.getElementById("sizeMaxRange");
-        if (slo && shi && Number(slo.value) > Number(shi.value)) {
-          if (id === "sizeMinRange") shi.value = slo.value; else slo.value = shi.value;
-        }
         syncRangeLabels();
         renderGrid();
       });
     });
     const reset = document.getElementById("rangeResetBtn");
     if (reset) reset.addEventListener("click", () => {
-      ["priceMinRange", "sizeMinRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
-      ["priceMaxRange", "sizeMaxRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 100; });
+      ["priceMinRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
+      ["priceMaxRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 100; });
       syncRangeLabels();
       renderGrid();
     });
@@ -13150,60 +13138,6 @@
     }));
   }
 
-  /* --- 연대 타임머신 --- */
-  const ERA_MA = {
-    quaternary: 2.6, neogene: 23, paleogene: 66, cretaceous: 145, jurassic: 201,
-    triassic: 252, permian: 299, carboniferous: 359, devonian: 419, silurian: 443,
-    ordovician: 485, cambrian: 541, mesozoic: 66, paleozoic: 252, cenozoic: 2.6
-  };
-  let tmMaxMa = 0;   // 0 = 전체
-  function eraMaOf(item) {
-    const k = eraKeyOf(item);
-    return ERA_MA[k] || 0;
-  }
-  function renderTmLabel() {
-    const el = document.getElementById("tmLabel");
-    if (!el) return;
-    el.textContent = tmMaxMa > 0 ? tt("tmValue", { n: Math.round(tmMaxMa) }) : t("tmAll");
-  }
-  function initTimemachine() {
-    const r = document.getElementById("tmRange");
-    if (!r) return;
-    r.addEventListener("input", () => {
-      const v = Number(r.value) || 0;
-      tmMaxMa = v === 0 ? 0 : Math.round(Math.pow(v / 100, 1.6) * 540);
-      renderTmLabel();
-      renderGrid();
-    });
-    renderTmLabel();
-  }
-
-  /* --- 진화 계통수 --- */
-  const TREE_ROWS = [
-    { head: "treeRow1", items: ["theropoda", "sauropoda", "ornithopoda", "ceratopsia", "thyreophora", "pterosauria", "aves"] },
-    { head: "treeRow2", items: ["mosasauria", "sauropterygia", "chondrichthyes", "mammalia", "ammonoidea"] }
-  ];
-  function renderTree() {
-    const box = document.getElementById("treeBody");
-    if (!box) return;
-    box.innerHTML = TREE_ROWS.map((row, i) =>
-      `<div class="tree-row"><div class="tr-head">${escapeHtml(t(row.head))}</div><div class="tr-items">`
-      + row.items.map(c => `<button type="button" data-clade="${c}">${escapeHtml(dexCladeLabel(c))}</button>`).join("")
-      + `</div></div>` + (i < TREE_ROWS.length - 1 ? `<div class="tree-arrow">↓</div>` : "")
-    ).join("");
-    box.querySelectorAll("[data-clade]").forEach(b => b.addEventListener("click", () => {
-      const c = b.dataset.clade;
-      document.getElementById("treeModal").classList.remove("open");
-      openEncyclopedia();
-      setTimeout(() => {
-        const tab = document.querySelector('#encTabs [data-tab="all"]');
-        if (tab) tab.click();
-        const q = document.getElementById("encSearch");
-        if (q) { q.value = dexCladeLabel(c); q.dispatchEvent(new Event("input", { bubbles: true })); }
-      }, 350);
-    }));
-  }
-
   /* --- 용어 사전 --- */
   const GLOSS_TERMS = [
     { k: "glossTheropoda", latin: "Theropoda", ko: "수각류" },
@@ -13278,82 +13212,6 @@
     const box = document.getElementById("glossBody");
     const first = box && box.querySelector(".gloss-item");
     if (first) first.style.background = "rgba(217,155,67,0.08)";
-  }
-
-  /* --- 고생물 미니 퀴즈 --- */
-  let quizState = null;
-  function quizPool() {
-    const eras = ["tlCretaceous", "tlJurassic", "tlTriassic", "tlPermian", "tlPaleozoic", "tlCenozoic"];
-    const items = products.filter(p => eraKeyOf(p)).map(p => ({ name: p.title, era: eraKeyOf(p) }));
-    const pool = [];
-    items.forEach((it, i) => {
-      if (!it.era || !ERA_ITEM_LABEL[it.era]) return;
-      pool.push({ q: tt("quizQ1", { name: it.name }), answer: ERA_ITEM_LABEL[it.era], options: quizEraOptions(it.era) });
-    });
-    return pool.sort(() => Math.random() - 0.5).slice(0, 5);
-  }
-  const ERA_ITEM_LABEL = {
-    quaternary: "tlQuaternary", neogene: "tlCenozoic", paleogene: "tlCenozoic",
-    cretaceous: "tlCretaceous", jurassic: "tlJurassic", triassic: "tlTriassic",
-    permian: "tlPermian", paleozoic: "tlPaleozoic", cenozoic: "tlCenozoic", mesozoic: "tlMesozoic"
-  };
-  function quizEraOptions(correct) {
-    const all = ["tlCretaceous", "tlJurassic", "tlTriassic", "tlPermian", "tlPaleozoic", "tlCenozoic"];
-    const right = ERA_ITEM_LABEL[correct];
-    const opts = [right];
-    all.forEach(k => { if (k !== right && opts.length < 4 && Math.random() > 0.35) opts.push(k); });
-    all.forEach(k => { if (k !== right && opts.length < 4 && opts.indexOf(k) < 0) opts.push(k); });
-    return opts.sort(() => Math.random() - 0.5);
-  }
-  function startQuiz() {
-    const pool = quizPool();
-    if (!pool.length) { document.getElementById("quizBody").innerHTML = `<div class="wall-empty">${escapeHtml(t("quizEmpty"))}</div>`; return; }
-    quizState = { pool, idx: 0, right: 0 };
-    renderQuiz();
-  }
-  function renderQuiz() {
-    const box = document.getElementById("quizBody");
-    if (!box || !quizState) return;
-    const q = quizState.pool[quizState.idx];
-    if (!q) {
-      box.innerHTML = `<div class="quiz-meta">${escapeHtml(tt("quizScore", { n: quizState.right, t: quizState.pool.length }))}</div>`
-        + `<div class="quiz-note">${escapeHtml(t("quizDone"))}</div>`
-        + `<button class="btn btn-gold" id="quizAgainBtn" type="button" style="width:100%;justify-content:center;margin-top:12px;">${escapeHtml(t("quizAgain"))}</button>`;
-      const again = document.getElementById("quizAgainBtn");
-      if (again) again.addEventListener("click", startQuiz);
-      if (quizState.right >= 3) claimQuizReward();
-      return;
-    }
-    box.innerHTML = `<div class="quiz-meta">${escapeHtml(tt("quizProgress", { i: quizState.idx + 1, n: quizState.pool.length }))}</div>`
-      + `<div class="quiz-q">${escapeHtml(q.q)}</div><div class="quiz-opts">`
-      + q.options.map(o => `<button class="quiz-opt" type="button" data-opt="${escapeHtml(o)}">${escapeHtml(t(o))}</button>`).join("")
-      + `</div><div class="quiz-note" id="quizNote"></div>`;
-    box.querySelectorAll(".quiz-opt").forEach(b => b.addEventListener("click", () => {
-      const right = b.dataset.opt === q.answer;
-      box.querySelectorAll(".quiz-opt").forEach(x => {
-        x.disabled = true;
-        if (x.dataset.opt === q.answer) x.classList.add("right");
-      });
-      if (!right) b.classList.add("wrong");
-      if (right) { quizState.right++; playSound("click"); }
-      const note = document.getElementById("quizNote");
-      if (note) note.textContent = t(right ? "quizCorrect" : "quizWrong");
-      setTimeout(() => { quizState.idx++; renderQuiz(); }, 900);
-    }));
-  }
-  async function claimQuizReward() {
-    if (!currentUser || !sb || !rewardsReady) return;
-    try { await sb.rpc("claim_daily_bonus", { p_kind: "quiz", p_amount: 50 }); } catch (e) {}
-  }
-  function initQuiz() {
-    const btn = document.getElementById("openQuizBtn");
-    if (btn) btn.addEventListener("click", () => {
-      document.getElementById("quizBody").innerHTML = `<div class="wall-empty">${escapeHtml(t("quizIntro"))}</div>
-        <button class="btn btn-gold" id="quizStartBtn" type="button" style="width:100%;justify-content:center;margin-top:10px;">${escapeHtml(t("quizStart"))}</button>`;
-      const s = document.getElementById("quizStartBtn");
-      if (s) s.addEventListener("click", startQuiz);
-      document.getElementById("quizModal").classList.add("open");
-    });
   }
 
   /* --- 출석체크 --- */
@@ -13961,13 +13819,11 @@
       if (!t0 || !t0.closest) return;
       const hit = (id) => t0.closest("#" + id);
       if (hit("wishShareBtn")) { e.preventDefault(); wishShareNow(); return; }
-      if (hit("openQuizBtn")) { e.preventDefault(); openQuizModal(); return; }
       if (hit("openGlossBtn")) { e.preventDefault(); openGlossWord(); return; }
       if (hit("openMagBtn")) { e.preventDefault(); renderMagazine(); document.getElementById("magModal").classList.add("open"); return; }
       if (hit("openAboutBtn")) { e.preventDefault(); openAbout(); return; }
       if (hit("openAddrBookBtn")) { e.preventDefault(); addCurrentAddress(); return; }
       if (hit("openAddrListBtn")) { e.preventDefault(); renderAddrBook(); document.getElementById("addrBookModal").classList.add("open"); return; }
-      if (hit("openTreeBtn")) { e.preventDefault(); renderTree(); document.getElementById("treeModal").classList.add("open"); return; }
       if (hit("openGalleryBtn")) { e.preventDefault(); openPhotoWall(); return; }
       if (hit("attendBtn")) { e.preventDefault(); claimAttendance(); return; }
     });
@@ -13977,13 +13833,6 @@
     const url = wishShareUrl();
     copyText(url, t("wishShareDone"));
     showShareToast(t("wishShareDone"), url);
-  }
-  function openQuizModal() {
-    document.getElementById("quizBody").innerHTML = `<div class="wall-empty">${escapeHtml(t("quizIntro"))}</div>
-      <button class="btn btn-gold" id="quizStartBtn" type="button" style="width:100%;justify-content:center;margin-top:10px;">${escapeHtml(t("quizStart"))}</button>`;
-    const s = document.getElementById("quizStartBtn");
-    if (s) s.addEventListener("click", startQuiz);
-    document.getElementById("quizModal").classList.add("open");
   }
   function openAbout() {
     const box = document.getElementById("aboutBody");
@@ -14010,9 +13859,7 @@
     initHero();
     initShipCountdown();
     initCopyButtons();
-    initTimemachine();
     initGloss();
-    initQuiz();
     initAttend();
     initWishShare();
     initAddrBook();
@@ -15518,9 +15365,7 @@
     if (eraFilterVal) n++;
     if (originFilterVal) n++;
     if (continentFilter) n++;
-    if (tmMaxMa > 0) n++;
     if (rg.pActive) n++;
-    if (rg.sActive) n++;
     if (activeFilter && ["all", "sale", "wish", "preorder"].indexOf(activeFilter) < 0) n++;
     return n;
   }
