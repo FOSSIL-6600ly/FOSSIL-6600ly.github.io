@@ -2610,6 +2610,7 @@
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
               <button class="btn btn-primary" id="saveDetailBtn" type="button" style="flex:1;justify-content:center;">저장</button>
               <button class="btn" id="editFullBtn" type="button">상품 수정</button>
+              <button class="btn" id="duplicateBtn" type="button">복제 등록</button>
               <button class="btn" id="labelPrintBtn" type="button">미니 라벨 인쇄</button>
               <button class="btn btn-danger" id="deleteDetailBtn" type="button">삭제</button>
             </div>
@@ -3560,6 +3561,8 @@
         <button class="tab-btn" type="button" data-ttab="returns">반품·교환</button>
         <button class="tab-btn" type="button" data-ttab="black">블랙리스트</button>
         <button class="tab-btn" type="button" data-ttab="log">작업 로그</button>
+        <button class="tab-btn" type="button" data-ttab="search">인기 검색어</button>
+        <button class="tab-btn" type="button" data-ttab="magazine">매거진</button>
         <button class="tab-btn" type="button" data-ttab="backup">백업·복원</button>
       </div>
       <div id="toolsBody"></div>
@@ -6594,6 +6597,7 @@
     renderDetailSale(item);
     renderDetailAlert(item);
     renderDetailExtra(item);
+    renderProvenance(item);
     renderSimilar(item);
     renderTotalCalc(item);
     renderEta();
@@ -7535,6 +7539,12 @@
       res.innerHTML = `<div class="notice-box">${escapeHtml(t("guestLookupNeedBoth"))}</div>`;
       return;
     }
+    const lockLeft = guestLockLeft();
+    if (lockLeft > 0) {
+      res.innerHTML = `<div class="notice-box">${escapeHtml(tt("guestLocked", { s: Math.ceil(lockLeft / 1000) }))}</div>`;
+      renderGuestLock();
+      return;
+    }
     if (!sb) return;
     res.innerHTML = `<div style="font-size:12px;color:var(--ink-muted);">…</div>`;
     const { data, error } = await sb.rpc("track_guest_order", { p_order_id: id, p_phone: phone });
@@ -7544,6 +7554,8 @@
     }
     const row = Array.isArray(data) ? data[0] : data;
     if (!row || !row.id) {
+      guestFailAdd();
+      renderGuestLock();
       res.innerHTML = `<div class="notice-box">${escapeHtml(t("guestLookupNone"))}</div>`;
       return;
     }
@@ -8571,7 +8583,7 @@
           ? `<div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--dino-soft);font-size:12px;"><strong style="color:#8FD182;">${escapeHtml(t("inqAdminReply"))}</strong><br>${escapeHtml(q.admin_reply)}</div>`
           : "";
         const adminReplyForm = isAdmin()
-          ? `<div style="display:flex;gap:6px;margin-top:8px;"><input class="form-control inq-reply-inp" data-iq="${escapeHtml(q.id)}" value="${escapeHtml(q.admin_reply || "")}" placeholder="${escapeHtml(t("inqReplyPh"))}"><button class="btn btn-primary inq-reply-btn" data-iq="${escapeHtml(q.id)}" type="button">${escapeHtml(t("inqSubmit"))}</button></div>`
+          ? `<div style="display:flex;gap:6px;margin-top:8px;"><input class="form-control inq-reply-inp" data-iq="${escapeHtml(q.id)}" value="${escapeHtml(q.admin_reply || "")}" placeholder="${escapeHtml(t("inqReplyPh"))}"><button class="btn btn-primary inq-reply-btn" data-iq="${escapeHtml(q.id)}" type="button">${escapeHtml(t("inqSubmit"))}</button></div>${templateBarHtml(q.id)}`
           : "";
         return `
           <div class="order-card">
@@ -8689,6 +8701,7 @@
           ${u.username ? `<div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">아이디: <strong style="color:var(--gold);font-family:var(--font-mono);">${escapeHtml(u.username)}</strong></div>` : ""}
           <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">전화: ${escapeHtml(u.phone || "-")}</div>
           <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">주소: ${fullAddressHtml(u.address || "-")}</div>
+          ${usersRowExtra(u)}
         </div>
       `).join("");
     }
@@ -8725,6 +8738,11 @@
     if (!item || !isAdmin()) return;
     openEditModal(item);
   });
+  document.getElementById("duplicateBtn").addEventListener("click", () =>{
+    const item = products.find(i =>i.id === currentId);
+    if (!item || !isAdmin()) return;
+    duplicateProduct(item);
+  });
 
   document.getElementById("saveDetailBtn").addEventListener("click", async () =>{
     if (!currentId || !isAdmin()) return;
@@ -8754,6 +8772,11 @@
 
   document.getElementById("deleteDetailBtn").addEventListener("click", async () =>{
     if (!currentId || !isAdmin()) return;
+    const target = products.find(i => String(i.id) === String(currentId));
+    const typed = window.prompt("정말 삭제하려면 상품명을 그대로 입력하세요.\n\n" + ((target && target.title) || ""));
+    if (typed == null) return;
+    if (String(typed).trim() !== String((target && target.title) || "").trim()) { alert("상품명이 일치하지 않아 삭제하지 않았습니다."); return; }
+    adminLog("상품 삭제", (target && target.title) || currentId);
     await sb.from("products").delete().eq("id", currentId);
     closeProductPage();
     await fetchProducts();
@@ -9543,6 +9566,7 @@
   function applySearch() {
     const inp = document.getElementById("searchInput");
     searchQuery = inp ? inp.value : "";
+    if (searchQuery) recordSearchKeyword(searchQuery);
     syncSearchClear();
     renderGrid();
   }
@@ -13653,6 +13677,8 @@
     else if (toolsTab === "returns") renderReturns(box);
     else if (toolsTab === "black") box.innerHTML = toolsBlackHtml();
     else if (toolsTab === "log") box.innerHTML = toolsLogHtml();
+    else if (toolsTab === "search") { box.innerHTML = `<div id="topSearchBox"></div>`; renderTopSearches(document.getElementById("topSearchBox")); }
+    else if (toolsTab === "magazine") box.innerHTML = magazineEditorHtml();
     else box.innerHTML = toolsBackupHtml();
     if (toolsTab === "settings") bindSettingsForm();
     if (toolsTab === "black") bindBlackForm();
@@ -14491,11 +14517,154 @@
     startAuctionFastRefresh();
   }
 
+
+
+  /* --- 상품 복제 --- */
+  function duplicateProduct(item) {
+    if (!item || !isAdmin()) return;
+    openEditModal(item);
+    editingId = null;
+    const form = document.getElementById("addForm");
+    if (form) delete form.dataset.editingId;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    set("addTitle", (item.title || "") + " (copy)");
+    set("addSku", nextSku());
+    document.getElementById("addModalTitle").textContent = "새 상품 등록 (복제)";
+    document.getElementById("addSubmitBtn").textContent = "스토어에 등록하기";
+    const fileEl = document.getElementById("addPhoto");
+    if (fileEl) fileEl.value = "";
+    adminLog("상품 복제", item.title || item.id);
+  }
+
+  /* --- 손님: 출처·발굴 연도 표시 (상세) --- */
+  function renderProvenance(item) {
+    const box = document.getElementById("pdFlags");
+    if (!box || !item) return;
+    const n = parseAuthNote(item.auth_note);
+    if (!n.provenance && !n.findYear) return;
+    const bits = [];
+    if (n.findYear) bits.push(`<span>${escapeHtml(t("findYearLabel"))}: <b>${escapeHtml(n.findYear)}</b></span>`);
+    if (n.provenance) bits.push(`<span>${escapeHtml(t("provenanceLabel"))}: <b>${escapeHtml(n.provenance)}</b></span>`);
+    const html = `<div class="duty-note" style="margin:0 0 10px;">${bits.join(" · ")}</div>`;
+    if (!box.innerHTML) { box.innerHTML = html; box.style.display = ""; }
+    else box.insertAdjacentHTML("beforeend", html);
+  }
+
+  /* --- 관리자: 답변 문구 템플릿 UI --- */
+  function templateBarHtml(id) {
+    const list = replyTemplates();
+    return `<div class="memo-tpl" data-tplfor="${escapeHtml(id)}">`
+      + list.map((x, i) => `<button type="button" data-tpl-idx="${i}" data-tpl-for="${escapeHtml(id)}" title="${escapeHtml(x.text)}">${escapeHtml((x.name || "문구").slice(0, 14))}</button>`).join("")
+      + `<button type="button" data-tpl-save="${escapeHtml(id)}">+ 현재 답변 저장</button></div>`;
+  }
+  function initTemplates() {
+    document.addEventListener("click", (e) => {
+      const el = e.target;
+      if (!el || !el.closest) return;
+      const use = el.closest("[data-tpl-idx]");
+      if (use) {
+        const list = replyTemplates();
+        const item = list[Number(use.dataset.tplIdx)];
+        const target = document.querySelector(`.inq-reply-inp[data-iq="${use.dataset.tplFor}"]`);
+        if (item && target) { target.value = item.text; target.focus(); }
+        return;
+      }
+      const save = el.closest("[data-tpl-save]");
+      if (save) {
+        const id = save.dataset.tplSave;
+        const target = document.querySelector(`.inq-reply-inp[data-iq="${id}"]`);
+        const text = String((target && target.value) || "").trim();
+        if (!text) { saveToast("답변을 먼저 입력하세요"); return; }
+        const name = window.prompt("템플릿 이름", text.slice(0, 12));
+        if (name == null) return;
+        const list = replyTemplates();
+        list.unshift({ name: String(name).slice(0, 20) || "문구", text: text.slice(0, 400) });
+        saveReplyTemplates(list);
+        saveToast("템플릿을 저장했습니다");
+        if (document.getElementById("inquiriesModal").classList.contains("open")) openInquiriesModal();
+      }
+    });
+  }
+
+  /* --- 관리자: 회원 목록에 포인트 표시 --- */
+  function usersRowExtra(u) {
+    return `<div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">포인트: <b style="color:var(--gold);">${escapeHtml(formatWon(Number(u.points) || 0))}</b> · 가입 ${escapeHtml(String(u.created_at || "").slice(0, 10))}</div>`;
+  }
+
+  /* --- 관리자: 인기 검색어 --- */
+  async function renderTopSearches(box) {
+    box.innerHTML = `<div class="promo-note">불러오는 중…</div>`;
+    if (!rewardsReady) { box.innerHTML = `<div class="promo-note err">supabase-rewards.sql 을 실행하면 인기 검색어가 집계됩니다.</div>`; return; }
+    let rows = [];
+    try {
+      const { data, error } = await sb.rpc("admin_top_searches", { p_days: 30 });
+      if (error) throw error;
+      rows = Array.isArray(data) ? data : [];
+    } catch (e) { box.innerHTML = `<div class="promo-note err">조회 실패</div>`; return; }
+    box.innerHTML = rows.length
+      ? rows.map((r, i) => `<div class="diag-row"><span>${i + 1}. ${escapeHtml(r.q)}</span><b>${Number(r.n) || 0}회</b></div>`).join("")
+      : `<div class="wall-empty">아직 검색 기록이 없습니다.</div>`;
+  }
+  function recordSearchKeyword(q) {
+    if (!rewardsReady || !sb) return;
+    const v = String(q || "").trim();
+    if (v.length < 2) return;
+    try { sb.rpc("record_search_keyword", { p_q: v, p_lang: lang }); } catch (e) {}
+  }
+
+  /* --- 관리자: 매거진 작성 --- */
+  function magazineEditorHtml() {
+    const items = (magazine && magazine.items) || [];
+    return `<div class="form-group"><label>제목</label><input class="form-control" id="magNewTitle"></div>
+      <div class="form-group"><label>내용</label><textarea class="form-control" id="magNewBody" rows="4"></textarea></div>
+      <button class="btn btn-primary" id="magAddBtn" type="button" style="width:100%;justify-content:center;">글 올리기</button>
+      <div class="promo-note" id="magAdminNote"></div>
+      <div style="margin-top:12px;">${items.slice().reverse().map((it, i) =>
+        `<div class="addr-item"><div class="ai-main"><b>${escapeHtml(it.title || "")}</b>${escapeHtml(String(it.body || "").slice(0, 60))}</div>
+          <button class="btn btn-danger" type="button" data-mag-del="${items.length - 1 - i}">삭제</button></div>`).join("")}</div>`;
+  }
+  async function saveMagazine(payload) {
+    const { error } = await sb.from("products").upsert({
+      id: "__site_magazine__", title: "__site_magazine__", latin: "", category: "system", status: "own",
+      era: "-", origin: "-", size: "-", price: 0, auth_note: "system", photo: null, description: JSON.stringify(payload)
+    }, { onConflict: "id" });
+    if (!error) magazine = payload;
+    return !error;
+  }
+  function initMagazineAdmin() {
+    document.addEventListener("click", async (e) => {
+      const el = e.target;
+      if (!el || !el.closest) return;
+      if (el.closest("#magAddBtn")) {
+        const title = String((document.getElementById("magNewTitle") || {}).value || "").trim();
+        const body = String((document.getElementById("magNewBody") || {}).value || "").trim();
+        const note = document.getElementById("magAdminNote");
+        if (!title || !body) { if (note) note.textContent = "제목과 내용을 입력하세요."; return; }
+        const items = ((magazine && magazine.items) || []).slice();
+        items.push({ title, body, date: new Date().toISOString().slice(0, 10) });
+        const ok = await saveMagazine({ on: true, items });
+        if (note) note.textContent = ok ? "올렸습니다." : "저장 실패";
+        adminLog("매거진 등록", title);
+        renderTools();
+        return;
+      }
+      const del = el.closest("[data-mag-del]");
+      if (del) {
+        const items = ((magazine && magazine.items) || []).slice();
+        items.splice(Number(del.dataset.magDel), 1);
+        await saveMagazine({ on: true, items });
+        renderTools();
+      }
+    });
+  }
+
   initAddonsBase();
   initClientAddons();
   initAdminAddons();
   initExtras();
   initProductExtras();
+  initTemplates();
+  initMagazineAdmin();
   init();
 })();
 </script>

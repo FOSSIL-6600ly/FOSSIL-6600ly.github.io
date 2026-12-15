@@ -1,5 +1,7 @@
 window.FOSSIL_LOCALES = {
   ko: {
+    findYearLabel: "발굴 연도",
+    provenanceLabel: "컬렉션 출처",
     backToTop: "맨 위로",
     soundOn: "효과음 켜짐",
     soundOff: "효과음 꺼짐",
@@ -597,6 +599,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "고생대",
   },
   en: {
+    findYearLabel: "Excavation year",
+    provenanceLabel: "Collection provenance",
     backToTop: "Back to top",
     soundOn: "Sound on",
     soundOff: "Sound off",
@@ -1194,6 +1198,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoic",
   },
   ja: {
+    findYearLabel: "発掘年",
+    provenanceLabel: "コレクションの出所",
     backToTop: "トップに戻る",
     soundOn: "サウンドオン",
     soundOff: "サウンドオフ",
@@ -1791,6 +1797,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "古生代",
   },
   "zh-CN": {
+    findYearLabel: "发掘年份",
+    provenanceLabel: "藏品来源",
     backToTop: "返回顶部",
     soundOn: "声音打开",
     soundOff: "声音关闭",
@@ -2388,6 +2396,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "古生代",
   },
   "zh-TW": {
+    findYearLabel: "發掘年份",
+    provenanceLabel: "收藏來源",
     backToTop: "回到頂部",
     soundOn: "聲音打開",
     soundOff: "聲音關閉",
@@ -2985,6 +2995,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "古生代",
   },
   de: {
+    findYearLabel: "Ausgrabungsjahr",
+    provenanceLabel: "Herkunft der Sammlung",
     backToTop: "Zurück nach oben",
     soundOn: "Ton an",
     soundOff: "Ton aus",
@@ -3582,6 +3594,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paläozoikum",
   },
   fr: {
+    findYearLabel: "Année de fouille",
+    provenanceLabel: "Provenance des collections",
     backToTop: "Retour en haut",
     soundOn: "Son activé",
     soundOff: "Son coupé",
@@ -4179,6 +4193,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paléozoïque",
   },
   es: {
+    findYearLabel: "Año de excavación",
+    provenanceLabel: "Procedencia de la colección",
     backToTop: "Volver arriba",
     soundOn: "Sonido encendido",
     soundOff: "Quejarse",
@@ -4776,6 +4792,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoico",
   },
   pt: {
+    findYearLabel: "Ano de escavação",
+    provenanceLabel: "Proveniência da coleção",
     backToTop: "Voltar ao topo",
     soundOn: "Som ativado",
     soundOff: "Som desligado",
@@ -5373,6 +5391,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoico",
   },
   it: {
+    findYearLabel: "Anno di scavo",
+    provenanceLabel: "Provenienza della collezione",
     backToTop: "Torna all'inizio",
     soundOn: "Suono attivo",
     soundOff: "Suono disattivato",
@@ -5970,6 +5990,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoico",
   },
   nl: {
+    findYearLabel: "Jaar van opgraving",
+    provenanceLabel: "Herkomst collectie",
     backToTop: "Terug naar boven",
     soundOn: "Geluid aan",
     soundOff: "Geluid uit",
@@ -6567,6 +6589,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoïcum",
   },
   pl: {
+    findYearLabel: "Rok wykopalisk",
+    provenanceLabel: "Pochodzenie kolekcji",
     backToTop: "Powrót do góry",
     soundOn: "Włącz dźwięk",
     soundOff: "Zabierać głos",
@@ -7164,6 +7188,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoik",
   },
   ru: {
+    findYearLabel: "Год раскопок",
+    provenanceLabel: "Провенанс коллекции",
     backToTop: "Вернуться наверх",
     soundOn: "Звук включен",
     soundOff: "Звук выключен",
@@ -7761,6 +7787,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Палеозой",
   },
   uk: {
+    findYearLabel: "Рік розкопок",
+    provenanceLabel: "Походження колекції",
     backToTop: "Повернутися до початку",
     soundOn: "Звук увімкнено",
     soundOff: "Звук вимкнено",
@@ -8358,6 +8386,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Палеозой",
   },
   cs: {
+    findYearLabel: "Rok ražby",
+    provenanceLabel: "Sbírka provenience",
     backToTop: "Zpět nahoru",
     soundOn: "Zvuk zapnutý",
     soundOff: "Zvuk vypnutý",
@@ -8955,6 +8985,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoikum",
   },
   sv: {
+    findYearLabel: "Utgrävningsår",
+    provenanceLabel: "Samlingens härkomst",
     backToTop: "Tillbaka till toppen",
     soundOn: "Ljud på",
     soundOff: "Ljudet avstängt",
@@ -9552,6 +9584,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoikum",
   },
   no: {
+    findYearLabel: "Utgravingsår",
+    provenanceLabel: "Samling herkomst",
     backToTop: "Tilbake til toppen",
     soundOn: "Lyden på",
     soundOff: "Lyden er av",
@@ -10149,6 +10183,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoikum",
   },
   da: {
+    findYearLabel: "Udgravningsår",
+    provenanceLabel: "Samling herkomst",
     backToTop: "Tilbage til toppen",
     soundOn: "Lyd på",
     soundOff: "Lyden er slukket",
@@ -10746,6 +10782,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Palæozoikum",
   },
   fi: {
+    findYearLabel: "Kaivauksen vuosi",
+    provenanceLabel: "Kokoelman alkuperä",
     backToTop: "Takaisin alkuun",
     soundOn: "Ääni päälle",
     soundOff: "Ääni pois",
@@ -11343,6 +11381,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleotsooinen",
   },
   el: {
+    findYearLabel: "Ανασκαφικό έτος",
+    provenanceLabel: "Προέλευση συλλογής",
     backToTop: "Επιστροφή στην κορυφή",
     soundOn: "Ήχος ενεργοποιημένος",
     soundOff: "Σβηστός ήχος",
@@ -11940,6 +11980,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Παλαιοζωική",
   },
   tr: {
+    findYearLabel: "Kazı yılı",
+    provenanceLabel: "Koleksiyon menşei",
     backToTop: "Başa dön",
     soundOn: "Ses açık",
     soundOff: "Ses kapalı",
@@ -12537,6 +12579,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoyik",
   },
   ar: {
+    findYearLabel: "سنة التنقيب",
+    provenanceLabel: "مصدر الجمع",
     backToTop: "العودة إلى الأعلى",
     soundOn: "تشغيل الصوت",
     soundOff: "الصوت معطل",
@@ -13134,6 +13178,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "العصر القديم",
   },
   he: {
+    findYearLabel: "שנת חפירה",
+    provenanceLabel: "מקור האוסף",
     backToTop: "חזרה למעלה",
     soundOn: "צליל דולק",
     soundOff: "לְבַטֵא בָּקוֹל",
@@ -13731,6 +13777,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "פליאוזואיקון",
   },
   hi: {
+    findYearLabel: "उत्खनन वर्ष",
+    provenanceLabel: "संग्रह उद्गम",
     backToTop: "शीर्ष पर वापस जाएँ",
     soundOn: "पर ध्वनि",
     soundOff: "बकना",
@@ -14328,6 +14376,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "पुराजीवी",
   },
   th: {
+    findYearLabel: "ปีที่ขุด",
+    provenanceLabel: "ที่มาของการรวบรวม",
     backToTop: "กลับไปด้านบน",
     soundOn: "เปิดเสียง",
     soundOff: "ปิดเสียง",
@@ -14925,6 +14975,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "พาลีโอโซอิก",
   },
   vi: {
+    findYearLabel: "Năm khai quật",
+    provenanceLabel: "Xuất xứ bộ sưu tập",
     backToTop: "Quay lại đầu trang",
     soundOn: "Bật âm thanh",
     soundOff: "Tắt âm thanh",
@@ -15522,6 +15574,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Đại Cổ sinh",
   },
   id: {
+    findYearLabel: "Tahun penggalian",
+    provenanceLabel: "Asal koleksi",
     backToTop: "Kembali ke atas",
     soundOn: "Nyalakan suara",
     soundOff: "Memperdengarkan",
@@ -16119,6 +16173,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoikum",
   },
   ms: {
+    findYearLabel: "Tahun penggalian",
+    provenanceLabel: "Asal koleksi",
     backToTop: "Kembali ke atas",
     soundOn: "Bunyi dihidupkan",
     soundOff: "Bunyi mati",
@@ -16716,6 +16772,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoik",
   },
   tl: {
+    findYearLabel: "Taon ng paghuhukay",
+    provenanceLabel: "Pinagmulan ng koleksyon",
     backToTop: "Bumalik sa itaas",
     soundOn: "Naka-on ang tunog",
     soundOff: "Tunog off",
@@ -17313,6 +17371,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoic",
   },
   hu: {
+    findYearLabel: "Az ásatási év",
+    provenanceLabel: "Gyűjtemény származása",
     backToTop: "Vissza az elejére",
     soundOn: "Hang be",
     soundOff: "Nyíltan beszél",
@@ -17910,6 +17970,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoikum",
   },
   ro: {
+    findYearLabel: "Anul excavației",
+    provenanceLabel: "Proveniența colecției",
     backToTop: "Înapoi sus",
     soundOn: "Sunet activat",
     soundOff: "Sun dezactivat",
@@ -18507,6 +18569,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoic",
   },
   sk: {
+    findYearLabel: "Rok výkopu",
+    provenanceLabel: "Zbierkový pôvod",
     backToTop: "Späť na začiatok",
     soundOn: "Zvuk zapnutý",
     soundOff: "Zvuk vypnutý",
@@ -19104,6 +19168,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Paleozoikum",
   },
   bg: {
+    findYearLabel: "Година на разкопките",
+    provenanceLabel: "Произход на колекцията",
     backToTop: "Обратно в началото",
     soundOn: "Звукът е включен",
     soundOff: "Звукът е изключен",
@@ -19701,6 +19767,8 @@ window.FOSSIL_LOCALES = {
     tlPaleozoic: "Палеозой",
   },
   hr: {
+    findYearLabel: "Godina iskopavanja",
+    provenanceLabel: "Provenencija zbirke",
     backToTop: "Povratak na vrh",
     soundOn: "Zvuk uključen",
     soundOff: "Zvuk isključen",
