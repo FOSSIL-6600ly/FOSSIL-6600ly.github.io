@@ -11,6 +11,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="googlebot" content="index, follow">
 <meta name="google-site-verification" content="JslJZBUlB2937_zm5wH4Bnrz8SDQ_009C8MamDMy9TY" />
+<meta name="naver-site-verification" content="7fb45372f6c6a2e319848e652c703a37619cde42" />
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <!-- 홈 화면 앱(PWA): 아이폰·안드로이드 홈 화면에 앱처럼 설치 -->
@@ -2285,6 +2286,8 @@
   @media (max-width: 560px) {
     .list-meta { align-items: flex-start; }
     .list-meta .ship-count, .list-meta .live-strip { max-width: 100%; }
+    /* 우측 하단 플로팅 '↑' 버튼이 1열·2열 버튼을 가리지 않도록 오른쪽 여유 */
+    .list-tools .lt-right { padding-right: 46px; }
   }
   .toggle-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 999px;
     border: 1px solid var(--line-strong); background: #101216; color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer; }
