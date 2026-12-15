@@ -13036,7 +13036,8 @@
   function gbifUrl(name) {
     const n = String(name || "").trim();
     if (!n) return "";
-    return "https://www.gbif.org/species/search?q=" + encodeURIComponent(n);
+    // /species/search 는 /taxon/search 로 넘어가면서 검색어를 잃는다 → 검색어가 유지되는 주소를 쓴다
+    return "https://www.gbif.org/taxon/search?q=" + encodeURIComponent(n);
   }
   function colUrl(name) {
     const n = String(name || "").trim();
