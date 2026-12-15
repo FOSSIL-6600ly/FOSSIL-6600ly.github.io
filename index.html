@@ -3073,7 +3073,8 @@
 
   // ===== 국가별 배송지 형식 =====
   // st/ct: 주·도와 도시 칸을 쓰는 국가인지. zk/sk/ck/a1/a2: 그 국가 주소에 맞는 라벨 키.
-  // 국가 이름은 원어 + English 병기(번역 불필요), 주소 라벨만 선택 언어로 번역된다.
+  // 국가 이름은 그 나라 고유 언어(현지어) 표기만 쓴다 — 선택 언어로 번역하지 않는다.
+  // (예: 대한민국 / France / 日本 / United States / Deutschland / España). '기타 국가'만 선택 언어로 번역.
   const COUNTRY_LIST = [
     { c: "KR", f: "", n: "대한민국", e: "South Korea", d: "+82", zk: "addrZipLabel", st: false, ct: false, a1: "addr1KR", a2: "addr2KR" },
     { c: "JP", f: "", n: "日本", e: "Japan", d: "+81", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
@@ -3083,11 +3084,11 @@
     { c: "MO", f: "", n: "澳門", e: "Macau", d: "+853", zk: "addrZipLabel", st: false, ct: true, a1: "addr1Label", a2: "addr2Label" },
     { c: "SG", f: "", n: "Singapore", d: "+65", zk: "addrZipLabel", st: false, ct: false, a1: "addr1Label", a2: "addr2Label" },
     { c: "MY", f: "", n: "Malaysia", d: "+60", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
-    { c: "TH", f: "", n: "ไทย", e: "Thailand", d: "+66", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "TH", f: "", n: "ประเทศไทย", e: "Thailand", d: "+66", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
     { c: "VN", f: "", n: "Việt Nam", e: "Vietnam", d: "+84", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
     { c: "ID", f: "", n: "Indonesia", d: "+62", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
-    { c: "PH", f: "", n: "Philippines", d: "+63", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
-    { c: "IN", f: "", n: "India", d: "+91", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "PH", f: "", n: "Pilipinas", e: "Philippines", d: "+63", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
+    { c: "IN", f: "", n: "भारत", e: "India", d: "+91", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
     { c: "AE", f: "", n: "الإمارات", e: "UAE", d: "+971", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
     { c: "SA", f: "", n: "السعودية", e: "Saudi Arabia", d: "+966", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
     { c: "IL", f: "", n: "ישראל", e: "Israel", d: "+972", zk: "addrZipLabel", st: true, ct: true, a1: "addr1Label", a2: "addr2Label" },
@@ -3132,11 +3133,13 @@
     return COUNTRY_LIST.find(x =>x.c === key) || COUNTRY_LIST[COUNTRY_LIST.length - 1];
   }
 
+  // 나라 이름은 그 나라 고유 언어 표기 그대로. (번역하지 않음 — '기타 국가'만 현재 언어로)
   function countryOptionLabel(x) {
-    const key = "ct" + x.c;
-    const translated = (I18N[lang] && I18N[lang][key]) ? t(key) : "";
-    if (translated) return `${x.f}${translated}`;
-    return x.e && x.e !== x.n ? `${x.f}${x.n} · ${x.e}` : `${x.f}${x.n}`;
+    if (x.c === "OTHER") {
+      const translated = (I18N[lang] && I18N[lang].ctOTHER) ? t("ctOTHER") : "";
+      if (translated) return translated;
+    }
+    return `${x.f}${x.n}`;
   }
 
   function fillCountrySelect(sel, value) {
@@ -3230,7 +3233,7 @@
     const a = unpackAddress(raw);
     if (!a.addr1 && !a.addr2 && !a.zip) return String(raw || "-");
     const info = countryInfo(a.country);
-    const countryName = info.c === "OTHER" ? (a.otherName || String(a.country)) : (info.e ? `${info.n} · ${info.e}` : info.n);
+    const countryName = info.c === "OTHER" ? (a.otherName || String(a.country)) : info.n;
     const head = [countryName];
     if (a.zip) head.push(`${t(info.zk)} ${a.zip}`);
     if (a.state) head.push(a.state);
@@ -9038,7 +9041,20 @@
   ];
   const MAP_ISO_SET = {};
   MAP_COUNTRIES.forEach(c => { MAP_ISO_SET[c.iso] = c; });
-  function mapCountryLabel(c) { return lang === "ko" ? c.ko : c.label; }
+  // 지도·산지 필터의 나라 이름도 그 나라 고유 언어 표기 (ISO3 코드 기준)
+  const MAP_NATIVE = {
+    MAR: "المغرب", USA: "United States", CHN: "中国", BRA: "Brasil", MEX: "México",
+    KOR: "대한민국", RUS: "Россия", DEU: "Deutschland", MDG: "Madagasikara", CAN: "Canada",
+    GBR: "United Kingdom", MNG: "Монгол улс", FRA: "France", ARG: "Argentina", AUS: "Australia",
+    JPN: "日本", LBN: "لبنان", KAZ: "Қазақстан", EGY: "مصر", ESP: "España",
+    PRT: "Portugal", ITA: "Italia", PER: "Perú", NER: "Niger", DZA: "الجزائر",
+    ZAF: "South Africa", IND: "भारत", IDN: "Indonesia", NZL: "New Zealand", COL: "Colombia",
+    CHL: "Chile", THA: "ประเทศไทย", VNM: "Việt Nam", MYS: "Malaysia", PHL: "Pilipinas",
+    IRN: "ایران", TUR: "Türkiye", SAU: "السعودية", ARE: "الإمارات", OMN: "عُمان",
+    SWE: "Sverige", NOR: "Norge", POL: "Polska", UKR: "Україна", NLD: "Nederland",
+    BEL: "België", CHE: "Schweiz", AUT: "Österreich", GRC: "Ελλάδα"
+  };
+  function mapCountryLabel(c) { return MAP_NATIVE[c.iso] || (lang === "ko" ? c.ko : c.label); }
   function countryKeyOf(item) {
     const hay = [item && item.origin, item && item.description, item && item.title].map(v => String(v || "")).join(" ").toLowerCase();
     if (!hay.trim()) return "";
