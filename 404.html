@@ -6711,6 +6711,10 @@
     const form = document.getElementById("pdReviewForm");
     const sum = document.getElementById("pdReviewSummary");
     if (!list || !form) return;
+    // 언어를 바꿔 다시 그릴 때 이전 언어의 목록이 잠깐 남지 않도록 먼저 비운다
+    list.innerHTML = "";
+    if (sum) sum.textContent = "";
+    form.innerHTML = "";
     const allReviews = await loadReviews(productId);
     // 비밀 후기는 본인·관리자에게만 보이고, 개수·평균에서도 제외한다
     const reviews = allReviews.filter(r =>!r.is_secret || isAdmin() || (currentUser && r.user_id === currentUser.id));
@@ -8605,6 +8609,8 @@
     // 먼저 모달을 열고(즉시 반응) 목록은 비동기로 채운다 — 닫은 뒤 늦게 다시 열리는 경합을 막는다
     document.getElementById("inquiriesModal").classList.add("open");
     const token = ++inqRenderToken;
+    // 이전 언어로 그려 둔 목록이 잠깐 보이지 않도록 비운 뒤 새로 그린다
+    if (box) box.innerHTML = `<div class="wall-empty">…</div>`;
     renderSitePhone();
     renderFaq();
     const { data: rawList, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
@@ -11777,6 +11783,9 @@
     const box = document.getElementById("qnaList");
     const cnt = document.getElementById("qnaCount");
     if (!box) return;
+    // 이전 언어로 그려 둔 목록이 잠깐 남지 않도록 비워 두고 새로 그린다
+    box.innerHTML = "";
+    if (cnt) cnt.textContent = "";
     const rows = await loadQna(productId);
     if (cnt) cnt.textContent = rows.length ? rows.length + " Q&A" : "";
     box.innerHTML = rows.length ? rows.map(qnaItemHtml).join("") : `<div class="qna-empty">${escapeHtml(t("qnaEmpty"))}</div>`;
