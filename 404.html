@@ -100,7 +100,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js"></script>
+<script src="locales.js?v=20261215b"></script>
 <style>
   :root {
     --bg: #000000;
@@ -1153,11 +1153,14 @@
 
   /* ===== 우측 하단 빠른 문의 플로팅 버튼 ===== */
   .fab-stack {
-    position: fixed; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 35;
+    position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 35;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
   .fab-stack.away { opacity: 0; transform: translateY(8px); pointer-events: none; }
+  /* 본문이 플로팅 버튼·하단 바에 가리지 않도록 아래 여백을 넉넉히 준다 */
+  main.container { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+  @media (max-width: 560px) { main.container { padding-bottom: calc(130px + env(safe-area-inset-bottom)); } }
   .fab {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     height: 40px; padding: 0 13px; border-radius: 20px; cursor: pointer; text-decoration: none;
@@ -1171,8 +1174,11 @@
   .fab-insta { border-color: rgba(217, 155, 67, 0.5); color: #F0C06A; }
   .fab-ask { border-color: rgba(228, 80, 74, 0.55); color: #FF8B86; }
   @media (max-width: 560px) {
-    .fab-stack { right: 10px; bottom: calc(78px + env(safe-area-inset-bottom)); gap: 7px; }
-    .fab { width: 42px; height: 42px; padding: 0; border-radius: 50%; }
+    .fab-stack { right: 6px; bottom: calc(72px + env(safe-area-inset-bottom)); gap: 6px; }
+    .fab { width: 38px; height: 38px; padding: 0; border-radius: 50%; opacity: 0.94; }
+    .fab-top { width: 34px; min-width: 34px; height: 34px; }
+    /* 모바일에서는 하단 바에 '문의'가 있으므로 인스타·문의 플로팅 버튼은 숨겨 상품을 가리지 않게 한다 */
+    #fabInsta, #fabAsk { display: none; }
     .fab .fab-label { display: none; }
     .fab svg { width: 17px; height: 17px; }
   }
@@ -2050,6 +2056,17 @@
   .range-reset { margin-top: 8px; display: flex; justify-content: flex-end; }
   @media (max-width: 560px) { .range-wrap { grid-template-columns: 1fr; } }
 
+  /* --- 상세 필터 접기 --- */
+  .filter-toggle-row { display: flex; justify-content: flex-start; margin-top: 10px; }
+  .filter-toggle { height: 32px; padding: 0 12px; }
+  .filter-toggle svg { width: 14px; height: 14px; }
+  .filter-toggle.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .filter-count { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+    background: var(--gold); color: #111215; font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; }
+  .filter-count[hidden] { display: none; }
+  .adv-filter { display: grid; gap: 0; margin-top: 2px; }
+  .adv-filter[hidden] { display: none; }
+
   /* --- 프로모 코드 · 선물 옵션 (주문서) --- */
   .promo-row { display: flex; gap: 6px; }
   .promo-row .form-control { flex: 1 1 auto; min-width: 0; }
@@ -2064,6 +2081,9 @@
   .gift-line { font-size: 11.5px; color: var(--gold); margin-top: 6px; }
 
   /* --- 미스터리 박스 · 프리오더 배지 --- */
+  .card-flags-inline { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 2px; }
+  .card-flags-inline .card-badge, .card-flags-inline .disc-pill, .card-flags-inline .ts-chip, .card-flags-inline .auc-badge {
+    position: static; font-size: 9.5px; padding: 2px 6px; }
   .card-badge.badge-mystery { border-color: rgba(217,155,67,0.6); color: #FFE0A3; background: rgba(217,155,67,0.18); }
   .card-badge.badge-preorder { border-color: rgba(96,165,250,0.6); color: #BFDBFE; background: rgba(96,165,250,0.16); }
   .mystery-panel { border: 1px solid rgba(217,155,67,0.45); border-radius: 10px; padding: 12px 13px; margin: 0 0 14px; background: linear-gradient(180deg, rgba(217,155,67,0.10), rgba(217,155,67,0.02)); }
@@ -2171,9 +2191,11 @@
   .hero-info .hi-title { font-size: 15px; font-weight: 700; margin-top: 3px; line-height: 1.3; }
   .hero-info .hi-latin { font-family: var(--font-serif); font-style: italic; font-size: 11.5px; color: var(--ink-muted); }
   .hero-info .hi-price { font-family: var(--font-mono); font-size: 13px; color: var(--gold); margin-top: 4px; font-weight: 700; }
-  .hero-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%;
+  .hero-nav { position: absolute; top: 10px; width: 30px; height: 30px; border-radius: 50%; z-index: 4;
     display: grid; place-items: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.5); color: #fff; }
-  .hero-nav.prev { left: 8px; } .hero-nav.next { right: 8px; }
+  .hero-nav.prev { left: 10px; } .hero-nav.next { right: 10px; }
+  .hero-cell .hi-tag { padding-right: 0; }
+  @media (max-width: 560px) { .hero-nav { width: 28px; height: 28px; } .hero-nav.prev { left: 10px; } .hero-nav.next { right: 10px; } }
   .hero-dots { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 5px; }
   .hero-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); display: block; }
   .hero-dots i.on { background: var(--gold); }
@@ -2207,7 +2229,7 @@
   @media (max-width: 560px) { .grid.cols-1 .card-media img, .grid.cols-1 .card-media svg { height: 260px; } }
 
   /* 카드 사진 넘기기 */
-  .card-media .cm-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%;
+  .card-media .cm-nav { position: absolute; top: 56%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%;
     display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.55); color: #fff;
     font-size: 13px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s ease; z-index: 2; }
   .card-media .cm-nav.prev { left: 6px; } .card-media .cm-nav.next { right: 6px; }
@@ -2440,6 +2462,14 @@
           <button class="chip" data-filter="sale" type="button" data-i18n="filterSale">구매 가능</button>
         </div>
         <!-- 시대 · 산지 필터 (등록된 상품에서 자동으로 채운다) -->
+        <div class="filter-toggle-row">
+          <button class="toggle-btn filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="advFilter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span id="filterToggleText" data-i18n="filterMore">상세 필터</span>
+            <span class="filter-count" id="filterCount" hidden>0</span>
+          </button>
+        </div>
+        <div class="adv-filter" id="advFilter" hidden>
         <div class="filter-selects">
           <select class="mini-select" id="eraFilter" data-i18n-aria="filterEra" aria-label="시대"></select>
           <select class="mini-select" id="originFilter" data-i18n-aria="filterOrigin" aria-label="산지"></select>
@@ -2464,6 +2494,7 @@
           </div>
         </div>
         <div class="range-reset"><button class="btn" id="rangeResetBtn" type="button" data-i18n="resetFilters">필터 초기화</button></div>
+        </div>
       </section>
 
 
@@ -4470,7 +4501,15 @@
     ammonite: `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M60 47c0-5 4-9 9-9 7 0 11 7 9 14-3 10-15 15-24 11-14-5-19-22-13-35 8-17 29-23 46-14 15 8 22 25 18 41"/><path d="M60 47l-22-9m22 9l-10 21m10-21l23 12" stroke="var(--gold)" stroke-width="1.6" opacity="0.7"/></svg>`
   };
 
-  function t(k) { return (I18N[lang] && I18N[lang][k]) || (I18N.ko && I18N.ko[k]) || k; }
+  function t(k) {
+    const cur = I18N[lang] && I18N[lang][k];
+    if (cur) return cur;
+    const en = I18N.en && I18N.en[k];
+    if (en) return en;                 // 번역이 비어 있으면 영어로 (키 이름이 화면에 그대로 나오지 않게)
+    const ko = I18N.ko && I18N.ko[k];
+    if (ko) return ko;
+    return k;
+  }
   // {var} 치환 지원
   function tt(k, vars) {
     let s = t(k);
@@ -5118,6 +5157,13 @@
         document.getElementById("pendingOrderCount").textContent = allOrders.filter(o =>o.status === "pending").length;
       }
     }
+  }
+
+  // 상품 배지(NEW/RARE/BEST)도 현재 언어 표기로
+  function badgeLabel(v) {
+    const k = "badge" + String(v || "").charAt(0).toUpperCase() + String(v || "").slice(1).toLowerCase();
+    const label = t(k);
+    return label && label !== k ? label : String(v || "");
   }
 
   function statusInfo(st) {
@@ -6253,7 +6299,7 @@
         <div class="cart-thumb">${thumb}</div>
         <div class="cart-info">
           <div class="cart-title">${escapeHtml(item.title)}</div>
-          <div class="cart-price">${sold ? "SOLD OUT" : priceWithApprox(effectivePrice(item) * qty)}</div>
+          <div class="cart-price">${sold ? escapeHtml(t("stSold")) : priceWithApprox(effectivePrice(item) * qty)}</div>
           ${sold ? `<div style="font-size:11px;color:var(--red);">${escapeHtml(t("cartSoldExcluded"))}</div>` : ""}
         </div>
         <div class="cart-qty">
@@ -6392,6 +6438,8 @@
 
     renderContinentStrip();
     renderInterestStrip();
+    syncFilterBadge();
+    try { syncRangeLabels(); } catch (e) {}
     grid.innerHTML = sorted.map(item =>{
       const st = statusInfo(item.status);
       const photos = parsePhotos(item.photo);
@@ -6410,7 +6458,7 @@
         note.mystery ? `<span class="card-badge badge-mystery">${escapeHtml(t("mysteryBadge"))}</span>` : "",
         note.preorder ? `<span class="card-badge badge-preorder">${escapeHtml(t("preorderBadge"))}</span>` : "",
         aucMark ? aucMark.badge : "",
-        note.badge ? `<span class="card-badge badge-${note.badge.toLowerCase()}">${note.badge}</span>` : "",
+        note.badge ? `<span class="card-badge badge-${note.badge.toLowerCase()}">${escapeHtml(badgeLabel(note.badge))}</span>` : "",
         disc > 0 && !auc ? `<span class="disc-pill">${disc}% OFF</span>` : ""
       ].filter(Boolean).join("");
       return `
@@ -6419,12 +6467,12 @@
             ${media}
             <span class="status-pill ${st.cls}">${st.text}</span>
             <button class="wish-btn ${isWished(item.id) ? "on" : ""}" type="button" data-wish="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("ariaWish"))}">♥</button>
-            ${flags ? `<div class="card-flags">${flags}</div>` : ""}
-            ${item.status === "sold" ? `<span class="sold-out-badge">SOLD OUT</span>` : ""}
+            ${item.status === "sold" ? `<span class="sold-out-badge">${escapeHtml(t("stSold"))}</span>` : ""}
           </div>
           <div class="card-body">
             <div class="card-title">${escapeHtml(item.title)}</div>
             <div class="card-latin">${escapeHtml(item.latin || "")}</div>
+            ${flags ? `<div class="card-flags-inline">${flags}</div>` : ""}
             <div class="card-foot">
               <span class="card-price">${auc ? priceWithApprox(shownPrice) : (disc >0 ? `<s class="price-old">${formatWon(item.price)}</s>${priceWithApprox(finalPrice)}` : priceWithApprox(item.price))}</span>
               <span class="card-size">${escapeHtml(fmtSize(item.size || ""))}</span>
@@ -8551,14 +8599,19 @@
   });
   document.getElementById("openOrdersAdminBtn").addEventListener("click", openAdminOrdersModal);
 
+  let inqRenderToken = 0;
   async function openInquiriesModal() {
     const box = document.getElementById("inquiriesList");
+    // 먼저 모달을 열고(즉시 반응) 목록은 비동기로 채운다 — 닫은 뒤 늦게 다시 열리는 경합을 막는다
+    document.getElementById("inquiriesModal").classList.add("open");
+    const token = ++inqRenderToken;
     renderSitePhone();
     renderFaq();
     const { data: rawList, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
     // 구매 후기([REVIEW:]) · 재입고/경매 알림([ALERT:]) · 상품 Q&A([QNA:])는 문의 목록에서 제외
     let list = (rawList || []).filter(q =>!isReviewRow(q) && !/^\[(ALERT|QNA):/.test(String(q.title || "")));
     if (isAdmin() && inqFilterUnreplied) list = list.filter(q => !q.admin_reply);
+    if (token !== inqRenderToken) return;   // 그사이 닫히고 다른 렌더가 시작됐으면 건너뛴다
     if (error) {
       box.innerHTML = `<div class="notice-box">${escapeHtml(t("inqNeedsSetup"))}</div>`;
     } else if (!list || !list.length) {
@@ -8624,7 +8677,6 @@
       const ab = document.getElementById("inqAllBtn");
       if (ab) ab.addEventListener("click", () => { inqFilterUnreplied = false; openInquiriesModal(); });
     }
-    document.getElementById("inquiriesModal").classList.add("open");
   }
 
   let inqFilterUnreplied = false;
@@ -11973,11 +12025,25 @@
     if (!res || !btn) return;
     btn.classList.toggle("show", res.scrollTop > 40);
   }
+  let fabHideTimer = null, lastScrollY = 0;
+  function fabAway(away) {
+    const stack = document.getElementById("fabStack");
+    if (!stack) return;
+    stack.classList.toggle("away", !!away);
+  }
   function syncToTopBtn() {
     const btn = document.getElementById("toTopBtn");
     if (!btn) return;
     const modalOpen = !!document.querySelector(".modal-backdrop.open");
     btn.classList.toggle("show", window.scrollY > 300 && !modalOpen);
+    // 아래로 내려가는 동안에는 잠시 숨겨 상품 글자·버튼을 가리지 않게 한다
+    const y = window.scrollY;
+    if (Math.abs(y - lastScrollY) > 6) {
+      if (y > lastScrollY && y > 240) fabAway(true);
+      lastScrollY = y;
+    }
+    if (fabHideTimer) clearTimeout(fabHideTimer);
+    fabHideTimer = setTimeout(() => fabAway(false), 550);
   }
   function initTopButtons() {
     window.addEventListener("scroll", syncToTopBtn, { passive: true });
@@ -12130,13 +12196,23 @@
 
   /* --- 가격 · 크기 범위 필터 --- */
   function parseSizeCm(raw) {
-    const s = String(raw || "");
-    const m = s.match(/(\d+(?:[.,]\d+)?)/);
-    if (!m) return 0;
-    let v = Number(String(m[1]).replace(",", "."));
-    if (!isFinite(v)) return 0;
-    if (/\bmm\b|밀리/i.test(s) && v > 0) v = v / 10;
-    return Math.round(v * 10) / 10;
+    const s = String(raw || "").trim();
+    if (!s || s === "-") return 0;
+    // 무게(g·kg)만 적힌 크기 칸은 길이로 쓰지 않는다
+    if (!/cm|mm|inch|in\b|"/i.test(s) && /\d\s*(?:g|kg|gram|grams)\b/i.test(s)) return 0;
+    // 숫자를 앞에서부터 보며 '무게(g)'가 아닌 첫 치수를 대표 크기로 쓴다
+    const re = /(\d+(?:[.,]\d+)?)/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const v = Number(String(m[1]).replace(",", "."));
+      if (!isFinite(v) || v <= 0) continue;
+      const after = s.slice(m.index + m[0].length, m.index + m[0].length + 8).toLowerCase();
+      if (/^\s*(?:g|kg|gram|grams)\b/.test(after)) continue;      // 무게는 건너뛴다
+      if (/^\s*mm\b/.test(after)) return Math.round(v) / 10;
+      if (/^\s*(?:in|inch|inches|")/.test(after)) return Math.round(v * 2.54 * 10) / 10;
+      return Math.round(v * 10) / 10;
+    }
+    return 0;
   }
   function priceDomain() {
     const arr = products.map(p => effectivePrice(p)).filter(v => v > 0);
@@ -14658,6 +14734,47 @@
     });
   }
 
+
+
+  /* --- 상세 필터 접기/펼치기 + 적용된 필터 개수 --- */
+  let advOpen = false;
+  function activeFilterCount() {
+    let n = 0;
+    const rg = rangeState();
+    if (eraFilterVal) n++;
+    if (originFilterVal) n++;
+    if (continentFilter) n++;
+    if (tmMaxMa > 0) n++;
+    if (rg.pActive) n++;
+    if (rg.sActive) n++;
+    if (activeFilter && ["all", "sale", "wish", "preorder"].indexOf(activeFilter) < 0) n++;
+    return n;
+  }
+  function syncFilterBadge() {
+    const badge = document.getElementById("filterCount");
+    if (!badge) return;
+    const n = activeFilterCount();
+    badge.textContent = String(n);
+    badge.hidden = n <= 0;
+    const btn = document.getElementById("filterToggle");
+    if (btn) btn.classList.toggle("on", advOpen || n > 0);
+  }
+  function setAdvFilter(open) {
+    advOpen = !!open;
+    const box = document.getElementById("advFilter");
+    const btn = document.getElementById("filterToggle");
+    const label = document.getElementById("filterToggleText");
+    if (box) box.hidden = !advOpen;
+    if (btn) btn.setAttribute("aria-expanded", advOpen ? "true" : "false");
+    if (label) label.textContent = t(advOpen ? "filterLess" : "filterMore");
+    syncFilterBadge();
+  }
+  function initAdvFilter() {
+    const btn = document.getElementById("filterToggle");
+    if (btn) btn.addEventListener("click", () => setAdvFilter(!advOpen));
+    setAdvFilter(false);
+  }
+
   initAddonsBase();
   initClientAddons();
   initAdminAddons();
@@ -14665,6 +14782,7 @@
   initProductExtras();
   initTemplates();
   initMagazineAdmin();
+  initAdvFilter();
   init();
 })();
 </script>
