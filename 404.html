@@ -1341,6 +1341,27 @@
   .stratum-grid b { font-size: 12.5px; font-weight: 700; }
   .stratum-text { font-size: 13px; line-height: 1.75; color: var(--ink); margin: 0; }
 
+  /* --- 후기 사진 --- */
+  .review-photo-wrap { margin-top: 8px; }
+  .review-photo-add {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    font-size: 11.5px; font-weight: 700; color: var(--gold);
+    border: 1px dashed var(--gold-line); border-radius: 8px; padding: 7px 11px;
+  }
+  .review-photo-add:hover { background: var(--gold-soft); }
+  .review-photo-prev { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .review-photo-cell { position: relative; width: 62px; height: 62px; margin: 0; border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
+  .review-photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .review-photo-cell button {
+    position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+    border: 0; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 12px; line-height: 1; cursor: pointer;
+  }
+  .review-photo-loading { font-size: 11px; color: var(--ink-muted); }
+  .review-points-note { font-size: 11px; color: #C9A063; margin-top: 7px; line-height: 1.5; }
+  .review-photos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .review-photo { width: 66px; height: 66px; padding: 0; border-radius: 7px; overflow: hidden; border: 1px solid var(--line-strong); background: #000; cursor: pointer; }
+  .review-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
   /* --- 서비스 화석 · 묶음배송 게이지 --- */
   .gift-gauge {
     border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px;
@@ -2679,7 +2700,7 @@
         <div class="notice-admin-hint" data-i18n="mailAdminHint">Google Apps Script 웹 앱을 배포한 뒤 주소를 붙여 넣으면, 주문 접수·입금 확인·배송 시작·배송 완료·새 문의 때 구매자와 대표님께 메일이 자동 발송됩니다.</div>
         <div class="form-group" style="margin-bottom:8px;">
           <label for="mailHookUrl" data-i18n="mailAdminUrlLabel">웹 앱 URL (https://script.google.com/.../exec)</label>
-          <input class="form-control" id="mailHookUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+          <input class="form-control" id="mailHookUrl" type="url" inputmode="url" placeholder="" autocomplete="off">
         </div>
         <button class="btn btn-primary" id="mailHookSaveBtn" type="button" data-i18n="mailAdminSave">메일 URL 저장</button>
         <div class="admin-points-line" id="mailHookState"></div>
@@ -2697,7 +2718,7 @@
         <div class="notice-admin-head">대표 연락처 (전화번호)</div>
         <div class="notice-admin-hint">국제전화 형식(+82 10-0000-0000)으로 입력하면 푸터와 고객 문의 센터에 눌러서 바로 거는 전화 링크로 표시됩니다. 비우면 표시되지 않습니다.</div>
         <div class="form-group" style="margin-bottom:8px;">
-          <input class="form-control" id="sitePhoneInput" type="tel" inputmode="tel" placeholder="+82 10-4871-0928" autocomplete="off">
+          <input class="form-control" id="sitePhoneInput" type="tel" inputmode="tel" placeholder="" autocomplete="off">
         </div>
         <button class="btn btn-primary" id="sitePhoneSaveBtn" type="button">연락처 저장</button>
         <div class="admin-points-line" id="sitePhoneState"></div>
@@ -2843,7 +2864,7 @@
         </div>
         <div class="form-group">
           <label for="addVideo" data-i18n="videoLabel">유튜브·쇼츠 영상 링크</label>
-          <input class="form-control" id="addVideo" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..." data-i18n-placeholder="videoPh">
+          <input class="form-control" id="addVideo" inputmode="url" autocomplete="off" data-i18n-placeholder="videoPh">
           <div style="font-size:11px;color:var(--ink-muted);margin-top:4px;" data-i18n="videoHint">상품 실물 영상이 있으면 유튜브·쇼츠 주소를 붙여넣으세요. 상세 페이지에서 바로 재생됩니다.</div>
         </div>
         <div class="form-group" id="addPreviewWrap" style="display:none;">
@@ -2931,7 +2952,7 @@
       <form id="coaLookupForm">
         <div class="form-group">
           <label for="coaLookupInput" data-i18n="coaSerialLabel">고유 인증번호</label>
-          <input class="form-control" id="coaLookupInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="item-1765... / ORD-123456" data-i18n-placeholder="coaLookupPh">
+          <input class="form-control" id="coaLookupInput" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="coaLookupPh">
         </div>
         <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center;" data-i18n="coaLookupBtn">조회하기</button>
       </form>
@@ -2967,6 +2988,17 @@
     </div>
   </div>
 
+  <!-- 후기 사진 크게 보기 -->
+  <div class="modal-backdrop" id="reviewPhotoModal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:720px;">
+      <div class="modal-head">
+        <strong style="font-size:15px;" data-i18n="reviewPhotoView">사진 보기</strong>
+        <button class="modal-close" data-close="reviewPhotoModal" type="button">×</button>
+      </div>
+      <img id="reviewPhotoBig" alt="" style="width:100%;height:auto;border-radius:8px;background:#000;">
+    </div>
+  </div>
+
   <!-- 주요 산지 지층 스토리 -->
   <div class="modal-backdrop" id="stratumModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stratumTitle">
@@ -2988,7 +3020,7 @@
       <p class="modal-sub" data-i18n="encSub">대표 고생물의 학명·서식 시대·크기·특징을 보고, 관련 판매 표본으로 바로 이동하세요.</p>
       <div class="enc-tools">
         <div class="enc-tabs" id="encTabs"></div>
-        <input class="form-control enc-search" id="encSearch" type="search" data-i18n-placeholder="encSearchPh" data-i18n-aria="encSearchPh" aria-label="학명·속명 검색" placeholder="학명·속명 검색 (예: Tyrannosaurus)" autocomplete="off">
+        <input class="form-control enc-search" id="encSearch" type="search" data-i18n-placeholder="encSearchPh" data-i18n-aria="encSearchPh" aria-label="학명·속명 검색" autocomplete="off">
         <select class="mini-select" id="encEra" data-i18n-aria="filterEra" aria-label="시대"></select>
       </div>
       <div class="enc-count" id="encCount"></div>
@@ -3232,13 +3264,32 @@
     return COUNTRY_LIST.find(x =>x.c === key) || COUNTRY_LIST[COUNTRY_LIST.length - 1];
   }
 
-  // 나라 이름은 그 나라 고유 언어 표기 그대로. (번역하지 않음 — '기타 국가'만 현재 언어로)
-  function countryOptionLabel(x) {
-    if (x.c === "OTHER") {
-      const translated = (I18N[lang] && I18N[lang].ctOTHER) ? t("ctOTHER") : "";
-      if (translated) return translated;
+  // 나라 이름은 '지금 사이트에서 고른 언어'로 보여 준다 (예: ko→대한민국, en→South Korea, ja→韓国).
+  // 브라우저 내장 Intl.DisplayNames 를 먼저 쓰고, 지원하지 않는 환경에서는 영어 이름으로 대체한다.
+  let regionNamesCache = { lang: "", dn: null };
+  function regionName(code2, fallback) {
+    const c = String(code2 || "").toUpperCase();
+    if (!/^[A-Z]{2}$/.test(c)) return fallback || "";
+    try {
+      if (!regionNamesCache.dn || regionNamesCache.lang !== lang) {
+        regionNamesCache = { lang, dn: new Intl.DisplayNames([lang], { type: "region" }) };
+      }
+      const v = regionNamesCache.dn.of(c);
+      if (v && v !== c) return v;
+    } catch (e) {}
+    return fallback || c;
+  }
+  // 국가 코드 → 지금 언어의 나라 이름 ('기타 국가'만 별도 문구)
+  function countryDisplayName(code) {
+    const info = countryInfo(code);
+    if (info.c === "OTHER") {
+      const tr = (I18N[lang] && I18N[lang].ctOTHER) ? t("ctOTHER") : "";
+      return tr || info.e || info.n;
     }
-    return `${x.f}${x.n}`;
+    return regionName(info.c, info.e || info.n);
+  }
+  function countryOptionLabel(x) {
+    return `${x.f || ""}${countryDisplayName(x.c)}`;
   }
 
   function fillCountrySelect(sel, value) {
@@ -3332,7 +3383,7 @@
     const a = unpackAddress(raw);
     if (!a.addr1 && !a.addr2 && !a.zip) return String(raw || "-");
     const info = countryInfo(a.country);
-    const countryName = info.c === "OTHER" ? (a.otherName || String(a.country)) : info.n;
+    const countryName = info.c === "OTHER" ? (a.otherName || String(a.country)) : countryDisplayName(info.c);
     const head = [countryName];
     if (a.zip) head.push(`${t(info.zk)} ${a.zip}`);
     if (a.state) head.push(a.state);
@@ -4088,6 +4139,9 @@
       fillCountrySelect(pc, keepProf);
       applyCountryFormat("prof", pc.value);
     }
+    // 상품 상세 예상 총액 계산기의 국가 목록도 새 언어 이름으로 다시 그린다
+    const tcSel = document.getElementById("tcCountry");
+    if (tcSel) { const keepTc = tcSel.value; fillCountrySelect(tcSel, keepTc); }
     // 열려 있는 상품 등록/수정 모달의 분류 드롭다운도 새 언어로 다시 그린다
     const addModalEl = document.getElementById("addModal");
     if (addModalEl && addModalEl.classList.contains("open")) renderCategorySelect(categoryValue());
@@ -5758,6 +5812,15 @@
       .filter(r =>r.rating >0);
   }
 
+  // 후기 사진 목록(배열 또는 JSON 문자열) → 최대 3장
+  function reviewPhotoList(r) {
+    let v = r && r.review_photos;
+    if (!v) return [];
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return []; } }
+    if (!Array.isArray(v)) return [];
+    return v.filter(u => typeof u === "string" && u).slice(0, 3);
+  }
+
   async function renderReviews(productId) {
     const list = document.getElementById("pdReviewList");
     const form = document.getElementById("pdReviewForm");
@@ -5792,6 +5855,13 @@
             ${[1, 2, 3, 4, 5].map(n =>`<button type="button" data-star="${n}" class="${n <= reviewFormRating ? "on" : ""}" aria-label="${n}">★</button>`).join("")}
           </div>
           <textarea class="form-control" id="reviewBody" rows="2" maxlength="300"></textarea>
+          <div class="review-photo-wrap">
+            <label class="review-photo-add" for="reviewPhotos">${escapeHtml(t("reviewPhotoLabel"))}
+              <input type="file" id="reviewPhotos" accept="image/*" multiple hidden>
+            </label>
+            <div class="review-photo-prev" id="reviewPhotoPrev"></div>
+          </div>
+          <div class="review-points-note">${escapeHtml(tt("reviewPointsText", { p: 100 }))} · ${escapeHtml(tt("reviewPointsPhoto", { p: 500 }))} · ${escapeHtml(t("reviewPointsNote"))}</div>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px;cursor:pointer;">
             <input type="checkbox" id="reviewSecret" style="width:15px;height:15px;accent-color:var(--red);">
             <span>${escapeHtml(t("reviewPrivateLabel"))}</span>
@@ -5802,6 +5872,35 @@
         reviewFormRating = Number(b.dataset.star) || 5;
         form.querySelectorAll("#reviewStars button").forEach(x =>x.classList.toggle("on", Number(x.dataset.star) <= reviewFormRating));
       }));
+      // 후기 사진: 최대 3장, 고르는 즉시 자동 압축(긴 변 900px) → 저장·로딩 가볍게
+      let reviewPhotoUrls = [];
+      const photoInput = form.querySelector("#reviewPhotos");
+      const photoPrev = form.querySelector("#reviewPhotoPrev");
+      function drawReviewPhotoPrev() {
+        if (!photoPrev) return;
+        photoPrev.innerHTML = reviewPhotoUrls.map((u, i) =>
+          `<figure class="review-photo-cell"><img src="${escapeHtml(safeImgSrc(u))}" alt=""><button type="button" data-delphoto="${i}" aria-label="${escapeHtml(t("reviewPhotoView"))}">×</button></figure>`
+        ).join("");
+        photoPrev.querySelectorAll("[data-delphoto]").forEach(btn => btn.addEventListener("click", () => {
+          reviewPhotoUrls.splice(Number(btn.dataset.delphoto) || 0, 1);
+          drawReviewPhotoPrev();
+        }));
+      }
+      if (photoInput) photoInput.addEventListener("change", async () => {
+        const files = Array.from(photoInput.files || []).slice(0, 3);
+        if (!files.length) return;
+        if (photoPrev) photoPrev.innerHTML = `<span class="review-photo-loading">…</span>`;
+        const urls = [];
+        for (const f of files) {
+          try {
+            const u = await compressImage(f, false, false, 900, 90000);
+            if (u) urls.push(u);
+          } catch (e) {}
+        }
+        if (!urls.length) { if (photoPrev) photoPrev.innerHTML = ""; alert(t("reviewPhotoFail")); return; }
+        reviewPhotoUrls = urls;
+        drawReviewPhotoPrev();
+      });
       form.querySelector("#reviewSubmit").addEventListener("click", async () =>{
         const submitBtn = form.querySelector("#reviewSubmit");
         if (isSavingReview || (submitBtn && submitBtn.disabled)) return;      // 연타 방지
@@ -5810,16 +5909,37 @@
         isSavingReview = true;
         if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute("aria-busy", "true"); }
         try {
-        const { error } = await sb.from("inquiries").insert({
-          id: "RV-" + Date.now(),
+        const reviewId = "RV-" + Date.now();
+        const baseRow = {
+          id: reviewId,
           user_id: currentUser.id,
           author_name: (myProfile.full_name || currentUser.email.split("@")[0]),
           title: `${REVIEW_TAG}${productId}:${reviewFormRating}]`,
           body,
           is_secret: !!(document.getElementById("reviewSecret") && document.getElementById("reviewSecret").checked)
-        });
-        if (error) { alert("Error: " + error.message); return; }
+        };
+        let insertErr = null;
+        if (reviewPhotoUrls.length) {
+          const first = await sb.from("inquiries").insert(Object.assign({}, baseRow, { review_photos: reviewPhotoUrls }));
+          insertErr = first.error;
+          if (insertErr && /review_photos|schema cache|column/i.test(String(insertErr.message || ""))) {
+            // supabase-review-points.sql 을 아직 실행하지 않은 경우: 사진 없이 저장하고 알린다
+            const retry = await sb.from("inquiries").insert(baseRow);
+            insertErr = retry.error;
+            if (!insertErr) alert(t("reviewPhotoFail"));
+          }
+        } else {
+          const plain = await sb.from("inquiries").insert(baseRow);
+          insertErr = plain.error;
+        }
+        if (insertErr) { alert("Error: " + insertErr.message); return; }
+        // 후기 포인트 적립 (SQL 설치 시에만 동작 · 상품당 1회)
+        try {
+          const { data: pr, error: pe } = await sb.rpc("award_review_points", { p_review_id: reviewId });
+          if (!pe && pr && pr.awarded) showShareToast(tt("reviewPointsEarned", { p: Number(pr.points) || 0 }), null);
+        } catch (e) {}
         reviewFormRating = 5;
+        reviewPhotoUrls = [];
         renderReviews(productId);
         } finally {
           isSavingReview = false;
@@ -5839,6 +5959,7 @@
           ${canDel ? `<button class="review-del" type="button" data-rid="${escapeHtml(r.id)}">${escapeHtml(t("reviewDelete"))}</button>` : ""}
         </div>
         <div class="review-body">${escapeHtml(r.body || "")}</div>
+        ${reviewPhotoList(r).length ? `<div class="review-photos">${reviewPhotoList(r).map(u => `<button type="button" class="review-photo" data-photo="${escapeHtml(safeImgSrc(u))}"><img src="${escapeHtml(safeImgSrc(u))}" alt=""></button>`).join("")}</div>` : ""}
       </div>`;
     }).join("") : `<div class="review-empty">${escapeHtml(t("reviewEmpty"))}</div>`;
 
@@ -5846,6 +5967,13 @@
       if (!confirm(t("reviewDeleteConfirm"))) return;
       await sb.from("inquiries").delete().eq("id", b.dataset.rid);
       renderReviews(productId);
+    }));
+    list.querySelectorAll(".review-photo").forEach(b =>b.addEventListener("click", () =>{
+      const modal = document.getElementById("reviewPhotoModal");
+      const img = document.getElementById("reviewPhotoBig");
+      if (!modal || !img) return;
+      img.src = b.dataset.photo || "";
+      modal.classList.add("open");
     }));
   }
 
@@ -8044,9 +8172,13 @@
     return (n / (1024 * 1024)).toFixed(2) + " MB";
   }
 
-  function compressImage(file, makeBlackBg, withWatermark) {
+  function compressImage(file, makeBlackBg, withWatermark, maxEdge, maxChars) {
     const mark = withWatermark !== false;
     const originalBytes = (file && file.size) || 0;
+    const steps = maxEdge
+      ? [maxEdge, Math.round(maxEdge * 0.8), Math.round(maxEdge * 0.64), 480, 360].filter((v, i, a) => v > 120 && a.indexOf(v) === i)
+      : PHOTO_EDGE_STEPS;
+    const charLimit = maxChars || MAX_PHOTO_CHARS;
     return new Promise((resolve) =>{
       const reader = new FileReader();
       reader.onerror = () =>resolve(null);
@@ -8056,8 +8188,8 @@
         img.onload = () =>{
           try {
             let best = null;
-            for (let i = 0; i < PHOTO_EDGE_STEPS.length; i++) {
-              const max = PHOTO_EDGE_STEPS[i];
+            for (let i = 0; i < steps.length; i++) {
+              const max = steps[i];
               let w = img.width, h = img.height;
               if (!w || !h) break;
               if (w >max || h >max) {
@@ -8091,12 +8223,12 @@
                   type = "image/jpeg";     // WebP 로 못 바꾸는 브라우저(Safari 14 이하 등)
                   continue;
                 }
-                if (out.length <= MAX_PHOTO_CHARS) break;
+                if (out.length <= charLimit) break;
                 quality = Math.round((quality - 0.07) * 100) / 100;
               }
               if (!out) continue;
               // 이 해상도에서 저장 용량 안에 들어오면 바로 쓴다
-              if (out.length <= MAX_PHOTO_CHARS) { best = { url: out, w, h, type, chars: out.length }; break; }
+              if (out.length <= charLimit) { best = { url: out, w, h, type, chars: out.length }; break; }
               // 넘치면 일단 후보로 두고 더 작은 해상도를 시도한다
               if (!best || out.length < best.chars) best = { url: out, w, h, type, chars: out.length };
             }
@@ -9465,20 +9597,19 @@
     if (!ll) return null;
     return { x: (ll[1] + 180) / 360 * 1000, y: (90 - ll[0]) / 180 * 500 };
   }
-  // 지도·산지 필터의 나라 이름도 그 나라 고유 언어 표기 (ISO3 코드 기준)
-  const MAP_NATIVE = {
-    MAR: "المغرب", USA: "United States", CHN: "中国", BRA: "Brasil", MEX: "México",
-    KOR: "대한민국", RUS: "Россия", DEU: "Deutschland", MDG: "Madagasikara", CAN: "Canada",
-    GBR: "United Kingdom", MNG: "Монгол улс", FRA: "France", ARG: "Argentina", AUS: "Australia",
-    JPN: "日本", LBN: "لبنان", KAZ: "Қазақстан", EGY: "مصر", ESP: "España",
-    PRT: "Portugal", ITA: "Italia", PER: "Perú", NER: "Niger", DZA: "الجزائر",
-    ZAF: "South Africa", IND: "भारत", IDN: "Indonesia", NZL: "New Zealand", COL: "Colombia",
-    CHL: "Chile", THA: "ประเทศไทย", VNM: "Việt Nam", MYS: "Malaysia", PHL: "Pilipinas",
-    IRN: "ایران", TUR: "Türkiye", SAU: "السعودية", ARE: "الإمارات", OMN: "عُمان",
-    SWE: "Sverige", NOR: "Norge", POL: "Polska", UKR: "Україна", NLD: "Nederland",
-    BEL: "België", CHE: "Schweiz", AUT: "Österreich", GRC: "Ελλάδα", MMR: "မြန်မာ"
+  // 지도·산지 필터도 '보고 있는 언어'로 (ISO3 코드를 ISO2 로 바꿔 Intl.DisplayNames 사용)
+  const MAP_ISO3_2 = {
+    MAR: "MA", USA: "US", CHN: "CN", BRA: "BR", MEX: "MX", KOR: "KR", RUS: "RU", DEU: "DE",
+    MDG: "MG", CAN: "CA", GBR: "GB", MNG: "MN", FRA: "FR", ARG: "AR", AUS: "AU", JPN: "JP",
+    LBN: "LB", KAZ: "KZ", EGY: "EG", ESP: "ES", PRT: "PT", ITA: "IT", PER: "PE", NER: "NE",
+    DZA: "DZ", ZAF: "ZA", IND: "IN", IDN: "ID", NZL: "NZ", COL: "CO", CHL: "CL", THA: "TH",
+    VNM: "VN", MYS: "MY", PHL: "PH", IRN: "IR", TUR: "TR", SAU: "SA", ARE: "AE", OMN: "OM",
+    SWE: "SE", NOR: "NO", POL: "PL", UKR: "UA", NLD: "NL", BEL: "BE", CHE: "CH", AUT: "AT",
+    GRC: "GR", MMR: "MM"
   };
-  function mapCountryLabel(c) { return MAP_NATIVE[c.iso] || (lang === "ko" ? c.ko : c.label); }
+  function mapCountryLabel(c) {
+    return regionName(MAP_ISO3_2[c.iso] || "", lang === "ko" ? c.ko : c.label);
+  }
   function countryKeyOf(item) {
     const hay = [item && item.origin, item && item.description, item && item.title].map(v => String(v || "")).join(" ").toLowerCase();
     if (!hay.trim()) return "";
