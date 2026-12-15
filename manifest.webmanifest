@@ -1,0 +1,22 @@
+{
+  "name": "FOSSIL.6600ly · 진품 화석 쇼핑몰",
+  "short_name": "FOSSIL",
+  "description": "Authentic dinosaur fossils, shark teeth, ammonites and natural history specimens. FOSSIL.6600ly natural history archive.",
+  "id": "/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./logo.png", "sizes": "1312x1199", "type": "image/png", "purpose": "any" }
+  ]
+}

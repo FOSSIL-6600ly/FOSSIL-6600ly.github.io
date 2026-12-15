@@ -12,6 +12,13 @@
 <meta name="googlebot" content="index, follow">
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<!-- 홈 화면 앱(PWA): 아이폰·안드로이드 홈 화면에 앱처럼 설치 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FOSSIL.6600ly">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="canonical" href="https://fossil-6600ly.github.io/">
 <link rel="alternate" hreflang="ko" href="https://fossil-6600ly.github.io/?lang=ko">
 <link rel="alternate" hreflang="en" href="https://fossil-6600ly.github.io/?lang=en">
@@ -629,6 +636,8 @@
   .foot-copy { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); letter-spacing: 0.04em; }
   .foot-lang { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .foot-lang .lang-select { max-width: 200px; }
+  .foot-install { height: 28px; padding: 0 12px; font-size: 11px; font-weight: 700; border-radius: 999px; }
+  .foot-install[hidden] { display: none; }
 
   /* Modals */
   .modal-backdrop {
@@ -1502,6 +1511,7 @@
   /* --- 주문 취소 · 영수증 --- */
   .order-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .order-actions .btn { height: 30px; padding: 0 10px; font-size: 11.5px; }
+  .order-actions .btn:disabled { opacity: 0.62; cursor: default; }
   .receipt-card {
     background: #FBFAF6; color: #1B1A17; border-radius: 8px; padding: 20px 20px 22px;
     font-family: var(--font-serif);
@@ -2239,6 +2249,7 @@
       <div class="foot-bottom">
         <div class="foot-copy">© 2026 FOSSIL.6600ly.com · All rights reserved.</div>
         <div class="foot-lang">
+          <button class="btn foot-install" id="appInstallBtn" type="button" data-i18n="appInstall" hidden>홈 화면에 앱 설치</button>
           <label class="foot-h" for="langSelect" style="margin:0;">Language</label>
           <select class="lang-select" id="langSelect" aria-label="Language"></select>
           <select class="cur-select" id="curSelectFoot" data-i18n-aria="curLabel" aria-label="통화"></select>
@@ -3022,8 +3033,42 @@
     : null;
 
   const I18N = window.FOSSIL_LOCALES || {};
-  // 처음 방문(저장된 선택 없음)은 영어를 기본으로, 선택한 언어(localStorage)는 그대로 유지한다
-  let lang = localStorage.getItem("site_lang") || "en";
+  const SUPPORTED_LANGS = Object.keys(I18N);
+  // 브라우저 언어 태그 → 지원 언어 코드 별칭
+  //   zh-Hans/zh-SG → 중국어 간체, zh-Hant/zh-HK/zh-MO → 중국어 번체, 노르웨이어 nb/nn → no, 타갈로그 fil → tl
+  const LANG_ALIASES = {
+    "zh-hans": "zh-CN", "zh-hans-cn": "zh-CN", "zh-sg": "zh-CN", "zh": "zh-CN",
+    "zh-hant": "zh-TW", "zh-hant-tw": "zh-TW", "zh-hant-hk": "zh-TW", "zh-hk": "zh-TW", "zh-mo": "zh-TW",
+    nb: "no", nn: "no", fil: "tl", iw: "he", in: "id"
+  };
+  function savedLang() {
+    try { return localStorage.getItem("site_lang") || ""; } catch (e) { return ""; }
+  }
+  // 접속자 언어 자동 맞춤: 방문자가 직접 고른 언어(localStorage)가 있으면 그대로,
+  // 없으면 브라우저 언어(navigator.languages)와 맞는 지원 언어로 맞춘다. 지원하지 않는 언어는 영어로.
+  function detectLang() {
+    const saved = savedLang();
+    if (saved && I18N[saved]) return saved;
+    let list = [];
+    try {
+      if (navigator.languages && navigator.languages.length) list = Array.prototype.slice.call(navigator.languages);
+      else if (navigator.language) list = [navigator.language];
+    } catch (e) {}
+    const byLower = {};
+    SUPPORTED_LANGS.forEach(c =>{ byLower[String(c).toLowerCase()] = c; });
+    for (let i = 0; i < list.length; i++) {
+      const tag = String(list[i] || "").replace(/_/g, "-").toLowerCase().trim();
+      if (!tag) continue;
+      if (byLower[tag]) return byLower[tag];            // zh-cn → zh-CN
+      if (LANG_ALIASES[tag]) return LANG_ALIASES[tag];  // zh-hans-cn → zh-CN
+      const base = tag.split("-")[0];
+      if (byLower[base]) return byLower[base];          // en-GB → en, pt-BR → pt
+      if (LANG_ALIASES[base]) return LANG_ALIASES[base];// nb-NO → no
+    }
+    return "en";                                        // 미지원 언어 → 영어
+  }
+  // 이 자동 선택은 저장하지 않는다 — 저장은 방문자가 언어를 직접 고를 때만(그때부터 그 언어로 고정)
+  let lang = detectLang();
   if (!I18N[lang]) lang = "en";
 
   // ===== 국가별 배송지 형식 =====
@@ -4039,12 +4084,15 @@
       preparing: { text: t("ordPreparing"), color: "#60A5FA" },
       shipping: { text: t("ordShipping"), color: "#8FD182" },
       done: { text: t("ordDone"), color: "var(--ink-muted)" },
+      // 손님이 구매 확정한 주문 (배송중·배송완료 → 구매확정)
+      confirmed: { text: t("ordConfirmed"), color: "#8FD182" },
       cancelled: { text: t("cancelDone"), color: "var(--ink-muted)" },
       canceled: { text: t("cancelDone"), color: "var(--ink-muted)" },
       refunded: { text: t("cancelDone"), color: "var(--ink-muted)" }
     };
     return map[st] || map.pending;
   }
+  function isConfirmedOrder(o) { return String((o && o.status) || "") === "confirmed"; }
 
   // ===== 재고 수량 (products.auth_note 의 [STOCK:n] 태그, 태그가 없으면 1) =====
   function stockOf(item) {
@@ -4256,7 +4304,7 @@
   // ===== 정품 인증서(COA) =====
   // 입금이 확인된(preparing / shipping / done) 주문에만 발급한다
   function coaEligible(status) {
-    return ["preparing", "shipping", "done"].indexOf(String(status || "")) > -1;
+    return ["preparing", "shipping", "done", "confirmed"].indexOf(String(status || "")) > -1;
   }
   let coaCache = {};
   function registerCoa(o) {
@@ -5463,7 +5511,7 @@
     let canWrite = false;
     if (currentUser && sb) {
       const { data: myOrders } = await sb.from("orders").select("id,status,product_id").eq("user_id", currentUser.id);
-      canWrite = (myOrders || []).some(o =>String(o.product_id) === String(productId) && /^(done|delivered)$/i.test(String(o.status || "")));
+      canWrite = (myOrders || []).some(o =>String(o.product_id) === String(productId) && /^(done|delivered|confirmed)$/i.test(String(o.status || "")));
     }
 
     if (mine) {
@@ -6385,7 +6433,7 @@
     if (!box) return;
     const pending = adminOrders.filter(o =>o.status === "pending").length;
     const preparing = adminOrders.filter(o =>orderBucket(o.status) === "preparing").length;
-    const done = adminOrders.filter(o =>o.status === "done").length;
+    const done = adminOrders.filter(o =>["done", "confirmed"].indexOf(String(o.status)) > -1).length;
     const revenue = adminOrders.filter(o =>!isCanceledOrder(o)).reduce((s, o) =>s + (Number(o.total) || 0), 0);
     const card = (k, v, color) =>`<div class="sum-card"><div class="sum-k">${escapeHtml(k)}</div><div class="sum-v" style="color:${color};" title="${escapeHtml(String(v))}">${escapeHtml(String(v))}</div></div>`;
     box.innerHTML =
@@ -9884,14 +9932,47 @@
     }
   }
 
-  /* ---------- 주문 취소 · 영수증 ---------- */
+  /* ---------- 주문 취소 · 구매 확정 · 영수증 ---------- */
   function canCancelOrder(o) { return !!o && String(o.status) === "pending"; }
+  // 구매 확정은 배송중(shipping)·배송완료(done) 주문에만, 손님이 직접 누를 수 있다
+  function canConfirmOrder(o) {
+    const st = String((o && o.status) || "");
+    return (st === "shipping" || st === "done") && !isConfirmedOrder(o);
+  }
   function orderActionsHtml(o, phone) {
+    const confirm = canConfirmOrder(o)
+      ? `<button class="btn btn-gold order-confirm-btn" type="button" data-oid="${escapeHtml(o.id)}" data-phone="${escapeHtml(phone || o.buyer_phone || "")}">${escapeHtml(t("confirmPurchase"))}</button>`
+      : "";
     const cancel = canCancelOrder(o)
       ? `<button class="btn btn-danger order-cancel-btn" type="button" data-oid="${escapeHtml(o.id)}" data-phone="${escapeHtml(phone || o.buyer_phone || "")}">${escapeHtml(t("cancelOrder"))}</button>`
       : "";
     const receipt = `<button class="btn order-receipt-btn" type="button" data-oid="${escapeHtml(o.id)}">${escapeHtml(t("receiptPrint"))}</button>`;
-    return `<div class="order-actions">${cancel}${receipt}</div>`;
+    return `<div class="order-actions">${confirm}${cancel}${receipt}</div>`;
+  }
+  // 손님 구매 확정 — 서버 RPC confirm_order(supabase-order-confirm.sql)로만 처리한다
+  //   반환: "ok"(확정됨) · "cancel"(손님이 취소) · "fail"(실패)
+  async function confirmOrder(oid, phone) {
+    if (!sb || !oid) return "fail";
+    if (!window.confirm(t("confirmAsk"))) return "cancel";
+    const row = orderCache[oid] || {};
+    try {
+      const { data, error } = await sb.rpc("confirm_order", { p_order_id: oid, p_phone: phone || null });
+      if (!error && data && (data.ok === true || data.reason === "already")) {
+        if (orderCache[oid]) orderCache[oid].status = "confirmed";
+        return "ok";
+      }
+    } catch (e) {}
+    // RPC를 아직 만들지 않은 경우(SQL 미실행) — 로그인한 본인 주문만 직접 바꾼다
+    if (currentUser && row.user_id && String(row.user_id) === String(currentUser.id)) {
+      try {
+        const { data: upd, error } = await sb.from("orders").update({ status: "confirmed" }).eq("id", oid).select("id,status");
+        if (!error && Array.isArray(upd) && upd.length) {
+          if (orderCache[oid]) orderCache[oid].status = "confirmed";
+          return "ok";
+        }
+      } catch (e) {}
+    }
+    return "fail";
   }
   async function restoreOrderStock(order) {
     const ids = String(order.product_id || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -9949,7 +10030,7 @@
     const shipping = Math.max(0, total + points - (subtotal - discount));
     const when = o.created_at ? new Date(o.created_at) : new Date();
     const dateStr = isNaN(when.getTime()) ? "-" : when.getFullYear() + "-" + pad2d(when.getMonth() + 1) + "-" + pad2d(when.getDate()) + " " + pad2d(when.getHours()) + ":" + pad2d(when.getMinutes());
-    const paid = ["preparing", "shipping", "done"].indexOf(String(o.status)) > -1;
+    const paid = ["preparing", "shipping", "done", "confirmed"].indexOf(String(o.status)) > -1;
     return `<div class="rc-head">
         <div class="rc-brand">FOSSIL.6600ly<small>NATURAL HISTORY ARCHIVE · SEJONG, KR</small></div>
         <div class="rc-kind">${escapeHtml(t("receiptKind"))}<br><span style="font-weight:400;letter-spacing:0.04em;">${escapeHtml(dateStr)}</span></div>
@@ -9985,6 +10066,20 @@
   }
   function bindOrderActions(scope) {
     if (!scope) return;
+    scope.querySelectorAll(".order-confirm-btn").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      const res = await confirmOrder(b.dataset.oid, b.dataset.phone);
+      if (res === "ok") {
+        b.textContent = t("confirmDone");
+        const card = b.closest(".order-card");
+        const badge = card && card.querySelector("[data-order-status]");
+        if (badge) { const st = orderStatusInfo("confirmed"); badge.textContent = st.text; badge.style.color = st.color; }
+        showShareToast(t("confirmDone"), null);
+      } else {
+        b.disabled = false;
+        if (res === "fail") alert(t("confirmFail"));
+      }
+    }));
     scope.querySelectorAll(".order-cancel-btn").forEach(b => b.addEventListener("click", async () => {
       const ok = await cancelOrder(b.dataset.oid, b.dataset.phone);
       if (ok) {
@@ -10210,6 +10305,8 @@
     populateLangOptions();
     applyLang();
     bindV11();
+    setupInstallButton();
+    registerServiceWorker();
     loadFxRates();
     updateCartBadge();
     renderSiteLinks();
@@ -10244,6 +10341,44 @@
     if (products.some(p =>auctionInfoOf(p))) { renderGrid(); renderRecent(); }
     startAuctionTicker();
     applyDeepLink();
+  }
+
+  /* ---------- 홈 화면 앱(PWA) ---------- */
+  let deferredInstallPrompt = null;
+  function isStandaloneApp() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function setupInstallButton() {
+    const btn = document.getElementById("appInstallBtn");
+    if (!btn) return;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const show = () =>{ if (!isStandaloneApp()) btn.hidden = false; };
+    window.addEventListener("beforeinstallprompt", (e) =>{
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      show();
+    });
+    window.addEventListener("appinstalled", () =>{ btn.hidden = true; deferredInstallPrompt = null; });
+    if (isIOS) show();    // 아이폰 사파리는 자동 설치 안내가 없어 직접 알려 준다
+    btn.addEventListener("click", async () =>{
+      if (deferredInstallPrompt) {
+        try { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        btn.hidden = true;
+        return;
+      }
+      showShareToast(t("appInstallHint"), null);   // 안내 방법만 알려 주기
+    });
+  }
+  // 서비스 워커: 네트워크 우선이라 새로 배포된 화면이 바로 반영되고, 오프라인일 때만 캐시를 쓴다
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    window.addEventListener("load", () =>{
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() =>{});
+    });
   }
 
   init();
