@@ -2167,11 +2167,6 @@
   .preorder-line { font-size: 12px; color: #BFDBFE; margin: 0 0 12px; }
 
   /* --- 인증샷 갤러리 --- */
-  .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-  @media (max-width: 460px) { .wall-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
-  .wall-cell { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; cursor: pointer; aspect-ratio: 1 / 1; }
-  .wall-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .wall-cell span { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; font-size: 10px; font-weight: 700; color: #fff; background: linear-gradient(0deg, rgba(0,0,0,0.85), rgba(0,0,0,0)); text-align: left; }
   .wall-empty { text-align: center; padding: 26px; font-size: 13px; color: var(--ink-muted); }
 
   /* --- 실시간 활동 --- */
@@ -2814,7 +2809,6 @@
           <button class="foot-linkish" data-open-view="encyclopedia" type="button" data-i18n="navEncyclopedia">공룡·고생물 백과사전</button>
           <button class="foot-linkish" data-open-view="coa" type="button" data-i18n="navCoa">정품 인증서 조회</button>
           <button class="foot-linkish" data-open-view="guide" type="button" data-i18n="guideTitle">진품 구별법 · 화석 보관 가이드</button>
-          <button class="foot-linkish" data-open-view="gallery" type="button" data-i18n="galleryTitle">진열 인증샷 갤러리</button>
           <button class="foot-linkish" data-open-view="magazine" type="button" data-i18n="magTitle">화석 이야기 · 입고 소식</button>
           <button class="foot-linkish" data-open-view="about" type="button" data-i18n="aboutTitle">브랜드 소개</button>
           <button class="foot-linkish" data-open-view="glossary" type="button" data-i18n="glossTitle">고생물 용어 사전</button>
@@ -3679,14 +3673,13 @@
     </div>
   </div>
 
-  <!-- 인증샷 갤러리 -->
+  <!-- 찜·장바구니 공유 목록 -->
   <div class="modal-backdrop" id="wallModal">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="wallTitleEl">
       <div class="modal-head">
-        <strong id="wallTitleEl" style="font-size:16px;" data-i18n="galleryTitle">진열 인증샷 갤러리</strong>
+        <strong id="wallTitleEl" style="font-size:16px;">공유 목록</strong>
         <button class="modal-close" data-close="wallModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
       </div>
-      <p class="modal-sub" data-i18n="galleryHint">손님들이 사진 후기로 남긴 표본 인증샷을 모았습니다.</p>
       <div id="wallBody"></div>
     </div>
   </div>
@@ -6263,7 +6256,6 @@
       navRow("encyclopedia", t("navEncyclopedia")),
       navRow("coa", t("navCoa")),
       navRow("guide", t("guideTitle")),
-      navRow("gallery", t("galleryTitle")),
       navRow("glossary", t("glossTitle")),
       navRow("magazine", t("magTitle")),
       navRow("about", t("aboutTitle")),
@@ -12377,7 +12369,6 @@
     if (kind === "encyclopedia") { openEncyclopedia(); return; }
     if (kind === "coa") { openCoaLookup(); return; }
     if (kind === "guide") { openGuideModal(); return; }
-    if (kind === "gallery") { openPhotoWall(); return; }
     if (kind === "magazine") { renderMagazine(); document.getElementById("magModal").classList.add("open"); return; }
     if (kind === "about") { openAbout(); return; }
     if (kind === "glossary") { openGlossWord(); return; }
@@ -12665,10 +12656,14 @@
 
   /* --- 진품 구별법 · 보관 가이드 --- */
   const GUIDE_SECTIONS = [
-    { name: "guideDino", pts: ["guideDino1", "guideDino2"] },
-    { name: "guideAmber", pts: ["guideAmber1", "guideAmber2"] },
-    { name: "guideTrilo", pts: ["guideTrilo1", "guideTrilo2"] },
-    { name: "guideAmmo", pts: ["guideAmmo1", "guideAmmo2"] }
+    { name: "gs1", pts: ["gt1", "gt2", "gt3", "gt4", "gt5", "gt6", "gt7", "gt8"] },
+    { name: "gs2", pts: ["gt9", "gt10", "gt11", "gt12", "gt13", "gt14", "gt15"] },
+    { name: "gs3", pts: ["gt16", "gt17", "gt18", "gt19", "gt20", "gt21", "gt22"] },
+    { name: "gs4", pts: ["gt23", "gt24", "gt25", "gt26", "gt27", "gt28", "gt29", "gt30"] },
+    { name: "gs5", pts: ["gt31", "gt32", "gt33", "gt34", "gt35", "gt36", "gt37"] },
+    { name: "gs6", pts: ["gt38", "gt39", "gt40", "gt41", "gt42", "gt43", "gt44"] },
+    { name: "gs7", pts: ["gt45", "gt46", "gt47", "gt48", "gt49", "gt50", "gt51"] },
+    { name: "gs8", pts: ["gt52", "gt53", "gt54", "gt55", "gt56", "gt57", "gt58", "gt59"] },
   ];
   function renderGuide() {
     const box = document.getElementById("guideBody");
@@ -13431,49 +13426,6 @@
     });
   }
 
-  /* --- 인증샷 갤러리 --- */
-  async function openPhotoWall() {
-    const box = document.getElementById("wallBody");
-    const title = document.getElementById("wallTitleEl");
-    if (!box) return;
-    if (title) title.textContent = t("galleryTitle");
-    box.innerHTML = `<div class="wall-empty">…</div>`;
-    document.getElementById("wallModal").classList.add("open");
-    let rows = [];
-    try {
-      const { data } = await sb.from("inquiries").select("*").not("review_photos", "is", null).order("created_at", { ascending: false }).limit(200);
-      rows = Array.isArray(data) ? data : [];
-    } catch (e) { rows = []; }
-    const cells = [];
-    rows.forEach(r => {
-      const photos = parseReviewPhotos(r.review_photos);
-      photos.forEach(url => cells.push({ url, title: productTitleFromReview(r), pid: productIdFromReview(r) }));
-    });
-    if (!cells.length) { box.innerHTML = `<div class="wall-empty">${escapeHtml(t("galleryEmpty"))}</div>`; return; }
-    box.innerHTML = `<div class="wall-grid">${cells.map((c, i) =>
-      `<button class="wall-cell" type="button" data-wall="${i}"><img src="${escapeHtml(safeImgSrc(c.url))}" alt="" loading="lazy"><span>${escapeHtml(c.title || "")}</span></button>`).join("")}</div>`;
-    box.querySelectorAll("[data-wall]").forEach(b => b.addEventListener("click", () => {
-      const c = cells[Number(b.dataset.wall)];
-      if (!c) return;
-      document.getElementById("wallModal").classList.remove("open");
-      if (c.pid) openProductPage(c.pid);
-      else if (c.url) window.open(c.url, "_blank", "noopener");
-    }));
-  }
-  function parseReviewPhotos(raw) {
-    if (!raw) return [];
-    try { const a = JSON.parse(raw); return Array.isArray(a) ? a.filter(Boolean) : []; } catch (e) { return []; }
-  }
-  function productIdFromReview(row) {
-    const m = String((row && row.title) || "").match(/\[REVIEW:([^\]]+)\]/);
-    return m ? m[1] : "";
-  }
-  function productTitleFromReview(row) {
-    const id = productIdFromReview(row);
-    const p = products.find(x => String(x.id) === String(id));
-    return p ? p.title : "";
-  }
-
   /* --- 실시간 활동 (실제 데이터만) --- */
   async function refreshLiveStrip() {
     const el = document.getElementById("liveStrip");
@@ -13552,7 +13504,7 @@
     btn.addEventListener("click", () => {
       box.innerHTML = ["about1", "about2", "about3", "about4"].map(k =>
         `<p style="font-size:12.5px;line-height:1.8;margin:0 0 10px;color:var(--ink);">${escapeHtml(t(k))}</p>`).join("")
-        + `<div style="margin-top:12px;font-family:var(--font-mono);font-size:10.5px;color:var(--gold);letter-spacing:0.1em;">FOSSIL.6600ly · SEJONG, KR</div>`;
+        + `<div style="margin-top:12px;font-family:var(--font-mono);font-size:10.5px;color:var(--gold);letter-spacing:0.1em;">FOSSIL.6600ly · SOUTH KOREA</div>`;
       document.getElementById("aboutModal").classList.add("open");
     });
   }
@@ -13962,7 +13914,6 @@
       if (hit("openAboutBtn")) { e.preventDefault(); openAbout(); return; }
       if (hit("openAddrBookBtn")) { e.preventDefault(); addCurrentAddress(); return; }
       if (hit("openAddrListBtn")) { e.preventDefault(); renderAddrBook(); document.getElementById("addrBookModal").classList.add("open"); return; }
-      if (hit("openGalleryBtn")) { e.preventDefault(); openPhotoWall(); return; }
       if (hit("attendBtn")) { e.preventDefault(); claimAttendance(); return; }
     });
   }
@@ -13977,7 +13928,7 @@
     if (!box) return;
     box.innerHTML = ["about1", "about2", "about3", "about4"].map(k =>
       `<p style="font-size:12.5px;line-height:1.8;margin:0 0 10px;color:var(--ink);">${escapeHtml(t(k))}</p>`).join("")
-      + `<div style="margin-top:12px;font-family:var(--font-mono);font-size:10.5px;color:var(--gold);letter-spacing:0.1em;">FOSSIL.6600ly · SEJONG, KR</div>`;
+      + `<div style="margin-top:12px;font-family:var(--font-mono);font-size:10.5px;color:var(--gold);letter-spacing:0.1em;">FOSSIL.6600ly · SOUTH KOREA</div>`;
     document.getElementById("aboutModal").classList.add("open");
   }
   function addCurrentAddress() {
