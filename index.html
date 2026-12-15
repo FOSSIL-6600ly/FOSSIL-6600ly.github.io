@@ -13137,8 +13137,8 @@
   };
   let continentFilter = "";
   function continentOf(item) {
-    const k = countryKeyOf(item);
-    return ISO_CONTINENT[k] || "";
+    const k = countryKeyOf(item);              // ISO3 (MAR·USA·CHN …)
+    return ISO_CONTINENT[(MAP_ISO3_2[k] || "")] || "";   // 대륙 표는 ISO2 기준
   }
   function renderContinentStrip() {
     const strip = document.getElementById("continentStrip");
