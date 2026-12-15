@@ -1678,6 +1678,7 @@
   .lb-frame { overflow: hidden; cursor: grab; touch-action: none; }
   /* 아랍어·히브리어(RTL)에서도 시대·크기 숫자 범위가 뒤집히지 않게 격리한다 */
   #detailEra, #detailSize, #detailLatin { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .enc-meta span[dir="ltr"], .tl-years span[dir="ltr"] { white-space: nowrap; }
   .lb-frame.zoomed { cursor: grab; }
   .lb-frame.panning { cursor: grabbing; }
   .lb-frame img { transition: transform 0.06s linear; will-change: transform; }
