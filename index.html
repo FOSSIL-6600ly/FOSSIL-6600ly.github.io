@@ -101,7 +101,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261215b"></script>
+<script src="locales.js?v=20261215c"></script>
 <style>
   :root {
     --bg: #000000;
@@ -161,6 +161,8 @@
      또렷한 골드 FOSSIL.6600ly 를 항상 겹쳐 그린다. (누르기·확대·저장은 막지 않는다)
      사진 자체에 이미 각인이 구워진 사진과 겹칠 때 서로 덮여 지저분해지지 않도록
      얇은 어두운 받침 위에 올린다. */
+  /* 사진 워터마크를 끄고 등록한 표본([NO_WM:1])은 CSS 오버레이(대각 패턴·우하단 각인)도 그리지 않는다 */
+  .no-wm::before, .no-wm::after, .no-wm .wm-layer, .no-wm .wm-layer::after { display: none !important; }
   .card-media::before, .pd-gallery::before, .coa-photo::before, .recent-card-media::before,
   .lb-frame .wm-layer::after {
     content: "FOSSIL.6600ly";
@@ -666,11 +668,22 @@
   .modal-backdrop.open { display: flex; }
   @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
 
+  /* 모달은 머리(제목·닫기) 고정 + 본문만 스크롤 (iOS Safari 에서 안쪽 스크롤이 되게 하는 구조) */
   .modal {
-    width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+    position: relative;
+    width: 100%; max-width: 480px;
+    max-height: 88vh; max-height: min(88dvh, 88vh);
+    display: flex; flex-direction: column; overflow: hidden;
     background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius-md);
     padding: 18px 18px 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8); margin-bottom: env(safe-area-inset-bottom);
   }
+  .modal > .modal-head { flex: 0 0 auto; }
+  .modal > .modal-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+    padding-right: 2px; margin-right: -2px;
+  }
+  .modal > .dex-detail { position: absolute; }
   .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .modal-close {
     width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--line);
@@ -2278,6 +2291,24 @@
   .quiz-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-bottom: 8px; letter-spacing: 0.06em; }
   .quiz-note { font-size: 12px; margin-top: 10px; line-height: 1.6; color: var(--gold); }
 
+  /* 로딩 스켈레톤 카드 */
+  .skeleton-card { pointer-events: none; }
+  .skeleton-card .sk-media { position: relative; aspect-ratio: 4 / 3; background: #0b0c0f; overflow: hidden; }
+  .skeleton-card .sk-media::after, .skeleton-card .sk-line::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(217,155,67,0.10) 48%, transparent 76%);
+    animation: skShine 1.5s linear infinite;
+  }
+  .skeleton-card .sk-line { position: relative; overflow: hidden; height: 11px; border-radius: 4px; background: #121317; margin: 8px 0 0; }
+  .sk-line.sk-w70 { width: 70%; } .sk-line.sk-w45 { width: 45%; } .sk-line.sk-w55 { width: 55%; }
+  @keyframes skShine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+  @media (prefers-reduced-motion: reduce) { .skeleton-card .sk-media::after, .skeleton-card .sk-line::after { animation: none; } }
+  .gift-code-row { display: flex; gap: 8px; align-items: stretch; }
+  .gift-code-row .form-control { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); letter-spacing: 0.06em; }
+  .gift-code-row .btn { flex: 0 0 auto; justify-content: center; padding: 0 16px; }
+  .set-hint { font-size: 10.5px; line-height: 1.5; color: var(--ink-muted); margin-top: 4px; }
+  .dex-svg { width: 100%; height: 100%; display: grid; place-items: center; color: rgba(217,155,67,0.75); background: radial-gradient(circle at 50% 40%, rgba(217,155,67,0.10), transparent 70%); }
+  .dex-svg svg { width: 46%; height: 46%; }
   .gloss-item { border-bottom: 1px dashed var(--line); padding: 9px 0; }
   .gloss-item b { display: block; font-size: 12.5px; color: var(--gold); margin-bottom: 3px; }
   .gloss-item span { font-size: 12px; line-height: 1.65; color: var(--ink); }
@@ -3322,9 +3353,9 @@
             <label for="addMystery">미스터리 박스 등급</label>
             <select class="form-control" id="addMystery">
               <option value="">미스터리 박스 아님</option>
-              <option value="starter">STARTER</option>
-              <option value="premium">PREMIUM</option>
-              <option value="deluxe">DELUXE</option>
+              <option value="starter" data-i18n="mysteryTierStarter">STARTER</option>
+              <option value="premium" data-i18n="mysteryTierPremium">PREMIUM</option>
+              <option value="deluxe" data-i18n="mysteryTierDeluxe">DELUXE</option>
             </select>
           </div>
           <div class="form-group" style="margin-bottom:0;">
@@ -3662,8 +3693,9 @@
         <div class="form-group" style="margin-bottom:0;"><label>코드명 *</label><input class="form-control" id="promoCodeInput" placeholder="OPEN10" autocomplete="off" style="text-transform:uppercase;"></div>
         <div class="form-group" style="margin-bottom:0;"><label>할인 방식</label>
           <select class="form-control" id="promoKindInput">
-            <option value="amount">금액 할인 (원)</option>
-            <option value="percent">비율 할인 (%)</option>
+            <option value="amount" data-i18n="promoKindAmount">금액 할인 (원)</option>
+            <option value="percent" data-i18n="promoKindPercent">비율 할인 (%)</option>
+            <option value="points" data-i18n="promoKindPoints">포인트 지급</option>
           </select>
         </div>
       </div>
@@ -4388,6 +4420,7 @@
   let activeFilter = "all";
   let searchQuery = "";
   let isInitialLoading = true;   // 상품 첫 로드 전에는 "표본 없음"을 그리지 않는다
+  let isProductsLoading = true;  // 첫 상품 조회가 끝나기 전 — 빈 화면 대신 스켈레톤을 보여 준다
   let currentId = null;
   let authMode = "login";
   let findMode = null;
@@ -4656,19 +4689,32 @@
   }
 
   // ===== 포인트 (기본 적립률 2%, 100원 단위 사용) =====
+  // 설정 기본값: 리뷰 100점(사진 후기 500점) · 포인트 최소 사용 1,000원 · 환율 안전 마진 3% · 적립 2%
+  const SET_DEFAULTS = { pointsRate: DEFAULT_POINTS_RATE, reviewPoints: 100, minUsePoints: 1000, fxMargin: 3, skuPrefix: "FS", lowStock: 2 };
   function parseSiteSettings(raw) {
-    const out = { pointsRate: DEFAULT_POINTS_RATE };
+    const out = { pointsRate: DEFAULT_POINTS_RATE, reviewPoints: SET_DEFAULTS.reviewPoints, minUsePoints: SET_DEFAULTS.minUsePoints, fxMargin: SET_DEFAULTS.fxMargin, skuPrefix: SET_DEFAULTS.skuPrefix, lowStock: SET_DEFAULTS.lowStock };
     try {
       const p = JSON.parse(raw || "{}");
       const r = Number(p && p.pointsRate);
       if (Number.isFinite(r) && r >= 0) out.pointsRate = Math.min(100, r);
       if (Number.isFinite(Number(p && p.fxMargin))) out.fxMargin = Math.max(0, Math.min(20, Number(p.fxMargin)));
-      if (Number.isFinite(Number(p && p.reviewPoints))) out.reviewPoints = Math.max(0, Number(p.reviewPoints));
-      if (Number.isFinite(Number(p && p.minUsePoints))) out.minUsePoints = Math.max(0, Number(p.minUsePoints));
+      if (Number.isFinite(Number(p && p.reviewPoints)) && Number(p.reviewPoints) > 0) out.reviewPoints = Math.max(0, Number(p.reviewPoints));
+      if (Number.isFinite(Number(p && p.minUsePoints)) && Number(p.minUsePoints) > 0) out.minUsePoints = Math.max(100, Number(p.minUsePoints));
       if (Number.isFinite(Number(p && p.lowStock))) out.lowStock = Math.max(1, Math.min(10, Number(p.lowStock)));
       if (p && p.skuPrefix) out.skuPrefix = String(p.skuPrefix).slice(0, 12);
     } catch (e) {}
     return out;
+  }
+  // 후기 한 건에 주는 포인트(설정값) · 사진 후기는 5배
+  function reviewPointValue() {
+    const v = Number(siteSettings && siteSettings.reviewPoints);
+    return Number.isFinite(v) && v > 0 ? Math.round(v) : SET_DEFAULTS.reviewPoints;
+  }
+  function reviewPhotoPointValue() { return reviewPointValue() * 5; }
+  // 포인트는 '최소 사용 금액' 단위로만 쓴다(기본 1,000원)
+  function pointsMinUnit() {
+    const v = Number(siteSettings && siteSettings.minUsePoints);
+    return Number.isFinite(v) && v >= 100 ? Math.min(1000000, Math.round(v)) : SET_DEFAULTS.minUsePoints;
   }
   function pointsRate() {
     const r = Number(siteSettings && siteSettings.pointsRate);
@@ -4679,7 +4725,7 @@
     const p = Number(myProfile && myProfile.points);
     return Number.isFinite(p) && p >0 ? Math.floor(p) : 0;
   }
-  function floor100(n) { return Math.max(0, Math.floor(Number(n || 0) / POINTS_MIN_UNIT) * POINTS_MIN_UNIT); }
+  function floor100(n) { const u = pointsMinUnit(); return Math.max(0, Math.floor(Number(n || 0) / u) * u); }
   // 적립: 상품 금액 × 적립률, 10원 단위 절사
   function pointsEarnFor(subtotal) {
     const s = Math.max(0, Number(subtotal) || 0);
@@ -4777,6 +4823,8 @@
     const sku = String((s.match(/\[SKU:([^\]]+)\]/i) || [0, ""])[1] || "").trim();
     const findYear = String((s.match(/\[FIND:(\d{4})\]/i) || [0, ""])[1] || "").trim();
     const provenance = String((s.match(/\[PROV:([^\]]+)\]/i) || [0, ""])[1] || "").trim();
+    // 사진 워터마크를 끄고 저장한 표본(카드·상세의 CSS 각인도 숨긴다)
+    const noWm = /\[NO_WM:1\]/i.test(s);
     const clean = s.replace(/\[DISC:\d{1,2}\]/gi, "")
       .replace(/\[STOCK:\d{1,3}\]/gi, "")
       .replace(/\[BADGE:(?:NEW|RARE|BEST)\]/gi, "")
@@ -4795,8 +4843,9 @@
       .replace(/\[SKU:[^\]]+\]/gi, "")
       .replace(/\[FIND:\d{4}\]/gi, "")
       .replace(/\[PROV:[^\]]+\]/gi, "")
+      .replace(/\[NO_WM:1\]/gi, "")
       .replace(/\s+/g, " ").replace(/[·\-–]\s*$/, "").trim();
-    return { discount, stock, badge, video, auction, saleEnd, mystery, preorder, pin, hidden, publishAt, sku, findYear, provenance, clean };
+    return { discount, stock, badge, video, auction, saleEnd, mystery, preorder, pin, hidden, publishAt, sku, findYear, provenance, noWm, clean };
   }
   function withDisc(authNote, disc) {
     return withTags(authNote, { disc });
@@ -4820,6 +4869,7 @@
     const sku = String(o.sku !== undefined ? o.sku : (parsed.sku || "")).trim();
     const findYear = String(o.findYear !== undefined ? o.findYear : (parsed.findYear || "")).trim();
     const provenance = String(o.provenance !== undefined ? o.provenance : (parsed.provenance || "")).trim();
+    const noWm = o.noWm !== undefined ? !!o.noWm : !!parsed.noWm;
     let out = base;
     if (d > 0) out += `[DISC:${d}]`;
     out += `[STOCK:${st}]`;
@@ -4834,6 +4884,7 @@
     if (sku) out += `[SKU:${sku}]`;
     if (/^\d{4}$/.test(findYear)) out += `[FIND:${findYear}]`;
     if (provenance) out += `[PROV:${provenance.replace(/\]/g, ")")}]`;
+    if (noWm) out += "[NO_WM:1]";
     if (auc && auc.end) {
       out += `[AUCTION:1][START:${Math.max(0, Math.round(Number(auc.start) || 0))}]`
         + `[STEP:${Math.max(1, Math.round(Number(auc.step) || 1000))}][END:${String(auc.end).trim()}]`;
@@ -5038,6 +5089,12 @@
       const wm = document.getElementById("wallModal");
       if (wm && wm.classList.contains("open")) { /* 사진은 언어와 무관 */ }
     } catch (e) {}
+    // 언어 목록의 '한국어' 표기: 다른 언어로 보는 중에는 English 이름으로
+    try {
+      const koOpt = document.querySelector('#langSelect option[value="ko"]');
+      if (koOpt) koOpt.textContent = (lang === "ko") ? (I18N.ko && I18N.ko.name || "한국어") : "Korean";
+    } catch (e) {}
+    localizeKoreanText(document.body);   // 사전에 있는 한국어 하드코딩 문구를 지금 언어로
   }
 
   function syncAuthUI() {
@@ -5138,6 +5195,7 @@
     renderNoticeAdmin();
     renderPointsAdmin();
     renderMailAdmin();
+    isProductsLoading = false;
     renderGrid();
     renderRecent();
     finishBoot();
@@ -5948,6 +6006,12 @@
     const multi = n >1;
     if (prev) prev.style.display = multi ? "grid" : "none";
     if (next) next.style.display = multi ? "grid" : "none";
+    // 워터마크를 끄고 등록한 표본은 확대 화면에서도 각인을 그리지 않는다
+    const wm = document.getElementById("lbWm");
+    if (wm) {
+      const it = products.find(p => String(p.id) === String(currentId));
+      wm.style.display = (it && parseAuthNote(it.auth_note).noWm) ? "none" : "";
+    }
     renderLbScale();
   }
   function openLightbox(idx) {
@@ -6105,7 +6169,7 @@
       const photos = parsePhotos(item.photo);
       const media = photos.length ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="">` : (SVGS[item.category] || SVGS.tooth);
       return `<button class="recent-card" type="button" data-recent="${escapeHtml(item.id)}">
-          <div class="recent-card-media">${media}</div>
+          <div class="recent-card-media${parseAuthNote(item.auth_note).noWm ? " no-wm" : ""}">${media}</div>
           <div class="recent-card-body">
             <div class="recent-card-title">${escapeHtml(item.title)}</div>
             <div class="recent-card-price">${formatWon(effectivePrice(item))}</div>
@@ -6208,6 +6272,43 @@
     syncWishButton();
   }
   // 로그아웃: 화면의 찜을 즉시 비우고 게스트 찜도 남기지 않는다 (계정 키는 그 계정 몫으로 보존)
+  // 로그아웃: 이 계정에 맞춰 둔 관심분야·필터·검색·최근 본 표본·장바구니를 모두 초기 상태로
+  function resetPersonalState() {
+    recentIds = [];
+    try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
+    cart = [];
+    saveCart();
+    // 필터·검색·정렬·타임머신·가격/크기 범위 · 관심분야 칩
+    activeFilter = "all";
+    searchQuery = "";
+    eraFilterVal = "";
+    originFilterVal = "";
+    continentFilter = "";
+    tmMaxMa = 0;
+    try {
+      const si = document.getElementById("searchInput");
+      if (si) si.value = "";
+      const tm = document.getElementById("tmRange");
+      if (tm) tm.value = "0";
+      searchQuery = "";
+      if (document.getElementById("eraFilter")) document.getElementById("eraFilter").value = "";
+      if (document.getElementById("originFilter")) document.getElementById("originFilter").value = "";
+      if (document.getElementById("sortSelect")) document.getElementById("sortSelect").value = "priceDesc";
+    } catch (e) {}
+    try {
+      ["priceMinRange", "sizeMinRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
+      ["priceMaxRange", "sizeMaxRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 100; });
+      syncRangeLabels();
+    } catch (e) {}                              // 가격·크기 슬라이더 초기화
+    try { syncSearchClear(); } catch (e) {}
+    try { renderRecent(); } catch (e) {}
+    try { renderCart(); } catch (e) {}
+    try { closeProductPage(); } catch (e) {}
+    try { const cm = document.getElementById("cartModal"); if (cm) cm.classList.remove("open"); } catch (e) {}
+    renderGrid();
+    try { syncFilterBadge(); } catch (e) {}
+    try { renderInterestStrip(); } catch (e) {}
+  }
   function clearWishlistOnLogout() {
     wishlist = [];
     writeWishList(WISH_GUEST_KEY, []);
@@ -6372,6 +6473,18 @@
       + `</div>`;
   }
 
+  // 로딩 중 자리표시 카드 — 실제 카드와 같은 크기라 화면이 튀지 않는다
+  function skeletonCardsHtml(n) {
+    const one = `<div class="card skeleton-card" aria-hidden="true">
+        <div class="card-media sk-media"></div>
+        <div class="card-body">
+          <div class="sk-line sk-w70"></div>
+          <div class="sk-line sk-w45"></div>
+          <div class="sk-line sk-w55"></div>
+        </div>
+      </div>`;
+    return new Array(Math.max(1, n || 6)).fill(one).join("");
+  }
   function renderGrid() {
     renderFilterChips();
     renderTopNav();
@@ -6379,8 +6492,8 @@
     const grid = document.getElementById("specimenGrid");
     const stTotal = document.getElementById("statTotal");
     const stSale = document.getElementById("statSale");
-    if (stTotal) stTotal.textContent = products.length;
-    if (stSale) stSale.textContent = products.filter(i =>i.status === "sale").length;
+    if (stTotal) stTotal.textContent = isProductsLoading ? "—" : products.length;
+    if (stSale) stSale.textContent = isProductsLoading ? "—" : products.filter(i =>i.status === "sale").length;
     renderDrawer();
 
     const q = searchQuery.trim().toLowerCase();
@@ -6407,7 +6520,8 @@
     });
 
     if (!filtered.length) {
-      if (isInitialLoading && !q) { grid.innerHTML = ""; return; }   // 첫 로드 중에는 빈 안내를 그리지 않는다
+      // 첫 로드 중에는 '표본 없음' 대신 스켈레톤 카드를 그린다(깜빡임 방지)
+      if ((isProductsLoading || isInitialLoading) && !q) { grid.innerHTML = skeletonCardsHtml(6); return; }
       grid.innerHTML = q
         ? `<div class="empty-state">${escapeHtml(tt("searchEmpty", { q: searchQuery.trim() }))}</div>`
         : `<div class="empty-state">${t("emptyStore")}</div>`;
@@ -6464,7 +6578,7 @@
       ].filter(Boolean).join("");
       return `
         <article class="card" data-id="${escapeHtml(item.id)}">
-          <div class="card-media" data-idx="0">
+          <div class="card-media${note.noWm ? " no-wm" : ""}" data-idx="0">
             ${media}
             <span class="status-pill ${st.cls}">${st.text}</span>
             <button class="wish-btn ${isWished(item.id) ? "on" : ""}" type="button" data-wish="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("ariaWish"))}">♥</button>
@@ -6613,6 +6727,8 @@
     if (angleCnt) angleCnt.textContent = "1 / " + Math.max(1, photos.length);
     bindAngleSlider();
 
+    const dmEl = document.getElementById("detailMedia");
+    if (dmEl) dmEl.classList.toggle("no-wm", !!parseAuthNote(item.auth_note).noWm);
     document.getElementById("detailLatin").textContent = item.latin || "";
     const pronBtn = document.getElementById("pdPronBtn");
     if (pronBtn) {
@@ -6751,7 +6867,7 @@
             </label>
             <div class="review-photo-prev" id="reviewPhotoPrev"></div>
           </div>
-          <div class="review-points-note">${escapeHtml(tt("reviewPointsText", { p: 100 }))} · ${escapeHtml(tt("reviewPointsPhoto", { p: 500 }))} · ${escapeHtml(t("reviewPointsNote"))}</div>
+          <div class="review-points-note">${escapeHtml(tt("reviewPointsText", { p: reviewPointValue() }))} · ${escapeHtml(tt("reviewPointsPhoto", { p: reviewPhotoPointValue() }))} · ${escapeHtml(t("reviewPointsNote"))}</div>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px;cursor:pointer;">
             <input type="checkbox" id="reviewSecret" style="width:15px;height:15px;accent-color:var(--red);">
             <span>${escapeHtml(t("reviewPrivateLabel"))}</span>
@@ -7077,7 +7193,7 @@
     const max = pointsUsableMax(a.beforePoints);
     if (orderPointsEl) orderPointsEl.value = max >0 ? String(max) : "";
     updateCheckoutTotal();
-    if (max < POINTS_MIN_UNIT) showShareToast(t("pointsNone"), null);
+    if (max < pointsMinUnit()) showShareToast(t("pointsNone"), null);
   });
   const orderGiftSelect = document.getElementById("orderGiftSelect");
   if (orderGiftSelect) orderGiftSelect.addEventListener("change", updateCheckoutTotal);
@@ -7700,6 +7816,13 @@
       <div class="ac-txt"><b data-i18n="attendTitle">출석체크</b><br><span id="attendStreak" data-i18n="attendHint">하루 한 번 100P를 받을 수 있습니다.</span></div>
       <button class="btn btn-gold" id="attendBtn" type="button" data-i18n="attendBtn">출석체크</button>
     </div>
+      <div style="font-weight:700;font-size:14px;margin:14px 0 8px;">${escapeHtml(t("giftCodeTitle"))}</div>
+      <div class="gift-code-row">
+        <input class="form-control" id="giftCodeInput" type="text" autocomplete="off" spellcheck="false"
+               placeholder="${escapeHtml(t("giftCodePh"))}" aria-label="${escapeHtml(t("giftCodePh"))}" style="text-transform:uppercase;">
+        <button class="btn btn-gold" id="giftCodeBtn" type="button">${escapeHtml(t("giftCodeApply"))}</button>
+      </div>
+      <div class="promo-note" id="giftCodeNote" style="margin:6px 0 12px;">${escapeHtml(t("giftCodeHint"))}</div>
       <div style="font-weight:700;font-size:14px;margin-bottom:8px;" data-i18n="myCoupons">${escapeHtml(t("myCoupons"))}</div>
       ${couponsHtml}
       <div style="font-weight:700;font-size:14px;margin:14px 0 8px;" data-i18n="myOrders">${escapeHtml(t("myOrders"))}</div>
@@ -7715,6 +7838,7 @@
     });
     const profZipBtn = document.getElementById("profZipSearchBtn");
     if (profZipBtn) profZipBtn.addEventListener("click", () =>openPostcodeSearch("prof"));
+    bindGiftCodeBox();
 
     document.getElementById("profileForm").addEventListener("submit", async (e) =>{
       e.preventDefault();
@@ -8403,6 +8527,7 @@
       myCoupons = [];
       myProfile = { full_name: "", phone: "", address: "" };
       clearWishlistOnLogout();   // 로그아웃하면 찜 목록을 즉시 비운다
+      resetPersonalState();      // 관심분야·추천·필터·최근 본 표본·장바구니도 초기 상태로
       syncAuthUI();
       return;
     }
@@ -9315,6 +9440,7 @@
     const se = document.getElementById("addSaleEnd");
     if (se) se.value = "";
     previewToken++;
+    setDupPhoto(null);
     const wrap = document.getElementById("addPreviewWrap");
     if (wrap) wrap.style.display = "none";
     const grid = document.getElementById("addPreviewGrid");
@@ -9347,6 +9473,8 @@
     document.getElementById("addDisc").value = note.discount || 0;
     document.getElementById("addStock").value = (note.stock != null ? note.stock : 1);
     document.getElementById("addBadge").value = note.badge || "";
+    const wmEl2 = document.getElementById("addWatermark");
+    if (wmEl2) wmEl2.checked = !note.noWm;          // 워터마크를 끄고 등록한 표본은 체크 해제로 보여 준다
     document.getElementById("addDesc").value = item.description || "";
     const vidEl = document.getElementById("addVideo");
     if (vidEl) vidEl.value = note.video || "";
@@ -9450,6 +9578,7 @@
     try {
     const allFiles = Array.from(document.getElementById("addPhoto").files || []);
     const files = allFiles.slice(0, MAX_PHOTOS);
+    if (files.length) setDupPhoto(null);            // 새 사진을 고르면 복제 원본 대신 새 사진을 쓴다
     const makeBlack = document.getElementById("addBlackBg").checked;
     const wmEl = document.getElementById("addWatermark");
     const withMark = !wmEl || wmEl.checked;
@@ -9460,7 +9589,9 @@
       if (!url) { alert("사진을 처리하지 못했습니다: " + (f.name || "선택한 사진") + "\n다른 사진으로 다시 시도해 주세요."); return; }
       photos.push(url);
     }
-    const photo = photos.length === 0 ? undefined : (photos.length === 1 ? photos[0] : JSON.stringify(photos));
+    let photo = photos.length === 0 ? undefined : (photos.length === 1 ? photos[0] : JSON.stringify(photos));
+    // 복제: 사진을 새로 고르지 않았으면 원본 사진(여러 장이면 순서 그대로)을 저장한다
+    if (photo === undefined && dupPhotoSrc) photo = dupPhotoSrc;
     const originVal = document.getElementById("addOrigin").value.trim();
     const formVal = document.getElementById("addFormation").value.trim();
     const originCombined = formVal ? (originVal ? `${originVal} · ${formVal}` : formVal) : (originVal || "-");
@@ -9504,7 +9635,7 @@
       origin: originCombined,
       size: document.getElementById("addSize").value.trim() || "-",
       price: Number(document.getElementById("addPrice").value) || 0,
-      auth_note: withTags(`Authentic · ${photoType}`, Object.assign({ disc, stock: stockVal, badge: badgeVal, video: videoVal, auction: auctionVal, saleEnd: saleEndRaw ? new Date(saleEndRaw).toISOString() : "" }, addFormExtraTags())),
+      auth_note: withTags(`Authentic · ${photoType}`, Object.assign({ disc, stock: stockVal, badge: badgeVal, video: videoVal, auction: auctionVal, noWm: !withMark, saleEnd: saleEndRaw ? new Date(saleEndRaw).toISOString() : "" }, addFormExtraTags())),
       description: document.getElementById("addDesc").value.trim()
     };
     if (photo !== undefined) payload.photo = photo;
@@ -9703,6 +9834,213 @@
       if (m.id === "cmpModal") syncCompareBar();
     });
   });
+
+  // 모달 안쪽 스크롤: 제목 줄은 그대로 두고 나머지 내용만 .modal-scroll 로 감싼다.
+  // (iOS Safari 는 max-height + overflow-y:auto 만으로는 손가락 스크롤이 안 되는 경우가 있다)
+  /* 비한국어 모드에서 남는 한국어 하드코딩 문구 → 번역 사전(관리자 화면·정적 HTML·JS 문구) */
+  const KO_TEXT_FALLBACK = {
+    "회원 목록": "Members",
+    "링크 관리": "Links",
+    "이벤트 할인코드": "Promo codes",
+    "일괄 수정": "Bulk edit",
+    "CSV 백업": "CSV export",
+    "QR 포스터": "QR poster",
+    "관리자 도구": "Admin tools",
+    "가격 (원)": "Price (KRW)",
+    "상태": "Status",
+    "판매중": "On sale",
+    "예약중": "Reserved",
+    "소장품": "Collection",
+    "품절": "Sold out",
+    "저장": "Save",
+    "상품 수정": "Edit specimen",
+    "복제 등록": "Duplicate",
+    "미니 라벨 인쇄": "Print mini label",
+    "삭제": "Delete",
+    "설정 · 링크 · 메일 알림": "Settings · links · mail alerts",
+    "추가한 링크는 상단 아이콘과 푸터에 모든 방문자에게 바로 표시됩니다.": "Added links appear at once in the header icons and the footer for every visitor.",
+    "대표 연락처 (전화번호)": "Contact phone",
+    "국제전화 형식(+82 10-0000-0000)으로 입력하면 푸터와 고객 문의 센터에 눌러서 바로 거는 전화 링크로 표시됩니다. 비우면 표시되지 않습니다.": "Enter it in international format (+82 10-0000-0000) to show a tap-to-call link in the footer and the inquiry centre. Leave it empty to hide it.",
+    "연락처 저장": "Save contact",
+    "표시 이름": "Display name",
+    "플랫폼": "Platform",
+    "자동 감지": "Auto detect",
+    "당근": "Danggeun",
+    "일반 링크": "Plain link",
+    "+ 링크 추가": "+ Add link",
+    "새 상품 등록": "New specimen",
+    "수정 내용 저장": "Save changes",
+    "즉시 구매가 (원 · 선택)": "Buy-now price (KRW · optional)",
+    "0이면 즉시 구매 없음. 손님이 즉시 구매가를 누르면 경매가 바로 마감되고 그 금액으로 주문됩니다.": "0 means no buy-now. When a visitor takes the buy-now price the auction closes at that amount.",
+    "표본 이름 *": "Specimen name *",
+    "학명": "Scientific name",
+    "시대 (AGE)": "Age",
+    "산지 (LOCATION)": "Locality",
+    "지층 (FORMATION)": "Formation",
+    "크기": "Size",
+    "가격 (원) *": "Price (KRW) *",
+    "할인율 (%) · 0이면 할인 없음": "Discount (%) · 0 for none",
+    "예: 20 입력 시 카드·상세·결제창에 20% OFF 배지와 할인가가 적용됩니다.": "e.g. 20 adds a 20% OFF badge and the discounted price to cards, detail and checkout.",
+    "사진 유형": "Photo type",
+    "실물 사진 (사진 속 바로 그 표본 발송)": "Exact photo (you receive this specimen)",
+    "대표 이미지 (동일 등급 랜덤 발송)": "Representative image (same grade, random piece)",
+    "사진 첨부 (최대 10장 선택 가능)": "Photos (up to 10)",
+    "자동 검은색 배경 처리 (상품만 돋보이게)": "Auto black background",
+    "기본은 꺼짐 — 원본 색감 그대로 저장됩니다. 켜면 테두리와 이어진 바깥 배경만": "Off by default — the original colour is kept. On, only the outer background touching the border",
+    "로 바꾸고 표본 내부 색은 건드리지 않습니다.": "turns black; the specimen's own colour is untouched.",
+    "미스터리 박스 등급": "Mystery box grade",
+    "미스터리 박스 아님": "No mystery box",
+    "프리오더 예상 발송일 (선택)": "Pre-order ship date (optional)",
+    "발굴 연도 (선택)": "Year found (optional)",
+    "컬렉션 출처 (선택)": "Provenance (optional)",
+    "SKU (비우면 자동 생성)": "SKU (generated if empty)",
+    "공개 예정 일시 (선택)": "Publish at (optional)",
+    "상단 고정 (Pin)": "Pin to top",
+    "비공개 · 임시저장 (손님에게 숨김)": "Private draft (hidden from visitors)",
+    "업로드 미리보기 · 실제 저장될 결과": "Preview · what will be saved",
+    "설명": "Description",
+    "스토어에 등록하기": "List in the store",
+    "관리자 주문·배송 관리": "Admin · orders & shipping",
+    "전체 기간": "All time",
+    "오늘": "Today",
+    "이번 주": "This week",
+    "이번 달": "This month",
+    "송장 미입력": "No tracking no.",
+    "24시간 미입금 정리": "Clean up unpaid after 24h",
+    "주문 CSV": "Orders CSV",
+    "상품 CSV": "Products CSV",
+    "송장 일괄 입력 (주문번호, 택배사, 송장번호 · 줄바꿈으로 여러 건)": "Bulk tracking (order no., carrier, tracking no. · one per line)",
+    "일괄 배송 처리": "Mark as shipped",
+    "관리자 회원 목록": "Admin · members",
+    "미니 표본 라벨": "Mini specimen label",
+    "약 86 × 54mm(명함 크기)로 잘라 택배 상자에 동봉하면 됩니다. 인쇄 대화상자에서 ‘PDF로 저장’도 가능합니다.": "About 86 × 54 mm (business-card size): cut it out and add it to the parcel. You can also save it as a PDF in the print dialog.",
+    "인쇄 / PDF 저장": "Print / save as PDF",
+    "설정": "Settings",
+    "자가진단": "Self-check",
+    "경매 현황": "Auctions",
+    "반품·교환": "Returns",
+    "블랙리스트": "Blocklist",
+    "작업 로그": "Activity log",
+    "인기 검색어": "Top searches",
+    "매거진": "Magazine",
+    "백업·복원": "Backup & restore",
+    "코드명 *": "Code *",
+    "할인 방식": "Discount type",
+    "금액 할인 (원)": "Amount off (KRW)",
+    "비율 할인 (%)": "Percent off (%)",
+    "할인 값 *": "Discount value *",
+    "최소 주문 금액 (원)": "Minimum order (KRW)",
+    "만료일 (선택)": "Expiry (optional)",
+    "최대 사용 횟수 (0=무제한)": "Max uses (0 = unlimited)",
+    "안내 문구 (선택)": "Note (optional)",
+    "사용 중": "Active",
+    "코드 발행 · 수정": "Create or edit a code",
+    "일괄 세일 · 가격 수정": "Bulk sale & price edit",
+    "할인율 (%)": "Discount (%)",
+    "가격 조정 (원)": "Price adjustment (KRW)",
+    "할인율을 넣으면 선택한 상품에 그 할인율을 적용하고, 가격 조정은 현재 가격에 더하거나 빼는 금액입니다(예: -2000).": "A discount rate applies that percentage to the selected specimens; a price adjustment adds or subtracts an amount from the current price (e.g. -2000).",
+    "전체 선택": "Select all",
+    "선택 해제": "Clear selection",
+    "할인율 적용": "Apply discount",
+    "가격 조정 적용": "Apply adjustment",
+    "분류 일괄 변경": "Bulk change category",
+    "시대 일괄 변경": "Bulk change age",
+    "포스터": "Poster",
+    "명함": "Card",
+    "지층 이야기": "Formation story",
+    "연대": "Age",
+    "최소 가격": "Minimum price",
+    "최대 가격": "Maximum price",
+    "최소 크기": "Minimum size",
+    "최대 크기": "Maximum size",
+    "이전": "Previous",
+    "다음": "Next",
+    "1열 보기": "One column",
+    "2열 보기": "Two columns",
+    "맨 위로": "Back to top",
+    "주문번호·입금자·상품명 검색": "Search order no., payer or product",
+    "오픈 기념 3,000원 할인": "Opening 3,000 KRW coupon",
+    "새 분류": "New category",
+    "새 시대 (예: 백악기)": "New age (e.g. Cretaceous)",
+    "회전": "Rotate",
+    "저장 중…": "Saving…",
+    "품절된 표본 · SOLD OUT — 장바구니·구매가 비활성화됩니다.": "Sold out — cart and checkout are disabled.",
+    "아직 검색 기록이 없습니다.": "No searches recorded yet.",
+    "제목과 내용을 입력하세요.": "Enter both a title and a body.",
+    "올렸습니다.": "Published.",
+    "저장 실패": "Could not save.",
+    "제목": "Title",
+    "내용": "Body",
+    "글 올리기": "Publish",
+    "미니 표본 라벨 (관리자)": "Mini specimen label (admin)",
+  };
+
+  // 비한국어 모드: 사전에 있는 한국어 문구를 번역으로 바꾼다(텍스트·placeholder·title·aria-label)
+  let koFixRunning = false;
+  function localizeKoreanText(root) {
+    if (lang === "ko" || !root) return;
+    const dict = KO_TEXT_FALLBACK;
+    const map = (raw) => {
+      const s = String(raw == null ? "" : raw);
+      const key = s.trim();
+      if (!key || !/[\uac00-\ud7a3]/.test(key)) return "";
+      return dict[key] || "";
+    };
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      const jobs = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        const rep = map(n.nodeValue);
+        if (rep) jobs.push([n, rep]);
+      }
+      jobs.forEach(([node, rep]) => {
+        const raw = String(node.nodeValue);
+        node.nodeValue = raw.replace(raw.trim(), rep);
+      });
+      const els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label],[title]") : [];
+      els.forEach(el => {
+        ["placeholder", "aria-label", "title"].forEach(a => {
+          const v = el.getAttribute(a);
+          const rep = v ? map(v) : "";
+          if (rep) el.setAttribute(a, rep);
+        });
+      });
+    } catch (e) {}
+  }
+  // 화면이 바뀔 때마다(모달·관리자 화면·JS 렌더) 한 번씩 돌려 남는 한국어를 정리한다
+  function watchKoreanText() {
+    if (lang === "ko") return;
+    let timer = null;
+    const run = () => { if (koFixRunning) return; koFixRunning = true; localizeKoreanText(document.body); koFixRunning = false; };
+    const mo = new MutationObserver(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(run, 180);
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function prepareModalScroll(modal) {
+    if (!modal || modal.dataset.scrollReady === "1") return modal && modal.querySelector(":scope > .modal-scroll");
+    const head = modal.querySelector(":scope > .modal-head");
+    const wrap = document.createElement("div");
+    wrap.className = "modal-scroll";
+    Array.from(modal.children).forEach(ch => {
+      if (ch === head) return;
+      if (ch.classList.contains("modal-scroll")) return;
+      if (ch.classList.contains("dex-detail")) return;     // 오버레이는 모달 위에 그대로 둔다
+      wrap.appendChild(ch);
+    });
+    modal.appendChild(wrap);
+    modal.dataset.scrollReady = "1";
+    return wrap;
+  }
+  document.querySelectorAll(".modal-backdrop > .modal").forEach(prepareModalScroll);
+  // 모달 안쪽에 내용을 덧붙이는 곳은 스크롤 영역을 찾아 넣는다
+  function modalScrollOf(el) {
+    if (!el) return null;
+    return el.querySelector(":scope > .modal-scroll") || prepareModalScroll(el) || el;
+  }
 
   // 정품 인증서 인쇄 / PDF 저장
   document.getElementById("coaPrintBtn").addEventListener("click", () =>{ window.print(); });
@@ -10238,7 +10576,7 @@
       <div class="coa-title">CERTIFICATE OF AUTHENTICITY</div>
       ${coaTitleSubHtml}
       <div class="coa-rule"></div>
-      <div class="coa-photo">${media}</div>
+      <div class="coa-photo${parseAuthNote(item.auth_note).noWm ? " no-wm" : ""}">${media}</div>
       <div class="coa-grid">
         ${field(t("coaSpecimen"), coaNameOf(item), true)}
         ${field(t("coaLatin"), item.latin)}
@@ -10395,55 +10733,55 @@
      상품 상세의 산지·지층 이름을 누르면 그 지층의 시대·환경·특징을 보여 준다.
      이야기 본문은 한국어·영어로 쓰고(다른 언어는 영어로 보임), 제목·항목 이름은 34개 언어로 번역한다. */
   const STRATUM_STORIES = [
-    { id: "kemkem", name: "Kem Kem Beds", where: "Morocco · 켐켐 분지", eraKey: "tlCretaceous",
+    { id: "kemkem", name: "Kem Kem Beds", where: { country: "MA", place: { ko: "켐켐 분지", en: "Kem Kem Basin" } }, eraKey: "tlCretaceous",
       kw: ["morocco", "kem kem", "모로코", "켐켐", "케맴", "taouz", "erfoud"],
       body: {
         ko: "약 1억 년 전(백악기 후기)의 모로코 동남부는 거대한 강과 범람원이 이어진 열대 습지였습니다. 이곳 강바닥에 쌓인 모래와 진흙이 굳어 켐켐층이 되었고, 오늘날에는 육식 공룡 스피노사우루스와 카르카로돈토사우루스, 대형 악어와 원시 물고기 화석이 함께 나옵니다. 이산화철 성분이 많아 뼈와 이빨이 붉고 검은 색조를 띠는 것이 특징입니다.",
         en: "Around 100 million years ago (Late Cretaceous), south-eastern Morocco was a tropical wetland of vast rivers and floodplains. Sand and mud laid down in those channels hardened into the Kem Kem Beds, which today yield the predators Spinosaurus and Carcharodontosaurus alongside giant crocodilians and primitive fish. Its iron-rich sediment gives the bones and teeth their red and dark tones."
       } },
-    { id: "hellcreek", name: "Hell Creek Formation", where: "United States · Montana / Dakota", eraKey: "tlCretaceous",
+    { id: "hellcreek", name: "Hell Creek Formation", where: { country: "US", place: { ko: "몬태나·다코타", en: "Montana / Dakota" } }, eraKey: "tlCretaceous",
       kw: ["hell creek", "montana", "dakota", "헬크릭", "hellcreek", "tyrannosaurus", "t. rex"],
       body: {
         ko: "6600만 년 전 백악기 마지막 시대, 지금의 미국 몬태나·다코타 일대는 따뜻한 범람원과 늪이었습니다. 공룡 시대의 마지막 장면을 그대로 담은 지층으로, 티라노사우루스, 트리케라톱스, 에드몬토사우루스가 이곳에서 살았습니다. 소행성 충돌 직후의 지층 경계가 함께 남아 있어 지질학에서 가장 유명한 현장 중 하나입니다.",
         en: "In the final age of the Cretaceous, 66 million years ago, what is now Montana and the Dakotas was a warm floodplain with swamps. This formation preserves the closing scene of the age of dinosaurs — Tyrannosaurus, Triceratops and Edmontosaurus all lived here — and includes the boundary layer left just after the asteroid impact."
       } },
-    { id: "yorktown", name: "Yorktown Formation", where: "United States · Virginia / North Carolina", eraKey: "tlCenozoic",
+    { id: "yorktown", name: "Yorktown Formation", where: { country: "US", place: { ko: "버지니아·노스캐롤라이나", en: "Virginia / North Carolina" } }, eraKey: "tlCenozoic",
       kw: ["yorktown", "virginia", "north carolina", "요크타운"],
       body: {
         ko: "약 300만~500만 년 전 신생대 플리오세, 미국 동부 해안은 오늘보다 따뜻한 얕은 바다였습니다. 요크타운층은 그 바다에 살던 메갈로돈·청상아리 같은 거대 상어와 조개·산호 화석이 촘촘히 쌓인 해양 퇴적층입니다.",
         en: "Three to five million years ago in the Pliocene, the eastern coast of North America lay under a shallow sea warmer than today. The Yorktown Formation is a marine deposit packed with the teeth of giant sharks such as megalodon and the modern great white, together with shells and coral."
       } },
-    { id: "solnhofen", name: "Solnhofen Limestone", where: "Germany · 바이에른", eraKey: "tlJurassic",
+    { id: "solnhofen", name: "Solnhofen Limestone", where: { country: "DE", place: { ko: "바이에른", en: "Bavaria" } }, eraKey: "tlJurassic",
       kw: ["solnhofen", "bavaria", "독일", "질른호펜", "archaeopteryx", "시조새"],
       body: {
         ko: "약 1억 5000만 년 전 쥬라기 후기, 독일 남부는 고여 있던 열대 석호였습니다. 산소가 거의 없는 미세한 석회 진흙이 생물을 썩지 않게 덮어 오늘날 깃털과 날개 막까지 보존된 화석을 남겼습니다. 시조새(Archaeopteryx)가 처음 발견된 지층으로 유명합니다.",
         en: "In the Late Jurassic, about 150 million years ago, southern Germany was a warm, still lagoon. Fine limy mud with almost no oxygen buried creatures before they could decay, preserving feathers and wing membranes — this is the formation that produced the first Archaeopteryx."
       } },
-    { id: "liaoning", name: "Yixian Formation", where: "China · 랴오닝", eraKey: "tlCretaceous",
+    { id: "liaoning", name: "Yixian Formation", where: { country: "CN", place: { ko: "랴오닝", en: "Liaoning" } }, eraKey: "tlCretaceous",
       kw: ["liaoning", "yixian", "jehol", "china", "중국", "랴오닝", "이라오닝"],
       body: {
         ko: "약 1억 2500만 년 전 백악기 초, 지금의 중국 랴오닝 일대에는 화산재가 자주 내려앉는 호수들이 있었습니다. 화산재가 생물을 순식간에 덮어 깃털 공룡, 원시 조류, 물고기, 꽃가루까지 세밀하게 남은 세계 최고의 화석 보고입니다.",
         en: "In the early Cretaceous, about 125 million years ago, lakes around today's Liaoning in China were repeatedly buried in volcanic ash. The ash entombed animals instantly, preserving feathered dinosaurs, early birds, fish and pollen in extraordinary detail."
       } },
-    { id: "kachin", name: "Kachin Amber", where: "Myanmar · 카친", eraKey: "tlCretaceous",
+    { id: "kachin", name: "Kachin Amber", where: { country: "MM", place: { ko: "카친", en: "Kachin" } }, eraKey: "tlCretaceous",
       kw: ["myanmar", "kachin", "burma", "hukawng", "미얀마", "카친", "호박", "amber"],
       body: {
         ko: "약 9900만 년 전 백악기, 미얀마 북부 카친 지방에는 거대한 나무들이 우거진 열대 숲이었습니다. 나무에서 흐른 수지가 곤충과 깃털, 작은 도마뱀을 그대로 감싸 굳으면서 당시 숲의 모습을 3차원으로 보존한 호박 화석이 되었습니다.",
         en: "Some 99 million years ago, northern Myanmar's Kachin region was a tropical forest of giant trees. Resin that flowed from them swallowed insects, feathers and small lizards and hardened into amber, preserving that forest in three dimensions."
       } },
-    { id: "araripe", name: "Santana Formation", where: "Brazil · 아라리페 분지", eraKey: "tlCretaceous",
+    { id: "araripe", name: "Santana Formation", where: { country: "BR", place: { ko: "아라리페 분지", en: "Araripe Basin" } }, eraKey: "tlCretaceous",
       kw: ["brazil", "araripe", "santana", "브라질", "아라리페"],
       body: {
         ko: "약 1억 1000만 년 전 백악기, 브라질 북동부 아라리페 분지는 넓은 호수와 석호였습니다. 석회질 결핵체(nodule) 속에 물고기·익룡·거북이 통째로 보존되어, 껍질을 깨면 3차원 골격이 그대로 나오는 것으로 유명합니다.",
         en: "In the Cretaceous, about 110 million years ago, the Araripe basin in north-eastern Brazil held broad lakes and lagoons. Limestone nodules there preserve whole fish, pterosaurs and turtles in three dimensions — split a nodule and the skeleton appears intact."
       } },
-    { id: "baltic", name: "Baltic Amber", where: "Poland · Lithuania · Russia (발틱)", eraKey: "tlCenozoic",
+    { id: "baltic", name: "Baltic Amber", where: { country: "PL", place: { ko: "발트 연안", en: "Baltic Coast" } }, eraKey: "tlCenozoic",
       kw: ["baltic", "poland", "lithuania", "발틱", "발트", "폴란드", "succinite"],
       body: {
         ko: "약 4000만 년 전 신생대 에오세, 발트해 연안은 아열대 밀림이었습니다. 소나무류가 흘린 수지가 바다로 쓸려와 굳어 오늘날 발틱 호박이 되었고, 그 안에는 당시 숲의 곤충과 거미가 함께 갇혀 있습니다.",
         en: "In the Eocene, around 40 million years ago, the Baltic coast was a subtropical forest. Resin from pine-like trees washed into the sea and hardened into Baltic amber, often trapping the insects and spiders of that forest."
       } },
-    { id: "mahajanga", name: "Mahajanga Basin", where: "Madagascar · 마하장가", eraKey: "tlCretaceous",
+    { id: "mahajanga", name: "Mahajanga Basin", where: { country: "MG", place: { ko: "마하장가", en: "Mahajanga" } }, eraKey: "tlCretaceous",
       kw: ["madagascar", "mahajanga", "ambilobe", "마다가스카르", "마하장가"],
       body: {
         ko: "약 7000만 년 전 백악기 후기, 마다가스카르 서북부는 건조한 계절이 있는 넓은 범람원이었습니다. 이곳에서 마종가사우루스 같은 공룡과 대형 악어, 그리고 오늘날 살아있는 악어 조상의 턱뼈가 함께 나옵니다.",
@@ -10458,6 +10796,17 @@
     }
     return null;
   }
+  // 산지 표기: 나라 이름은 지금 언어로, 지역 이름은 ko/en 만 (다른 언어는 영어)
+  function stratumWhere(story) {
+    if (!story) return "";
+    const w = story.where;
+    if (!w) return "";
+    if (typeof w === "string") return w;
+    const place = w.place ? (w.place[lang] || w.place.en || w.place.ko || "") : "";
+    const country = w.country ? regionName(w.country, "") : "";
+    if (country && place) return country + " · " + place;
+    return country || place || "";
+  }
   function stratumBody(story) {
     if (!story) return "";
     return story.body[lang] || story.body.en || story.body.ko || "";
@@ -10469,10 +10818,10 @@
     const body = document.getElementById("stratumBody");
     if (body) {
       body.innerHTML =
-        `<div class="stratum-head"><strong>${escapeHtml(story.name)}</strong><span>${escapeHtml(story.where)}</span></div>`
+        `<div class="stratum-head"><strong>${escapeHtml(story.name)}</strong><span>${escapeHtml(stratumWhere(story))}</span></div>`
         + `<div class="stratum-grid">`
         + `<div><span>${escapeHtml(t("stratumStoryEra"))}</span><b>${escapeHtml(t(story.eraKey))}</b></div>`
-        + `<div><span>${escapeHtml(t("stratumStoryOrigin"))}</span><b>${escapeHtml(story.where)}</b></div>`
+        + `<div><span>${escapeHtml(t("stratumStoryOrigin"))}</span><b>${escapeHtml(stratumWhere(story))}</b></div>`
         + `</div><p class="stratum-text">${escapeHtml(stratumBody(story))}</p>`;
     }
     const title = document.getElementById("stratumTitle");
@@ -10706,14 +11055,41 @@
     ornithopoda: "Ornithopoda", thyreophora: "Thyreophora", pterosauria: "Pterosauria",
     aves: "Aves", dinosauria: "Dinosauria",
     mosasauria: "Mosasauria", chondrichthyes: "Chondrichthyes", mammalia: "Mammalia",
-    sauropterygia: "Sauropterygia", ammonoidea: "Ammonoidea"
+    sauropterygia: "Sauropterygia", ammonoidea: "Ammonoidea",
+    ichthyosauria: "Ichthyosauria", actinopterygii: "Actinopterygii", trilobita: "Trilobita",
+    crinoidea: "Crinoidea", echinoidea: "Echinoidea", bivalvia: "Bivalvia",
+    insecta: "Insecta", plantae: "Plantae"
   };
   const CLADE_KO = {
     theropoda: "수각류", sauropoda: "용각류", ceratopsia: "각룡류",
     ornithopoda: "조각류", thyreophora: "곡룡류", pterosauria: "익룡류",
     aves: "조류", dinosauria: "공룡류",
     mosasauria: "모사사우루스류", chondrichthyes: "연골어류", mammalia: "포유류",
-    sauropterygia: "수장룡류", ammonoidea: "암모나이트류"
+    sauropterygia: "수장룡류", ammonoidea: "암모나이트류",
+    ichthyosauria: "어룡류", actinopterygii: "조기어류", trilobita: "삼엽충류",
+    crinoidea: "바다나리류", echinoidea: "성게류", bivalvia: "이매패류",
+    insecta: "곤충류", plantae: "식물"
+  };
+  // 검색어가 계통군 이름으로도 잡히게 하는 말 (한국어·영어 동시에)
+  const DEX_GROUP_WORDS = {
+    theropoda: "공룡 dinosaur theropod 수각", sauropoda: "공룡 dinosaur sauropod 용각",
+    ceratopsia: "공룡 dinosaur ceratopsian 각룡", ornithopoda: "공룡 dinosaur ornithopod 조각",
+    thyreophora: "공룡 dinosaur thyreophoran 곡룡", dinosauria: "공룡 dinosaur",
+    pterosauria: "익룡 pterosaur pterodactyl",
+    aves: "조류 새 bird avian",
+    mosasauria: "해양파충류 모사사우루스 mosasaur marine reptile",
+    sauropterygia: "해양파충류 수장룡 plesiosaur marine reptile",
+    ichthyosauria: "해양파충류 어룡 ichthyosaur marine reptile",
+    chondrichthyes: "상어 shark 연골어류 ray",
+    actinopterygii: "물고기 어류 fish",
+    mammalia: "포유류 mammal",
+    ammonoidea: "암모나이트 ammonite 두족류",
+    trilobita: "삼엽충 trilobite",
+    crinoidea: "바다나리 crinoid sea lily",
+    echinoidea: "성게 sea urchin echinoid",
+    bivalvia: "조개 이매패 bivalve shell",
+    insecta: "곤충 insect",
+    plantae: "식물 plant 나무 tree"
   };
   // '공룡' 탭에는 공룡 계통군만 넣는다(모사사우루스·매머드 같은 다른 계통은 '전체'에만)
   const DINO_CLADES = ["theropoda", "sauropoda", "ceratopsia", "ornithopoda", "thyreophora", "dinosauria"];
@@ -10727,15 +11103,25 @@
     const own = d.genus && d.genus[name];
     if (own && own.f) return own;
     const cs = d.clades || {};
-    return cs[clade] || cs.dinosauria || null;
+    if (cs[clade]) return cs[clade];
+    // 공룡 계통만 공룡 대표 사진으로 대체한다. 해양파충류·포유류 등에 공룡 사진이 붙지 않게 한다.
+    return DINO_CLADES.indexOf(clade) > -1 ? (cs.dinosauria || null) : null;
   }
+  // 사진이 없는 계통군은 화석 아이콘으로 채운다
+  const CLADE_SVG = {
+    ammonoidea: "ammonite", trilobita: "ammonite", crinoidea: "ammonite", echinoidea: "ammonite",
+    bivalvia: "ammonite", insecta: "ammonite", plantae: "jaw",
+    chondrichthyes: "tooth", mammalia: "tooth", actinopterygii: "jaw",
+    mosasauria: "jaw", sauropterygia: "jaw", ichthyosauria: "jaw"
+  };
+  function dexArtFallback(clade) { return `<div class="dex-svg">${SVGS[CLADE_SVG[clade] || "jaw"] || SVGS.jaw}</div>`; }
   function dexCreditText(ph) {
     if (!ph || !ph.a) return "";
     return "© " + ph.a + (ph.l ? " · " + ph.l : "");
   }
   function dexArtHtml(name, clade) {
     const ph = dexPhoto(name, clade);
-    if (!ph) return "";
+    if (!ph) return dexArtFallback(clade);
     const img = `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(name)} fossil skeleton" loading="lazy" decoding="async">`;
     const credit = ph.a
       ? `<a class="enc-photo-credit" href="${escapeHtml(ph.u || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(dexCreditText(ph))}</a>`
@@ -10749,12 +11135,10 @@
   }
   // PBDB(고생물학 데이터베이스) · GBIF(생물다양성정보기구) · CoL(생물종목록)
   function dexLinksHtml(name, tn) {
-    const pbdb = tn
-      ? `<a class="enc-src" href="https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${encodeURIComponent(tn)}" target="_blank" rel="noopener noreferrer" title="Paleobiology Database">PBDB</a>`
-      : `<a class="enc-src" href="https://paleobiodb.org/classic/displaySearchTaxa?taxon_name=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer" title="Paleobiology Database">PBDB</a>`;
-    return pbdb
-      + `<a class="enc-src" href="https://www.gbif.org/taxon/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer" title="GBIF">GBIF</a>`
-      + `<a class="enc-src" href="https://www.catalogueoflife.org/data/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer" title="Catalogue of Life">CoL</a>`;
+    return `<a class="enc-src" href="${pbdbUrl(name, tn)}" target="_blank" rel="noopener noreferrer" title="Paleobiology Database">PBDB</a>`
+      + `<a class="enc-src" href="${gbifUrl(name)}" target="_blank" rel="noopener noreferrer" title="GBIF">GBIF</a>`
+      + `<a class="enc-src" href="${colUrl(name)}" target="_blank" rel="noopener noreferrer" title="Catalogue of Life">CoL</a>`
+      + `<a class="enc-src" href="${taxonWikiUrl(name, koNameOf(name))}" target="_blank" rel="noopener noreferrer" title="Wikipedia">Wikipedia</a>`;
   }
   function dexDescFor(name, clade, period, from, to, noc) {
     const noGenus = (dexData && dexData.noGenus) || [];
@@ -10800,7 +11184,7 @@
       box2 = document.createElement("div");
       box2.id = "encRelatedBox";
       box2.className = "tl-results";
-      modal.querySelector(".modal").appendChild(box2);
+      (modalScrollOf(modal.querySelector(".modal")) || modal).appendChild(box2);
     }
     box2.innerHTML = `<div class="tl-results-head"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(tt("tlItems", { n: rel.length }))}</span></div><div id="encRelatedList"></div>`;
     box2.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -10829,7 +11213,7 @@
     }
     box.innerHTML = `<div class="dex-detail-inner">
       <button class="modal-close" type="button" data-dex-close aria-label="close">×</button>
-      <div class="dex-detail-art">${ph ? `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(nm)} fossil skeleton" loading="lazy" decoding="async">` : ""}</div>
+      <div class="dex-detail-art">${ph ? `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(nm)} fossil skeleton" loading="lazy" decoding="async">` : dexArtFallback(clade)}</div>
       <div class="enc-name" style="font-style:italic;font-size:17px;">${escapeHtml(nm)}</div>
       <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}</div>
       <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · ${escapeHtml(ma)} Ma</div>
@@ -10859,36 +11243,57 @@
       if (openEl) { ev.preventDefault(); openDexDetail(openEl.dataset.dexOpen); }
     });
   }
+  // 검색어 다듬기: '모사사우루스류' → '모사사우루스', '수각류' → '수각' 처럼 접미사를 떼어 낸다
+  function dexNormTerm(q) {
+    let s = String(q || "").toLowerCase().replace(/\s+/g, " ").trim();
+    s = s.replace(/(류|과|목|아목|아과|상과|속|들)$/u, "").trim();
+    return s;
+  }
+  // 도감 한 행의 검색용 문자열: 학명 + 이명 + 계통군 이름(한/영) + 시대 + 묶음말
+  function dexHaystack(tx) {
+    const al = ((dexData && dexData.alias && dexData.alias[tx[0]]) || []).join(" ");
+    return [tx[0], al, CLADE_LATIN[tx[1]] || "", CLADE_KO[tx[1]] || "", DEX_GROUP_WORDS[tx[1]] || "",
+      dexPeriodLabel(tx[2])].join(" ").toLowerCase();
+  }
+  function dexMatchQuery(tx, q) {
+    if (!q) return true;
+    const hay = dexHaystack(tx);
+    if (hay.indexOf(q) > -1) return true;
+    const core = dexNormTerm(q);
+    if (core && core !== q && core.length > 1 && hay.indexOf(core) > -1) return true;
+    // 영어 복수형(mosasaurs → mosasaur)
+    if (/s$/.test(core) && core.length > 4 && hay.indexOf(core.slice(0, -1)) > -1) return true;
+    return false;
+  }
   function dexFiltered() {
     const rows = (dexData && dexData.taxa) || [];
-    const q = dexQuery.trim().toLowerCase();
-    const alias = (dexData && dexData.alias) || {};
+    const q = String(dexQuery || "").trim().toLowerCase();
+    const tab = DEX_TABS.find(d => d.k === dexTab) || DEX_TABS[0];
     return rows.filter(tx => {
-      if (dexTab === "dinosauria" && DINO_CLADES.indexOf(tx[1]) < 0) return false;
-      if (dexTab === "pterosauria" && tx[1] !== "pterosauria") return false;
-      if (dexTab === "aves" && tx[1] !== "aves") return false;
+      if (tab.clades && tab.clades.indexOf(tx[1]) < 0) return false;
       if (dexEra) {
         const p = tx[2];
         if (dexEra === "cenozoic") { if (p !== "neogene" && p !== "paleogene") return false; }
         else if (p !== dexEra) return false;
       }
-      if (q) {
-        const al = alias[tx[0]] || [];
-        const hay = (String(tx[0]) + " " + al.join(" ")).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
+      if (q && !dexMatchQuery(tx, q)) return false;
       return true;
     });
   }
+  const DEX_TABS = [
+    { k: "all", label: "encTabAll", clades: null },
+    { k: "dinosauria", label: "encTabDino", clades: DINO_CLADES },
+    { k: "pterosauria", label: "encTabPtero", clades: ["pterosauria"] },
+    { k: "aves", label: "encTabAves", clades: ["aves"] },
+    { k: "marine", label: "encTabMarine", clades: ["mosasauria", "sauropterygia", "ichthyosauria"] },
+    { k: "mammal", label: "encTabMammal", clades: ["mammalia"] },
+    { k: "fish", label: "encTabFish", clades: ["chondrichthyes", "actinopterygii"] },
+    { k: "invert", label: "encTabInvert", clades: ["ammonoidea", "trilobita", "crinoidea", "echinoidea", "bivalvia", "insecta", "plantae"] }
+  ];
   function renderDexTabs() {
     const tabs = document.getElementById("encTabs");
     if (!tabs) return;
-    const defs = [
-      { k: "all", label: t("encTabAll") },
-      { k: "dinosauria", label: t("encTabDino") },
-      { k: "pterosauria", label: t("encTabPtero") },
-      { k: "aves", label: t("encTabAves") }
-    ];
+    const defs = DEX_TABS.map(d => ({ k: d.k, label: t(d.label) }));
     tabs.innerHTML = defs.map(d => `<button class="enc-tab${dexTab === d.k ? " active" : ""}" type="button" data-enctab="${d.k}">${escapeHtml(d.label)}</button>`).join("");
     tabs.querySelectorAll("[data-enctab]").forEach(b => b.addEventListener("click", () => {
       dexTab = b.dataset.enctab;
@@ -12168,6 +12573,7 @@
     const bits = [];
     if (note.mystery) {
       bits.push(`<div class="mystery-panel"><div class="mp-head">${escapeHtml(t("mysteryBadge"))} · ${escapeHtml(mysteryTierLabel(note.mystery))}</div>`
+        + `<p>${escapeHtml(mysteryTierNote(note.mystery))}</p>`
         + `<p>${escapeHtml(t("mysterySub"))}</p><p style="margin-top:6px;color:var(--ink-muted);">${escapeHtml(t("mysteryNote"))}</p></div>`);
     }
     if (note.preorder) {
@@ -12191,12 +12597,15 @@
       chips.style.display = keys.length ? "" : "none";
     }
   }
-  function mysteryTierLabel(tier) {
+  // 미스터리 박스 등급 이름·안내 (선택한 언어로)
+  function mysteryTierKey(tier) {
     const k = String(tier || "").toLowerCase();
-    if (k === "starter") return "STARTER";
-    if (k === "deluxe") return "DELUXE";
-    return "PREMIUM";
+    if (k === "starter") return "Starter";
+    if (k === "deluxe") return "Deluxe";
+    return "Premium";
   }
+  function mysteryTierLabel(tier) { return t("mysteryTier" + mysteryTierKey(tier)); }
+  function mysteryTierNote(tier) { return t("mysteryTier" + mysteryTierKey(tier) + "D"); }
   function preorderDateText(raw) {
     const d = new Date(String(raw || "").replace(" ", "T"));
     if (!raw || isNaN(d.getTime())) return String(raw || "-");
@@ -12521,19 +12930,134 @@
     if (b4) b4.addEventListener("click", () => { const it = item(); if (it) openTaxonStory(it); });
   }
 
-  /* --- 발굴 · 연구 스토리 --- */
-  function taxonWikiUrl(name) {
-    const n = String(name || "").replace(/[^A-Za-z ]/g, "").trim();
+  /* --- 학명 정제 · 외부 연동(위키백과·PBDB·GBIF·CoL) ---
+     상품의 latin/title 에는 "Triceratops sp. (Ceratopsidae)" "Otodus megalodon (Osborn, 1905)"
+     "Burmite (Cretaceous Avian / Theropod Feather)" "(Ca,Mn)CO₃ (Manganoan Calcite / CaCO₃)"
+     처럼 학명이 아닌 것들이 섞여 있다. 그대로 URL 에 넣으면 404 나 엉뚱한 문서로 간다.
+     → 괄호·sp./spp./cf./aff./저자·연도를 걷어내고 '속명 종명' 또는 '속명'만 뽑고,
+       화학식처럼 학명이 아니면 괄호 안의 광물·일반명을 쓴다. */
+  const TAXON_QUAL = /^(sp|spp|ssp|subsp|cf|aff|indet|n|nov|gen|et|ex|var|form|typ|incertae)$/i;
+  function stripTags(s) {
+    return String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/&[a-zA-Z]+;/g, " ");
+  }
+  // 문자열에서 '속명 [종명]' 만 뽑는다 (첫 단어부터, 수식어가 나오면 거기서 끊는다)
+  function latinBinomialIn(raw) {
+    let s = stripTags(raw).replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
+    const groups = [];
+    s = s.replace(/\(([^)]*)\)/g, (m, g) => { groups.push(g); return " "; });
+    s = s.replace(/\b(1[6-9]\d\d|20\d\d)\b/g, " ");          // 저자 연도
+    s = s.replace(/[,;]/g, " ").replace(/\s+/g, " ").trim();
+    const toks = s.split(" ");
+    let genus = "", species = "";
+    for (const tk of toks) {
+      const w = tk.replace(/[^A-Za-z-]/g, "");
+      if (!w) continue;
+      if (TAXON_QUAL.test(w.replace(/\.$/, ""))) break;      // sp. cf. aff. → 여기서 끝
+      if (!genus) {
+        if (!/^[A-Z][a-z-]{2,}$/.test(w)) break;             // 속명은 대문자로 시작하는 낱말
+        genus = w;
+        continue;
+      }
+      if (/^[a-z][a-z-]{1,}$/.test(w)) { species = w; }
+      break;
+    }
+    return { genus, species, binom: genus ? (species ? genus + " " + species : genus) : "", groups };
+  }
+  // 학명이 아닌 표본(광물·호박 등)에서 괄호 안의 광물명·일반명을 고른다
+  function mineralNameIn(raw) {
+    const s = stripTags(raw).replace(/\s+/g, " ");
+    const groups = [];
+    s.replace(/\(([^)]*)\)/g, (m, g) => { groups.push(g); return " "; });
+    groups.push(s);
+    for (const g of groups) {
+      for (const part of String(g).split(/[\/·|]/)) {
+        const cand = part.replace(/\b(1[6-9]\d\d|20\d\d)\b/g, " ").replace(/[^A-Za-zÀ-ÿ -]/g, " ").replace(/\s+/g, " ").trim();
+        if (!cand) continue;
+        const words = cand.split(" ").filter(Boolean);
+        if (!words.length || words.length > 4) continue;
+        if (words.some(w => !/^[A-Za-zÀ-ÿ-]{2,}$/.test(w))) continue;
+        // 전부 소문자 낱말(지층·설명)은 건너뛰고, 대문자로 시작하는 이름을 쓴다
+        if (!/^[A-Z]/.test(words[0])) continue;
+        return words.join(" ");
+      }
+    }
+    return "";
+  }
+  // 상품 하나 → { binom, genus, name(검색에 쓸 최종 이름), latinish(학명인지) }
+  function taxonNameOf(item) {
+    const it = item || {};
+    const fromLatin = latinBinomialIn(it.latin);
+    if (fromLatin.genus) {
+      return { binom: fromLatin.binom, genus: fromLatin.genus, name: fromLatin.binom, latinish: true };
+    }
+    const fromTitle = latinBinomialIn(it.title);
+    const mineral = mineralNameIn(it.latin) || mineralNameIn(it.title) || (fromTitle.groups[0] || "").trim();
+    if (mineral) return { binom: "", genus: fromTitle.genus || "", name: mineral, latinish: false };
+    if (fromTitle.genus) return { binom: fromTitle.binom, genus: fromTitle.genus, name: fromTitle.binom, latinish: true };
+    const fallback = stripTags(it.title || it.latin || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    return { binom: "", genus: "", name: fallback, latinish: false };
+  }
+  // 도감(taxa.json)에서 같은 속/이명 행을 찾는다 → PBDB 번호(tn)·계통군
+  function dexRowOf(name) {
+    const d = (typeof dexData !== "undefined" && dexData) ? dexData : null;
+    if (!d || !name) return null;
+    const low = String(name).toLowerCase();
+    const rows = d.taxa || [];
+    let hit = rows.find(tx => String(tx[0]).toLowerCase() === low) || null;
+    if (!hit) {
+      const al = d.alias || {};
+      const key = Object.keys(al).find(k => String(k).toLowerCase() === low || (al[k] || []).some(a => String(a).toLowerCase() === low));
+      if (key) hit = rows.find(tx => tx[0] === key) || null;
+    }
+    if (!hit) {
+      const g = String(name).split(" ")[0].toLowerCase();
+      hit = rows.find(tx => String(tx[0]).toLowerCase() === g) || null;
+    }
+    return hit ? { name: hit[0], clade: hit[1], period: hit[2], tn: hit[6] } : null;
+  }
+  // 위키백과: 어떤 언어에서든 404 없이 문서나 검색 결과로 간다고 검증된 형태(w/index.php?search=&go=Go)
+  function wikiLangOf() { return lang === "ko" ? "ko" : "en"; }
+  function taxonWikiUrl(name, koName) {
+    const n = String((lang === "ko" && koName) ? koName : (name || "")).trim();
     if (!n) return "";
-    return "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(n);
+    return "https://" + wikiLangOf() + ".wikipedia.org/w/index.php?search=" + encodeURIComponent(n) + "&go=Go";
+  }
+  // PBDB: 예전 /classic/displaySearchTaxa 는 404, checkTaxonInfo 는 rdr=1 이 없으면 403 이다.
+  //        번호(tn)가 있으면 분류 페이지, 없으면 이름으로 조회하는 basicTaxonInfo.
+  function pbdbUrl(name, tn) {
+    if (tn) return "https://paleobiodb.org/classic/checkTaxonInfo?rdr=1&taxon_no=" + encodeURIComponent(String(tn));
+    const n = String(name || "").trim();
+    if (!n) return "";
+    return "https://paleobiodb.org/classic/basicTaxonInfo?rdr=1&taxon_name=" + encodeURIComponent(n);
+  }
+  function gbifUrl(name) {
+    const n = String(name || "").trim();
+    if (!n) return "";
+    return "https://www.gbif.org/species/search?q=" + encodeURIComponent(n);
+  }
+  function colUrl(name) {
+    const n = String(name || "").trim();
+    if (!n) return "";
+    return "https://www.catalogueoflife.org/data/search?q=" + encodeURIComponent(n);
+  }
+  // 도감(대도감)에서 쓰는 이명(한국어 이름) 한 개
+  function koNameOf(latin) {
+    const d = (typeof dexData !== "undefined" && dexData) ? dexData : null;
+    if (!d || !latin) return "";
+    const al = (d.alias && d.alias[latin]) || [];
+    const ko = al.find(a => /[가-힣]/.test(String(a)));
+    if (ko) return ko;
+    const key = Object.keys(d.alias || {}).find(k => String(k).toLowerCase() === String(latin).toLowerCase());
+    return key ? ((d.alias[key] || []).find(a => /[가-힣]/.test(String(a))) || "") : "";
   }
   function openTaxonStory(item) {
     const box = document.getElementById("taxonBody");
     if (!box) return;
-    const latin = String(item.latin || "").split(/[\s(]/)[0] || item.title || "";
+    const ni = taxonNameOf(item);
+    const latin = ni.name || "";
     const era = item.era || "-", origin = item.origin || "-", cat = item.category || "";
     const world = (typeof dexData !== "undefined" && dexData && dexData.genus) ? dexData.genus : {};
-    const g = world[latin] || null;
+    const g = world[ni.genus || latin] || (ni.genus ? world[ni.binom] : null) || null;
     const desc = g && g.d ? g.d : "";
     const parts = [];
     parts.push(`<div style="font-size:15px;font-weight:700;">${escapeHtml(item.title || "")}</div>`);
@@ -12546,11 +13070,14 @@
     parts.push(`<p style="font-size:12.5px;line-height:1.75;margin:0 0 12px;">${escapeHtml(summary)}</p>`);
     const links = [];
     if (latin) {
-      links.push(`<a class="enc-src" href="https://paleobiodb.org/classic/displaySearchTaxa?taxon_name=${encodeURIComponent(latin)}" target="_blank" rel="noopener noreferrer">PBDB</a>`);
-      links.push(`<a class="enc-src" href="https://www.gbif.org/species/search?q=${encodeURIComponent(latin)}" target="_blank" rel="noopener noreferrer">GBIF</a>`);
-      links.push(`<a class="enc-src" href="${taxonWikiUrl(latin)}" target="_blank" rel="noopener noreferrer">Wikipedia</a>`);
+      const row = dexRowOf(ni.genus || latin);
+      const searchName = ni.latinish ? latin : latin;
+      links.push(`<a class="enc-src" href="${pbdbUrl(searchName, row && ni.latinish ? row.tn : "")}" target="_blank" rel="noopener noreferrer">PBDB</a>`);
+      links.push(`<a class="enc-src" href="${gbifUrl(searchName)}" target="_blank" rel="noopener noreferrer">GBIF</a>`);
+      links.push(`<a class="enc-src" href="${taxonWikiUrl(searchName, koNameOf(ni.genus || latin))}" target="_blank" rel="noopener noreferrer">Wikipedia</a>`);
+      links.push(`<a class="enc-src" href="${colUrl(searchName)}" target="_blank" rel="noopener noreferrer">CoL</a>`);
     }
-    parts.push(`<div class="part-head">${escapeHtml(t("storyRefs"))}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${links.join("")}</div>`);
+    if (links.length) parts.push(`<div class="part-head">${escapeHtml(t("storyRefs"))}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${links.join("")}</div>`);
     box.innerHTML = parts.join("");
     const m = document.getElementById("taxonModal");
     if (m) m.classList.add("open");
@@ -12644,22 +13171,64 @@
 
   /* --- 용어 사전 --- */
   const GLOSS_TERMS = [
-    { k: "glossTheropoda", name: "수각류", latin: "Theropoda" },
-    { k: "glossSauropoda", name: "용각류", latin: "Sauropoda" },
-    { k: "glossPterosauria", name: "익룡류", latin: "Pterosauria" },
-    { k: "glossAmmonoidea", name: "암모나이트류", latin: "Ammonoidea" },
-    { k: "glossMatrix", name: "매트릭스", latin: "Matrix" },
-    { k: "glossAmber", name: "호박", latin: "Amber" },
-    { k: "glossEra", name: "지질 시대", latin: "Geologic time" },
-    { k: "glossAuthentic", name: "진품", latin: "Authentic" }
+    { k: "glossTheropoda", latin: "Theropoda", ko: "수각류" },
+    { k: "glossSauropoda", latin: "Sauropoda", ko: "용각류" },
+    { k: "glossOrnithopoda", latin: "Ornithopoda", ko: "조각류" },
+    { k: "glossCeratopsia", latin: "Ceratopsia", ko: "각룡류" },
+    { k: "glossThyreophora", latin: "Thyreophora", ko: "곡룡류" },
+    { k: "glossPterosauria", latin: "Pterosauria", ko: "익룡류" },
+    { k: "glossMosasauria", latin: "Mosasauria", ko: "모사사우루스류" },
+    { k: "glossSauropterygia", latin: "Sauropterygia", ko: "수장룡류" },
+    { k: "glossIchthyosauria", latin: "Ichthyosauria", ko: "어룡류" },
+    { k: "glossChondrichthyes", latin: "Chondrichthyes", ko: "연골어류" },
+    { k: "glossMammalia", latin: "Mammalia", ko: "포유류" },
+    { k: "glossAmmonoidea", latin: "Ammonoidea", ko: "암모나이트류" },
+    { k: "glossBelemnite", latin: "Belemnitida", ko: "벨렘나이트" },
+    { k: "glossTrilobita", latin: "Trilobita", ko: "삼엽충" },
+    { k: "glossCrinoid", latin: "Crinoidea", ko: "바다나리" },
+    { k: "glossMatrix", latin: "Matrix", ko: "모체 암석" },
+    { k: "glossAmber", latin: "Amber", ko: "호박" },
+    { k: "glossInclusion", latin: "Inclusion", ko: "내포물" },
+    { k: "glossEnamel", latin: "Enamel", ko: "법랑질" },
+    { k: "glossRoot", latin: "Root", ko: "치근" },
+    { k: "glossSerration", latin: "Serration", ko: "톱니" },
+    { k: "glossSuture", latin: "Suture", ko: "봉합선" },
+    { k: "glossTraceFossil", latin: "Trace fossil", ko: "생흔화석" },
+    { k: "glossCoprolite", latin: "Coprolite", ko: "분화석" },
+    { k: "glossPetrifiedWood", latin: "Petrified wood", ko: "규화목" },
+    { k: "glossPermineralization", latin: "Permineralization", ko: "광물화(화석화)" },
+    { k: "glossProvenance", latin: "Provenance", ko: "출처(프로비넌스)" },
+    { k: "glossFormation", latin: "Formation", ko: "지층" },
+    { k: "glossEra", latin: "Geologic time", ko: "지질 시대" },
+    { k: "glossTriassic", latin: "Triassic", ko: "트라이아스기" },
+    { k: "glossJurassic", latin: "Jurassic", ko: "쥐라기" },
+    { k: "glossCretaceous", latin: "Cretaceous", ko: "백악기" },
+    { k: "glossRestoration", latin: "Restoration", ko: "복원·수리" },
+    { k: "glossComposite", latin: "Composite", ko: "합성·가품" },
+    { k: "glossAuthentic", latin: "Authentic", ko: "진품" }
   ];
+  // 이름: 그 언어 번역이 있으면 그것, 없으면 학술 라틴어 이름(모든 언어에서 통용)
+  function glossTitle(g) {
+    const v = I18N[lang] && I18N[lang][g.k];
+    return v || g.latin;
+  }
+  // 설명: 그 언어 번역이 없으면 영어
+  function glossDesc(g) {
+    const v = I18N[lang] && I18N[lang][g.k + "D"];
+    return v || (I18N.en && I18N.en[g.k + "D"]) || "";
+  }
   function renderGloss() {
     const box = document.getElementById("glossBody");
     if (!box) return;
     const q = String((document.getElementById("glossSearch") || {}).value || "").toLowerCase().trim();
-    const rows = GLOSS_TERMS.filter(g => !q || (t(g.k) + " " + g.name + " " + g.latin).toLowerCase().indexOf(q) > -1);
+    const rows = GLOSS_TERMS.filter(g => !q ||
+      (glossTitle(g) + " " + (g.ko || "") + " " + g.latin + " " + glossDesc(g)).toLowerCase().indexOf(q) > -1);
     box.innerHTML = rows.length
-      ? rows.map(g => `<div class="gloss-item"><b>${escapeHtml(t(g.k))} <span style="color:var(--ink-muted);font-weight:400;font-size:10.5px;">${escapeHtml(g.latin)}</span></b><span>${escapeHtml(t(g.k + "D"))}</span></div>`).join("")
+      ? rows.map(g => {
+        const ti = glossTitle(g);
+        const sub = String(ti).toLowerCase() === String(g.latin).toLowerCase() ? "" : ` <span style="color:var(--ink-muted);font-weight:400;font-size:10.5px;">${escapeHtml(g.latin)}</span>`;
+        return `<div class="gloss-item"><b>${escapeHtml(ti)}${sub}</b><span>${escapeHtml(glossDesc(g))}</span></div>`;
+      }).join("")
       : `<div class="wall-empty">${escapeHtml(t("glossNone"))}</div>`;
   }
   function initGloss() {
@@ -12911,13 +13480,42 @@
   }
 
   /* --- 매거진 --- */
-  let magazine = { on: true, items: [] };
+  let magazine = { on: true, items: [], hidden: [] };
+  // 기본 글: 관리자가 고치거나 숨길 수 있고, 지우면 다시 나타난다(원본은 늘 남겨 둔다)
+  const MAG_DEFAULTS = [
+    { id: "mag-d1", t: "magA1T", b: "magA1B", date: "2026-12-15" },
+    { id: "mag-d2", t: "magA2T", b: "magA2B", date: "2026-12-15" },
+    { id: "mag-d3", t: "magA3T", b: "magA3B", date: "2026-12-15" },
+    { id: "mag-d4", t: "magA4T", b: "magA4B", date: "2026-12-15" }
+  ];
+  let magEditingId = "";
+  // 화면에 보일 글 목록(기본 글 + 관리자가 올린 글, 숨긴 글 제외)
+  function magList() {
+    const hidden = (magazine && magazine.hidden) || [];
+    const items = (magazine && magazine.items) || [];
+    const out = [];
+    MAG_DEFAULTS.forEach(d => {
+      if (hidden.indexOf(d.id) > -1) return;
+      const ov = items.find(x => x && x.id === d.id);
+      out.push({
+        id: d.id, date: (ov && ov.date) || d.date, isDefault: true,
+        title: ov ? String(ov.title || "") : t(d.t),
+        body: ov ? String(ov.body || "") : t(d.b)
+      });
+    });
+    items.forEach(x => {
+      if (!x || (x.id && /^mag-d/.test(x.id))) return;
+      if (hidden.indexOf(x.id) > -1) return;
+      out.push({ id: x.id || "", date: x.date || "", isDefault: false, title: String(x.title || ""), body: String(x.body || "") });
+    });
+    return out;
+  }
   function renderMagazine() {
     const box = document.getElementById("magBody");
     if (!box) return;
-    const items = (magazine && magazine.items) || [];
+    const items = magList();
     box.innerHTML = items.length
-      ? items.slice().reverse().map(it => `<div class="mag-item"><h5>${escapeHtml(it.title || "")}</h5><time>${escapeHtml(it.date || "")}</time><p>${escapeHtml(it.body || "")}</p></div>`).join("")
+      ? items.slice().reverse().map(it => `<div class="mag-item"><h5>${escapeHtml(it.title)}</h5>${it.date ? `<time>${escapeHtml(it.date)}</time>` : ""}<p>${escapeHtml(it.body)}</p></div>`).join("")
       : `<div class="wall-empty">${escapeHtml(t("magEmpty"))}</div>`;
   }
   function initMagazine() {
@@ -13050,6 +13648,57 @@
 
 
 
+
+  /* --- 코드 등록(할인코드 · 포인트 코드): 프로필에서 한 번에 --- */
+  async function redeemGiftCode() {
+    const inp = document.getElementById("giftCodeInput");
+    const note = document.getElementById("giftCodeNote");
+    const btn = document.getElementById("giftCodeBtn");
+    const say = (m, k) => { if (note) { note.className = "promo-note" + (k ? " " + k : ""); note.textContent = m; } };
+    if (!currentUser) { say(t("giftCodeLogin"), "err"); return; }
+    const code = String((inp && inp.value) || "").trim().toUpperCase();
+    if (!code) { say(t("giftCodeBad"), "err"); return; }
+    if (!sb) { say(t("giftCodeBad"), "err"); return; }
+    if (btn) { btn.disabled = true; btn.textContent = t("giftCodeBusy"); }
+    try {
+      const { data, error } = await sb.rpc("redeem_gift_code", { p_code: code });
+      if (error) throw error;
+      const res = Array.isArray(data) ? data[0] : data;
+      if (!res || !res.ok) {
+        const r = res && res.reason;
+        const msg = r === "expired" ? t("giftCodeExpired")
+          : r === "already" ? t("giftCodeUsed")
+          : r === "limit" ? t("giftCodeLimit")
+          : t("giftCodeBad");
+        say(msg, "err");
+        return;
+      }
+      if (res.kind === "points") {
+        say(tt("giftCodePoints", { p: Number(res.amount) || 0 }), "ok");
+        if (typeof trackEvent === "function") trackEvent("gift_code_points");
+      } else {
+        say(t("giftCodeCoupon"), "ok");
+      }
+      if (inp) inp.value = "";
+      try { await fetchUserData(); } catch (e) {}
+      playSound("click");
+    } catch (e) {
+      // SQL(supabase-gift-codes.sql)을 아직 실행하지 않은 경우
+      const msg = String((e && e.message) || e || "");
+      say(/function|schema|not exist|404/i.test(msg) ? t("giftCodeBad") : (t("giftCodeBad") + " (" + msg.slice(0, 60) + ")"), "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = t("giftCodeApply"); }
+    }
+  }
+  function bindGiftCodeBox() {
+    const btn = document.getElementById("giftCodeBtn");
+    const inp = document.getElementById("giftCodeInput");
+    if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.addEventListener("click", redeemGiftCode); }
+    if (inp && !inp.dataset.bound) {
+      inp.dataset.bound = "1";
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); redeemGiftCode(); } });
+    }
+  }
 
   /* --- 프로모 코드 (이벤트 할인코드) --- */
   let promoState = null;
@@ -13773,18 +14422,21 @@
   function toolsSettingsHtml() {
     const st = siteSettings || {};
     const b = maintenanceState();
+    const hint = k => `<div class="set-hint">${escapeHtml(t(k))}</div>`;
+    const field = (labelKey, id, attrs, val, hintKey) =>
+      `<div class="form-group"><label>${escapeHtml(t(labelKey))}</label><input class="form-control" id="${id}" ${attrs} value="${escapeHtml(String(val))}">${hint(hintKey)}</div>`;
     return `<div class="spec-grid">
-      <div class="form-group"><label>구매 적립률 (%)</label><input class="form-control" id="setPoints" type="number" min="0" max="100" step="0.5" value="${pointsRate()}"></div>
-      <div class="form-group"><label>리뷰 포인트 (원)</label><input class="form-control" id="setReviewPts" type="number" min="0" step="100" value="${Number(st.reviewPoints || 0)}"></div>
-      <div class="form-group"><label>포인트 최소 사용 (원)</label><input class="form-control" id="setMinUse" type="number" min="0" step="100" value="${Number(st.minUsePoints || 100)}"></div>
-      <div class="form-group"><label>해외 환율 안전 마진 (%)</label><input class="form-control" id="setFxMargin" type="number" min="0" max="20" step="0.5" value="${Number(st.fxMargin || 0)}"></div>
-      <div class="form-group"><label>SKU 접두사</label><input class="form-control" id="setSkuPrefix" value="${escapeHtml(String(st.skuPrefix || "FS"))}"></div>
-      <div class="form-group"><label>품절 임박 기준 (개)</label><input class="form-control" id="setLowStock" type="number" min="1" max="10" value="${Number(st.lowStock || 2)}"></div>
+      ${field("setPointsRate", "setPoints", 'type="number" min="0" max="100" step="0.5"', pointsRate(), "setHelpPoints")}
+      ${field("setReviewPts", "setReviewPts", 'type="number" min="0" step="50"', reviewPointValue(), "setHelpReview")}
+      ${field("setMinUse", "setMinUse", 'type="number" min="100" step="100"', pointsMinUnit(), "setHelpMinUse")}
+      ${field("setFxMargin", "setFxMargin", 'type="number" min="0" max="20" step="0.5"', Number(st.fxMargin != null ? st.fxMargin : SET_DEFAULTS.fxMargin), "setHelpFx")}
+      ${field("setSkuPrefix", "setSkuPrefix", 'maxlength="12"', String(st.skuPrefix || SET_DEFAULTS.skuPrefix), "setHelpSku")}
+      ${field("setLowStock", "setLowStock", 'type="number" min="1" max="10"', Number(st.lowStock || SET_DEFAULTS.lowStock), "setHelpLow")}
     </div>
     <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin:4px 0 12px;">
-      <input type="checkbox" id="setMaintenance" ${b.on ? "checked" : ""} style="width:16px;height:16px;accent-color:var(--red);">점검 모드 (손님에게 점검 안내만 표시)
+      <input type="checkbox" id="setMaintenance" ${b.on ? "checked" : ""} style="width:16px;height:16px;accent-color:var(--red);">${escapeHtml(t("setMaintenance"))}
     </label>
-    <button class="btn btn-primary" id="setSaveBtn" type="button" style="width:100%;justify-content:center;">설정 저장</button>
+    <button class="btn btn-primary" id="setSaveBtn" type="button" style="width:100%;justify-content:center;">${escapeHtml(t("setSave"))}</button>
     <div class="promo-note" id="setNote"></div>`;
   }
   function bindSettingsForm() {
@@ -13793,8 +14445,8 @@
     btn.addEventListener("click", async () => {
       const payload = Object.assign({}, siteSettings, {
         pointsRate: Math.max(0, Math.min(100, Number((document.getElementById("setPoints") || {}).value) || 0)),
-        reviewPoints: Math.max(0, Number((document.getElementById("setReviewPts") || {}).value) || 0),
-        minUsePoints: Math.max(0, Number((document.getElementById("setMinUse") || {}).value) || 0),
+        reviewPoints: Math.max(0, Number((document.getElementById("setReviewPts") || {}).value) || SET_DEFAULTS.reviewPoints),
+        minUsePoints: Math.max(100, Number((document.getElementById("setMinUse") || {}).value) || SET_DEFAULTS.minUsePoints),
         fxMargin: Math.max(0, Math.min(20, Number((document.getElementById("setFxMargin") || {}).value) || 0)),
         skuPrefix: String((document.getElementById("setSkuPrefix") || {}).value || "FS").trim().slice(0, 12),
         lowStock: Math.max(1, Math.min(10, Number((document.getElementById("setLowStock") || {}).value) || 2))
@@ -13814,13 +14466,13 @@
         siteSettings = payload;
         adminLog("설정 변경", JSON.stringify(payload) + " maintenance=" + maint);
         const n = document.getElementById("setNote");
-        if (n) { n.className = "promo-note ok"; n.textContent = "저장되었습니다."; }
+        if (n) { n.className = "promo-note ok"; n.textContent = t("setSaved"); }
         if (maint) { /* 점검 모드는 새로고침 후 손님 화면에 적용 */ }
         renderPointsAdmin();
         refreshApproxEverywhere();
       } catch (e) {
         const n = document.getElementById("setNote");
-        if (n) { n.className = "promo-note err"; n.textContent = "저장 실패: " + (e && e.message || e); }
+        if (n) { n.className = "promo-note err"; n.textContent = t("setSaveFailed") + " " + (e && e.message || e); }
       }
     });
   }
@@ -14163,6 +14815,7 @@
     if (!/^[A-Z0-9_-]{3,24}$/.test(code)) { say("코드는 영문·숫자 3~24자로 입력하세요.", "err"); return; }
     if (value <= 0) { say("할인 값을 입력하세요.", "err"); return; }
     if (kind === "percent" && value > 90) { say("비율 할인은 90% 이하로 입력하세요.", "err"); return; }
+    if (kind === "points" && value > 1000000) { say("포인트는 100만 이하로 입력하세요.", "err"); return; }
     try {
       const { error } = await sb.rpc("admin_save_promo_code", {
         p_code: code, p_kind: kind, p_value: value, p_min: min, p_max_uses: maxUses,
@@ -14417,7 +15070,7 @@
         try { v = JSON.parse(r.description || "{}"); } catch (e) { v = {}; }
         if (r.id === "__site_maintenance__") maintenance = { on: v.on === true };
         if (r.id === "__site_blacklist__") siteBlacklist = { emails: v.emails || [], phones: v.phones || [] };
-        if (r.id === "__site_magazine__") magazine = { on: v.on !== false, items: Array.isArray(v.items) ? v.items : [] };
+        if (r.id === "__site_magazine__") magazine = { on: v.on !== false, items: Array.isArray(v.items) ? v.items : [], hidden: Array.isArray(v.hidden) ? v.hidden : [] };
       });
       renderMaintenance();
     } catch (e) {}
@@ -14606,6 +15259,21 @@
 
 
   /* --- 상품 복제 --- */
+  // 복제할 때 새 사진을 올리지 않으면 원본 사진을 그대로 쓴다(사진 유실 방지)
+  let dupPhotoSrc = null;
+  function setDupPhoto(src) { dupPhotoSrc = src || null; }
+  // 복제 원본 사진을 등록 모달 미리보기에 그대로 보여 준다
+  function renderDupPreview() {
+    const wrap = document.getElementById("addPreviewWrap");
+    const grid = document.getElementById("addPreviewGrid");
+    const note = document.getElementById("addPreviewNote");
+    if (!wrap || !grid) return;
+    const photos = parsePhotos(dupPhotoSrc);
+    if (!photos.length) { wrap.style.display = "none"; grid.innerHTML = ""; if (note) note.textContent = ""; return; }
+    wrap.style.display = "";
+    grid.innerHTML = photos.map(u => `<div class="add-preview-cell"><img src="${escapeHtml(safeImgSrc(u))}" alt=""></div>`).join("");
+    if (note) note.textContent = (typeof t === "function" && t("dupPhotoNote")) || "원본 사진 그대로 등록됩니다. 새 사진을 고르면 그 사진으로 바뀝니다.";
+  }
   function duplicateProduct(item) {
     if (!item || !isAdmin()) return;
     openEditModal(item);
@@ -14614,11 +15282,23 @@
     if (form) delete form.dataset.editingId;
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     set("addTitle", (item.title || "") + " (copy)");
-    set("addSku", nextSku());
+    set("addSku", nextSku());                      // 복제본은 새 SKU
+    // 복제본은 '새 판매 상품'이다 — 품절·예약·경매/타임세일·입찰 내역은 넘기지 않는다
+    setSaleType("sale");
+    set("addStatus", "sale");
+    set("addSaleEnd", "");
+    set("addAucStart", 0);
+    set("addAucEnd", "");
+    set("addAucBuyNow", 0);
+    set("addAucStep", 1000);
     document.getElementById("addModalTitle").textContent = "새 상품 등록 (복제)";
     document.getElementById("addSubmitBtn").textContent = "스토어에 등록하기";
     const fileEl = document.getElementById("addPhoto");
     if (fileEl) fileEl.value = "";
+    // 원본 사진(순서 그대로)을 그대로 물려받는다 — 새 사진을 고르면 그것으로 대체된다
+    setDupPhoto(item.photo);
+    renderDupPreview();
+    // 사진 유형·할인·재고·워터마크 등 나머지 값은 openEditModal 이 이미 폼에 채웠다
     adminLog("상품 복제", item.title || item.id);
   }
 
@@ -14700,16 +15380,35 @@
 
   /* --- 관리자: 매거진 작성 --- */
   function magazineEditorHtml() {
-    const items = (magazine && magazine.items) || [];
-    return `<div class="form-group"><label>제목</label><input class="form-control" id="magNewTitle"></div>
-      <div class="form-group"><label>내용</label><textarea class="form-control" id="magNewBody" rows="4"></textarea></div>
-      <button class="btn btn-primary" id="magAddBtn" type="button" style="width:100%;justify-content:center;">글 올리기</button>
+    const list = magList();
+    const hidden = (magazine && magazine.hidden) || [];
+    const editing = String(magEditingId || "");
+    const cur = editing ? (list.find(x => x.id === editing) || null) : null;
+    const row = it => `<div class="addr-item"><div class="ai-main"><b>${escapeHtml(it.title || "")}</b>${escapeHtml(String(it.body || "").slice(0, 60))}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" type="button" data-mag-edit="${escapeHtml(it.id)}">${escapeHtml(t("magEdit"))}</button>
+          <button class="btn" type="button" data-mag-hide="${escapeHtml(it.id)}">${escapeHtml(t("magHide"))}</button>
+          <button class="btn btn-danger" type="button" data-mag-del="${escapeHtml(it.id)}">${escapeHtml(t("magDelete"))}</button>
+        </div></div>`;
+    return `<div class="form-group"><label>${escapeHtml(t("magTitleLabel"))}</label><input class="form-control" id="magNewTitle" value="${cur ? escapeHtml(cur.title) : ""}"></div>
+      <div class="form-group"><label>${escapeHtml(t("magBodyLabel"))}</label><textarea class="form-control" id="magNewBody" rows="4">${cur ? escapeHtml(cur.body) : ""}</textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="magAddBtn" type="button" style="flex:1;justify-content:center;">${escapeHtml(cur ? t("magSaveEdit") : t("magAddBtn"))}</button>
+        ${cur ? `<button class="btn" id="magCancelEditBtn" type="button" style="justify-content:center;">${escapeHtml(t("magCancel"))}</button>` : ""}
+      </div>
       <div class="promo-note" id="magAdminNote"></div>
-      <div style="margin-top:12px;">${items.slice().reverse().map((it, i) =>
-        `<div class="addr-item"><div class="ai-main"><b>${escapeHtml(it.title || "")}</b>${escapeHtml(String(it.body || "").slice(0, 60))}</div>
-          <button class="btn btn-danger" type="button" data-mag-del="${items.length - 1 - i}">삭제</button></div>`).join("")}</div>`;
+      <div style="margin-top:12px;">${list.slice().reverse().map(row).join("")}</div>
+      ${hidden.length ? `<div class="promo-note" style="margin-top:10px;">${escapeHtml(t("magHiddenList"))}</div>
+        <div>${hidden.map(id => {
+          const d = MAG_DEFAULTS.find(x => x.id === id);
+          const it = ((magazine && magazine.items) || []).find(x => x && x.id === id);
+          const nm = it ? it.title : (d ? t(d.t) : id);
+          return `<div class="addr-item"><div class="ai-main"><b>${escapeHtml(nm || id)}</b></div>
+            <button class="btn" type="button" data-mag-show="${escapeHtml(id)}">${escapeHtml(t("magShow"))}</button></div>`;
+        }).join("")}</div>` : ""}`;
   }
   async function saveMagazine(payload) {
+    payload = payload || { on: true, items: [], hidden: [] };
     const { error } = await sb.from("products").upsert({
       id: "__site_magazine__", title: "__site_magazine__", latin: "", category: "system", status: "own",
       era: "-", origin: "-", size: "-", price: 0, auth_note: "system", photo: null, description: JSON.stringify(payload)
@@ -14721,24 +15420,61 @@
     document.addEventListener("click", async (e) => {
       const el = e.target;
       if (!el || !el.closest) return;
+      const hidden = ((magazine && magazine.hidden) || []).slice();
+      const items = ((magazine && magazine.items) || []).slice();
       if (el.closest("#magAddBtn")) {
         const title = String((document.getElementById("magNewTitle") || {}).value || "").trim();
         const body = String((document.getElementById("magNewBody") || {}).value || "").trim();
         const note = document.getElementById("magAdminNote");
-        if (!title || !body) { if (note) note.textContent = "제목과 내용을 입력하세요."; return; }
-        const items = ((magazine && magazine.items) || []).slice();
-        items.push({ title, body, date: new Date().toISOString().slice(0, 10) });
-        const ok = await saveMagazine({ on: true, items });
-        if (note) note.textContent = ok ? "올렸습니다." : "저장 실패";
-        adminLog("매거진 등록", title);
+        if (!title || !body) { if (note) note.textContent = t("magNeedBoth"); return; }
+        const today = new Date().toISOString().slice(0, 10);
+        const editing = String(magEditingId || "");
+        if (editing) {
+          const bi = items.findIndex(x => x && x.id === editing);
+          if (bi > -1) items[bi] = Object.assign({}, items[bi], { title, body });
+          else items.push({ id: editing, title, body, date: today });
+        } else {
+          items.push({ id: "mag-" + Date.now(), title, body, date: today });
+        }
+        const ok = await saveMagazine({ on: (magazine && magazine.on) !== false, items, hidden });
+        magEditingId = "";
+        if (note) note.textContent = ok ? t("magSaved") : t("magSaveFailed");
+        if (ok) adminLog("매거진 " + (editing ? "수정" : "등록"), title);
+        renderTools();
+        return;
+      }
+      if (el.closest("#magCancelEditBtn")) { magEditingId = ""; renderTools(); return; }
+      const ed = el.closest("[data-mag-edit]");
+      if (ed) { magEditingId = ed.dataset.magEdit; renderTools(); return; }
+      const hd = el.closest("[data-mag-hide]");
+      if (hd) {
+        const id = hd.dataset.magHide;
+        if (id && hidden.indexOf(id) < 0) hidden.push(id);
+        await saveMagazine({ on: (magazine && magazine.on) !== false, items, hidden });
+        renderTools();
+        return;
+      }
+      const sh = el.closest("[data-mag-show]");
+      if (sh) {
+        const id = sh.dataset.magShow;
+        const nh = hidden.filter(x => x !== id);
+        await saveMagazine({ on: (magazine && magazine.on) !== false, items, hidden: nh });
         renderTools();
         return;
       }
       const del = el.closest("[data-mag-del]");
       if (del) {
-        const items = ((magazine && magazine.items) || []).slice();
-        items.splice(Number(del.dataset.magDel), 1);
-        await saveMagazine({ on: true, items });
+        const id = String(del.dataset.magDel || "");
+        if (!id) return;
+        if (/^mag-d/.test(id)) {
+          // 기본 글은 지우지 않고 숨긴다(원본 보존)
+          if (hidden.indexOf(id) < 0) hidden.push(id);
+        } else {
+          const bi = items.findIndex(x => x && x.id === id);
+          if (bi > -1) items.splice(bi, 1);
+        }
+        await saveMagazine({ on: (magazine && magazine.on) !== false, items, hidden });
+        if (magEditingId === id) magEditingId = "";
         renderTools();
       }
     });
