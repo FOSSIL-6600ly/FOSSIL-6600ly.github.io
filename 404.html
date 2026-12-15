@@ -14,8 +14,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <!-- 홈 화면 앱(PWA): 아이폰·안드로이드 홈 화면에 앱처럼 설치 -->
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest?v=20261215f">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261215f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FOSSIL.6600ly">
@@ -6644,6 +6644,7 @@
     const sg = document.getElementById("detailSizeGuide");
     if (sg) { const sgHtml = sizeGuideHtml(item); sg.innerHTML = sgHtml; sg.style.display = sgHtml ? "" : "none"; }
     renderTotalCalc(item);
+    renderEta();   // 예상 도착일도 현재 언어로
     syncWishButton();
   }
 
@@ -8993,9 +8994,9 @@
   window.addEventListener("resize", () =>{ if (isLightboxOpen()) renderLbScale(); });
   const currentDetailItem = () =>products.find(i =>i.id === currentId) || null;
   const tcCountryEl = document.getElementById("tcCountry");
-  if (tcCountryEl) tcCountryEl.addEventListener("change", () =>renderTotalCalc(currentDetailItem()));
+  if (tcCountryEl) tcCountryEl.addEventListener("change", () => { renderTotalCalc(currentDetailItem()); renderEta(); });
   const tcIslandEl = document.getElementById("tcIsland");
-  if (tcIslandEl) tcIslandEl.addEventListener("change", () =>renderTotalCalc(currentDetailItem()));
+  if (tcIslandEl) tcIslandEl.addEventListener("change", () => { renderTotalCalc(currentDetailItem()); renderEta(); });
   const pdQtyEl = document.getElementById("pdQtyInput");
   if (pdQtyEl) pdQtyEl.addEventListener("input", () =>renderTotalCalc(currentDetailItem()));
   const phoneSaveBtn = document.getElementById("sitePhoneSaveBtn");
@@ -13977,15 +13978,29 @@
   }
 
   /* --- 예상 도착일 --- */
-  function etaText(countryCode) {
-    const days = (!countryCode || countryCode === "KR") ? [1, 2] : [5, 10];
-    const addBusiness = (from, n) => {
+  // Ship to 나라에 따라 걸리는 날 (국내는 영업일, 해외는 달력일 기준)
+  //   대한민국: 1~2일 (제주·도서산간 2~3일) · 아시아: 5~8일 · 그 밖의 해외: 7~14일
+  const ETA_ASIA = ["JP", "CN", "TW", "HK", "MO", "SG", "MY", "TH", "VN", "ID", "PH", "IN"];
+  function etaDays(countryCode, island) {
+    const c = String(countryCode || "KR").trim().toUpperCase();
+    if (!c || c === "KR") return island ? [2, 3] : [1, 2];
+    if (ETA_ASIA.indexOf(c) > -1) return [5, 8];
+    return [7, 14];
+  }
+  function etaText(countryCode, island) {
+    const c = String(countryCode || "KR").trim().toUpperCase();
+    const days = etaDays(c, island);
+    const domestic = (!c || c === "KR");
+    const addDays = (from, n, business) => {
       const d = new Date(from.getTime());
       let left = n;
-      while (left > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) left--; }
+      while (left > 0) {
+        d.setDate(d.getDate() + 1);
+        if (!business || (d.getDay() !== 0 && d.getDay() !== 6)) left--;
+      }
       return d;
     };
-    const a = addBusiness(new Date(), days[0]), b = addBusiness(new Date(), days[1]);
+    const a = addDays(new Date(), days[0], domestic), b = addDays(new Date(), days[1], domestic);
     const f = d => (d.getMonth() + 1) + "/" + d.getDate();
     return tt("etaText", { a: f(a), b: f(b) });
   }
@@ -13994,8 +14009,10 @@
     if (!el) return;
     const sel = document.getElementById("tcCountry");
     const code = (sel && sel.value) || "KR";
+    const islandBox = document.getElementById("tcIsland");
+    const island = (code.trim().toUpperCase() === "KR") && !!(islandBox && islandBox.checked);
     el.style.display = "";
-    el.textContent = etaText(code);
+    el.textContent = etaText(code, island);
   }
 
   /* --- 보관 Q&A 도우미 --- */
