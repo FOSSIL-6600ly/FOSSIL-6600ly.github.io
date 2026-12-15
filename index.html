@@ -181,6 +181,24 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+  /* ===== iOS 터치 반응 =====
+     touch-action: manipulation 이면 iOS WebKit 의 더블탭 확대 대기(약 300ms)가 없어져
+     버튼·카드가 누른 즉시 반응한다. (핀치 확대·스크롤은 그대로 쓸 수 있다)
+     사진 확대(.lb-frame / .pd-gallery)만 따로 touch-action 을 쓰므로 여기에 넣지 않는다. */
+  html, body { touch-action: manipulation; }
+  a, button, select, input, textarea, label, summary,
+  [role="button"], [role="tab"], [role="option"],
+  .card, .chip, .tab-btn, .nav-btn, .mini-select, .cur-select, .lang-select, .sort-select,
+  .map-btn, .cat-item, .modal-close, .fab, .search-go, .cta, .btn, .disc-pill, .card-flags,
+  .drawer-backdrop, .modal-backdrop {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 누를 때 바로 반응하는 느낌을 주는 최소 피드백 (터치 기기에서만) */
+  @media (hover: none) {
+    a:active, button:active, [role="button"]:active, .card:active, .chip:active, .tab-btn:active { opacity: 0.82; }
+  }
+
   html, body {
     margin: 0;
     padding: 0;
@@ -1293,6 +1311,52 @@
   .map-country { fill: rgba(217, 155, 67, 0.10); stroke: rgba(217, 155, 67, 0.38); stroke-width: 0.5; stroke-linejoin: round; cursor: pointer; transition: fill 0.15s ease; }
   .map-country:hover { fill: rgba(217, 155, 67, 0.24); }
   .map-country.active { fill: rgba(217, 155, 67, 0.46); stroke: var(--gold); stroke-width: 0.9; }
+  /* 산지 핀: 지도 데이터에 모양이 없거나(프랑스 등) 너무 작은 나라도 좌표 점으로 정확히 찍는다 */
+  .map-pin { cursor: pointer; }
+  .map-pin circle:not(.pin-hit) { fill: rgba(217, 155, 67, 0.55); stroke: rgba(0, 0, 0, 0.55); stroke-width: 0.8; transition: fill 0.15s ease; }
+  .map-pin.has circle:not(.pin-hit) { fill: var(--gold); }
+  .map-pin.dim { opacity: 0.32; pointer-events: none; }
+  .map-pin.active circle:not(.pin-hit) { fill: #FFE0A3; stroke: var(--gold); stroke-width: 1.4; }
+  .map-pin .pin-halo { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: 0.55; }
+  .map-pin .pin-hit { fill: transparent; pointer-events: all; }
+  .map-pin .pin-label {
+    opacity: 0; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+    fill: #FFE0A3; paint-order: stroke; stroke: rgba(0, 0, 0, 0.85); stroke-width: 2.4px;
+    pointer-events: none; transition: opacity 0.12s ease;
+  }
+  .map-pin:hover .pin-label, .map-pin.active .pin-label { opacity: 1; }
+  .map-pin:hover circle:not(.pin-hit):not(.pin-halo) { fill: #FFD98F; }
+  /* --- 산지·지층 스토리 --- */
+  .origin-link {
+    background: none; border: 0; padding: 0; margin: 0; font: inherit; color: var(--gold);
+    text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer;
+  }
+  .origin-link:hover { color: #FFE0A3; }
+  .stratum-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+  .stratum-head strong { font-size: 17px; letter-spacing: 0.01em; }
+  .stratum-head span { font-family: var(--font-mono); font-size: 11px; color: var(--gold); }
+  .stratum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stratum-grid > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: rgba(255, 255, 255, 0.02); }
+  .stratum-grid span { display: block; font-size: 10.5px; color: var(--ink-muted); letter-spacing: 0.04em; }
+  .stratum-grid b { font-size: 12.5px; font-weight: 700; }
+  .stratum-text { font-size: 13px; line-height: 1.75; color: var(--ink); margin: 0; }
+
+  /* --- 서비스 화석 · 묶음배송 게이지 --- */
+  .gift-gauge {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px;
+    background: linear-gradient(180deg, rgba(217, 155, 67, 0.07), rgba(217, 155, 67, 0.02));
+  }
+  .gift-gauge.done { border-color: rgba(217, 155, 67, 0.55); background: linear-gradient(180deg, rgba(217, 155, 67, 0.16), rgba(217, 155, 67, 0.04)); }
+  .gg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .gg-title { font-size: 11.5px; font-weight: 700; color: #E7C083; letter-spacing: 0.01em; }
+  .gg-val { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); }
+  .gg-bar { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .gg-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #7a4f1d, var(--gold)); transition: width 0.35s ease; }
+  .gift-gauge.done .gg-bar span { background: linear-gradient(90deg, var(--gold), #FFE0A3); }
+  .gg-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; line-height: 1.5; }
+  .gg-note.ok { color: var(--gold); font-weight: 700; }
+  .gg-bundle { font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; opacity: 0.85; line-height: 1.5; }
+  @media (max-width: 460px) { .gg-title { font-size: 11px; } .gg-note { font-size: 11px; } }
   .map-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
   .map-btn {
     border: 1px solid var(--line-strong); background: #101216; color: var(--ink);
@@ -1692,31 +1756,42 @@
 
   /* --- 실물 크기 비교 오버레이 (라이트박스 · 갤러리) --- */
   .lb-frame { position: relative; }
-  .lb-scale-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; border-radius: 6px; }
+  /* 하단 컨트롤 바(실물 크기 비교 · 미세 조정) 위쪽에만 그린다 — 예전에는 눈금자 숫자가 바 뒤로 들어가 잘렸다 */
+  .lb-scale-layer { position: absolute; inset: 0 0 104px 0; z-index: 2; pointer-events: none; overflow: hidden; border-radius: 6px; }
   .lb-scale-layer[hidden] { display: none; }
+  /* 100원 동전: 은색 동전 톤(금색 아님) */
   .lb-coin {
-    position: absolute; right: 3%; bottom: 3%; border-radius: 50%; display: grid; place-items: center;
-    background: radial-gradient(circle at 34% 28%, #F4DFA6 0%, #D9B26A 52%, #A98439 100%);
-    border: 1px solid rgba(60, 42, 10, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 4px 16px rgba(0, 0, 0, 0.6);
-    color: #3A2B0C; font-family: var(--font-mono); font-weight: 700; line-height: 1; opacity: 0.88;
+    position: absolute; right: 4%; bottom: 3%; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 34% 26%, #FFFFFF 0%, #E3E6EA 38%, #B9BFC7 72%, #8A9099 100%);
+    border: 1px solid rgba(70, 76, 84, 0.75);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 -2px 6px rgba(120, 126, 134, 0.5), 0 4px 16px rgba(0, 0, 0, 0.65);
+    color: #3F444B; font-family: var(--font-mono); font-weight: 800; line-height: 1; opacity: 0.95;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
   }
   .lb-coin[hidden] { display: none; }
   .lb-ruler { position: absolute; left: 4%; bottom: 4%; }
   .lb-ruler[hidden] { display: none; }
   .lb-ruler .rbar {
     position: absolute; left: 0; bottom: 0; height: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.85); border-top: 0;
-    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.9); border-top: 0;
+    background: rgba(0, 0, 0, 0.55);
   }
   .lb-ruler .rlab {
     position: absolute; bottom: 11px; transform: translateX(-50%);
     font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #fff;
+    background: rgba(0, 0, 0, 0.62); border-radius: 3px; padding: 1px 3px;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); white-space: nowrap;
   }
-  .lb-ruler .rlab.first { transform: none; }
-  .lb-ruler .rtick { position: absolute; bottom: 0; width: 1px; height: 9px; background: rgba(255, 255, 255, 0.92); }
-  .lb-ruler .rtick.minor { height: 5px; background: rgba(255, 255, 255, 0.6); }
+  .lb-ruler .rlab.first { transform: translateX(-30%); }
+  .lb-ruler .rtick { position: absolute; bottom: 0; width: 1px; height: 9px; background: rgba(255, 255, 255, 0.95); }
+  .lb-ruler .rtick.minor { height: 5px; background: rgba(255, 255, 255, 0.65); }
+  /* 세로 사진: 왼쪽 여백에 세로 자를 세운다 */
+  .lb-ruler.vertical { left: 3%; right: auto; bottom: auto; top: 4%; }
+  .lb-ruler.vertical .rbar { left: 0; bottom: auto; top: 0; width: 9px; height: 100%; border: 1px solid rgba(255, 255, 255, 0.9); border-left: 0; }
+  .lb-ruler.vertical .rtick { bottom: auto; left: 0; width: 9px; height: 1px; }
+  .lb-ruler.vertical .rtick.minor { width: 5px; height: 1px; }
+  .lb-ruler.vertical .rlab { bottom: auto; left: 12px; transform: translateY(-50%); }
+  .lb-ruler.vertical .rlab.first { transform: translateY(-20%); }
   .lb-scale-bar {
     position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
     display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
@@ -1874,6 +1949,18 @@
     .enc-photo-credit { font-size: 7px; }
     .enc-name { font-size: 13px; }
     .enc-desc { font-size: 11px; }
+  }
+
+  /* ===== 홈 화면 앱(iOS) 성능 =====
+     화면 전체를 덮는 흐림(backdrop-filter)은 iOS WebKit 에서 스크롤·터치를 눈에 띄게 느리게 한다.
+     모바일과 standalone(홈 화면에서 연 앱)에서는 같은 색을 불투명하게 칠해 흐림 없이 보이게 한다. */
+  @media (max-width: 820px), (display-mode: standalone), (display-mode: fullscreen) {
+    .modal-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0, 0, 0, 0.86); }
+    .drawer-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0, 0, 0, 0.74); }
+    .bottom-bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0, 0, 0, 0.97); }
+    .fab { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(12, 13, 16, 0.97); }
+    /* 바깥 화면이 스크롤 채로 뒤따라 움직이지 않도록 (터치가 모달 밖으로 새는 현상 방지) */
+    .modal, .cat-drawer { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   }
 </style> 
 </head>
@@ -2515,6 +2602,7 @@
 
         <!-- 주소·제출 버튼 바로 위 요약: 국가별 배송비와 최종 합계를 여기서도 바로 보이게 -->
         <div class="check-summary" id="checkSummary">
+          <div id="csGiftGauge"></div>
           <div class="cs-head"><span data-i18n="totalLabel">최종 입금액</span><b id="csTotal">-</b></div>
           <div class="cs-rows">
             <div><span id="csShipLabel" data-i18n="payShipping">배송비</span><b id="csShip">-</b></div>
@@ -2876,6 +2964,17 @@
       <div class="map-wrap" id="mapWrap"></div>
       <div class="map-btns" id="mapButtons"></div>
       <div class="map-results" id="mapResults"></div>
+    </div>
+  </div>
+
+  <!-- 주요 산지 지층 스토리 -->
+  <div class="modal-backdrop" id="stratumModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stratumTitle">
+      <div class="modal-head">
+        <strong style="font-size:16px;" id="stratumTitle">지층 이야기</strong>
+        <button class="modal-close" data-close="stratumModal" type="button">×</button>
+      </div>
+      <div id="stratumBody"></div>
     </div>
   </div>
 
@@ -3284,22 +3383,49 @@
     }
   }
 
-  // 통화 선택: 언어별 기본 통화(auto) 또는 방문자가 직접 고른 통화. 금액 자체는 원화로 저장·입금한다.
-  const CURRENCY_CHOICES = ["KRW", "USD", "JPY", "EUR", "GBP", "CNY"];
+  // 통화 선택: GeoIP·언어로 정해진 기본 통화(auto) 또는 방문자가 직접 고른 통화. 금액은 항상 원화로 저장·입금한다.
+  const CURRENCY_CHOICES = [
+    "KRW", "USD", "EUR", "JPY", "CNY", "TWD", "GBP", "AUD", "CAD", "HKD", "SGD",
+    "PLN", "RUB", "UAH", "CZK", "SEK", "NOK", "DKK", "TRY", "AED", "ILS", "INR",
+    "THB", "VND", "IDR", "MYR", "PHP", "HUF", "RON", "BGN", "BRL"
+  ];
+  // 나라 → 그 나라 공식 통화 (지구 반대편에서 열어도 그 나라 돈으로 보이게)
+  const COUNTRY_CURRENCY = {
+    KR: "KRW", US: "USD", JP: "JPY", CN: "CNY", TW: "TWD", HK: "HKD", MO: "HKD", SG: "SGD",
+    GB: "GBP", IE: "EUR", CA: "CAD", AU: "AUD", NZ: "AUD",
+    DE: "EUR", FR: "EUR", IT: "EUR", ES: "EUR", PT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR",
+    FI: "EUR", GR: "EUR", SK: "EUR", HR: "EUR",
+    PL: "PLN", CZ: "CZK", HU: "HUF", RO: "RON", BG: "BGN",
+    SE: "SEK", NO: "NOK", DK: "DKK", CH: "EUR",
+    RU: "RUB", UA: "UAH", TR: "TRY", IL: "ILS", AE: "AED", SA: "AED", EG: "AED",
+    IN: "INR", TH: "THB", VN: "VND", ID: "IDR", MY: "MYR", PH: "PHP",
+    BR: "BRL", MX: "USD", AR: "USD", CL: "USD", CO: "USD", PE: "USD", ZA: "USD"
+  };
+  // 나라 → 기본 언어 (34개 언어 중)
+  const COUNTRY_LANG = {
+    KR: "ko", JP: "ja", CN: "zh-CN", TW: "zh-TW", HK: "zh-TW", MO: "zh-TW", SG: "en",
+    US: "en", GB: "en", IE: "en", CA: "en", AU: "en", NZ: "en", ZA: "en", PH: "en",
+    DE: "de", AT: "de", CH: "de", FR: "fr", BE: "fr", ES: "es", MX: "es", AR: "es",
+    CL: "es", CO: "es", PE: "es", PT: "pt", BR: "pt", IT: "it", NL: "nl",
+    PL: "pl", CZ: "cs", SK: "sk", HU: "hu", RO: "ro", BG: "bg", HR: "hr",
+    SE: "sv", NO: "no", DK: "da", FI: "fi", GR: "el", RU: "ru", UA: "uk",
+    TR: "tr", IL: "he", AE: "ar", SA: "ar", EG: "ar", IN: "hi", TH: "th",
+    VN: "vi", ID: "id", MY: "ms"
+  };
   let curSel = (function () {
     try {
       const v = localStorage.getItem("site_currency") || "auto";
       return (v === "auto" || CURRENCY_CHOICES.indexOf(v) > -1) ? v : "auto";
     } catch (e) { return "auto"; }
   })();
-  // '자동'은 언어와 상관없이 미국 달러(USD)로 보여 준다(원화는 항상 함께 표시된다).
-  const AUTO_CURRENCY = "USD";
+  // '자동' 통화: GeoIP 로 확인한 나라의 공식 통화(모르면 언어→통화, 그것도 없으면 USD)
+  let autoCurrency = LANG_CURRENCY[lang] || "USD";
   function currentCurrency() {
     if (curSel && curSel !== "auto") return curSel;
-    return AUTO_CURRENCY;
+    return autoCurrency || "USD";
   }
   function populateCurrencyOptions() {
-    const autoLabel = t("curAuto") + " · " + AUTO_CURRENCY;
+    const autoLabel = t("curAuto") + " · " + (autoCurrency || "USD");
     const html = `<option value="auto">${escapeHtml(autoLabel)}</option>`
       + CURRENCY_CHOICES.map(c => `<option value="${c}">${c}</option>`).join("");
     ["curSelectTop", "curSelectFoot"].forEach(id => {
@@ -3314,6 +3440,60 @@
     try { localStorage.setItem("site_currency", curSel); } catch (e) {}
     populateCurrencyOptions();
     refreshApproxEverywhere();
+  }
+
+  // ===== 접속자 나라 자동 인식: 그 나라 언어 + 그 나라 화폐 =====
+  //  · 화면을 막지 않게 비동기로 돌리고, 1.5초 안에 안 오면 그냥 브라우저 언어로 간다.
+  //  · 방문자가 직접 고른 언어(site_lang)·통화(site_currency)가 있으면 IP 판정보다 항상 우선.
+  const GEO_TIMEOUT_MS = 1500;
+  function geoWithTimeout(p) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("geo-timeout")), GEO_TIMEOUT_MS))]);
+  }
+  async function fetchGeoCountry() {
+    // 빠르고 CORS 가 열린 무료 GeoIP 두 곳을 순서대로 시도한다
+    try {
+      const r = await geoWithTimeout(fetch("https://api.country.is/", { cache: "no-store" }));
+      if (r && r.ok) {
+        const j = await r.json();
+        const c = String((j && j.country) || "").toUpperCase();
+        if (/^[A-Z]{2}$/.test(c)) return c;
+      }
+    } catch (e) {}
+    try {
+      const r2 = await geoWithTimeout(fetch("https://ipapi.co/json/", { cache: "no-store" }));
+      if (r2 && r2.ok) {
+        const j2 = await r2.json();
+        const c = String((j2 && (j2.country_code || j2.country)) || "").toUpperCase();
+        if (/^[A-Z]{2}$/.test(c)) return c;
+      }
+    } catch (e) {}
+    return "";
+  }
+  function applyGeoLocale() {
+    // ?nogeo=1 은 자동 판정을 건너뛴다(언어·통화 점검용)
+    try { if (/(?:\?|&)nogeo=1(?:&|$)/.test(location.search)) return; } catch (e) {}
+    let langChosen = false, curChosen = false;
+    try {
+      langChosen = !!localStorage.getItem("site_lang");
+      const v = localStorage.getItem("site_currency") || "";
+      curChosen = !!v && v !== "auto";
+    } catch (e) {}
+    if (langChosen && curChosen) return;      // 언어·통화 둘 다 직접 골랐으면 IP 판정을 건너뛴다
+    fetchGeoCountry().then((code) => {
+      if (!code) return;
+      const lg = COUNTRY_LANG[code] || "";
+      try {
+        if (!curChosen) {
+          autoCurrency = COUNTRY_CURRENCY[code] || (I18N[lg] && LANG_CURRENCY[lg]) || "USD";
+          populateCurrencyOptions();
+          refreshApproxEverywhere();
+        }
+        if (!langChosen && lg && I18N[lg] && lg !== lang) {
+          lang = lg;                          // 자동 선택은 저장하지 않는다(직접 고를 때만 고정)
+          applyLang();
+        }
+      } catch (e) {}
+    }).catch(() => {});
   }
 
   function approxPrice(won) {
@@ -4881,6 +5061,28 @@
   //  · 상품 크기(item.size)를 읽어 '사진 폭 = 표본 크기'로 보고 1cm 당 화면 픽셀을 잡는다.
   //  · 사진마다 여백이 달라 미세 조정(slider)으로 비율을 눈으로 맞출 수 있다.
   const COIN_DIAMETER_CM = 2.4;   // 대한민국 100원 동전 지름 24mm
+  const SCALE_FILL = 0.78;        // 사진 긴 변에서 표본이 차지하는 비율(사진 여백 고려)
+  // 크기 문자열에서 긴 치수·짧은 치수를 함께 읽는다 ("15.3 × 2.7 cm" → max 15.3, min 2.7)
+  function parseSizeCmDims(raw) {
+    const max = parseSizeCm(raw);
+    if (!(max > 0)) return { max: 0, min: 0 };
+    const s = String(raw || "");
+    const re = /(\d+(?:[.,]\d+)?(?:\s*[×xX*~\-–—]\s*\d+(?:[.,]\d+)?)*)\s*(cm|mm|㎝|㎜|inch|in|m)(?![A-Za-z])/gi;
+    const vals = [];
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const unitRaw = String(m[2] || "").toLowerCase();
+      const unit = unitRaw === "㎝" ? "cm" : unitRaw === "㎜" ? "mm" : unitRaw;
+      String(m[1]).split(/\s*[×xX*~\-–—]\s*/).forEach(v => {
+        const n = parseFloat(String(v).replace(",", "."));
+        if (!Number.isFinite(n) || n <= 0) return;
+        const cm = unit === "cm" ? n : unit === "mm" ? n / 10 : unit === "m" ? n * 100 : n * 2.54;
+        if (cm > 0 && cm < 500 && cm <= max + 0.001) vals.push(cm);
+      });
+    }
+    const min = vals.length ? Math.min.apply(null, vals) : max;
+    return { max, min };
+  }
   function lbScaleItem() {
     return products.find(p =>String(p.id) === String(currentId)) || null;
   }
@@ -4901,15 +5103,28 @@
     if (off) { ruler.innerHTML = ""; return; }
     const item = lbScaleItem();
     const rawSize = String((item && item.size) || "").trim();
-    const cm = parseSizeCm(rawSize);
+    const dims = parseSizeCmDims(rawSize);
+    const maxDim = dims.max, minDim = dims.min;
     const w = Math.max(1, img.clientWidth || img.naturalWidth || 1);
     const h = Math.max(1, img.clientHeight || img.naturalHeight || 1);
     const fine = Math.max(0.4, Math.min(2.6, (Number(lbScaleFine) || 100) / 100));
-    const pxPerCm = (cm > 0 ? (w / cm) : (w / 10)) * fine;
+    const longPx = Math.max(w, h);
+    const shortPx = Math.min(w, h);
+    // 세로로 긴 사진(스피노사우루스 이빨 15.3 × 2.7cm 같은)이면 세로 눈금자를 쓴다
+    const vertical = h > w * 1.06;
+    // 사진 긴 변의 78%를 표본의 긴 치수로 보고 1cm 당 화면 픽셀을 잡는다.
+    // 짧은 치수가 짧은 변의 85%를 넘으면 그쪽으로 상한을 보정해 비율이 뒤집히지 않게 한다.
+    let pxPerCm;
+    if (maxDim > 0) {
+      pxPerCm = (longPx * SCALE_FILL) / maxDim;
+      if (minDim > 0) pxPerCm = Math.min(pxPerCm, (shortPx * 0.85) / minDim);
+    } else {
+      pxPerCm = (longPx * SCALE_FILL) / 10;   // 크기 정보가 없으면 10cm로 가정
+    }
+    pxPerCm *= fine;
     if (lbScaleMode === "coin") {
-      // 표본보다 동전이 큰 사진은 프레임을 넘지 않게 최대 62%로 잡고, 미세 조정은 그 위에 곱한다
-      const basePx = COIN_DIAMETER_CM * pxPerCm;
-      const d = Math.max(14, Math.min(Math.min(w, h) * 0.9, Math.min(Math.min(w, h) * 0.62, basePx) * fine));
+      // 100원 동전(24mm): 실제 비율 그대로. 사진이 작아도 화면 밖으로 나가지 않게만 막는다
+      const d = Math.max(16, Math.min(shortPx * 0.62, COIN_DIAMETER_CM * pxPerCm));
       coin.style.width = d.toFixed(1) + "px";
       coin.style.height = d.toFixed(1) + "px";
       const label = document.getElementById("lbCoinLabel");
@@ -4918,39 +5133,47 @@
         label.style.fontSize = Math.max(7, Math.round(d * 0.26)) + "px";
       }
     } else {
-      // 1cm 눈금자: 사진 폭의 86% 안에서 1cm 칸을 그리고 0~ncm 숫자를 붙인다
+      // 1cm 눈금자: 그림이 긴 쪽으로 자를 세우고(세로 사진은 세로 자), 숫자는 어두운 받침 위에 써 가려지지 않게 한다
       const unit = Math.max(6, pxPerCm);
-      const maxCm = Math.max(1, Math.min(10, Math.floor((w * 0.86) / unit)));
+      // 자 길이는 사진이 아니라 '보이는 오버레이 영역' 기준으로 막는다(컨트롤 바에 잘리지 않게)
+      const availW = Math.max(60, layer.clientWidth || 0);
+      const availH = Math.max(60, layer.clientHeight || 0);
+      const limit = (vertical ? availH * 0.9 : availW * 0.92);
+      const maxCm = Math.max(1, Math.min(20, Math.floor(limit / unit)));
       const total = unit * maxCm;
       ruler.innerHTML = "";
-      ruler.style.width = total.toFixed(1) + "px";
-      ruler.style.height = "26px";
+      ruler.classList.toggle("vertical", vertical);
+      ruler.style.width = vertical ? "26px" : total.toFixed(1) + "px";
+      ruler.style.height = vertical ? total.toFixed(1) + "px" : "26px";
       const bar = document.createElement("div");
       bar.className = "rbar";
-      bar.style.width = total.toFixed(1) + "px";
+      bar.style.width = vertical ? "9px" : total.toFixed(1) + "px";
+      bar.style.height = vertical ? total.toFixed(1) + "px" : "9px";
       ruler.appendChild(bar);
-      // 1cm 막대 + 5mm 보조 눈금
       for (let i = 0; i <= maxCm; i++) {
         const tick = document.createElement("div");
         tick.className = "rtick";
-        tick.style.left = (i * unit).toFixed(1) + "px";
+        if (vertical) tick.style.top = (i * unit).toFixed(1) + "px";
+        else tick.style.left = (i * unit).toFixed(1) + "px";
         ruler.appendChild(tick);
         if (i < maxCm && unit >= 40) {
           const half = document.createElement("div");
           half.className = "rtick minor";
-          half.style.left = (i * unit + unit / 2).toFixed(1) + "px";
+          if (vertical) half.style.top = (i * unit + unit / 2).toFixed(1) + "px";
+          else half.style.left = (i * unit + unit / 2).toFixed(1) + "px";
           ruler.appendChild(half);
         }
       }
       for (let i = 0; i <= maxCm; i++) {
         const lab = document.createElement("span");
         lab.className = "rlab" + (i === 0 ? " first" : "");
-        lab.style.left = (i * unit).toFixed(1) + "px";
+        if (vertical) lab.style.top = (i * unit).toFixed(1) + "px";
+        else lab.style.left = (i * unit).toFixed(1) + "px";
         lab.textContent = i === maxCm ? i + "cm" : String(i);
         ruler.appendChild(lab);
       }
     }
-    note.textContent = cm > 0
+    note.textContent = maxDim > 0
       ? tt("scaleNote", { size: rawSize || "-" })
       : t("scaleNoSize");
   }
@@ -5175,8 +5398,8 @@
     const orderable = lines.filter(l =>l.item.status !== "sold");
     const total = orderable.reduce((s, l) =>s + effectivePrice(l.item) * l.qty, 0);
     foot.innerHTML = `
+      ${giftGaugeHtml(total)}
       <div class="cart-total-row"><span>${escapeHtml(t("cartTotal"))}</span><strong>${priceWithApprox(total)}</strong></div>
-      <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;">${escapeHtml(t("cartShipNote"))}</div>
       <button class="btn btn-red" id="cartOrderBtn" type="button" style="width:100%;justify-content:center;" ${orderable.length ? "" : "disabled"}>${escapeHtml(tt("cartOrderAll", { n: orderable.length }))}</button>
       <button class="btn" id="cartClearBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;">${escapeHtml(t("cartClear"))}</button>`;
 
@@ -5210,6 +5433,27 @@
 
   function orderSubtotal(lines) {
     return lines.reduce((s, l) =>s + effectivePrice(l.item) * l.qty, 0);
+  }
+
+  // ===== 서비스 화석 · 묶음배송 게이지 =====
+  //  배송비는 지금도 합배송 기준으로 한 번만 받고, 상품 금액 10만 원 이상이면 랜덤 서비스 화석을 드린다.
+  //  그 기준까지 얼마나 담았는지를 장바구니·주문서에서 막대로 보여 준다.
+  function giftGaugeHtml(subtotal, opts) {
+    const min = GIFT_MIN_SUBTOTAL;
+    const s = Math.max(0, Number(subtotal) || 0);
+    const pct = Math.max(0, Math.min(100, Math.round(s / min * 100)));
+    const done = s >= min;
+    const note = done
+      ? tt("gaugeDone", { amount: formatWon(min) })
+      : tt("giftMore", { amount: formatWon(min - s) });
+    const opt = opts || {};
+    return `<div class="gift-gauge${done ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${min}" aria-valuenow="${Math.min(s, min)}" aria-label="${escapeHtml(t("gaugeTitle"))}">`
+      + `<div class="gg-top"><span class="gg-title">${escapeHtml(t("gaugeTitle"))}</span>`
+      + `<span class="gg-val">${escapeHtml(formatWon(Math.min(s, min)))} / ${escapeHtml(formatWon(min))}</span></div>`
+      + `<div class="gg-bar"><span style="width:${pct}%"></span></div>`
+      + `<div class="gg-note${done ? " ok" : ""}">${escapeHtml(note)}</div>`
+      + (opt.bundle === false ? "" : `<div class="gg-bundle">${escapeHtml(t("cartShipNote"))}</div>`)
+      + `</div>`;
   }
 
   function renderGrid() {
@@ -5433,8 +5677,16 @@
     updateDetailPrice();
     document.getElementById("pdSku").textContent = item.id;
     document.getElementById("detailEra").textContent = item.era || "-";
-    document.getElementById("detailOrigin").textContent = item.origin || "-";
-    document.getElementById("detailSize").textContent = item.size || "-";
+    const originEl = document.getElementById("detailOrigin");
+    const originStory = stratumStoryOf(item);
+    if (originEl && originStory) {
+      // 산지·지층 이름을 누르면 그 지층의 시대·환경·특징 이야기가 열린다
+      originEl.innerHTML = `<button type="button" class="origin-link" data-stratum="${escapeHtml(originStory.id)}" title="${escapeHtml(t("stratumStoryHint"))}">${escapeHtml(item.origin || "-")}</button>`;
+      const oBtn = originEl.querySelector(".origin-link");
+      if (oBtn) oBtn.addEventListener("click", () => openStratumStory(originStory.id));
+    } else if (originEl) {
+      originEl.textContent = item.origin || "-";
+    }    document.getElementById("detailSize").textContent = item.size || "-";
     document.getElementById("tabEra").textContent = item.era || "-";
     document.getElementById("tabOrigin").textContent = item.origin || "-";
     document.getElementById("tabSize").textContent = item.size || "-";
@@ -5680,6 +5932,9 @@
     set("payPoints", usedPoints >0 ? `-${formatWon(usedPoints)}` : formatWon(0));
     const shipNote = document.getElementById("payShipNote");
     if (shipNote) shipNote.textContent = document.getElementById("orderCountry").value === "KR" ? t("shipNoteKR") : t("shipNoteEMS");
+    // 서비스 화석 게이지도 함께 갱신 (금액을 담을수록 막대가 찬다)
+    const csGauge = document.getElementById("csGiftGauge");
+    if (csGauge) csGauge.innerHTML = giftGaugeHtml(subtotal - discount);
     set("payTotal", priceWithApprox(finalTotal, true));
     document.getElementById("orderTotalDisp").innerHTML = priceWithApprox(finalTotal, true);
     // 주소·제출 버튼 바로 위 요약도 같이 갱신 (국가·제주를 바꾸면 배송비가 즉시 바뀐다)
@@ -7747,7 +8002,21 @@
   const MAX_PHOTOS = 10;
   // 사진 1장 Base64 상한(약 195KB). 10장을 올려도 photo 컬럼이 2MB를 넘지 않게 한다.
   const MAX_PHOTO_CHARS = 200000;
-  const MAX_PHOTO_EDGE = 720;
+  // 사진 자동 압축: 긴 변 최대 1600px 까지 살리고, 저장 용량(DB 한 칸)에 들어가도록
+  // 해상도·화질을 단계적으로 낮춘다. WebP 를 지원하는 브라우저는 WebP 로(같은 화질에 30~50% 작음),
+  // 아니면 JPEG 로 저장한다. 워터마크·검은 배경 처리는 압축 전에 그대로 입힌다.
+  const MAX_PHOTO_EDGE = 1600;
+  const PHOTO_EDGE_STEPS = [1600, 1280, 1024, 900, 720];
+  let lastPhotoStat = null;   // 마지막 압축 결과(미리보기 안내문에 쓴다)
+
+  function webpSupported() {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 1; c.height = 1;
+      return c.toDataURL("image/webp", 0.8).indexOf("data:image/webp") === 0;
+    } catch (e) { return false; }
+  }
+  const CAN_USE_WEBP = webpSupported();
 
   function formatBytes(n) {
     if (!n) return "0 KB";
@@ -7757,6 +8026,7 @@
 
   function compressImage(file, makeBlackBg, withWatermark) {
     const mark = withWatermark !== false;
+    const originalBytes = (file && file.size) || 0;
     return new Promise((resolve) =>{
       const reader = new FileReader();
       reader.onerror = () =>resolve(null);
@@ -7764,39 +8034,60 @@
         const img = new Image();
         img.onerror = () =>resolve(null);
         img.onload = () =>{
-          const max = MAX_PHOTO_EDGE;
-          let w = img.width, h = img.height;
-          if (w >max || h >max) {
-            if (w >= h) { h = Math.round(h * max / w); w = max; }
-            else { w = Math.round(w * max / h); h = max; }
-          }
-          if (!w || !h) { resolve(null); return; }
-          const canvas = document.createElement("canvas");
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            let best = null;
+            for (let i = 0; i < PHOTO_EDGE_STEPS.length; i++) {
+              const max = PHOTO_EDGE_STEPS[i];
+              let w = img.width, h = img.height;
+              if (!w || !h) break;
+              if (w >max || h >max) {
+                if (w >= h) { h = Math.round(h * max / w); w = max; }
+                else { w = Math.round(w * max / h); h = max; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
 
-          if (makeBlackBg) {
-            try {
-              const imgData = ctx.getImageData(0, 0, w, h);
-              blackBgFloodFill(imgData);
-              ctx.putImageData(imgData, 0, 0);
-            } catch (err) {
-              console.warn("배경 처리 실패 — 원본으로 저장합니다:", err);
+              if (makeBlackBg) {
+                try {
+                  const imgData = ctx.getImageData(0, 0, w, h);
+                  blackBgFloodFill(imgData);
+                  ctx.putImageData(imgData, 0, 0);
+                } catch (err) {
+                  console.warn("배경 처리 실패 — 원본으로 저장합니다:", err);
+                }
+              }
+              // 도용 방지 워터마크 (기본 켜짐) — 저장되는 사진 자체에 합성한다
+              if (mark) drawPhotoWatermark(ctx, w, h);
+
+              // 1) WebP 우선 + 화질 단계 조정, 넘치면 다음 해상도로
+              let quality = 0.85;
+              let out = "";
+              let type = CAN_USE_WEBP ? "image/webp" : "image/jpeg";
+              while (quality >= 0.55) {
+                out = canvas.toDataURL(type, quality);
+                if (type === "image/webp" && out.indexOf("data:image/webp") !== 0) {
+                  type = "image/jpeg";     // WebP 로 못 바꾸는 브라우저(Safari 14 이하 등)
+                  continue;
+                }
+                if (out.length <= MAX_PHOTO_CHARS) break;
+                quality = Math.round((quality - 0.07) * 100) / 100;
+              }
+              if (!out) continue;
+              // 이 해상도에서 저장 용량 안에 들어오면 바로 쓴다
+              if (out.length <= MAX_PHOTO_CHARS) { best = { url: out, w, h, type, chars: out.length }; break; }
+              // 넘치면 일단 후보로 두고 더 작은 해상도를 시도한다
+              if (!best || out.length < best.chars) best = { url: out, w, h, type, chars: out.length };
             }
+            if (!best) { resolve(null); return; }
+            lastPhotoStat = { w: best.w, h: best.h, chars: best.chars, bytes: Math.round(best.chars * 0.75),
+                              original: originalBytes, type: best.type };
+            resolve(best.url);
+          } catch (err) {
+            console.warn("사진 압축 실패:", err);
+            resolve(null);
           }
-
-          // 2) 도용 방지 워터마크 (기본 켜짐) — 저장되는 사진 자체에 합성한다
-          if (mark) drawPhotoWatermark(ctx, w, h);
-
-          // 기본 품질 0.82. 사진이 너무 무거우면(상한 초과) 품질만 단계적으로 낮춘다.
-          let quality = 0.82;
-          let out = canvas.toDataURL("image/jpeg", quality);
-          while (out.length >MAX_PHOTO_CHARS && quality >0.62) {
-            quality = Math.round((quality - 0.06) * 100) / 100;
-            out = canvas.toDataURL("image/jpeg", quality);
-          }
-          resolve(out);
         };
         img.src = reader.result;
       };
@@ -7845,12 +8136,15 @@
     grid.innerHTML = urls.map((u, i) =>u
       ? `<div class="add-preview-cell"><img src="${escapeHtml(safeImgSrc(u))}" alt="사진 ${i + 1}미리보기"><span>${i + 1}</span></div>`
       : `<div class="add-preview-cell"><span>${i + 1} · 실패</span></div>`).join("");
-    const totalBytes = urls.reduce((sum, u) =>sum + (u ? u.length : 0), 0);
+    const totalChars = urls.reduce((sum, u) =>sum + (u ? u.length : 0), 0);
+    const totalBytes = Math.round(totalChars * 0.75);   // base64 → 실제 파일 크기
+    const firstUrl = urls.find(Boolean) || "";
+    const fmt = firstUrl.indexOf("data:image/webp") === 0 ? "WebP" : "JPEG";
     const modeText = makeBlack
       ? "위 미리보기 그대로 저장됩니다. 표본 색이 변했거나 지워진 부분이 보이면 체크를 끄면 원본 그대로 저장됩니다."
       : "체크를 끈 상태(원본 색감)로 저장됩니다. 배경만 어둡게 하려면 체크를 켜세요.";
     note.textContent = (overflow ? `고른 사진 ${all.length}장 중 앞 ${MAX_PHOTOS}장만 저장됩니다. ` : "")
-      + `${files.length}장 · 저장 용량 약 ${formatBytes(totalBytes)}. ` + modeText
+      + `${files.length}장 · ${fmt} 자동 압축(긴 변 최대 ${MAX_PHOTO_EDGE}px) · 저장 용량 약 ${formatBytes(totalBytes)}. ` + modeText
       + (withMark ? " 워터마크 FOSSIL.6600ly가 함께 들어갑니다." : " 워터마크 없이 저장됩니다.");
   }
 
@@ -8954,6 +9248,96 @@
     }
     return "";
   }
+
+  /* ---------- 주요 산지별 지층 스토리 ----------
+     상품 상세의 산지·지층 이름을 누르면 그 지층의 시대·환경·특징을 보여 준다.
+     이야기 본문은 한국어·영어로 쓰고(다른 언어는 영어로 보임), 제목·항목 이름은 34개 언어로 번역한다. */
+  const STRATUM_STORIES = [
+    { id: "kemkem", name: "Kem Kem Beds", where: "Morocco · 켐켐 분지", eraKey: "tlCretaceous",
+      kw: ["morocco", "kem kem", "모로코", "켐켐", "케맴", "taouz", "erfoud"],
+      body: {
+        ko: "약 1억 년 전(백악기 후기)의 모로코 동남부는 거대한 강과 범람원이 이어진 열대 습지였습니다. 이곳 강바닥에 쌓인 모래와 진흙이 굳어 켐켐층이 되었고, 오늘날에는 육식 공룡 스피노사우루스와 카르카로돈토사우루스, 대형 악어와 원시 물고기 화석이 함께 나옵니다. 이산화철 성분이 많아 뼈와 이빨이 붉고 검은 색조를 띠는 것이 특징입니다.",
+        en: "Around 100 million years ago (Late Cretaceous), south-eastern Morocco was a tropical wetland of vast rivers and floodplains. Sand and mud laid down in those channels hardened into the Kem Kem Beds, which today yield the predators Spinosaurus and Carcharodontosaurus alongside giant crocodilians and primitive fish. Its iron-rich sediment gives the bones and teeth their red and dark tones."
+      } },
+    { id: "hellcreek", name: "Hell Creek Formation", where: "United States · Montana / Dakota", eraKey: "tlCretaceous",
+      kw: ["hell creek", "montana", "dakota", "헬크릭", "hellcreek", "tyrannosaurus", "t. rex"],
+      body: {
+        ko: "6600만 년 전 백악기 마지막 시대, 지금의 미국 몬태나·다코타 일대는 따뜻한 범람원과 늪이었습니다. 공룡 시대의 마지막 장면을 그대로 담은 지층으로, 티라노사우루스, 트리케라톱스, 에드몬토사우루스가 이곳에서 살았습니다. 소행성 충돌 직후의 지층 경계가 함께 남아 있어 지질학에서 가장 유명한 현장 중 하나입니다.",
+        en: "In the final age of the Cretaceous, 66 million years ago, what is now Montana and the Dakotas was a warm floodplain with swamps. This formation preserves the closing scene of the age of dinosaurs — Tyrannosaurus, Triceratops and Edmontosaurus all lived here — and includes the boundary layer left just after the asteroid impact."
+      } },
+    { id: "yorktown", name: "Yorktown Formation", where: "United States · Virginia / North Carolina", eraKey: "tlCenozoic",
+      kw: ["yorktown", "virginia", "north carolina", "요크타운"],
+      body: {
+        ko: "약 300만~500만 년 전 신생대 플리오세, 미국 동부 해안은 오늘보다 따뜻한 얕은 바다였습니다. 요크타운층은 그 바다에 살던 메갈로돈·청상아리 같은 거대 상어와 조개·산호 화석이 촘촘히 쌓인 해양 퇴적층입니다.",
+        en: "Three to five million years ago in the Pliocene, the eastern coast of North America lay under a shallow sea warmer than today. The Yorktown Formation is a marine deposit packed with the teeth of giant sharks such as megalodon and the modern great white, together with shells and coral."
+      } },
+    { id: "solnhofen", name: "Solnhofen Limestone", where: "Germany · 바이에른", eraKey: "tlJurassic",
+      kw: ["solnhofen", "bavaria", "독일", "질른호펜", "archaeopteryx", "시조새"],
+      body: {
+        ko: "약 1억 5000만 년 전 쥬라기 후기, 독일 남부는 고여 있던 열대 석호였습니다. 산소가 거의 없는 미세한 석회 진흙이 생물을 썩지 않게 덮어 오늘날 깃털과 날개 막까지 보존된 화석을 남겼습니다. 시조새(Archaeopteryx)가 처음 발견된 지층으로 유명합니다.",
+        en: "In the Late Jurassic, about 150 million years ago, southern Germany was a warm, still lagoon. Fine limy mud with almost no oxygen buried creatures before they could decay, preserving feathers and wing membranes — this is the formation that produced the first Archaeopteryx."
+      } },
+    { id: "liaoning", name: "Yixian Formation", where: "China · 랴오닝", eraKey: "tlCretaceous",
+      kw: ["liaoning", "yixian", "jehol", "china", "중국", "랴오닝", "이라오닝"],
+      body: {
+        ko: "약 1억 2500만 년 전 백악기 초, 지금의 중국 랴오닝 일대에는 화산재가 자주 내려앉는 호수들이 있었습니다. 화산재가 생물을 순식간에 덮어 깃털 공룡, 원시 조류, 물고기, 꽃가루까지 세밀하게 남은 세계 최고의 화석 보고입니다.",
+        en: "In the early Cretaceous, about 125 million years ago, lakes around today's Liaoning in China were repeatedly buried in volcanic ash. The ash entombed animals instantly, preserving feathered dinosaurs, early birds, fish and pollen in extraordinary detail."
+      } },
+    { id: "kachin", name: "Kachin Amber", where: "Myanmar · 카친", eraKey: "tlCretaceous",
+      kw: ["myanmar", "kachin", "burma", "hukawng", "미얀마", "카친", "호박", "amber"],
+      body: {
+        ko: "약 9900만 년 전 백악기, 미얀마 북부 카친 지방에는 거대한 나무들이 우거진 열대 숲이었습니다. 나무에서 흐른 수지가 곤충과 깃털, 작은 도마뱀을 그대로 감싸 굳으면서 당시 숲의 모습을 3차원으로 보존한 호박 화석이 되었습니다.",
+        en: "Some 99 million years ago, northern Myanmar's Kachin region was a tropical forest of giant trees. Resin that flowed from them swallowed insects, feathers and small lizards and hardened into amber, preserving that forest in three dimensions."
+      } },
+    { id: "araripe", name: "Santana Formation", where: "Brazil · 아라리페 분지", eraKey: "tlCretaceous",
+      kw: ["brazil", "araripe", "santana", "브라질", "아라리페"],
+      body: {
+        ko: "약 1억 1000만 년 전 백악기, 브라질 북동부 아라리페 분지는 넓은 호수와 석호였습니다. 석회질 결핵체(nodule) 속에 물고기·익룡·거북이 통째로 보존되어, 껍질을 깨면 3차원 골격이 그대로 나오는 것으로 유명합니다.",
+        en: "In the Cretaceous, about 110 million years ago, the Araripe basin in north-eastern Brazil held broad lakes and lagoons. Limestone nodules there preserve whole fish, pterosaurs and turtles in three dimensions — split a nodule and the skeleton appears intact."
+      } },
+    { id: "baltic", name: "Baltic Amber", where: "Poland · Lithuania · Russia (발틱)", eraKey: "tlCenozoic",
+      kw: ["baltic", "poland", "lithuania", "발틱", "발트", "폴란드", "succinite"],
+      body: {
+        ko: "약 4000만 년 전 신생대 에오세, 발트해 연안은 아열대 밀림이었습니다. 소나무류가 흘린 수지가 바다로 쓸려와 굳어 오늘날 발틱 호박이 되었고, 그 안에는 당시 숲의 곤충과 거미가 함께 갇혀 있습니다.",
+        en: "In the Eocene, around 40 million years ago, the Baltic coast was a subtropical forest. Resin from pine-like trees washed into the sea and hardened into Baltic amber, often trapping the insects and spiders of that forest."
+      } },
+    { id: "mahajanga", name: "Mahajanga Basin", where: "Madagascar · 마하장가", eraKey: "tlCretaceous",
+      kw: ["madagascar", "mahajanga", "ambilobe", "마다가스카르", "마하장가"],
+      body: {
+        ko: "약 7000만 년 전 백악기 후기, 마다가스카르 서북부는 건조한 계절이 있는 넓은 범람원이었습니다. 이곳에서 마종가사우루스 같은 공룡과 대형 악어, 그리고 오늘날 살아있는 악어 조상의 턱뼈가 함께 나옵니다.",
+        en: "In the Late Cretaceous, about 70 million years ago, north-western Madagascar was a broad floodplain with a strong dry season. Its beds yield dinosaurs such as Majungasaurus, giant crocodilians, and the jaws of ancestors of today's crocodiles."
+      } }
+  ];
+  function stratumStoryOf(item) {
+    const hay = [item && item.origin, item && item.description, item && item.title].map(v => String(v || "")).join(" ").toLowerCase();
+    if (!hay.trim()) return null;
+    for (const s of STRATUM_STORIES) {
+      if (s.kw.some(w => hay.indexOf(String(w).toLowerCase()) > -1)) return s;
+    }
+    return null;
+  }
+  function stratumBody(story) {
+    if (!story) return "";
+    return story.body[lang] || story.body.en || story.body.ko || "";
+  }
+  function openStratumStory(id) {
+    const story = STRATUM_STORIES.find(s => s.id === id);
+    const modal = document.getElementById("stratumModal");
+    if (!story || !modal) return;
+    const body = document.getElementById("stratumBody");
+    if (body) {
+      body.innerHTML =
+        `<div class="stratum-head"><strong>${escapeHtml(story.name)}</strong><span>${escapeHtml(story.where)}</span></div>`
+        + `<div class="stratum-grid">`
+        + `<div><span>${escapeHtml(t("stratumStoryEra"))}</span><b>${escapeHtml(t(story.eraKey))}</b></div>`
+        + `<div><span>${escapeHtml(t("stratumStoryOrigin"))}</span><b>${escapeHtml(story.where)}</b></div>`
+        + `</div><p class="stratum-text">${escapeHtml(stratumBody(story))}</p>`;
+    }
+    const title = document.getElementById("stratumTitle");
+    if (title) title.textContent = t("stratumStoryTitle");
+    modal.classList.add("open");
+  }
+
   let tlActive = "";
   function renderTimeline() {
     const grid = document.getElementById("tlGrid");
@@ -9037,10 +9421,30 @@
     { iso: "BEL", label: "Belgium", ko: "벨기에", kw: ["belgium", "벨기에"] },
     { iso: "CHE", label: "Switzerland", ko: "스위스", kw: ["switzerland", "스위스"] },
     { iso: "AUT", label: "Austria", ko: "오스트리아", kw: ["austria", "오스트리아"] },
-    { iso: "GRC", label: "Greece", ko: "그리스", kw: ["greece", "그리스"] }
+    { iso: "GRC", label: "Greece", ko: "그리스", kw: ["greece", "그리스"] },
+    { iso: "MMR", label: "Myanmar", ko: "미얀마", kw: ["myanmar", "burma", "kachin", "hukawng", "미얀마"] }
   ];
   const MAP_ISO_SET = {};
   MAP_COUNTRIES.forEach(c => { MAP_ISO_SET[c.iso] = c; });
+  // 산지 대표 좌표(위도, 경도). 지도는 1000×500 등장형 투영이라 그대로 점으로 찍을 수 있다.
+  // 지도 데이터에 나라 모양이 없거나(프랑스 등) 너무 작아도 핀은 항상 보이게 한다.
+  const MAP_LL = {
+    MAR: [30.9, -4.0], USA: [47.5, -107.0], CHN: [41.8, 120.8], BRA: [-7.4, -40.0], MEX: [16.7, -92.6],
+    KOR: [36.5, 127.9], RUS: [62.0, 129.7], DEU: [48.9, 11.2], MDG: [-16.0, 46.8], CAN: [51.0, -113.0],
+    GBR: [50.7, -2.9], MNG: [44.0, 103.5], FRA: [44.0, 5.0], ARG: [-45.0, -69.0], AUS: [-23.5, 143.0],
+    JPN: [36.0, 138.0], LBN: [34.0, 36.0], KAZ: [44.0, 67.0], EGY: [29.5, 30.5], ESP: [40.5, -1.5],
+    PRT: [39.3, -9.3], ITA: [45.6, 11.3], PER: [-13.5, -75.5], NER: [18.0, 9.0], DZA: [26.0, 8.0],
+    ZAF: [-32.0, 22.0], IND: [23.0, 70.0], IDN: [-7.0, 110.0], NZL: [-42.0, 172.0], COL: [5.6, -73.5],
+    CHL: [-23.0, -68.0], THA: [16.5, 103.5], VNM: [21.0, 105.8], MYS: [4.0, 102.0], PHL: [12.0, 122.0],
+    IRN: [30.0, 57.0], TUR: [39.0, 35.0], SAU: [24.0, 45.0], ARE: [24.0, 54.0], OMN: [21.0, 57.0],
+    SWE: [57.5, 15.0], NOR: [61.0, 9.0], POL: [52.0, 19.0], UKR: [48.5, 31.0], NLD: [52.1, 5.3],
+    BEL: [50.8, 4.4], CHE: [46.8, 8.2], AUT: [47.5, 14.0], GRC: [38.5, 22.5], MMR: [25.5, 96.5]
+  };
+  function mapXY(iso) {
+    const ll = MAP_LL[iso];
+    if (!ll) return null;
+    return { x: (ll[1] + 180) / 360 * 1000, y: (90 - ll[0]) / 180 * 500 };
+  }
   // 지도·산지 필터의 나라 이름도 그 나라 고유 언어 표기 (ISO3 코드 기준)
   const MAP_NATIVE = {
     MAR: "المغرب", USA: "United States", CHN: "中国", BRA: "Brasil", MEX: "México",
@@ -9052,7 +9456,7 @@
     CHL: "Chile", THA: "ประเทศไทย", VNM: "Việt Nam", MYS: "Malaysia", PHL: "Pilipinas",
     IRN: "ایران", TUR: "Türkiye", SAU: "السعودية", ARE: "الإمارات", OMN: "عُمان",
     SWE: "Sverige", NOR: "Norge", POL: "Polska", UKR: "Україна", NLD: "Nederland",
-    BEL: "België", CHE: "Schweiz", AUT: "Österreich", GRC: "Ελλάδα"
+    BEL: "België", CHE: "Schweiz", AUT: "Österreich", GRC: "Ελλάδα", MMR: "မြန်မာ"
   };
   function mapCountryLabel(c) { return MAP_NATIVE[c.iso] || (lang === "ko" ? c.ko : c.label); }
   function countryKeyOf(item) {
@@ -9063,7 +9467,7 @@
     }
     return "";
   }
-  function mapSvgHtml(activeIso) {
+  function mapSvgHtml(activeIso, counts) {
     const data = window.FOSSIL_MAP_DATA || { land: "", countries: {} };
     let out = `<path class="map-land" d="${data.land}"/>`;
     Object.keys(data.countries).forEach(iso => {
@@ -9072,6 +9476,23 @@
       const style = known ? "" : ' style="pointer-events:none;opacity:.45"';
       out += `<path class="${cls}" d="${data.countries[iso]}" data-map-iso="${iso}"${style}/>`;
     });
+    // 산지 핀 — 모양이 없는 나라(프랑스 등)도 좌표로 찍는다
+    const n0 = counts || {};
+    out += MAP_COUNTRIES.map(c => {
+      const p = mapXY(c.iso);
+      if (!p) return "";
+      const n = Number(n0[c.iso] || 0);
+      const on = activeIso === c.iso;
+      const cls = "map-pin" + (on ? " active" : "") + (n > 0 ? " has" : " dim");
+      const anchor = p.x > 900 ? "end" : (p.x < 100 ? "start" : "middle");
+      const label = escapeHtml(mapCountryLabel(c)) + (n > 0 ? " (" + n + ")" : "");
+      return `<g class="${cls}" data-map-iso="${c.iso}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" role="button" aria-label="${escapeHtml(mapCountryLabel(c))}">`
+        + `<title>${label}</title>`
+        + `<circle class="pin-hit" r="11"/>`
+        + (on ? `<circle class="pin-halo" r="13"/>` : "")
+        + `<circle r="${on ? 6.5 : (n > 0 ? 4.6 : 3.2)}"/>`
+        + `<text class="pin-label" y="-10" text-anchor="${anchor}">${label}</text></g>`;
+    }).join("");
     return `<svg viewBox="0 0 1000 500" role="img" aria-label="World fossil map">${out}</svg>`;
   }
   let mapActive = "";
@@ -9082,7 +9503,7 @@
     if (!wrap || !btns) return;
     const counts = {};
     products.forEach(p => { const k = countryKeyOf(p); if (k) counts[k] = (counts[k] || 0) + 1; });
-    wrap.innerHTML = mapSvgHtml(mapActive);
+    wrap.innerHTML = mapSvgHtml(mapActive, counts);
     btns.innerHTML = `<button class="map-btn${mapActive === "" ? " active" : ""}" type="button" data-map-iso="">${escapeHtml(t("mapAll"))}</button>`
       + MAP_COUNTRIES.map(c => {
         const n = counts[c.iso] || 0;
@@ -9571,6 +9992,8 @@
     const btn = form.querySelector('button[type="submit"]');
     if (btn) { btn.disabled = true; btn.textContent = t("aucSending"); }
     try {
+      // 새 입찰을 넣기 전의 최고가(직전 1등)를 기억해 둔다 — 상회 입찰 알림 메일 대상
+      const prevTop = auctionBidsOf(item.id)[0] || null;
       const payload = {
         product_id: String(item.id), bidder_name: name,
         bidder_email: email || null, bidder_phone: phone || null, amount
@@ -9580,6 +10003,24 @@
         say(tt("aucBidFail", { msg: String(error.message || error) }), "err");
       } else {
         say(tt("aucBidDone", { p: formatWon(amount) }), "ok");
+        // 직전 최고가 입찰자에게 "더 높은 입찰이 들어왔다"고 메일로 알린다 (이메일을 남긴 경우에만)
+        try {
+          const prevEmail = String((prevTop && prevTop.bidder_email) || "").trim();
+          const myEmail = String(email || "").trim().toLowerCase();
+          if (prevTop && prevEmail && prevEmail.toLowerCase() !== myEmail) {
+            sendMailEvent("auction_outbid", {
+              outbid: {
+                product_id: String(item.id),
+                title: item.title || "",
+                url: itemShareUrl(item.id),
+                name: prevTop.bidder_name || "",
+                email: prevEmail,
+                amount: Number(prevTop.amount) || 0,
+                newAmount: amount
+              }
+            });
+          }
+        } catch (e) {}
         await loadAuctionBids(item.id, true);
         if (currentId === item.id) {
           const fresh = products.find(p => String(p.id) === String(item.id));
@@ -10320,6 +10761,7 @@
     fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
+    applyGeoLocale();   // 접속한 나라의 언어·화폐로 자동 맞춤(비동기·1.5초 한도, 직접 고른 값이 있으면 건너뜀)
     bindV11();
     setupInstallButton();
     registerServiceWorker();
@@ -10330,33 +10772,43 @@
     renderCart();
     syncSearchClear();
     renderRecent();
+    const productsP = fetchProducts().catch((e) =>{ finishBoot(); return null; });   // 로그인 확인과 동시에 받아 첫 화면을 빨리 띄운다
     if (sb) {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session && session.user) {
-        currentUser = session.user;
-        applyWishlistForUser(currentUser);   // 이 계정의 찜만 불러온다
-        await fetchUserData();
-        syncAuthUI();
-      } else {
-        toastTimer = setTimeout(() =>maybeShowGuestToast(false), 3500);
-      }
-      sb.auth.onAuthStateChange(async (_event, session) =>{
-        currentUser = session ? session.user : null;
-        if (currentUser) {
-          applyWishlistForUser(currentUser);
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          currentUser = session.user;
+          applyWishlistForUser(currentUser);   // 이 계정의 찜만 불러온다
           await fetchUserData();
+          syncAuthUI();
         } else {
-          clearWishlistOnLogout();
+          toastTimer = setTimeout(() =>maybeShowGuestToast(false), 3500);
         }
-        syncAuthUI();
-      });
+        sb.auth.onAuthStateChange(async (_event, session) =>{
+          try {
+            currentUser = session ? session.user : null;
+            if (currentUser) {
+              applyWishlistForUser(currentUser);
+              await fetchUserData();
+            } else {
+              clearWishlistOnLogout();
+            }
+            syncAuthUI();
+          } catch (e) {}
+        });
+      } catch (e) {
+        // 로그인 확인이 실패해도 상품·언어·장바구니는 그대로 쓸 수 있게 계속 진행한다
+        console.warn("auth init failed", e);
+      }
     }
-    await fetchProducts();
-    trackPageView();   // 방문자 통계: 세션당 1회 (SQL 설치 표식이 있을 때만)
-    await primeAuctions();
-    if (products.some(p =>auctionInfoOf(p))) { renderGrid(); renderRecent(); }
-    startAuctionTicker();
-    applyDeepLink();
+    await productsP;
+    try { trackPageView(); } catch (e) {}          // 방문자 통계: 세션당 1회 (SQL 설치 표식이 있을 때만)
+    try { await primeAuctions(); } catch (e) {}
+    try {
+      if (products.some(p =>auctionInfoOf(p))) { renderGrid(); renderRecent(); }
+      startAuctionTicker();
+      applyDeepLink();
+    } catch (e) {}
   }
 
   /* ---------- 홈 화면 앱(PWA) ---------- */

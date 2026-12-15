@@ -1,12 +1,20 @@
 /* FOSSIL.6600ly · 홈 화면 앱(PWA) 서비스 워커
- *  · 원칙: 네트워크 우선. 새로 배포한 화면이 캐시 때문에 늦게 보이면 안 되므로
- *          항상 서버에 먼저 물어보고, 오프라인일 때만 캐시를 대신 쓴다.
+ *  · 화면(index.html)은 네트워크 우선 — 새로 배포한 화면이 캐시 때문에 늦게 보이면 안 된다.
+ *    다만 네트워크가 느리면 3.5초에서 끊고 캐시로 바로 띄운 뒤, 받아 온 최신본은 캐시에만 갱신한다.
+ *  · locales.js · 아이콘 · 로고 · 백과사전/도감 사진 등 정적 파일은 stale-while-revalidate
+ *    (캐시를 즉시 돌려주고 최신본은 백그라운드에서 받아 둔다) → 앱 재진입·화면 전환이 즉시.
  *  · Supabase API · 외부 CDN 요청은 가로채지 않는다(주문·로그인·결제에 영향 없음).
  *  · 파일을 고칠 때는 아래 CACHE 이름의 버전만 올리면 이전 캐시는 자동으로 지워진다.
  */
-const CACHE = "fossil-6600ly-v1";
-const PRECACHE = ["./", "./index.html", "./locales.js", "./logo.png", "./manifest.webmanifest", "./icon-192.png"];
+const CACHE = "fossil-6600ly-v3";
+const PRECACHE = [
+  "./", "./index.html", "./locales.js", "./logo.png", "./logo.jpg",
+  "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
+  "./apple-touch-icon.png"
+];
 const FALLBACK = "index.html";
+const NAV_TIMEOUT = 3500;    // 화면 요청: 이만큼 기다려도 안 오면 캐시로 먼저 띄운다
+const ASSET_TIMEOUT = 8000;  // 캐시에 없는 정적 파일을 처음 받을 때의 한도
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -27,6 +35,11 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+// 홈 화면 앱을 지웠다 다시 깔았을 때 등, 페이지에서 즉시 최신 워커로 넘어오게 하는 통로
+self.addEventListener("message", (event) => {
+  if (event && event.data === "skipWaiting") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;                  // 주문·문의 등 쓰기 요청은 그대로 통과
@@ -34,24 +47,65 @@ self.addEventListener("fetch", (event) => {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;    // Supabase·CDN 등 외부 요청은 손대지 않는다
   if (url.pathname.endsWith("/sw.js")) return;        // 워커 스크립트 자체는 항상 네트워크
-  event.respondWith(networkFirst(req));
+  if (req.mode === "navigate") { event.respondWith(networkFirst(req, NAV_TIMEOUT)); return; }
+  if (isStaticAsset(url.pathname)) { event.respondWith(staleWhileRevalidate(req, ASSET_TIMEOUT)); return; }
+  event.respondWith(networkFirst(req, ASSET_TIMEOUT));
 });
 
-async function networkFirst(req) {
-  const cache = await caches.open(CACHE);
+function isStaticAsset(pathname) {
+  // locales.js·아이콘·로고·사진·폰트처럼 내용이 잘 바뀌지 않는 파일
+  if (pathname.indexOf("/assets/") > -1) return true;
+  return /\.(?:js|css|png|jpe?g|webp|gif|svg|ico|avif|woff2?|ttf|otf|webmanifest)$/i.test(pathname);
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("sw-timeout")), ms);
+    promise.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); }
+    );
+  });
+}
+
+async function cachePut(cache, req, res) {
   try {
-    const res = await fetch(req, { cache: "no-cache" });   // 브라우저 HTTP 캐시도 건너뛰고 서버에 확인
     if (res && res.status === 200 && (res.type === "basic" || res.type === "default")) {
-      cache.put(req, res.clone()).catch(() => {});
+      await cache.put(req, res.clone());
     }
-    return res;
-  } catch (e) {
-    const hit = await cache.match(req, { ignoreSearch: true });
-    if (hit) return hit;                                   // 오프라인: 마지막으로 받은 파일
-    if (req.mode === "navigate") {
+  } catch (e) { /* 저장 실패는 화면 동작에 영향 없음 */ }
+}
+
+// 화면·일반 요청: 네트워크 우선, 늦으면 캐시로 먼저 띄우고 최신본은 뒤에서 받아 둔다
+async function networkFirst(req, timeoutMs) {
+  const cache = await caches.open(CACHE);
+  const net = fetch(req).then(async (res) => { await cachePut(cache, req, res); return res; }).catch(() => null);
+  try {
+    const res = await withTimeout(net, timeoutMs);
+    if (res) return res;
+  } catch (e) { /* 시간 초과 → 캐시로 */ }
+  const hit = await cache.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  if (req.mode === "navigate") {
+    try {
       const shell = await cache.match(new URL(FALLBACK, self.registration.scope).href);
       if (shell) return shell;
-    }
-    return Response.error();
+      const root = await cache.match(new URL("./", self.registration.scope).href);
+      if (root) return root;
+    } catch (e) {}
   }
+  return Response.error();
+}
+
+// 정적 파일: 캐시를 즉시 돌려주고 최신본은 백그라운드에서 갱신 (없으면 기다려서 받는다)
+async function staleWhileRevalidate(req, timeoutMs) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  const net = fetch(req).then(async (res) => { await cachePut(cache, req, res); return res; }).catch(() => null);
+  if (hit) return hit;
+  try {
+    const res = await withTimeout(net, timeoutMs);
+    if (res) return res;
+  } catch (e) { /* 시간 초과 */ }
+  return Response.error();
 }
