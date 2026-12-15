@@ -1,5 +1,6 @@
 window.FOSSIL_LOCALES = {
   "ko": {
+    dupPhotoNote: "원본 사진 그대로 등록됩니다. 새 사진을 고르면 그 사진으로 바뀝니다.",
     badgeNew: "신상",
     badgeRare: "희귀",
     badgeBest: "인기",
@@ -883,6 +884,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "포인트 지급",
   },
   "en": {
+    dupPhotoNote: "The original photo is kept as is. Choose a new photo to replace it.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -1766,6 +1768,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "ja": {
+    dupPhotoNote: "元の写真がそのまま登録されます。新しい写真を選ぶと、その写真に置き換わります。",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -2649,6 +2652,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "zh-CN": {
+    dupPhotoNote: "将直接沿用原照片。选择新照片后会替换为该照片。",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -3532,6 +3536,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "zh-TW": {
+    dupPhotoNote: "將直接沿用原照片。選擇新照片後會替換為該照片。",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -4415,6 +4420,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "de": {
+    dupPhotoNote: "Das Originalfoto bleibt erhalten. Wird ein neues Foto gewählt, ersetzt es das Original.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -5298,6 +5304,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "fr": {
+    dupPhotoNote: "La photo d'origine est conservée. Choisissez une nouvelle photo pour la remplacer.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -6181,6 +6188,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "es": {
+    dupPhotoNote: "Se mantiene la foto original. Si eliges una nueva foto, se sustituye por ella.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -7064,6 +7072,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "pt": {
+    dupPhotoNote: "A foto original é mantida. Se escolher uma nova foto, ela substitui a original.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -7947,6 +7956,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "it": {
+    dupPhotoNote: "La foto originale resta invariata. Scegliendo una nuova foto, viene sostituita da quella.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -8830,6 +8840,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "nl": {
+    dupPhotoNote: "De originele foto blijft behouden. Kies een nieuwe foto om die te vervangen.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -9713,6 +9724,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "pl": {
+    dupPhotoNote: "Zachowywane jest oryginalne zdjęcie. Wybranie nowego zdjęcia zastąpi je.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -10596,6 +10608,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "ru": {
+    dupPhotoNote: "Оригинальное фото сохраняется. Если выбрать новое фото, оно заменит оригинал.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -11479,6 +11492,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "uk": {
+    dupPhotoNote: "Оригінальне фото зберігається. Якщо вибрати нове фото, воно замінить оригінал.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -12362,6 +12376,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "cs": {
+    dupPhotoNote: "Ponechá se původní fotografie. Pokud vyberete novou, nahradí ji.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -13245,6 +13260,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "sv": {
+    dupPhotoNote: "Originalfotot behålls. Om du väljer ett nytt foto ersätts det.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -14128,6 +14144,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "no": {
+    dupPhotoNote: "Originalbildet beholdes. Velger du et nytt bilde, erstattes det.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -15011,6 +15028,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "da": {
+    dupPhotoNote: "Det originale billede bevares. Vælger du et nyt billede, erstattes det.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -15894,6 +15912,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "fi": {
+    dupPhotoNote: "Alkuperäinen kuva säilytetään. Jos valitset uuden kuvan, se korvaa sen.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -16777,6 +16796,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "el": {
+    dupPhotoNote: "Διατηρείται η αρχική φωτογραφία. Αν επιλέξετε νέα φωτογραφία, την αντικαθιστά.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -17660,6 +17680,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "tr": {
+    dupPhotoNote: "Orijinal fotoğraf olduğu gibi kalır. Yeni bir fotoğraf seçerseniz onunla değiştirilir.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -18543,6 +18564,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "ar": {
+    dupPhotoNote: "تبقى الصورة الأصلية كما هي. عند اختيار صورة جديدة تُستبدل بها.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -19426,6 +19448,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "he": {
+    dupPhotoNote: "התמונה המקורית נשמרת כפי שהיא. בחירת תמונה חדשה תחליף אותה.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -20309,6 +20332,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "hi": {
+    dupPhotoNote: "मूल फ़ोटो जैसी है वैसी ही रहती है। नई फ़ोटो चुनने पर वह उससे बदल जाएगी।",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -21192,6 +21216,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "th": {
+    dupPhotoNote: "รูปต้นฉบับจะถูกใช้ตามเดิม หากเลือกรูปใหม่ รูปนั้นจะมาแทนที่",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -22075,6 +22100,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "vi": {
+    dupPhotoNote: "Ảnh gốc được giữ nguyên. Nếu chọn ảnh mới, ảnh đó sẽ thay thế.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -22958,6 +22984,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "id": {
+    dupPhotoNote: "Foto asli tetap dipakai. Jika memilih foto baru, foto itu yang menggantikan.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -23841,6 +23868,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "ms": {
+    dupPhotoNote: "Foto asal kekal seperti biasa. Jika memilih foto baharu, foto itu akan menggantikannya.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -24724,6 +24752,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "tl": {
+    dupPhotoNote: "Mananatili ang orihinal na larawan. Kapag pumili ng bagong larawan, papalitan nito ang orihinal.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -25607,6 +25636,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "hu": {
+    dupPhotoNote: "Az eredeti fotó változatlan marad. Ha új fotót választ, az lép a helyére.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -26490,6 +26520,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "ro": {
+    dupPhotoNote: "Fotografia originală rămâne neschimbată. Dacă alegeți o fotografie nouă, aceasta o înlocuiește.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -27373,6 +27404,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "sk": {
+    dupPhotoNote: "Ponechá sa pôvodná fotografia. Ak vyberiete novú, nahradí ju.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -28256,6 +28288,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "bg": {
+    dupPhotoNote: "Оригиналната снимка се запазва. Ако изберете нова снимка, тя ще я замени.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",
@@ -29139,6 +29172,7 @@ window.FOSSIL_LOCALES = {
     promoKindPoints: "Points",
   },
   "hr": {
+    dupPhotoNote: "Izvorna fotografija ostaje nepromijenjena. Odaberete li novu fotografiju, ona je zamjenjuje.",
     badgeNew: "NEW",
     badgeRare: "RARE",
     badgeBest: "BEST",

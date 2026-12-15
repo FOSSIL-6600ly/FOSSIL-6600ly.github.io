@@ -101,7 +101,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261215c"></script>
+<script src="locales.js?v=20261215d"></script>
 <style>
   :root {
     --bg: #000000;
@@ -277,6 +277,15 @@
     .icon-btn { width: 34px; height: 34px; }
     .top-actions { gap: 4px; }
     .top-actions .btn { padding: 8px 10px; font-size: 12px; }
+  }
+  /* 독일어·프랑스어·아랍어처럼 로그인 글자가 길면 390px 폭에서 상호명이 잘렸다 → 간격을 줄여 다 보이게 한다 */
+  @media (max-width: 430px) {
+    .topbar-inner { gap: 4px; padding: 10px 10px; }
+    .brand { gap: 7px; }
+    .brand-logo { width: 33px; height: 33px; }
+    .brand-domain { font-size: 12px; letter-spacing: -0.03em; }
+    .top-actions { gap: 3px; }
+    .top-actions .btn { padding: 8px 7px; font-size: 11.5px; }
   }
 
   .lang-select {
@@ -1539,7 +1548,7 @@
   .foot-lang { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .foot-lang .cur-select { max-width: 92px; }
   @media (max-width: 560px) {
-    .top-actions .cur-select { max-width: 62px; font-size: 10px; }
+    .top-actions .cur-select { max-width: 86px; font-size: 10px; letter-spacing: 0; flex: 0 0 auto; }
   }
 
   /* --- 상품 카드 오버레이 통일: 상태=좌상단, 찜=우상단, 배지/할인=좌하단, 각인=우하단 --- */
@@ -1667,6 +1676,8 @@
   }
   .lb-zoom.on { background: var(--gold); color: #14120F; }
   .lb-frame { overflow: hidden; cursor: grab; touch-action: none; }
+  /* 아랍어·히브리어(RTL)에서도 시대·크기 숫자 범위가 뒤집히지 않게 격리한다 */
+  #detailEra, #detailSize, #detailLatin { direction: ltr; unicode-bidi: isolate; display: inline-block; }
   .lb-frame.zoomed { cursor: grab; }
   .lb-frame.panning { cursor: grabbing; }
   .lb-frame img { transition: transform 0.06s linear; will-change: transform; }
@@ -2473,7 +2484,7 @@
     <div class="list-page" id="listPage">
       <section class="controls">
         <div class="search-wrap">
-          <input class="search-input" id="searchInput" type="search" enterkeyhint="search" aria-label="표본명·학명·산지 검색" data-i18n-aria="searchPlaceholder">
+          <input class="search-input" id="searchInput" type="search" enterkeyhint="search" aria-label="표본명·학명·산지 검색" data-i18n-aria="searchPlaceholder" data-i18n-placeholder="searchPlaceholder">
           <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기" data-i18n-aria="searchClear">×</button>
           <button class="search-go" id="searchGo" type="button" aria-label="검색" data-i18n-aria="searchGo">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-3.8-3.8"/></svg>
@@ -4259,13 +4270,16 @@
     return autoCurrency || "USD";
   }
   function populateCurrencyOptions() {
-    const autoLabel = t("curAuto") + " · " + (autoCurrency || "USD");
-    const html = `<option value="auto">${escapeHtml(autoLabel)}</option>`
+    // 좁은 상단 선택칸에서는 통화 코드 없이 짧게, 하단 푸터에서는 "자동 · USD" 처럼 자세히
+    //  · 상단은 폭이 좁아 독일어(Automatisch)·포르투갈어(Automático)가 잘려 'AUTO'로 통일한다
+    const autoShort = "AUTO";
+    const autoFull = t("curAuto") + " · " + (autoCurrency || "USD");
+    const opts = (label) => `<option value="auto">${escapeHtml(label)}</option>`
       + CURRENCY_CHOICES.map(c => `<option value="${c}">${c}</option>`).join("");
-    ["curSelectTop", "curSelectFoot"].forEach(id => {
+    [["curSelectTop", autoShort], ["curSelectFoot", autoFull]].forEach(([id, label]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.innerHTML = html;
+      el.innerHTML = opts(label);
       el.value = curSel;
     });
   }
@@ -10839,10 +10853,10 @@
     const max = Math.max(1, ...Object.values(counts));
     grid.innerHTML = GEOLOGIC_ERAS.map(e => {
       const n = counts[e.k] || 0;
-      const years = e.to > 0 ? `${e.from} – ${e.to} Ma` : `${e.from} Ma – ${t("tlPresent")}`;
+      const years = e.to > 0 ? `<span dir="ltr">${e.from} – ${e.to} Ma</span>` : `<span dir="ltr">${e.from} Ma</span> – ${escapeHtml(t("tlPresent"))}`;
       return `<button class="tl-card${tlActive === e.k ? " active" : ""}" type="button" data-era="${e.k}">`
         + `<div class="tl-name">${escapeHtml(t(e.k))}</div>`
-        + `<div class="tl-years">${escapeHtml(years)}</div>`
+        + `<div class="tl-years">${years}</div>`
         + `<div class="tl-count">${escapeHtml(tt("tlItems", { n: n }))}</div>`
         + `<div class="tl-bar"><span style="width:${Math.round(n / max * 100)}%"></span></div>`
         + `</button>`;
@@ -11166,7 +11180,7 @@
       <div class="enc-body">
         <div class="enc-name" style="font-style:italic;" data-dex-open="${safeName}">${safeName}</div>
         <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}<button class="pron-btn" type="button" data-pron="${safeName}" data-i18n-aria="pronAria" aria-label="${escapeHtml(t("pronAria"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
-        <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · ${escapeHtml(ma)} Ma</div>
+        <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · <span dir="ltr">${escapeHtml(ma)} Ma</span></div>
         <div class="enc-desc">${escapeHtml(desc)}</div>
         <div class="enc-links">${dexLinksHtml(name, tn)}</div>
         <button class="btn${rel.length ? "" : " disabled"}" type="button" data-dex-rel="${safeName}"${rel.length ? "" : " disabled"}>${rel.length ? escapeHtml(tt("encSeeRelated", { n: rel.length })) : escapeHtml(t("encNoRelated"))}</button>
@@ -11216,7 +11230,7 @@
       <div class="dex-detail-art">${ph ? `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(nm)} fossil skeleton" loading="lazy" decoding="async">` : dexArtFallback(clade)}</div>
       <div class="enc-name" style="font-style:italic;font-size:17px;">${escapeHtml(nm)}</div>
       <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}</div>
-      <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · ${escapeHtml(ma)} Ma</div>
+      <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · <span dir="ltr">${escapeHtml(ma)} Ma</span></div>
       <div class="enc-desc">${escapeHtml(dexDescFor(nm, clade, period, from, to, noc))}</div>
       <div class="enc-links">${dexLinksHtml(nm, tn)}</div>
       ${rel.length
@@ -11931,7 +11945,7 @@
     if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
     try {
       const { error } = await sb.from("inquiries").insert({
-        id: "ALT-" + String(Date.now()).slice(-6),
+        id: "ALT-" + String(Date.now()).slice(-6) + "-" + Math.random().toString(36).slice(2, 5),
         user_id: currentUser ? currentUser.id : null,
         author_name: email,
         title: `[ALERT:${item.id}]`,
@@ -11942,8 +11956,17 @@
         setNote(t("alertFail") + " — " + t("alertLoginHint"), "err");
         return;
       }
-      sendMailEvent("alert", {
-        alert: { kind, email, item: item.title, item_id: item.id, created_at: new Date().toISOString(), lang }
+      // 배포된 Apps Script 는 'alert' 유형이 없어 메일이 조용히 실패했다 → 대표님 알림(inquiry)으로 보낸다
+      sendMailEvent("inquiry", {
+        inquiry: {
+          id: "ALT-" + item.id + "-" + email,
+          type: kind === "restock" ? "Restock alert / 재입고 알림" : "Auction closing alert / 경매 마감 알림",
+          title: (kind === "restock" ? "[재입고 알림] " : "[경매 마감 알림] ") + (item.title || item.id),
+          author: email,
+          body: (kind === "restock" ? "재입고" : "경매 마감") + " 알림을 신청했습니다.\n표본: " + (item.title || "") + " (" + item.id + ")\n신청 이메일: " + email,
+          created_at: new Date().toISOString(),
+          lang
+        }
       });
       setNote(t("alertDone"), "ok");
       if (inp) inp.value = email;
@@ -12120,12 +12143,20 @@
   /* ---------- 라이트박스 루페 (1× · 2× · 3×) ---------- */
   let lbZoom = 1;
   let lbPanX = 0, lbPanY = 0;
+  let lbRotate = 0;   // 90도 회전 — 확대·이동과 함께 합성해야 회전이 풀리지 않는다
+  function lbCompose() {
+    const img = document.getElementById("lbImg");
+    if (!img) return;
+    const rot = lbRotate ? `rotate(${lbRotate}deg)` : "";
+    const zoom = lbZoom > 1 ? `scale(${lbZoom}) translate(${lbPanX / lbZoom}px, ${lbPanY / lbZoom}px)` : "";
+    img.style.transform = [rot, zoom].filter(Boolean).join(" ");
+  }
   function applyLbZoom() {
     const img = document.getElementById("lbImg");
     const frame = document.getElementById("lbFrame");
     if (!img) return;
     if (lbZoom <= 1) { lbPanX = 0; lbPanY = 0; }
-    img.style.transform = lbZoom > 1 ? `scale(${lbZoom}) translate(${lbPanX / lbZoom}px, ${lbPanY / lbZoom}px)` : "";
+    lbCompose();
     // 실물 크기 오버레이도 사진과 함께 확대/이동한다
     const scaleLayer = document.getElementById("lbScaleLayer");
     if (scaleLayer) scaleLayer.style.transform = lbZoom > 1 ? `scale(${lbZoom})` : "";
@@ -12149,8 +12180,7 @@
       if (!dragging) return;
       lbPanX = ox + (x - sx);
       lbPanY = oy + (y - sy);
-      const img = document.getElementById("lbImg");
-      if (img) img.style.transform = `scale(${lbZoom}) translate(${lbPanX / lbZoom}px, ${lbPanY / lbZoom}px)`;
+      lbCompose();
     };
     const up = () => { dragging = false; frame.classList.remove("panning"); };
     frame.addEventListener("pointerdown", (e) => { down(e.clientX, e.clientY); });
@@ -13679,7 +13709,6 @@
       }
       if (res.kind === "points") {
         say(tt("giftCodePoints", { p: Number(res.amount) || 0 }), "ok");
-        if (typeof trackEvent === "function") trackEvent("gift_code_points");
       } else {
         say(t("giftCodeCoupon"), "ok");
       }
@@ -14060,13 +14089,7 @@
   }
 
   /* --- 라이트박스 90도 회전 --- */
-  let lbRotate = 0;
-  function applyLbRotate() {
-    const img = document.getElementById("lbImg");
-    if (!img) return;
-    const zoom = lbZoom > 1 ? ` scale(${lbZoom}) translate(${lbPanX / lbZoom}px, ${lbPanY / lbZoom}px)` : "";
-    img.style.transform = (lbRotate ? `rotate(${lbRotate}deg)` : "") + zoom;
-  }
+  function applyLbRotate() { lbCompose(); }
   function initRotate() {
     const b = document.getElementById("lbRotateBtn");
     if (!b) return;
