@@ -127,7 +127,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261215e"></script>
+<script src="locales.js?v=20261216a"></script>
 <style>
   :root {
     --bg: #000000;
@@ -552,6 +552,23 @@
     font-family: var(--font-mono); font-size: 14px; font-weight: 700;
   }
 
+  .prov-card {
+    margin: 0 0 14px; padding: 11px 13px 10px;
+    border: 1px solid var(--gold-line); border-radius: 8px;
+    background: linear-gradient(180deg, rgba(217,155,67,0.07), rgba(217,155,67,0.015));
+  }
+  .prov-card[hidden] { display: none; }
+  .prov-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 8px; padding-bottom: 6px;
+    border-bottom: 1px dashed rgba(217,155,67,0.28);
+  }
+  .prov-head em { font-style: normal; font-family: var(--font-serif); font-size: 9px; letter-spacing: 0.1em; color: var(--ink-muted); }
+  .prov-row { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px; line-height: 1.55; margin-bottom: 4px; }
+  .prov-row:last-child { margin-bottom: 0; }
+  .prov-k { flex: 0 0 38%; max-width: 150px; color: var(--ink-muted); font-size: 11px; letter-spacing: 0.03em; }
+  .prov-v { flex: 1 1 auto; color: var(--ink); font-weight: 600; word-break: break-word; }
   .pd-meta {
     border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px;
     font-size: 13px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 6px;
@@ -710,10 +727,23 @@
   .foot-details summary::before { content: "＋ "; color: var(--red); font-weight: 700; }
   /* --- 홍 화면에 앱 설치 안내(기종별) --- */
   .foot-install-guide {
-    grid-column: 1 / -1; margin-top: 4px; padding: 14px 15px 15px;
+    grid-column: 1 / -1; margin-top: 4px; padding: 4px 15px 2px;
     border: 1px solid var(--line); border-radius: 12px;
     background: linear-gradient(180deg, rgba(255,255,255,0.028), rgba(255,255,255,0));
   }
+  .foot-install-guide[open] { padding-bottom: 15px; }
+  .foot-install-guide > summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px;
+    padding: 11px 0; margin: 0;
+  }
+  .foot-install-guide > summary::-webkit-details-marker { display: none; }
+  .foot-install-guide > summary .fig-title { margin: 0; flex: 1 1 auto; }
+  .foot-install-guide > summary .fig-chev {
+    flex: 0 0 auto; width: 16px; height: 16px; color: var(--gold);
+    transition: transform 0.22s ease; opacity: 0.9;
+  }
+  .foot-install-guide[open] > summary .fig-chev { transform: rotate(180deg); }
+  .foot-install-guide[open] > summary { border-bottom: 1px dashed var(--line); margin-bottom: 11px; }
   .fig-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); font-weight: 700; margin-bottom: 11px; }
   .fig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
   @media (max-width: 760px) { .fig-grid { grid-template-columns: 1fr; gap: 12px; } }
@@ -903,6 +933,24 @@
     background: linear-gradient(90deg, rgba(217,155,67,0), var(--gold), rgba(217,155,67,0));
     animation: bootBar 1.35s ease-in-out infinite;
   }
+  /* 로딩바 아래: 기울어진 에디토리얼 세리프 워드마크 */
+  #bootLoader .boot-wordmark {
+    margin-top: 16px; text-align: center;
+    font-family: "Cormorant Garamond", "Playfair Display", var(--font-serif);
+    font-style: italic; font-weight: 500; font-size: 27px; line-height: 1;
+    letter-spacing: 0.055em;
+    transform: rotate(-5.5deg);
+    background: linear-gradient(100deg, #8E6524 0%, #E9C98A 26%, #FFF3D2 46%, #D9A94E 66%, #8E6524 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #E9C98A;
+    filter: drop-shadow(0 2px 10px rgba(217, 155, 67, 0.22));
+  }
+  #bootLoader .boot-wordmark small {
+    display: block; margin-top: 7px;
+    font-family: var(--font-mono); font-style: normal; font-weight: 500;
+    font-size: 8.5px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: rgba(212, 175, 115, 0.62); -webkit-text-fill-color: rgba(212, 175, 115, 0.62);
+  }
   @keyframes bootBar {
     0% { transform: translateX(-110%); }
     100% { transform: translateX(360%); }
@@ -911,6 +959,7 @@
     #bootLoader .boot-logo { animation: none; opacity: 0.8; }
     #bootLoader .boot-tooth { animation: none; }
     #bootLoader .boot-bar span { animation: none; width: 100%; opacity: 0.6; }
+    #bootLoader .boot-wordmark { transform: rotate(-5.5deg); }
   }
 
   /* ===== 상단 공지 배너 ===== */
@@ -1209,35 +1258,151 @@
   .sg-val { text-align: right; font-family: var(--font-mono); font-size: 10px; }
   .sg-note { font-size: 10.5px; color: var(--ink-muted); margin-top: 9px; line-height: 1.55; }
 
-  /* ===== 정품 인증서(COA) ===== */
-  #coaModal .modal { max-width: 600px; background: #08080A; border-color: rgba(217, 155, 67, 0.45); }
+  /* ===== 정품 인증서(COA) — 박물관급 인증서 카드 ===== */
+  #coaModal .modal { max-width: 620px; background: #08080A; border-color: rgba(217, 155, 67, 0.45); }
   .coa-card {
-    position: relative; padding: 20px 20px 26px; border-radius: 10px;
-    background: radial-gradient(130% 100% at 50% 0%, #17140F 0%, #050505 72%);
-    border: 1px solid var(--gold); color: #F5F5F7;
+    position: relative; padding: 24px 22px 26px; border-radius: 4px;
+    background:
+      radial-gradient(120% 80% at 50% 0%, #1A1611 0%, #070707 62%),
+      repeating-linear-gradient(45deg, rgba(217,155,67,0.035) 0 2px, transparent 2px 5px);
+    border: 1px solid var(--gold); color: #F5F5F7; overflow: hidden;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
+  /* 이중 정밀 테두리 */
   .coa-card::before {
-    content: ""; position: absolute; inset: 6px; border: 1px solid rgba(217, 155, 67, 0.3);
-    border-radius: 7px; pointer-events: none;
+    content: ""; position: absolute; inset: 7px; border: 1px solid rgba(217, 155, 67, 0.42);
+    pointer-events: none;
   }
+  .coa-card::after {
+    content: ""; position: absolute; inset: 11px; border: 1px solid rgba(217, 155, 67, 0.16);
+    pointer-events: none;
+  }
+  /* 모서리 장식 */
+  .coa-frame::before, .coa-frame::after {
+    content: ""; position: absolute; width: 26px; height: 26px; pointer-events: none;
+    border: 1px solid rgba(217, 155, 67, 0.75);
+  }
+  .coa-frame::before { left: 14px; top: 14px; border-right: 0; border-bottom: 0; }
+  .coa-frame::after { right: 14px; bottom: 14px; border-left: 0; border-top: 0; }
   .coa-brand { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
   .coa-brand img { width: 38px; height: 38px; border-radius: 6px; object-fit: contain; }
-  .coa-brand-name { font-family: var(--font-serif); font-size: 17px; font-weight: 600; letter-spacing: 0.06em; }
-  .coa-brand-sub { font-family: var(--font-display); font-size: 8.9px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
-  .coa-title { text-align: center; margin: 19px 0 4px; font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; }
-  .coa-title-sub { text-align: center; font-family: var(--font-serif); font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted); }
-  .coa-rule { height: 1px; margin: 14px 0 13px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.65; }
+  .coa-brand > div:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+  .coa-brand-name { font-family: var(--font-serif); font-size: 17.5px; font-weight: 600; letter-spacing: 0.08em; }
+  .coa-brand-sub { font-family: var(--font-display); font-size: 8.4px; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-top: 2px; }
+  .coa-crest { flex: 0 0 auto; width: 42px; height: 42px; opacity: 0.95; }
+  .coa-crest svg { width: 100%; height: 100%; display: block; }
+  .coa-title {
+    text-align: center; margin: 20px 0 3px; font-family: var(--font-display);
+    font-size: 15.5px; font-weight: 600; line-height: 1.3; letter-spacing: 0.22em;
+    color: #F0C06A; text-transform: uppercase;
+  }
+  .coa-title-sub { text-align: center; font-family: var(--font-serif); font-size: 10.5px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted); }
+  .coa-latin-title {
+    text-align: center; margin-top: 5px; font-family: var(--font-serif); font-style: italic;
+    font-size: 13.5px; letter-spacing: 0.14em; color: rgba(240, 192, 106, 0.72);
+  }
+  /* 가운데 다이아몬드가 있는 장식 괘선 */
+  .coa-rule { display: flex; align-items: center; gap: 9px; margin: 14px 0 12px; }
+  .coa-rule::before, .coa-rule::after {
+    content: ""; flex: 1 1 auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217,155,67,0.75));
+  }
+  .coa-rule::after { background: linear-gradient(90deg, rgba(217,155,67,0.75), transparent); }
+  .coa-rule span { width: 6px; height: 6px; transform: rotate(45deg); background: var(--gold); flex: 0 0 auto; }
+  .coa-subject {
+    text-align: center; font-family: var(--font-serif); font-size: 11.5px; line-height: 1.6;
+    color: var(--ink-muted); letter-spacing: 0.02em; margin: 0 6px 2px;
+  }
+  .coa-specimen { text-align: center; margin: 13px 0 4px; }
+  .coa-sp-name { font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 1.32; letter-spacing: 0.01em; }
+  .coa-sp-latin { font-family: var(--font-serif); font-size: 13.5px; color: #D8C08D; margin-top: 3px; letter-spacing: 0.02em; }
   .coa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 16px; }
   .coa-field.wide { grid-column: 1 / -1; }
-  .coa-k { font-family: var(--font-serif); font-size: 9.4px; font-weight: 600; line-height: 1.2; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
-  .coa-v { font-family: var(--font-serif); font-size: 15px; font-weight: 600; line-height: 1.42; word-break: break-word; }
-  .coa-guarantee { margin-top: 18px; padding-right: 0; font-family: var(--font-serif); font-size: 12px; line-height: 1.55; letter-spacing: 0.06em; color: #F0C06A; }
-  .coa-guarantee strong { display: block; font-family: var(--font-display); font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; }
+  .coa-k { font-family: var(--font-serif); font-size: 9.2px; font-weight: 600; line-height: 1.2; letter-spacing: 0.17em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .coa-v { font-family: var(--font-serif); font-size: 14.5px; font-weight: 600; line-height: 1.42; word-break: break-word; }
+  .coa-mono { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em; }
+  .coa-prov { margin-top: 13px; padding: 10px 12px; border: 1px dashed rgba(217,155,67,0.35); border-radius: 4px; }
+  .coa-prov-head { font-family: var(--font-display); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
+  .coa-prov-row { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+  .coa-prov-row .coa-k { margin: 0; flex: 0 0 40%; }
+  .coa-prov-row .coa-v { font-size: 13px; font-weight: 500; }
+  .coa-guarantee {
+    margin-top: 16px; padding: 11px 13px; text-align: center;
+    border-top: 1px solid rgba(217,155,67,0.4); border-bottom: 1px solid rgba(217,155,67,0.4);
+    background: rgba(217, 155, 67, 0.07);
+  }
+  .coa-guarantee strong { display: block; font-family: var(--font-display); font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; color: #F0C06A; }
+  .coa-guarantee-ko { display: block; margin-top: 4px; font-family: var(--font-serif); font-size: 12px; font-weight: 600; color: #F0C06A; letter-spacing: 0.04em; }
+  .coa-guarantee-en { display: none; }
+  .coa-guarantee-body { margin: 6px 0 0; font-family: var(--font-serif); font-size: 11.5px; line-height: 1.6; color: #D9DCE2; }
+  .coa-verify { margin-top: 10px; text-align: center; font-family: var(--font-serif); font-size: 10.5px; line-height: 1.55; color: var(--ink-muted); }
+  .coa-sign { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .coa-sign-line { flex: 1 1 auto; border-bottom: 1px solid rgba(245,245,247,0.35); padding-bottom: 4px; }
+  .coa-sign-line span { font-family: var(--font-serif); font-style: italic; font-size: 12.5px; color: #EDE3CB; letter-spacing: 0.04em; }
+  .coa-sign-date { flex: 0 0 auto; text-align: right; font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; color: var(--ink-muted); letter-spacing: 0.04em; }
   .coa-toolbar { display: flex; gap: 8px; margin-top: 14px; }
   .coa-toolbar .btn { flex: 1; justify-content: center; }
   .coa-hint { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; }
   .coa-print-btn { background: var(--gold); border-color: var(--gold); color: #111215; font-weight: 700; }
+
+  /* ===== 쿠키 동의 배너 · 설정 모달 ===== */
+  .cookie-banner {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.86));
+    animation: cookieIn 0.32s ease both;
+  }
+  .cookie-banner[hidden] { display: none; }
+  @keyframes cookieIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .cb-inner {
+    width: 100%; max-width: 980px;
+    background: #0C0D10; border: 1px solid var(--line-strong);
+    border-radius: 14px; padding: 15px 16px 14px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+  }
+  .cb-head { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
+  .cb-desc { margin: 0; font-size: 12px; line-height: 1.62; color: var(--ink-muted); }
+  .cb-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .cb-link {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font-family: var(--font-sans); font-size: 11.5px; font-weight: 700;
+    color: #E7C083; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .cb-link:hover { color: var(--gold); }
+  .cb-dot { color: var(--ink-muted); font-size: 11px; }
+  .cb-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .cb-actions .btn { flex: 1 1 150px; justify-content: center; height: 40px; }
+  .cb-accept { background: var(--gold); border-color: var(--gold); color: #14120F; font-weight: 800; }
+  @media (max-width: 520px) {
+    .cb-inner { padding: 13px 13px 12px; border-radius: 12px; }
+    .cb-desc { font-size: 11.5px; line-height: 1.55; }
+    .cb-actions .btn { flex: 1 1 100%; height: 38px; font-size: 12.5px; }
+  }
+  .ck-list { display: grid; gap: 9px; margin-top: 4px; }
+  .ck-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,0.02);
+  }
+  .ck-txt { flex: 1 1 auto; min-width: 0; }
+  .ck-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .ck-desc { font-size: 11.5px; line-height: 1.5; color: var(--ink-muted); margin-top: 2px; }
+  .ck-always { flex: 0 0 auto; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8FD182; }
+  .ck-switch { position: relative; flex: 0 0 auto; width: 42px; height: 24px; cursor: pointer; }
+  .ck-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .ck-switch span { position: absolute; inset: 0; border-radius: 999px; background: #23262D; border: 1px solid var(--line-strong); transition: background 0.18s ease, border-color 0.18s ease; }
+  .ck-switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #8A9099; transition: transform 0.18s ease, background 0.18s ease; }
+  .ck-switch input:checked + span { background: rgba(217,155,67,0.35); border-color: var(--gold); }
+  .ck-switch input:checked + span::after { transform: translateX(18px); background: #F0C06A; }
+  .ck-switch input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ck-actions { display: flex; gap: 8px; margin-top: 13px; flex-wrap: wrap; }
+  .ck-actions .btn { flex: 1 1 150px; justify-content: center; }
+  .ck-note { margin-top: 9px; font-size: 11px; color: var(--ink-muted); line-height: 1.55; }
+  .cookie-doc { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); max-height: 62vh; overflow: auto; }
+  .cookie-doc h4 { margin: 14px 0 5px; font-size: 12.5px; color: var(--gold); letter-spacing: 0.04em; }
+  .cookie-doc p { margin: 0 0 9px; }
+  .cookie-doc ul { margin: 0 0 9px; padding-left: 17px; }
+  .cookie-doc li { margin-bottom: 4px; }
 
   /* ===== 우측 하단 빠른 문의 플로팅 버튼 ===== */
   .fab-stack {
@@ -1302,6 +1467,15 @@
   .yt-post-label { font-size: 13px; font-weight: 700; line-height: 1.35; }
   .yt-post-url { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: break-all; }
   .yt-post-arrow { margin-left: auto; flex: 0 0 auto; color: var(--gold); font-size: 16px; line-height: 1; }
+  .video-consent {
+    width: 100%; height: 100%; min-height: 190px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 9px; cursor: pointer;
+    background: linear-gradient(160deg, #14161A, #0A0B0D); color: var(--ink-muted);
+    border: 0; font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; line-height: 1.5;
+    padding: 18px; text-align: center;
+  }
+  .video-consent svg { width: 34px; height: 34px; color: var(--gold); opacity: 0.9; }
+  .video-consent:hover { color: var(--ink); }
 
   /* --- 경매 --- */
   .auc-badge {
@@ -1467,6 +1641,17 @@
   .review-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* --- 서비스 화석 · 묶음배송 게이지 --- */
+  .filter-kind { margin: 0 0 11px; }
+  .fk-label { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
+  .fk-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kind-chip {
+    border: 1px solid var(--line-strong); background: #101216; color: var(--ink-muted);
+    font-family: var(--font-sans); font-size: 12px; font-weight: 600; line-height: 1.2;
+    padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .kind-chip:hover { color: var(--ink); border-color: var(--gold-line); }
+  .kind-chip.active { color: #14120F; background: var(--gold); border-color: var(--gold); font-weight: 700; }
   .gift-gauge {
     border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px;
     background: linear-gradient(180deg, rgba(217, 155, 67, 0.07), rgba(217, 155, 67, 0.02));
@@ -1481,6 +1666,8 @@
   .gg-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; line-height: 1.5; }
   .gg-note.ok { color: var(--gold); font-weight: 700; }
   .gg-bundle { font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; opacity: 0.85; line-height: 1.5; }
+  .gg-gift { font-size: 10.5px; color: var(--ink-muted); margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); line-height: 1.5; }
+  .gg-gift.ok { color: #E7C083; }
   @media (max-width: 460px) { .gg-title { font-size: 11px; } .gg-note { font-size: 11px; } }
   .map-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
   .map-btn {
@@ -1528,7 +1715,7 @@
   /* 인증서 사진: 높이는 고정하고 사진은 absolute + inset:0 + contain 으로 전체를 보여 준다.
      (aspect-ratio 박스 안의 height:100% 는 사진 원본 높이로 늘어나 위아래가 잘렸다) */
   .coa-photo {
-    position: relative; margin: 12px 0 0; border: 1px solid rgba(217, 155, 67, 0.35); border-radius: 8px;
+    position: relative; margin: 14px 0 0; border: 1px solid rgba(217, 155, 67, 0.35); border-radius: 3px;
     overflow: hidden; background: #000; height: clamp(190px, 58vw, 288px);
     display: grid; place-items: center;
   }
@@ -1543,7 +1730,7 @@
   .coa-qr { flex: 0 0 auto; width: 126px; text-align: center; }
   .coa-qr-box { width: 126px; height: 126px; background: #fff; border-radius: 6px; padding: 6px; box-sizing: border-box; }
   .coa-qr-box svg { width: 100%; height: 100%; display: block; }
-  .coa-qr-cap { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-top: 5px; line-height: 1.4; }
+  .coa-qr-cap { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-top: 5px; line-height: 1.4; word-break: keep-all; }
   /* 금박 인장: 글자를 SVG 안에 넣어 원 밖으로 절대 넘치지 않게 한다 */
   .coa-seal {
     position: static; flex: 0 0 auto; width: 88px; height: 88px; margin-left: auto;
@@ -1558,7 +1745,7 @@
   .coa-seal .seal-mid { font-size: 14px; letter-spacing: 0.6px; }
   .coa-seal .seal-bot { font-size: 5.5px; letter-spacing: 0.12px; }
   .coa-serial {
-    display: inline-block; margin-top: 4px; font-family: var(--font-mono); font-size: 12.5px;
+    display: inline-block; margin-top: 2px; font-family: var(--font-mono); font-size: 12.5px;
     font-weight: 700; letter-spacing: 0.04em; color: #F0C06A; word-break: break-all;
   }
   .coa-lookup-note { font-size: 11px; line-height: 1.55; color: var(--ink-muted); margin-top: 10px; }
@@ -1583,8 +1770,8 @@
     .coa-card { border-radius: 0; min-height: 250mm; display: flex; flex-direction: column; justify-content: flex-start; }
     /* A4 한 장에 맞춘 인쇄 비율 */
     #coaModal .modal { width: 176mm !important; max-width: 176mm !important; margin: 0 auto !important; }
-    .coa-card { padding: 9mm 9mm 10mm !important; min-height: 0 !important; }
-    .coa-photo { aspect-ratio: auto !important; height: 52mm; max-height: 52mm; margin-top: 4mm; }
+    .coa-card { padding: 6mm 7mm 6mm !important; min-height: 0 !important; }
+    .coa-photo { aspect-ratio: auto !important; height: 35mm; max-height: 35mm; margin-top: 2.5mm; }
     .coa-photo img { object-fit: contain !important; }
     /* 인쇄 인증서는 흰 바탕이므로 겹침 패턴·받침을 빼고 진한 골드 글씨만 남긴다 */
     .coa-photo::after { display: none !important; }
@@ -1592,20 +1779,38 @@
     .coa-brand img { width: 13mm; height: 13mm; }
     .coa-brand-name { font-size: 15pt; }
     .coa-brand-sub { font-size: 6.8pt; }
-    .coa-title { font-size: 13pt; margin: 5mm 0 1.5mm; }
+    .coa-title { font-size: 13pt; margin: 3mm 0 1mm; }
     .coa-title-sub { font-size: 8pt; }
-    .coa-rule { margin: 4mm 0 3mm; }
-    .coa-grid { gap: 3.8mm 8mm; }
+    .coa-rule { margin: 2.5mm 0 2mm; }
+    .coa-grid { gap: 2.6mm 8mm; }
     .coa-k { font-size: 7.4pt; }
     .coa-v { font-size: 11pt; }
     .coa-serial { font-size: 11pt; }
-    .coa-desc { font-size: 10pt; line-height: 1.6; margin-top: 4mm; }
-    .coa-foot { margin-top: 5mm; align-items: center; break-inside: avoid; page-break-inside: avoid; }
-    .coa-qr { width: 32mm; }
-    .coa-qr-box { width: 32mm; height: 32mm; padding: 2mm; }
-    .coa-qr-cap { font-size: 6.2pt; margin-top: 2mm; }
-    .coa-seal { width: 27mm; height: 27mm; }
-    .coa-guarantee { font-size: 9pt; margin-top: 5mm; padding-right: 0; break-inside: avoid; page-break-inside: avoid; }
+    .coa-desc { font-size: 9pt; line-height: 1.5; margin-top: 3mm; }
+    .coa-foot { margin-top: 3mm; align-items: center; break-inside: avoid; page-break-inside: avoid; }
+    .coa-qr { width: 30mm; }
+    .coa-qr-box { width: 28mm; height: 28mm; padding: 2mm; }
+    .coa-qr-cap { font-size: 5.6pt; margin-top: 1.2mm; line-height: 1.3; word-break: keep-all; }
+    .coa-seal { width: 24mm; height: 24mm; }
+    .coa-guarantee { font-size: 8.6pt; margin-top: 3mm; padding: 2.4mm 4mm; break-inside: avoid; page-break-inside: avoid; }
+    .coa-guarantee strong { font-size: 8.6pt; }
+    .coa-guarantee-ko { font-size: 8.4pt; }
+    .coa-guarantee-body { font-size: 7.8pt; line-height: 1.45; }
+    .coa-crest { width: 11mm; height: 11mm; }
+    .coa-latin-title { font-size: 9.5pt; margin-top: 1mm; }
+    .coa-subject { font-size: 8pt; margin: 0 4mm 1mm; }
+    .coa-specimen { margin: 2mm 0 1mm; }
+    .coa-sp-name { font-size: 13pt; }
+    .coa-sp-latin { font-size: 10pt; }
+    .coa-prov { margin-top: 2mm; padding: 1.4mm 3mm; break-inside: avoid; }
+    .coa-prov-head { font-size: 7.4pt; margin-bottom: 1.5mm; }
+    .coa-prov-row .coa-v { font-size: 9pt; }
+    .coa-verify { font-size: 7pt; margin-top: 1.6mm; }
+    .coa-sign { margin-top: 2mm; }
+    .coa-sign-line span { font-size: 9pt; }
+    .coa-sign-date { font-size: 6.8pt; }
+    .coa-card::after { inset: 9px; }
+    .coa-frame::before, .coa-frame::after { width: 7mm; height: 7mm; }
   }
 
   /* ==========================================================================
@@ -1882,69 +2087,8 @@
                     미니 표본 라벨 · 관리자 인기 표본 리포트
      ========================================================================== */
 
-  /* --- 실물 크기 비교 오버레이 (라이트박스 · 갤러리) --- */
+  /* --- 사진 확대(라이트박스) 프레임 --- */
   .lb-frame { position: relative; }
-  /* 하단 컨트롤 바(실물 크기 비교 · 미세 조정) 위쪽에만 그린다 — 예전에는 눈금자 숫자가 바 뒤로 들어가 잘렸다 */
-  .lb-scale-layer { position: absolute; inset: 0 0 104px 0; z-index: 2; pointer-events: none; overflow: hidden; border-radius: 6px; }
-  .lb-scale-layer[hidden] { display: none; }
-  /* 100원 동전: 은색 동전 톤(금색 아님) */
-  .lb-coin {
-    position: absolute; right: 4%; bottom: 3%; border-radius: 50%; display: grid; place-items: center;
-    background: radial-gradient(circle at 34% 26%, #FFFFFF 0%, #E3E6EA 38%, #B9BFC7 72%, #8A9099 100%);
-    border: 1px solid rgba(70, 76, 84, 0.75);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 -2px 6px rgba(120, 126, 134, 0.5), 0 4px 16px rgba(0, 0, 0, 0.65);
-    color: #3F444B; font-family: var(--font-mono); font-weight: 800; line-height: 1; opacity: 0.95;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  }
-  .lb-coin[hidden] { display: none; }
-  .lb-ruler { position: absolute; left: 4%; bottom: 4%; }
-  .lb-ruler[hidden] { display: none; }
-  .lb-ruler .rbar {
-    position: absolute; left: 0; bottom: 0; height: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.9); border-top: 0;
-    background: rgba(0, 0, 0, 0.55);
-  }
-  .lb-ruler .rlab {
-    position: absolute; bottom: 11px; transform: translateX(-50%);
-    font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #fff;
-    background: rgba(0, 0, 0, 0.62); border-radius: 3px; padding: 1px 3px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); white-space: nowrap;
-  }
-  .lb-ruler .rlab.first { transform: translateX(-30%); }
-  .lb-ruler .rtick { position: absolute; bottom: 0; width: 1px; height: 9px; background: rgba(255, 255, 255, 0.95); }
-  .lb-ruler .rtick.minor { height: 5px; background: rgba(255, 255, 255, 0.65); }
-  /* 세로 사진: 왼쪽 여백에 세로 자를 세운다 */
-  .lb-ruler.vertical { left: 3%; right: auto; bottom: auto; top: 4%; }
-  .lb-ruler.vertical .rbar { left: 0; bottom: auto; top: 0; width: 9px; height: 100%; border: 1px solid rgba(255, 255, 255, 0.9); border-left: 0; }
-  .lb-ruler.vertical .rtick { bottom: auto; left: 0; width: 9px; height: 1px; }
-  .lb-ruler.vertical .rtick.minor { width: 5px; height: 1px; }
-  .lb-ruler.vertical .rlab { bottom: auto; left: 12px; transform: translateY(-50%); }
-  .lb-ruler.vertical .rlab.first { transform: translateY(-20%); }
-  .lb-scale-bar {
-    position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
-    max-width: 94vw; padding: 6px 11px; border-radius: 999px; z-index: 4;
-    background: rgba(20, 20, 22, 0.86); border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #EDEDEF; font-size: 11px; line-height: 1.2;
-  }
-  .lb-scale-bar .lb-scale-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #F0C06A; font-weight: 700; }
-  .lb-scale-bar select {
-    background: #101114; color: #EDEDEF; border: 1px solid rgba(255, 255, 255, 0.24);
-    border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 700; outline: none; max-width: 46vw;
-  }
-  .lb-scale-bar input[type=range] { width: 74px; accent-color: var(--gold); height: 14px; }
-  .lb-scale-bar .lb-fine-wrap { display: none; align-items: center; gap: 4px; font-size: 10px; color: #A1A6B0; }
-  .lb-scale-bar .lb-fine-wrap.on { display: inline-flex; }
-  .lb-scale-note { position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%); max-width: 90vw; text-align: center; font-size: 10.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.78); font-family: var(--font-mono); z-index: 4; background: rgba(20, 20, 22, 0.74); border-radius: 8px; padding: 3px 9px; }
-  @media (max-width: 560px) {
-    .lb-scale-note { bottom: 118px; font-size: 10px; max-width: 88vw; }
-    .lb-scale-bar { bottom: 46px; gap: 5px; padding: 5px 9px; }
-    .lb-scale-bar .lb-scale-title { font-size: 9px; }
-    .lb-scale-bar select { font-size: 10.5px; max-width: 52vw; }
-  }
-  .lb-scale-note[hidden] { display: none; }
-  .pd-scale-row { display: flex; justify-content: flex-end; margin-top: 6px; }
-  .pd-scale-row .btn { font-size: 11.5px; padding: 6px 11px; height: auto; }
 
   /* --- 예상 총액 계산기 (상품 상세) --- */
   .total-calc {
@@ -2479,6 +2623,7 @@
         </g>
       </svg>
       <div class="boot-bar"><span></span></div>
+      <div class="boot-wordmark" aria-hidden="true">FOSSIL.6600ly<small>Natural History Archive</small></div>
     </div>
   </div>
 
@@ -2570,6 +2715,14 @@
           </button>
         </div>
         <div class="adv-filter" id="advFilter" hidden>
+        <div class="filter-kind" role="group" aria-labelledby="kindFilterLabel">
+          <span class="fk-label" id="kindFilterLabel" data-i18n="filterKindLabel">판매 방식</span>
+          <div class="fk-row">
+            <button class="kind-chip active" type="button" data-kind="" data-i18n="filterKindAll">전체</button>
+            <button class="kind-chip" type="button" data-kind="auction" data-i18n="filterKindAuction">경매 매물</button>
+            <button class="kind-chip" type="button" data-kind="buy" data-i18n="filterKindBuy">일반 구매 매물</button>
+          </div>
+        </div>
         <div class="filter-selects">
           <select class="mini-select" id="eraFilter" data-i18n-aria="filterEra" aria-label="시대"></select>
           <select class="mini-select" id="originFilter" data-i18n-aria="filterOrigin" aria-label="산지"></select>
@@ -2643,8 +2796,6 @@
             <input type="range" id="angleRange" min="1" max="1" value="1" step="1" data-i18n-aria="angleLabel" aria-label="각도">
             <span class="angle-count" id="angleCount">1 / 1</span>
           </div>
-          <!-- 사진 위 실물 크기 비교 오버레이 열기 -->
-          <div class="pd-scale-row"><button class="btn" id="pdScaleBtn" type="button" data-i18n="scaleOpenBtn">실물 크기 비교</button></div>
           <div class="pd-video-head" id="detailVideoHead" style="display:none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5v-5Z"/></svg>
             <span data-i18n="videoTitle">실물 영상</span>
@@ -2676,7 +2827,6 @@
           <div style="margin:-6px 0 14px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" id="pdWishBtn" type="button" data-i18n="wishAdd">♡ 찜하기</button>
             <button class="btn" id="pdShareBtn" type="button" data-i18n="shareLink">링크 복사</button>
-            <button class="btn" id="pdCoaBtn" type="button" data-i18n="coaOpen">정품 인증서 보기</button>
           </div>
 
           <div class="pd-buy-row" id="visitorBuyArea">
@@ -2701,6 +2851,9 @@
             <div><strong data-i18n="specOrigin">산지</strong>: <span id="detailOrigin">-</span></div>
             <div><strong data-i18n="specSize">크기</strong>: <span id="detailSize">-</span></div>
           </div>
+
+          <!-- 지층 · 채집 이력 (값이 있을 때만 보인다) -->
+          <div class="prov-card" id="detailProvenance" hidden></div>
 
           <!-- 크기 비교 가이드 (동전 · 카드 · 손바닥) -->
           <div class="size-guide" id="detailSizeGuide"></div>
@@ -2832,7 +2985,6 @@
           <button class="foot-linkish" data-open-view="timeline" type="button" data-i18n="navTimeline">지질 시대 타임라인</button>
           <button class="foot-linkish" data-open-view="map" type="button" data-i18n="navMap">세계 화석 지도</button>
           <button class="foot-linkish" data-open-view="encyclopedia" type="button" data-i18n="navEncyclopedia">공룡·고생물 백과사전</button>
-          <button class="foot-linkish" data-open-view="coa" type="button" data-i18n="navCoa">정품 인증서 조회</button>
           <button class="foot-linkish" data-open-view="guide" type="button" data-i18n="guideTitle">진품 구별법 · 화석 보관 가이드</button>
           <button class="foot-linkish" data-open-view="magazine" type="button" data-i18n="magTitle">화석 이야기 · 입고 소식</button>
           <button class="foot-linkish" data-open-view="about" type="button" data-i18n="aboutTitle">브랜드 소개</button>
@@ -2847,12 +2999,19 @@
         </details>
         <details>
           <summary data-i18n="polShipTitle">배송 · 통관 안내 (Worldwide Shipping)</summary>
-          <p data-i18n="polShipBody">국내는 기본 4,000원(제주·도서산간 5,000원), 해외는 우체국 EMS 국제특송 기준 지역별 28,000~42,000원이 적용됩니다. 해외 배송은 통관에 1~3주가 걸릴 수 있고, 관세·부가세는 수령인이 부담합니다. CITES 적용 품목은 사전에 서류와 수출입 가능 여부를 안내드립니다.</p>
+          <p data-i18n="polShipBody">국내 배송비는 4,000원(제주·도서산간 5,000원)이고, 상품 금액 70,000원 이상이면 무료입니다. 해외는 우체국 EMS 국제특송 실요금이 적용됩니다.</p>
+        </details>
+        <details>
+          <summary data-i18n="polGuaranteeTitle">파손 · 진품 불일치 보증</summary>
+          <p data-i18n="polGuaranteeBody">운송 중 파손된 표본은 배송 완료 후 7일 이내에 언박싱 사진·영상을 보내 주시면 전액 환불하거나 같은 표본으로 교환해 드립니다.</p>
         </details>
       </div>
 
-      <div class="foot-install-guide" id="footInstallGuide">
-        <div class="fig-title" data-i18n="installTitle">홈 화면에 앱으로 설치</div>
+      <details class="foot-install-guide" id="footInstallGuide">
+        <summary>
+          <span class="fig-title" data-i18n="installTitle">홈 화면에 앱으로 설치</span>
+          <svg class="fig-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
         <div class="fig-grid">
           <div class="fig-item">
             <div class="fig-dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 5.4h2M10.4 18.6h3.2"/></svg><span>iPhone · iPad — Safari</span></div>
@@ -2867,8 +3026,7 @@
             <div class="fig-steps" data-i18n="installPc">Chrome·Edge로 연 뒤, 주소창 오른쪽의 설치 아이콘(또는 메뉴 → '앱을 설치')을 누르세요.</div>
           </div>
         </div>
-        <div class="fig-note" data-i18n="installNote">이미 홈 화면에 추가한 앱은 아이콘을 지우고 다시 추가하면 새 아이콘으로 바뀝니다.</div>
-      </div>
+      </details>
 
       <div class="foot-bottom">
         <div class="foot-copy">© 2026 FOSSIL.6600ly.com · All rights reserved.</div>
@@ -2877,6 +3035,7 @@
           <label class="foot-h" for="langSelect" style="margin:0;">Language</label>
           <select class="lang-select" id="langSelect" aria-label="Language"></select>
           <select class="cur-select" id="curSelectFoot" data-i18n-aria="curLabel" aria-label="통화"></select>
+          <button class="foot-linkish" id="cookieSettingsFoot" type="button" data-i18n="cookieTitle">Cookie Settings</button>
           <button class="toggle-btn" id="fontToggle" type="button" aria-label="글자 크기" data-i18n-aria="fontSize"><span aria-hidden="true" style="font-family:var(--font-mono);font-weight:800;">A+</span></button>
           <button class="toggle-btn" id="unitToggle" type="button" aria-label="단위" data-i18n-aria="unitToggle">cm</button>
           <button class="sound-btn" id="soundToggle" type="button" aria-label="효과음" data-i18n-aria="soundOn">
@@ -3565,27 +3724,7 @@
     </div>
   </div>
 
-  <!-- 정품 인증서(COA) 번호 조회 -->
-  <div class="modal-backdrop" id="coaLookupModal">
-    <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;">
-      <div class="modal-head">
-        <strong style="font-size:15px;" data-i18n="coaLookupTitle">정품 인증서 조회</strong>
-        <button class="modal-close" data-close="coaLookupModal" type="button">×</button>
-      </div>
-      <p class="modal-sub" style="margin-top:-2px;" data-i18n="coaLookupHint">상품 고유번호(item-…) 또는 주문번호(ORD-…)를 입력하면 해당 표본의 정품 인증서를 바로 열어 드립니다.</p>
-      <form id="coaLookupForm">
-        <div class="form-group">
-          <label for="coaLookupInput" data-i18n="coaSerialLabel">고유 인증번호</label>
-          <input class="form-control" id="coaLookupInput" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="coaLookupPh">
-        </div>
-        <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center;" data-i18n="coaLookupBtn">조회하기</button>
-      </form>
-      <div class="coa-lookup-note" id="coaLookupNotice"></div>
-      <div id="coaLookupRecent" style="margin-top:12px;"></div>
-    </div>
-  </div>
-
-  <!-- 지질 시대 타임라인 -->
+<!-- 지질 시대 타임라인 -->
   <div class="modal-backdrop" id="timelineModal">
     <div class="modal modal-wide" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -3702,7 +3841,7 @@
   <div class="modal-backdrop" id="wallModal">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="wallTitleEl">
       <div class="modal-head">
-        <strong id="wallTitleEl" style="font-size:16px;">공유 목록</strong>
+        <strong id="wallTitleEl" style="font-size:16px;">Share list</strong>
         <button class="modal-close" data-close="wallModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
       </div>
       <div id="wallBody"></div>
@@ -3961,31 +4100,86 @@
     <div class="lb-frame" id="lbFrame">
       <img id="lbImg" alt="">
       <span class="wm-layer" id="lbWm" aria-hidden="true"></span>
-      <!-- 실물 크기 비교: 사진 위에 100원 동전(24mm) 또는 1cm 눈금자를 겹쳐 그린다 -->
-      <div class="lb-scale-layer" id="lbScaleLayer" hidden>
-        <div class="lb-ruler" id="lbRuler" hidden></div>
-      </div>
     </div>
     <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="다음 사진" data-i18n-aria="lightboxNext">›</button>
     <div class="lb-count" id="lbCount">1 / 1</div>
-    <div class="lb-scale-bar" id="lbScaleBar">
-      <span class="lb-scale-title" data-i18n="scaleTitle">실물 크기 비교</span>
-      <select id="lbScaleMode">
-        <option value="off" data-i18n="scaleOff">끄기</option>
-        <option value="ruler" data-i18n="scaleRuler">1cm 눈금자</option>
-      </select>
-      <span class="lb-fine-wrap" id="lbFineWrap">
-        <span data-i18n="scaleFine">미세 조정</span>
-        <input type="range" id="lbScaleFine" min="40" max="260" step="5" value="100" aria-label="scale">
-      </span>
-    </div>
-    <div class="lb-scale-note" id="lbScaleNote" hidden></div>
   </div>
 
   <!-- 공유 링크 토스트(복사 실패 시 주소 선택 가능) -->
   <div class="share-toast" id="shareToast" role="status" aria-live="polite">
     <div class="share-toast-msg" id="shareToastMsg"></div>
     <input id="shareToastUrl" type="text" readonly>
+  </div>
+
+  <!-- ===== 쿠키 동의 배너 · 쿠키 설정 모달 ===== -->
+  <div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-labelledby="cookieTitle" hidden>
+    <div class="cb-inner">
+      <div class="cb-head" id="cookieTitle" data-i18n="cookieTitle">Cookie Settings</div>
+      <p class="cb-desc" data-i18n="cookieDesc">We and our partners use cookies and similar technologies to analyse site performance, provide social media functionality and to deliver personalised commercial content on this and other websites. By clicking 'Agree', you consent to our Cookie Notice. You may change your settings anytime by clicking 'Manage cookies'.</p>
+      <div class="cb-links">
+        <button class="cb-link" type="button" data-cookie-doc="privacy" data-i18n="cookiePrivacyLink">Data Protection &amp; Privacy Notice</button>
+        <span class="cb-dot" aria-hidden="true">·</span>
+        <button class="cb-link" type="button" data-cookie-doc="notice" data-i18n="cookieNoticeLink">Cookie Notice</button>
+      </div>
+      <div class="cb-actions">
+        <button class="btn cb-accept" id="cookieAcceptAll" type="button" data-i18n="cookieAcceptAll">Accept All</button>
+        <button class="btn cb-manage" id="cookieManageBtn" type="button" data-i18n="cookieManage">Manage Cookies</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cookieModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" style="max-width:560px;">
+      <div class="modal-head">
+        <strong id="cookieModalTitle" style="font-size:15px;" data-i18n="cookieTitle">Cookie Settings</strong>
+        <button class="modal-close" data-close="cookieModal" type="button">×</button>
+      </div>
+      <p class="modal-sub" style="margin-top:-2px;" data-i18n="cookieManageDesc">Choose which cookies FOSSIL.6600ly may use. Necessary cookies are always on because the shop cannot work without them.</p>
+      <div class="ck-list">
+        <div class="ck-row">
+          <div class="ck-txt">
+            <div class="ck-name" data-i18n="cookieNecessary">Necessary</div>
+            <div class="ck-desc" data-i18n="cookieNecessaryDesc">Sign-in, cart, language and security. These cannot be switched off.</div>
+          </div>
+          <span class="ck-always" data-i18n="cookieAlways">Always on</span>
+        </div>
+        <div class="ck-row">
+          <div class="ck-txt">
+            <div class="ck-name" data-i18n="cookieAnalytics">Analytics</div>
+            <div class="ck-desc" data-i18n="cookieAnalyticsDesc">Anonymous visit counts that tell us which specimens people look at.</div>
+          </div>
+          <label class="ck-switch"><input type="checkbox" id="ckAnalytics"><span></span></label>
+        </div>
+        <div class="ck-row">
+          <div class="ck-txt">
+            <div class="ck-name" data-i18n="cookieMarketing">Personalised content</div>
+            <div class="ck-desc" data-i18n="cookieMarketingDesc">Third-party media such as YouTube specimen videos and social media buttons.</div>
+          </div>
+          <label class="ck-switch"><input type="checkbox" id="ckMarketing"><span></span></label>
+        </div>
+      </div>
+      <div class="ck-actions">
+        <button class="btn" id="cookieRejectAll" type="button" data-i18n="cookieRejectAll">Reject optional</button>
+        <button class="btn btn-gold" id="cookieSaveBtn" type="button" data-i18n="cookieSave">Save settings</button>
+      </div>
+      <div class="cb-links" style="margin-top:11px;">
+        <button class="cb-link" type="button" data-cookie-doc="privacy" data-i18n="cookiePrivacyLink">Data Protection &amp; Privacy Notice</button>
+        <span class="cb-dot" aria-hidden="true">·</span>
+        <button class="cb-link" type="button" data-cookie-doc="notice" data-i18n="cookieNoticeLink">Cookie Notice</button>
+      </div>
+      <div class="ck-note" data-i18n="cookieFooterNote">You can reopen this panel anytime from 'Cookie Settings' in the footer.</div>
+    </div>
+  </div>
+
+  <!-- 쿠키 고지 · 개인정보 고지 문서 모달 -->
+  <div class="modal-backdrop" id="cookieDocModal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:600px;">
+      <div class="modal-head">
+        <strong id="cookieDocTitle" style="font-size:15px;">Cookie Notice</strong>
+        <button class="modal-close" data-close="cookieDocModal" type="button">×</button>
+      </div>
+      <div class="cookie-doc" id="cookieDocBody"></div>
+    </div>
   </div>
 
 <script>
@@ -4582,8 +4776,6 @@
   let productReportSort = "views";         // views | wish | orders | revenue
   let sitePhoneNumber = "";                // 대표 연락처 (__site_links__ 에 함께 저장)
   // 실물 크기 비교 오버레이 상태
-  let lbScaleMode = "off";                 // off | ruler
-  let lbScaleFine = 100;                   // 미세 조정(%) — 사진 속 표본 크기에 맞춰 보정
   let labelPrintProduct = null;            // 미니 라벨로 인쇄할 상품
 
   const SVGS = {
@@ -4687,6 +4879,7 @@
   }
   function trackPageView() {
     if (!sb || !analyticsReady) return;   // SQL 미실행이면 호출 자체를 하지 않는다(콘솔 404 방지)
+    if (!cookieConsent().analytics) return;   // 쿠키 설정에서 분석에 동의한 경우에만 집계한다
     try {
       if (sessionStorage.getItem("pv_sent")) return;
       sessionStorage.setItem("pv_sent", "1");
@@ -4977,6 +5170,12 @@
   //  해외: 2026년 우체국 EMS 비서류 1kg 기준 요금(추가운송수수료 포함) · 세종시 우체국 발송
   const SHIP_KR = 4000;
   const SHIP_KR_ISLAND = 5000;
+  // 국내 무료 배송 기준: 상품 금액 70,000원 이상 (배송비 제외 · 할인 전 상품 금액)
+  const FREE_SHIP_MIN = 70000;
+  function freeShipApplies(country, subtotal) {
+    const c = String(country || "KR").trim().toUpperCase();
+    return c === "KR" && Number(subtotal || 0) >= FREE_SHIP_MIN;
+  }
   const SHIP_EMS = {
     SG: 16500, CN: 20000, MY: 23000,
     TW: 25500, TH: 25500, VN: 25500, PH: 25500,
@@ -4991,9 +5190,10 @@
     ZA: 52500, MX: 52500, BR: 52500, AR: 52500, CL: 52500, CO: 52500,
     PE: 52500, OTHER: 52500
   };
-  function calcShipping(country, zip, addr, islandChecked) {
+  function calcShipping(country, zip, addr, islandChecked, subtotal) {
     const c = String(country || "KR").trim().toUpperCase();
     if (c === "KR") {
+      if (freeShipApplies("KR", subtotal)) return 0;      // 70,000원 이상 국내 무료 배송
       const z = String(zip || "").trim();
       const a = String(addr || "");
       const island = !!islandChecked || z.startsWith("63") || /제주|울릉|도서/.test(a);
@@ -5065,8 +5265,7 @@
     refreshApproxEverywhere();
     if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) renderReviews(currentId);
     refreshProductPageLang();   // 상세 페이지 줄기·진품 보증 배지도 즉시 새 언어로
-    // 실물 크기 비교 안내문 · 예상 총액 계산기도 새 언어로 다시 그린다
-    if (isLightboxOpen()) renderLbScale();
+    // 예상 총액 계산기도 새 언어로 다시 그린다
     if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) renderTotalCalc(products.find(i =>i.id === currentId));
     // 열려 있는 정품 인증서(COA)도 새 언어로 다시 그린다
     const cModal = document.getElementById("coaModal");
@@ -5085,8 +5284,6 @@
     if (mapM && mapM.classList.contains("open")) renderMap();
     const encM = document.getElementById("encyclopediaModal");
     if (encM && encM.classList.contains("open")) renderEncyclopedia();
-    const lookupM = document.getElementById("coaLookupModal");
-    if (lookupM && lookupM.classList.contains("open")) renderCoaQuickList();
     // 경매 패널의 남은 시간·입찰 문구도 새 언어로
     if (currentId) { const ci = products.find(p =>String(p.id) === String(currentId)); if (ci && auctionInfoOf(ci)) renderDetailAuction(ci); }
     renderMailAdmin();
@@ -5166,21 +5363,26 @@
     document.getElementById("guestToast").classList.add("show");
   }
 
-  // 첫 로딩 오버레이: 상품이 준비되면(최소 0.4초 뒤) 부드럽게 걷어 낸다
+  // 첫 로딩 오버레이: 실제 초기 데이터(상품·설정 레코드) 로딩이 끝났을 때만 걷어 낸다.
+  //  · finishBoot() 는 fetchProducts() 가 성공·실패로 확정된 뒤에만 불린다.
+  //  · 그래도 화면이 갇히지 않도록 안전 폴백(15초)만 남겨 두고, 폴백으로 닫히면 안내 문구를 남긴다.
   const bootStartedAt = Date.now();
+  const BOOT_MAX_WAIT_MS = 15000;
   let bootFinished = false;
-  function finishBoot() {
+  function paintBoot() { try { renderGrid(); } catch (e) {} }
+  function finishBoot(forced) {
     if (bootFinished) return;
     bootFinished = true;
     isInitialLoading = false;
     const el = document.getElementById("bootLoader");
     const wait = Math.max(0, 420 - (Date.now() - bootStartedAt));
     setTimeout(() => {
-      renderGrid();
+      paintBoot();
       if (!el) return;
       el.classList.add("hide");
       setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
     }, wait);
+    if (forced) console.warn("boot: 데이터 로딩이 끝나기 전에 안전 폴백으로 로딩 화면을 닫았습니다");
   }
 
   async function fetchProducts() {
@@ -5413,7 +5615,7 @@
     const qtyEl = document.getElementById("pdQtyInput");
     const qty = Math.max(1, Number(qtyEl && qtyEl.value) || 1);
     const goods = effectivePrice(item) * qty;
-    const ship = calcShipping(country, "", "", island);
+    const ship = calcShipping(country, "", "", island, goods);
     const lines = document.getElementById("tcLines");
     if (lines) {
       lines.innerHTML =
@@ -6053,9 +6255,6 @@
     let params = null;
     try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
     if (!params) return false;
-    // ?coa=<번호>&lang=<언어> → 그 표본의 정품 인증서를 곧바로 연다
-    const coa = params.get("coa");
-    if (coa) { openCoaBySerial(normalizeCoaSerial(coa), true); return true; }
     const id = params.get("item") || "";
     if (!id) return false;
     if (!products.some(p =>p.id === id)) { if (!products.length) deepLinkPending = true; return false; }
@@ -6082,7 +6281,6 @@
       const it = products.find(p => String(p.id) === String(currentId));
       wm.style.display = (it && parseAuthNote(it.auth_note).noWm) ? "none" : "";
     }
-    renderLbScale();
   }
   function openLightbox(idx) {
     const lb = document.getElementById("lightbox");
@@ -6109,122 +6307,6 @@
     if (n < 2) return;
     lbIdx = (lbIdx + dir + n) % n;
     syncLightbox();
-  }
-
-  // ── 사진 위 실물 크기 비교 오버레이 (100원 동전 · 1cm 눈금자) ────────────────────
-  //  · 상품 크기(item.size)를 읽어 '사진 폭 = 표본 크기'로 보고 1cm 당 화면 픽셀을 잡는다.
-  //  · 사진마다 여백이 달라 미세 조정(slider)으로 비율을 눈으로 맞출 수 있다.
-  const COIN_DIAMETER_CM = 2.4;   // 대한민국 100원 동전 지름 24mm
-  const SCALE_FILL = 0.78;        // 사진 긴 변에서 표본이 차지하는 비율(사진 여백 고려)
-  // 크기 문자열에서 긴 치수·짧은 치수를 함께 읽는다 ("15.3 × 2.7 cm" → max 15.3, min 2.7)
-  function parseSizeCmDims(raw) {
-    const max = parseSizeCm(raw);
-    if (!(max > 0)) return { max: 0, min: 0 };
-    const s = String(raw || "");
-    const re = /(\d+(?:[.,]\d+)?(?:\s*[×xX*~\-–—]\s*\d+(?:[.,]\d+)?)*)\s*(cm|mm|㎝|㎜|inch|in|m)(?![A-Za-z])/gi;
-    const vals = [];
-    let m;
-    while ((m = re.exec(s)) !== null) {
-      const unitRaw = String(m[2] || "").toLowerCase();
-      const unit = unitRaw === "㎝" ? "cm" : unitRaw === "㎜" ? "mm" : unitRaw;
-      String(m[1]).split(/\s*[×xX*~\-–—]\s*/).forEach(v => {
-        const n = parseFloat(String(v).replace(",", "."));
-        if (!Number.isFinite(n) || n <= 0) return;
-        const cm = unit === "cm" ? n : unit === "mm" ? n / 10 : unit === "m" ? n * 100 : n * 2.54;
-        if (cm > 0 && cm < 500 && cm <= max + 0.001) vals.push(cm);
-      });
-    }
-    const min = vals.length ? Math.min.apply(null, vals) : max;
-    return { max, min };
-  }
-  function lbScaleItem() {
-    return products.find(p =>String(p.id) === String(currentId)) || null;
-  }
-  function renderLbScale() {
-    const layer = document.getElementById("lbScaleLayer");
-    const coin = document.getElementById("lbCoin");
-    const ruler = document.getElementById("lbRuler");
-    const note = document.getElementById("lbScaleNote");
-    const fineWrap = document.getElementById("lbFineWrap");
-    const img = document.getElementById("lbImg");
-    if (!layer || !ruler || !note || !img) return;
-    const off = lbScaleMode === "off";
-    layer.hidden = off;
-    ruler.hidden = lbScaleMode !== "ruler";
-    note.hidden = off;
-    if (fineWrap) fineWrap.classList.toggle("on", !off);
-    if (off) { ruler.innerHTML = ""; return; }
-    const item = lbScaleItem();
-    const rawSize = String((item && item.size) || "").trim();
-    const dims = parseSizeCmDims(rawSize);
-    const maxDim = dims.max, minDim = dims.min;
-    const w = Math.max(1, img.clientWidth || img.naturalWidth || 1);
-    const h = Math.max(1, img.clientHeight || img.naturalHeight || 1);
-    const fine = Math.max(0.4, Math.min(2.6, (Number(lbScaleFine) || 100) / 100));
-    const longPx = Math.max(w, h);
-    const shortPx = Math.min(w, h);
-    // 세로로 긴 사진(스피노사우루스 이빨 15.3 × 2.7cm 같은)이면 세로 눈금자를 쓴다
-    const vertical = h > w * 1.06;
-    // 사진 긴 변의 78%를 표본의 긴 치수로 보고 1cm 당 화면 픽셀을 잡는다.
-    // 짧은 치수가 짧은 변의 85%를 넘으면 그쪽으로 상한을 보정해 비율이 뒤집히지 않게 한다.
-    let pxPerCm;
-    if (maxDim > 0) {
-      pxPerCm = (longPx * SCALE_FILL) / maxDim;
-      if (minDim > 0) pxPerCm = Math.min(pxPerCm, (shortPx * 0.85) / minDim);
-    } else {
-      pxPerCm = (longPx * SCALE_FILL) / 10;   // 크기 정보가 없으면 10cm로 가정
-    }
-    pxPerCm *= fine;
-    {
-      // 1cm 눈금자: 그림이 긴 쪽으로 자를 세우고(세로 사진은 세로 자), 숫자는 어두운 받침 위에 써 가려지지 않게 한다
-      const unit = Math.max(6, pxPerCm);
-      // 자 길이는 사진이 아니라 '보이는 오버레이 영역' 기준으로 막는다(컨트롤 바에 잘리지 않게)
-      const availW = Math.max(60, layer.clientWidth || 0);
-      const availH = Math.max(60, layer.clientHeight || 0);
-      const limit = (vertical ? availH * 0.9 : availW * 0.92);
-      const maxCm = Math.max(1, Math.min(20, Math.floor(limit / unit)));
-      const total = unit * maxCm;
-      ruler.innerHTML = "";
-      ruler.classList.toggle("vertical", vertical);
-      ruler.style.width = vertical ? "26px" : total.toFixed(1) + "px";
-      ruler.style.height = vertical ? total.toFixed(1) + "px" : "26px";
-      const bar = document.createElement("div");
-      bar.className = "rbar";
-      bar.style.width = vertical ? "9px" : total.toFixed(1) + "px";
-      bar.style.height = vertical ? total.toFixed(1) + "px" : "9px";
-      ruler.appendChild(bar);
-      for (let i = 0; i <= maxCm; i++) {
-        const tick = document.createElement("div");
-        tick.className = "rtick";
-        if (vertical) tick.style.top = (i * unit).toFixed(1) + "px";
-        else tick.style.left = (i * unit).toFixed(1) + "px";
-        ruler.appendChild(tick);
-        if (i < maxCm && unit >= 40) {
-          const half = document.createElement("div");
-          half.className = "rtick minor";
-          if (vertical) half.style.top = (i * unit + unit / 2).toFixed(1) + "px";
-          else half.style.left = (i * unit + unit / 2).toFixed(1) + "px";
-          ruler.appendChild(half);
-        }
-      }
-      for (let i = 0; i <= maxCm; i++) {
-        const lab = document.createElement("span");
-        lab.className = "rlab" + (i === 0 ? " first" : "");
-        if (vertical) lab.style.top = (i * unit).toFixed(1) + "px";
-        else lab.style.left = (i * unit).toFixed(1) + "px";
-        lab.textContent = i === maxCm ? i + "cm" : String(i);
-        ruler.appendChild(lab);
-      }
-    }
-    note.textContent = maxDim > 0
-      ? tt("scaleNote", { size: rawSize || "-" })
-      : t("scaleNoSize");
-  }
-  function setLbScaleMode(mode) {
-    lbScaleMode = ["off", "ruler"].indexOf(String(mode)) > -1 ? String(mode) : "off";
-    const sel = document.getElementById("lbScaleMode");
-    if (sel && sel.value !== lbScaleMode) sel.value = lbScaleMode;
-    renderLbScale();
   }
 
   // ── 최근 본 표본 ────────────────────
@@ -6279,7 +6361,6 @@
       navRow("timeline", t("navTimeline")),
       navRow("map", t("navMap")),
       navRow("encyclopedia", t("navEncyclopedia")),
-      navRow("coa", t("navCoa")),
       navRow("guide", t("guideTitle")),
       navRow("glossary", t("glossTitle")),
       navRow("magazine", t("magTitle")),
@@ -6516,23 +6597,29 @@
     return lines.reduce((s, l) =>s + effectivePrice(l.item) * l.qty, 0);
   }
 
-  // ===== 서비스 화석 · 묶음배송 게이지 =====
-  //  배송비는 지금도 합배송 기준으로 한 번만 받고, 상품 금액 10만 원 이상이면 랜덤 서비스 화석을 드린다.
-  //  그 기준까지 얼마나 담았는지를 장바구니·주문서에서 막대로 보여 준다.
+  // ===== 무료 배송 · 서비스 화석 게이지 =====
+  //  · 국내 배송비는 상품 금액 70,000원 이상이면 0원(무료 배송)이다.
+  //  · 10만 원 이상이면 랜덤 서비스 화석을 함께 드린다.
+  //  · 지금 담은 금액이 어느 기준에 얼마나 가까운지 장바구니·주문서에서 막대로 보여 준다.
   function giftGaugeHtml(subtotal, opts) {
-    const min = GIFT_MIN_SUBTOTAL;
+    const min = FREE_SHIP_MIN;
     const s = Math.max(0, Number(subtotal) || 0);
     const pct = Math.max(0, Math.min(100, Math.round(s / min * 100)));
     const done = s >= min;
     const note = done
-      ? tt("gaugeDone", { amount: formatWon(min) })
-      : tt("giftMore", { amount: formatWon(min - s) });
+      ? tt("shipFreeOn", { amount: formatWon(min) })
+      : tt("shipFreeLeft", { amount: formatWon(min - s) });
+    const giftLeft = GIFT_MIN_SUBTOTAL - s;
+    const giftLine = giftLeft > 0
+      ? `<div class="gg-gift">${escapeHtml(tt("giftMore", { amount: formatWon(giftLeft) }))}</div>`
+      : `<div class="gg-gift ok">${escapeHtml(tt("gaugeDone", { amount: formatWon(GIFT_MIN_SUBTOTAL) }))}</div>`;
     const opt = opts || {};
-    return `<div class="gift-gauge${done ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${min}" aria-valuenow="${Math.min(s, min)}" aria-label="${escapeHtml(t("gaugeTitle"))}">`
-      + `<div class="gg-top"><span class="gg-title">${escapeHtml(t("gaugeTitle"))}</span>`
+    return `<div class="gift-gauge${done ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${min}" aria-valuenow="${Math.min(s, min)}" aria-label="${escapeHtml(t("shipFreeGaugeTitle"))}">`
+      + `<div class="gg-top"><span class="gg-title">${escapeHtml(t("shipFreeGaugeTitle"))}</span>`
       + `<span class="gg-val">${escapeHtml(formatWon(Math.min(s, min)))} / ${escapeHtml(formatWon(min))}</span></div>`
       + `<div class="gg-bar"><span style="width:${pct}%"></span></div>`
       + `<div class="gg-note${done ? " ok" : ""}">${escapeHtml(note)}</div>`
+      + giftLine
       + (opt.bundle === false ? "" : `<div class="gg-bundle">${escapeHtml(t("cartShipNote"))}</div>`)
       + `</div>`;
   }
@@ -6567,6 +6654,8 @@
       else if (activeFilter === "wish") { if (!isWished(item.id)) return false; }
       else if (activeFilter === "preorder") { if (!parseAuthNote(item.auth_note).preorder) return false; }
       else if (activeFilter !== "all") { if ((item.category || "") !== activeFilter) return false; }
+      if (kindFilterVal === "auction" && !auctionInfoOf(item)) return false;
+      if (kindFilterVal === "buy" && auctionInfoOf(item)) return false;
       if (eraFilterVal && eraKeyOf(item) !== eraFilterVal) return false;
       if (originFilterVal && countryKeyOf(item) !== originFilterVal) return false;
       if (continentFilter && continentOf(item) !== continentFilter) return false;
@@ -7105,7 +7194,8 @@
       document.getElementById("orderCountry").value,
       document.getElementById("orderZip").value,
       document.getElementById("orderAddr").value,
-      !!(box && box.checked)
+      !!(box && box.checked),
+      orderSubtotal(orderItems)
     );
   }
 
@@ -8128,7 +8218,19 @@
       } catch (e) {}
     }
     const prevStatus = prevOrder ? String(prevOrder.status || "") : "";
-    const { error } = await sb.from("orders").update({ status: nextStatus, carrier, tracking_number }).eq("id", oid);
+    // 입금 확인(paid) 시점을 기록한다 → 정품 인증서 발급일 = 입금 확인일
+    const PAID_SET = ["preparing", "shipping", "done", "confirmed"];
+    const markPaid = PAID_SET.indexOf(nextStatus) > -1 && PAID_SET.indexOf(prevStatus) < 0;
+    const paidAt = markPaid ? new Date().toISOString() : "";
+    const patch = { status: nextStatus, carrier, tracking_number };
+    if (paidAt) patch.paid_at = paidAt;
+    let { error } = await sb.from("orders").update(patch).eq("id", oid);
+    // supabase-order-paid-at.sql 을 아직 실행하지 않아 paid_at 컬럼이 없으면 상태만 바꾼다
+    if (error && /paid_at/i.test(String(error.message || ""))) {
+      delete patch.paid_at;
+      ({ error } = await sb.from("orders").update(patch).eq("id", oid));
+      if (!error) console.warn("orders.paid_at 컬럼이 없어 발급일은 주문일로 표시됩니다. supabase-order-paid-at.sql 을 실행해 주세요.");
+    }
     if (error) { alert("Error: " + error.message); return; }
     // 입금 확인(pending → preparing 이상)부터 재고 차감 · 같은 주문에서 재차 변경해도 중복 차감 없음
     if (prevStatus === "pending" && ["preparing", "shipping", "done"].indexOf(nextStatus) > -1 && prevOrder) {
@@ -8154,8 +8256,11 @@
         // 택배사 바로 조회 링크 — 메일 본문에서 바로 누를 수 있게 전달한다
         tracking_url: number ? trackUrl({ courier: courier || COURIERS[COURIERS.length - 1], number }) : "",
         created_at: prevOrder ? prevOrder.created_at : "",
+        paid_at: paidAt || (prevOrder ? (prevOrder.paid_at || "") : ""),
         lang: (prevOrder && prevOrder.lang) || lang,
         coa_id: (prevOrder && prevOrder.product_id) || "",
+        coa_serial: (prevOrder && prevOrder.product_id) || "",
+        coa_issued: coaDateStr(paidAt || (prevOrder && (prevOrder.paid_at || prevOrder.created_at)) || ""),
         coa_url: coaOrderUrl(prevOrder)
       }
     });
@@ -9064,20 +9169,6 @@
   });
   document.getElementById("labelPrintGo").addEventListener("click", printLabel);
   window.addEventListener("afterprint", () =>document.body.classList.remove("print-label"));
-  document.getElementById("pdScaleBtn").addEventListener("click", () =>{
-    setLbScaleMode("ruler");
-    openLightbox(galleryIdx || 0);
-  });
-  const lbScaleSel = document.getElementById("lbScaleMode");
-  if (lbScaleSel) lbScaleSel.addEventListener("change", () =>setLbScaleMode(lbScaleSel.value));
-  const lbFineEl = document.getElementById("lbScaleFine");
-  if (lbFineEl) lbFineEl.addEventListener("input", () =>{
-    lbScaleFine = Number(lbFineEl.value) || 100;
-    renderLbScale();
-  });
-  const lbImgEl = document.getElementById("lbImg");
-  if (lbImgEl) lbImgEl.addEventListener("load", renderLbScale);
-  window.addEventListener("resize", () =>{ if (isLightboxOpen()) renderLbScale(); });
   const currentDetailItem = () =>products.find(i =>i.id === currentId) || null;
   const tcCountryEl = document.getElementById("tcCountry");
   if (tcCountryEl) tcCountryEl.addEventListener("change", () => { renderTotalCalc(currentDetailItem()); renderEta(); });
@@ -10134,21 +10225,8 @@
     return el.querySelector(":scope > .modal-scroll") || prepareModalScroll(el) || el;
   }
 
-  // 정품 인증서 인쇄 / PDF 저장
+  // 정품 인증서 인쇄 / PDF 저장 (구매자 전용 · 내 주문/비회원 주문 조회에서 연다)
   document.getElementById("coaPrintBtn").addEventListener("click", () =>{ window.print(); });
-  // 상세 페이지: 이 표본의 정품 인증서 열기
-  const pdCoaBtnEl = document.getElementById("pdCoaBtn");
-  if (pdCoaBtnEl) pdCoaBtnEl.addEventListener("click", () =>{
-    const item = products.find(p =>String(p.id) === String(currentId));
-    if (item) openCoaProduct(item);
-  });
-  // 정품 인증서 번호 조회
-  const coaLookupFormEl = document.getElementById("coaLookupForm");
-  if (coaLookupFormEl) coaLookupFormEl.addEventListener("submit", async (e) =>{
-    e.preventDefault();
-    const inp = document.getElementById("coaLookupInput");
-    await openCoaBySerial(inp ? inp.value : "");
-  });
   // 우측 하단 플로팅 버튼: 상품 문의 = 고객 문의 센터
   document.getElementById("fabAsk").addEventListener("click", openInquiriesModal);
 
@@ -10521,6 +10599,14 @@
     try { const u = new URL(p); return u.hostname.replace(/^www\./, "") + u.pathname + (u.search || ""); }
     catch (e) { return p; }
   }
+  function loadVideoFrame(box, vid, item, raw) {
+    if (!box || !vid) return;
+    box.className = "pd-video " + (isShortsUrl(raw) ? "ratio-9" : "ratio-16");
+    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(vid)}?rel=0&modestbranding=1&playsinline=1"`
+      + ` title="${escapeHtml((item && item.title) || "YouTube")}" loading="lazy" allowfullscreen`
+      + ` referrerpolicy="strict-origin-when-cross-origin"`
+      + ` allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>`;
+  }
   function renderDetailVideo(item) {
     const box = document.getElementById("detailVideo");
     const head = document.getElementById("detailVideoHead");
@@ -10551,6 +10637,15 @@
     box.className = "pd-video " + (isShortsUrl(raw) ? "ratio-9" : "ratio-16");
     box.style.display = "block";
     if (head) head.style.display = "flex";
+    if (!cookieConsent().marketing) {
+      // 쿠키 설정에서 맞춤형 콘텐츠(외부 영상)를 끈 경우: 누를 때만 영상을 불러온다
+      box.innerHTML = `<button type="button" class="video-consent" data-load-video="${escapeHtml(vid)}">`
+        + `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`
+        + `<span>${escapeHtml(t("videoLoad"))}</span></button>`;
+      const b = box.querySelector("[data-load-video]");
+      if (b) b.addEventListener("click", () => loadVideoFrame(box, b.dataset.loadVideo, item, raw), { once: true });
+      return;
+    }
     box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(vid)}?rel=0&modestbranding=1&playsinline=1"`
       + ` title="${escapeHtml((item && item.title) || "YouTube")}" loading="lazy" allowfullscreen`
       + ` referrerpolicy="strict-origin-when-cross-origin"`
@@ -10601,24 +10696,13 @@
 
   /* ---------- 정품 인증서(COA) ---------- */
   const COA_BASE_URL = "https://fossil-6600ly.github.io/";
-  function coaUrlFor(serial) {
-    return COA_BASE_URL + "?coa=" + encodeURIComponent(String(serial || "")) + "&lang=" + encodeURIComponent(lang || "en");
-  }
-  // 주문 메일용 인증서 QR 링크: 표본 고유번호 + 구매 당시 언어
+  // 주문 메일용 링크: 구매자가 열 수 있는 표본 페이지(공개 인증서 링크는 더 이상 만들지 않는다)
   function coaOrderUrl(order) {
     const prod = order ? productForOrder(order) : null;
     const serial = (prod && prod.id) || (order && order.product_id) || "";
     const lg = (order && order.lang) || lang || "en";
-    if (!serial) return COA_BASE_URL;
-    return COA_BASE_URL + "?coa=" + encodeURIComponent(serial) + "&lang=" + encodeURIComponent(lg);
-  }
-  function normalizeCoaSerial(raw) {
-    let s = String(raw || "").trim();
-    if (!s) return "";
-    // URL을 통째로 붙여넣은 경우 ?coa= 값만 뽑아 쓴다
-    const m = s.match(/[?&]coa=([^&\s]+)/i);
-    if (m) { try { s = decodeURIComponent(m[1]); } catch (e) { s = m[1]; } }
-    return s.trim();
+    if (!serial || /^MULTI-/i.test(String(serial))) return COA_BASE_URL;
+    return COA_BASE_URL + "?item=" + encodeURIComponent(serial) + "&lang=" + encodeURIComponent(lg);
   }
   function coaNameOf(item) { return String((item && item.title) || "").trim() || "-"; }
   // 금박 인장: 글자를 SVG 안에 그려서 원 밖으로 넘치지 않게 하고, 크기가 바뀌어도 같이 줄어든다
@@ -10641,48 +10725,67 @@
       <text class="seal-bot" x="50" y="69" text-anchor="middle">NATURAL SPECIMEN</text>
     </svg>`;
   }
+  function coaIssueDate(order, item) {
+    // 발급일 = 입금 확인일(paid_at). 예전 주문에 값이 없으면 주문일로 대체한다.
+    const raw = (order && (order.paid_at || order.created_at)) || (item && item.created_at) || "";
+    return coaDateStr(raw);
+  }
   function buildCoaHtml(model) {
     const item = (model && model.product) || {};
     const order = (model && model.order) || null;
     const org = splitOrigin(item.origin);
+    const note = parseAuthNote(item.auth_note);
     const photos = parsePhotos(item.photo);
     const serial = String((model && model.serial) || item.id || (order && order.id) || "").trim();
-    const qr = QRCodeLite.svg(coaUrlFor(serial), { quiet: 3 });
+    const qr = QRCodeLite.svg(coaQrUrl(item, order), { quiet: 3 });
     const media = photos.length
       ? `<img src="${escapeHtml(safeImgSrc(photos[0]))}" alt="${escapeHtml(coaNameOf(item))}">`
       : (SVGS[item.category] || SVGS.tooth);
-    const field = (k, v, wide) => `<div class="coa-field${wide ? " wide" : ""}"><div class="coa-k">${escapeHtml(k)}</div><div class="coa-v">${escapeHtml(v || "-")}</div></div>`;
+    const field = (k, v, wide) => (v === undefined || v === null || String(v).trim() === "" || String(v).trim() === "-")
+      ? "" : `<div class="coa-field${wide ? " wide" : ""}"><div class="coa-k">${escapeHtml(k)}</div><div class="coa-v">${v}</div></div>`;
     const desc = String(item.description || "").trim();
-    // 영어에서는 큰 제목과 번역 부제가 같은 글자가 되어 두 번 나오므로 부제를 생략한다
     const coaTitleSub = String(t("coaTitle") || "").trim();
     const coaTitleSubHtml = coaTitleSub.toLowerCase() === "certificate of authenticity"
       ? "" : `<div class="coa-title-sub">${escapeHtml(coaTitleSub)}</div>`;
+    const provRows = [];
+    if (org.formation) provRows.push([t("coaFormation"), org.formation]);
+    if (note.findYear) provRows.push([t("findYearLabel"), note.findYear]);
+    if (note.provenance) provRows.push([t("provenanceLabel"), note.provenance]);
     return `
+      <div class="coa-frame" aria-hidden="true"></div>
       <div class="coa-brand">
         <img src="./logo.png" alt="FOSSIL.6600ly">
         <div>
           <div class="coa-brand-name">FOSSIL.6600ly</div>
-          <div class="coa-brand-sub">Natural History Archive</div>
+          <div class="coa-brand-sub">Natural History Archive · Sejong, Korea</div>
         </div>
+        <div class="coa-crest" aria-hidden="true">${coaCrestSvg()}</div>
       </div>
       <div class="coa-title">CERTIFICATE OF AUTHENTICITY</div>
       ${coaTitleSubHtml}
-      <div class="coa-rule"></div>
-      <div class="coa-photo${parseAuthNote(item.auth_note).noWm ? " no-wm" : ""}">${media}</div>
+      <div class="coa-latin-title">Testimonium Authenticitatis</div>
+      <div class="coa-rule"><span></span></div>
+      <div class="coa-subject">${escapeHtml(t("coaSubject"))}</div>
+      <div class="coa-photo${note.noWm ? " no-wm" : ""}">${media}</div>
+      <div class="coa-specimen">
+        <div class="coa-sp-name">${escapeHtml(coaNameOf(item))}</div>
+        ${item.latin ? `<div class="coa-sp-latin"><i>${escapeHtml(item.latin)}</i></div>` : ""}
+      </div>
       <div class="coa-grid">
-        ${field(t("coaSpecimen"), coaNameOf(item), true)}
-        ${field(t("coaLatin"), item.latin)}
-        ${field(t("specEra"), item.era)}
-        ${field(t("specOrigin"), org.origin)}
-        ${field(t("coaFormation"), org.formation)}
-        ${field(t("specSize"), item.size)}
+        ${field(t("coaClass"), escapeHtml(item.category || ""))}
+        ${field(t("specEra"), escapeHtml(item.era || ""))}
+        ${field(t("specOrigin"), escapeHtml(org.origin || ""))}
+        ${field(t("specSize"), escapeHtml(fmtSize(item.size || "")))}
         <div class="coa-field wide">
           <div class="coa-k">${escapeHtml(t("coaSerialLabel"))}</div>
           <div class="coa-v"><span class="coa-serial">${escapeHtml(serial || "-")}</span></div>
         </div>
-        ${order ? field(t("orderNoLabel"), order.id) : ""}
-        ${order ? field(t("coaIssued"), coaDateStr(order.created_at)) : field(t("coaIssued"), coaDateStr(item.created_at))}
+        ${order ? field(t("orderNoLabel"), `<span class="coa-mono">${escapeHtml(order.id)}</span>`) : ""}
+        ${field(t("coaIssued"), `<span class="coa-mono">${escapeHtml(coaIssueDate(order, item))}</span>`, !order)}
       </div>
+      ${provRows.length ? `<div class="coa-prov"><div class="coa-prov-head">${escapeHtml(t("provTitle"))}</div>`
+        + provRows.map(r => `<div class="coa-prov-row"><span class="coa-k">${escapeHtml(r[0])}</span><span class="coa-v">${escapeHtml(r[1])}</span></div>`).join("")
+        + `</div>` : ""}
       ${desc ? `<div class="coa-desc">${escapeHtml(desc)}</div>` : ""}
       <div class="coa-foot">
         <div class="coa-qr">
@@ -10691,8 +10794,39 @@
         </div>
         <div class="coa-seal" aria-label="100% Authentic Seal">${coaSealSvg()}</div>
       </div>
-      <div class="coa-guarantee"><strong>100% Authentic Natural Specimen</strong>${lang === "en" ? "" : escapeHtml(t("coaGuarantee"))}</div>
+      <div class="coa-guarantee">
+        <strong>100% AUTHENTICITY &amp; FULL REFUND GUARANTEE</strong>
+        <span class="coa-guarantee-ko">${escapeHtml(t("coaGuarantee"))}</span>
+        <span class="coa-guarantee-en">100% Authenticity &amp; Full Refund Guarantee</span>
+        <p class="coa-guarantee-body">${escapeHtml(t("coaGuaranteeBody"))}</p>
+      </div>
+      <div class="coa-verify">${escapeHtml(t("coaVerifyNote"))}</div>
+      <div class="coa-sign">
+        <div class="coa-sign-line"><span>Curator · FOSSIL.6600ly</span></div>
+        <div class="coa-sign-date">Sejong, Republic of Korea<br>${escapeHtml(coaIssueDate(order, item))}</div>
+      </div>
     `;
+  }
+  // 인증서 QR: 구매자가 스캔하면 그 표본 페이지(공개 인증서 아님)로 이동한다
+  function coaQrUrl(item, order) {
+    const id = (item && item.id) || (order && order.product_id) || "";
+    if (!id || /^MULTI-/i.test(String(id))) return COA_BASE_URL;
+    const lg = (order && order.lang) || lang || "en";
+    return COA_BASE_URL + "?item=" + encodeURIComponent(id) + "&lang=" + encodeURIComponent(lg);
+  }
+  // 금박 문장(crest): 인증서 상단의 작은 문장(엠블럼)
+  function coaCrestSvg() {
+    return `<svg viewBox="0 0 64 64" role="img" aria-label="FOSSIL.6600ly crest">
+      <defs>
+        <linearGradient id="coaCrestGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFEFBE"/><stop offset="45%" stop-color="#E5B75E"/><stop offset="100%" stop-color="#9A6C1E"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 4 9 14v20c0 13 9.6 22.4 23 26 13.4-3.6 23-13 23-26V14L32 4Z" fill="none" stroke="url(#coaCrestGold)" stroke-width="1.6"/>
+      <path d="M32 9 14 17v17c0 10.6 7.6 18.6 18 22 10.4-3.4 18-11.4 18-22V17L32 9Z" fill="none" stroke="rgba(229,183,94,0.45)" stroke-width="0.8"/>
+      <text x="32" y="31" text-anchor="middle" font-family="Cinzel, serif" font-size="7.4" letter-spacing="0.6" fill="url(#coaCrestGold)">FOSSIL</text>
+      <text x="32" y="41" text-anchor="middle" font-family="Cinzel, serif" font-size="6.2" letter-spacing="0.4" fill="url(#coaCrestGold)">6600ly</text>
+    </svg>`;
   }
   let coaCurrentModel = null;
   function openCoaModel(model) {
@@ -10706,67 +10840,6 @@
     modal.classList.add("open");
     document.querySelectorAll(".modal-backdrop.open").forEach(m => { if (m !== modal) m.classList.remove("open"); });
   }
-  function openCoaProduct(item) {
-    if (!item) return;
-    openCoaModel({ product: item, serial: item.id });
-  }
-  async function openCoaBySerial(raw, silent) {
-    const serial = normalizeCoaSerial(raw);
-    const notice = document.getElementById("coaLookupNotice");
-    const say = (msg, kind) => {
-      if (!notice) return;
-      notice.textContent = msg || "";
-      notice.className = "coa-lookup-note" + (kind ? " " + kind : "");
-    };
-    if (!serial) { if (!silent) say(t("coaNotFound"), "err"); return false; }
-    const item = products.find(p => String(p.id).toLowerCase() === serial.toLowerCase());
-    if (item) {
-      say("");
-      openCoaProduct(item);
-      return true;
-    }
-    if (/^ORD-/i.test(serial)) {
-      if (coaCache[serial]) { say(""); openCoaModel({ product: productForOrder(coaCache[serial]), order: coaCache[serial], serial: (productForOrder(coaCache[serial]) || {}).id || serial }); return true; }
-      if (sb) {
-        try {
-          const { data, error } = await sb.from("orders").select("*").eq("id", serial).maybeSingle();
-          if (!error && data) {
-            const prod = productForOrder(data);
-            registerCoa(data);
-            say("");
-            openCoaModel({ product: prod, order: data, serial: (prod || {}).id || data.id });
-            return true;
-          }
-        } catch (e) {}
-      }
-    }
-    if (!silent) say(t("coaNotFound"), "err");
-    return false;
-  }
-  function openCoaLookup() {
-    renderCoaQuickList();
-    const m = document.getElementById("coaLookupModal");
-    if (!m) return;
-    m.classList.add("open");
-    const notice = document.getElementById("coaLookupNotice");
-    if (notice) { notice.textContent = ""; notice.className = "coa-lookup-note"; }
-    setTimeout(() => { const i = document.getElementById("coaLookupInput"); if (i && !i.value) i.focus(); }, 80);
-  }
-  function renderCoaQuickList() {
-    const box = document.getElementById("coaLookupRecent");
-    if (!box) return;
-    const list = products.filter(p => String(p.id || "").indexOf("item-") === 0);
-    if (!list.length) { box.innerHTML = ""; return; }
-    box.innerHTML = `<div class="auc-label" style="margin-bottom:7px;">${escapeHtml(t("coaQuickList"))}</div>`
-      + `<div class="mini-list">` + list.map(p => miniItemHtml(p)).join("") + `</div>`;
-    box.querySelectorAll(".mini-item").forEach(el => {
-      el.addEventListener("click", () => {
-        const item = products.find(p => String(p.id) === el.dataset.id);
-        if (item) { document.getElementById("coaLookupModal").classList.remove("open"); openCoaProduct(item); }
-      });
-    });
-  }
-
   /* ---------- 공용: 상품 미니 행 ---------- */
   function miniItemHtml(item) {
     if (!item) return "";
@@ -11677,6 +11750,21 @@
       } else {
         say(tt("aucBidDone", { p: formatWon(amount) }), "ok");
         playSound("bid");
+        // 새 입찰 접수 알림: 입찰자에게 접수 확인 + 대표님에게 새 입찰 알림
+        try {
+          sendMailEvent("auction_bid", {
+            bid: {
+              product_id: String(item.id),
+              title: item.title || "",
+              url: itemShareUrl(item.id),
+              name, email, phone,
+              amount,
+              prev: prevTop ? Number(prevTop.amount) || 0 : 0,
+              ends: auctionEndText(info),
+              lang
+            }
+          });
+        } catch (e) {}
         // 직전 최고가 입찰자에게 "더 높은 입찰이 들어왔다"고 메일로 알린다 (이메일을 남긴 경우에만)
         try {
           const prevEmail = String((prevTop && prevTop.bidder_email) || "").trim();
@@ -11803,6 +11891,7 @@
   /* ---------- 시대 · 산지 필터 ---------- */
   let eraFilterVal = "";
   let originFilterVal = "";
+  let kindFilterVal = "";        // "" 전체 | "auction" 경매 매물 | "buy" 일반 구매 매물
   function renderFilterSelects() {
     const eraSel = document.getElementById("eraFilter");
     const orgSel = document.getElementById("originFilter");
@@ -12264,9 +12353,6 @@
     if (!img) return;
     if (lbZoom <= 1) { lbPanX = 0; lbPanY = 0; }
     lbCompose();
-    // 실물 크기 오버레이도 사진과 함께 확대/이동한다
-    const scaleLayer = document.getElementById("lbScaleLayer");
-    if (scaleLayer) scaleLayer.style.transform = lbZoom > 1 ? `scale(${lbZoom})` : "";
     if (frame) frame.classList.toggle("zoomed", lbZoom > 1);
     document.querySelectorAll(".lb-zoom").forEach(b => b.classList.toggle("on", Number(b.dataset.zoom) === lbZoom));
   }
@@ -12392,7 +12478,6 @@
     if (kind === "timeline") { openTimeline(); return; }
     if (kind === "map") { openMapView(); return; }
     if (kind === "encyclopedia") { openEncyclopedia(); return; }
-    if (kind === "coa") { openCoaLookup(); return; }
     if (kind === "guide") { openGuideModal(); return; }
     if (kind === "magazine") { renderMagazine(); document.getElementById("magModal").classList.add("open"); return; }
     if (kind === "about") { openAbout(); return; }
@@ -12469,7 +12554,7 @@
       const urlLang = new URLSearchParams(location.search).get("lang") || "";
       if (urlLang && I18N[urlLang]) { lang = urlLang; localStorage.setItem("site_lang", lang); }
     } catch (e) {}
-    setTimeout(finishBoot, 3500);   // 네트워크가 막혀도 3.5초 뒤에는 로딩 화면을 걷어 낸다
+    setTimeout(() => { if (!bootFinished) finishBoot(true); }, BOOT_MAX_WAIT_MS);   // 안전 폴백: 데이터가 영영 오지 않을 때만
     fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
@@ -12820,6 +12905,8 @@
     });
     const reset = document.getElementById("rangeResetBtn");
     if (reset) reset.addEventListener("click", () => {
+      kindFilterVal = "";
+      document.querySelectorAll(".kind-chip").forEach(c => c.classList.toggle("active", !c.dataset.kind));
       ["priceMinRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 0; });
       ["priceMaxRange"].forEach(id => { const el = document.getElementById(id); if (el) el.value = 100; });
       const hs = document.getElementById("hideSoldToggle");
@@ -12847,12 +12934,32 @@
     });
   }
 
+  /* --- 판매 방식 필터(전체 · 경매 매물 · 일반 구매 매물) --- */
+  function initKindFilter() {
+    const box = document.querySelector(".fk-row");
+    if (!box || box.dataset.bound) return;
+    box.dataset.bound = "1";
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest(".kind-chip");
+      if (!btn) return;
+      kindFilterVal = String(btn.dataset.kind || "");
+      box.querySelectorAll(".kind-chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderGrid();
+      syncFilterBadge();
+    });
+  }
+  function syncKindChips() {
+    document.querySelectorAll(".kind-chip").forEach(c => c.classList.toggle("active", String(c.dataset.kind || "") === kindFilterVal));
+  }
+
   function initAddonsBase() {
     initTopButtons();
     initZoomGuard();
     initSoundToggle();
     initRangeFilters();
     initHideSoldToggle();
+    initKindFilter();
+    syncKindChips();
   }
 
   /* --- 사이트·PWA 화면 확대 방지 (핌치 줌 · 두 손가락 · 더블탭) --- */
@@ -15307,18 +15414,20 @@
     adminLog("상품 복제", item.title || item.id);
   }
 
-  /* --- 손님: 출처·발굴 연도 표시 (상세) --- */
+  /* --- 손님: 지층 · 채집 이력 표시 (상세) --- */
   function renderProvenance(item) {
-    const box = document.getElementById("pdFlags");
+    const box = document.getElementById("detailProvenance");
     if (!box || !item) return;
     const n = parseAuthNote(item.auth_note);
-    if (!n.provenance && !n.findYear) return;
-    const bits = [];
-    if (n.findYear) bits.push(`<span>${escapeHtml(t("findYearLabel"))}: <b>${escapeHtml(n.findYear)}</b></span>`);
-    if (n.provenance) bits.push(`<span>${escapeHtml(t("provenanceLabel"))}: <b>${escapeHtml(n.provenance)}</b></span>`);
-    const html = `<div class="duty-note" style="margin:0 0 10px;">${bits.join(" · ")}</div>`;
-    if (!box.innerHTML) { box.innerHTML = html; box.style.display = ""; }
-    else box.insertAdjacentHTML("beforeend", html);
+    const org = splitOrigin(item.origin);
+    const rows = [];
+    if (org.formation) rows.push([t("coaFormation"), org.formation]);
+    if (n.findYear) rows.push([t("findYearLabel"), n.findYear]);
+    if (n.provenance) rows.push([t("provenanceLabel"), n.provenance]);
+    if (!rows.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = `<div class="prov-head"><span>${escapeHtml(t("provTitle"))}</span><em>Formation · Provenance</em></div>`
+      + rows.map(r => `<div class="prov-row"><span class="prov-k">${escapeHtml(r[0])}</span><span class="prov-v">${escapeHtml(r[1])}</span></div>`).join("");
   }
 
   /* --- 관리자: 답변 문구 템플릿 UI --- */
@@ -15492,6 +15601,7 @@
   function activeFilterCount() {
     let n = 0;
     const rg = rangeState();
+    if (kindFilterVal) n++;
     if (eraFilterVal) n++;
     if (originFilterVal) n++;
     if (continentFilter) n++;
@@ -15525,6 +15635,95 @@
     setAdvFilter(false);
   }
 
+  /* ===== 쿠키 동의 (필수 · 분석 · 맞춤형 콘텐츠) ===== */
+  const COOKIE_KEY = "fossil_cookie_consent";
+  function cookieConsent() {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(COOKIE_KEY) || "null"); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== "object") return { necessary: true, analytics: false, marketing: false, decided: false };
+    return {
+      necessary: true,
+      analytics: !!raw.analytics,
+      marketing: !!raw.marketing,
+      decided: true,
+      ts: raw.ts || ""
+    };
+  }
+  function saveCookieConsent(analytics, marketing) {
+    const data = { necessary: true, analytics: !!analytics, marketing: !!marketing, ts: new Date().toISOString(), v: 1 };
+    try { localStorage.setItem(COOKIE_KEY, JSON.stringify(data)); } catch (e) {}
+    return data;
+  }
+  function applyCookieConsent() {
+    const c = cookieConsent();
+    // 외부 영상 자리를 동의 상태에 맞춰 다시 그린다
+    if (currentId) {
+      const it = products.find(p => String(p.id) === String(currentId));
+      if (it) { try { renderDetailVideo(it); } catch (e) {} }
+    }
+    if (c.analytics && sb && analyticsReady) {
+      try { trackPageView(); } catch (e) {}
+    }
+  }
+  function showCookieBanner(show) {
+    const b = document.getElementById("cookieBanner");
+    if (!b) return;
+    b.hidden = !show;
+    document.body.classList.toggle("cookie-open", !!show);
+  }
+  function openCookieModal() {
+    const c = cookieConsent();
+    const a = document.getElementById("ckAnalytics");
+    const m = document.getElementById("ckMarketing");
+    if (a) a.checked = !!c.analytics;
+    if (m) m.checked = !!c.marketing;
+    document.getElementById("cookieModal").classList.add("open");
+  }
+  function openCookieDoc(kind) {
+    const body = document.getElementById("cookieDocBody");
+    const title = document.getElementById("cookieDocTitle");
+    if (!body) return;
+    const isNotice = kind === "notice";
+    if (title) title.textContent = t(isNotice ? "cookieNoticeLink" : "cookiePrivacyLink");
+    body.innerHTML = String(t(isNotice ? "cookieNoticeBody" : "cookiePrivacyBody"))
+      .split(String.fromCharCode(10)).map(line => {
+        const tr = line.trim();
+        if (!tr) return "";
+        if (tr.startsWith("## ")) return `<h4>${escapeHtml(tr.slice(3))}</h4>`;
+        if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
+        return `<p>${escapeHtml(tr)}</p>`;
+      }).join("");
+    document.getElementById("cookieDocModal").classList.add("open");
+  }
+  function initCookieConsent() {
+    const save = (a, m) => {
+      saveCookieConsent(a, m);
+      showCookieBanner(false);
+      document.getElementById("cookieModal").classList.remove("open");
+      applyCookieConsent();
+    };
+    const acc = document.getElementById("cookieAcceptAll");
+    if (acc) acc.addEventListener("click", () => save(true, true));
+    const man = document.getElementById("cookieManageBtn");
+    if (man) man.addEventListener("click", () => { showCookieBanner(false); openCookieModal(); });
+    const rej = document.getElementById("cookieRejectAll");
+    if (rej) rej.addEventListener("click", () => save(false, false));
+    const sv = document.getElementById("cookieSaveBtn");
+    if (sv) sv.addEventListener("click", () => {
+      const a = document.getElementById("ckAnalytics");
+      const m = document.getElementById("ckMarketing");
+      save(!!(a && a.checked), !!(m && m.checked));
+    });
+    const foot = document.getElementById("cookieSettingsFoot");
+    if (foot) foot.addEventListener("click", () => openCookieModal());
+    document.querySelectorAll("[data-cookie-doc]").forEach(b => {
+      b.addEventListener("click", () => openCookieDoc(b.dataset.cookieDoc));
+    });
+    // 첫 방문(아직 선택 전)에만 배너를 띄운다
+    if (!cookieConsent().decided) setTimeout(() => showCookieBanner(true), 900);
+    else applyCookieConsent();
+  }
+
   initAddonsBase();
   initClientAddons();
   initAdminAddons();
@@ -15533,8 +15732,10 @@
   initTemplates();
   initMagazineAdmin();
   initAdvFilter();
+  initCookieConsent();
   init();
 })();
 </script>
+
 </body>
 </html>
