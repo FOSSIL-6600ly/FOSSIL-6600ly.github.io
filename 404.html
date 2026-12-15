@@ -3591,7 +3591,8 @@
   let findOtpTimer = null;
   let toastTimer = null;
   let editingId = null;
-  let isSavingProduct = false;       // 상품 등록/수정 연타 방지
+  let isSavingProduct = false;
+  let isSavingProfile = false;       // 프로필 저장 연타 방지
   let isSavingOrder = false;         // 주문 접수 연타 방지
   let isSavingInquiry = false;       // 문의 등록 연타 방지
   let isSavingLink = false;          // 링크 추가 연타 방지
@@ -4178,7 +4179,15 @@
 
   async function fetchProducts() {
     if (!sb) { finishBoot(); return; }
-    const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false });
+    let data = null, error = null;
+    try {
+      const res = await sb.from("products").select("*").order("created_at", { ascending: false });
+      data = res.data; error = res.error;
+    } catch (e) {
+      // 네트워크가 끊겨도 화면이 갇히지 않게: 빈 목록으로 계속 그리고 로딩 오버레이를 걷어 낸다
+      console.warn("상품 목록을 불러오지 못했습니다:", e);
+      data = null; error = e;
+    }
     if (!error && data) {
       const linkRow = data.find(d =>d.id === SITE_LINKS_ID);
       if (linkRow) {
@@ -6645,21 +6654,32 @@
       const val = (id) =>{ const el = document.getElementById(id); return el ? el.value.trim() : ""; };
       const saveBtn = form.querySelector('button[type="submit"]');
       if (saveBtn) saveBtn.disabled = true;
-      const { error } = await sb.from("profiles").upsert({
-        id: currentUser.id, email: currentUser.email,
-        full_name: val("profName"),
-        phone: val("profPhone"),
-        address: packAddress({
-          country: document.getElementById("profCountry").value,
-          otherName: val("profCountryOther"),
-          zip: val("profZip"),
-          state: val("profState"),
-          city: val("profCity"),
-          addr1: val("profAddr1"),
-          addr2: val("profAddr2")
-        })
-      });
-      if (saveBtn) saveBtn.disabled = false;
+      if (isSavingProfile) return;          // 연타 방지
+      isSavingProfile = true;
+      let error = null;
+      try {
+        if (!sb || !currentUser) throw new Error("not-signed-in");
+        const res = await sb.from("profiles").upsert({
+          id: currentUser.id, email: currentUser.email,
+          full_name: val("profName"),
+          phone: val("profPhone"),
+          address: packAddress({
+            country: document.getElementById("profCountry").value,
+            otherName: val("profCountryOther"),
+            zip: val("profZip"),
+            state: val("profState"),
+            city: val("profCity"),
+            addr1: val("profAddr1"),
+            addr2: val("profAddr2")
+          })
+        });
+        error = res.error;
+      } catch (err) {
+        error = { message: String((err && err.message) || err) };
+      } finally {
+        isSavingProfile = false;
+        if (saveBtn) saveBtn.disabled = false;   // 실패해도 버튼이 잠긴 채 남지 않게
+      }
       if (error) {
         const fbErr = document.getElementById("profSaveFeedback");
         if (fbErr) {
@@ -10757,7 +10777,7 @@
       const urlLang = new URLSearchParams(location.search).get("lang") || "";
       if (urlLang && I18N[urlLang]) { lang = urlLang; localStorage.setItem("site_lang", lang); }
     } catch (e) {}
-    setTimeout(finishBoot, 6000);   // 네트워크가 막혀도 화면이 갇히지 않게
+    setTimeout(finishBoot, 3500);   // 네트워크가 막혀도 3.5초 뒤에는 로딩 화면을 걷어 낸다
     fillCountrySelect(document.getElementById("orderCountry"), "KR");
     populateLangOptions();
     applyLang();
