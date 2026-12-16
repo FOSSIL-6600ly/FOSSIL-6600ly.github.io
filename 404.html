@@ -18419,19 +18419,22 @@ function v27OpenNotifModal() {
 
 function v27InitBell() {
   const actions = document.querySelector(".top-actions");
-  if (!actions || document.getElementById("v27Bell")) return;
-  const bell = document.createElement("button");
-  bell.id = "v27Bell";
-  bell.type = "button";
-  bell.className = "icon-btn v27-bell";
-  bell.style.display = "none";
-  bell.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="cart-badge zero" id="v27BellBadge" style="display:none;">0</span>`;
-  bell.addEventListener("click", v27OpenNotifModal);
-  const cartBtn = document.getElementById("cartBtn");
-  if (cartBtn && cartBtn.parentNode === actions) actions.insertBefore(bell, cartBtn);
-  else actions.appendChild(bell);
+  if (!actions) return;
+  let bell = document.getElementById("v27Bell");
+  if (!bell) {
+    bell = document.createElement("button");
+    bell.id = "v27Bell";
+    bell.type = "button";
+    bell.className = "icon-btn v27-bell";
+    bell.style.display = "none";
+    bell.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="cart-badge zero" id="v27BellBadge" style="display:none;">0</span>`;
+    bell.addEventListener("click", v27OpenNotifModal);
+    const cartBtn = document.getElementById("cartBtn");
+    if (cartBtn && cartBtn.parentNode === actions) actions.insertBefore(bell, cartBtn);
+    else actions.appendChild(bell);
+  }
   v27PaintBell();
-  // 관리자로 로그인한 동안에만 2분마다 새 알림을 확인한다
+  // 관리자로 로그인한 동안에만 2분마디 새 알림을 확인한다
   clearInterval(V27.notifTimer);
   V27.notifTimer = setInterval(() => { if (isAdmin()) v27RefreshNotifs(false); }, 120000);
   if (isAdmin()) v27RefreshNotifs(false);
@@ -18811,10 +18814,9 @@ function v27RenderEditPhotos() {
   if (old) old.remove();
   const input = document.getElementById("addPhoto");
   if (!input) return;
-  const wrap = document.getElementById("addPreviewWrap");
-  const host = wrap && wrap.parentNode ? wrap : input.parentNode;
-  if (!host) return;
-  host.insertAdjacentHTML("beforeend", v27EditPhotoStripHtml());
+  const group = input.closest(".form-group") || input.parentNode;
+  if (!group || !group.parentNode) return;
+  group.insertAdjacentHTML("afterend", v27EditPhotoStripHtml());
   const strip = document.getElementById("v27EditPhotos");
   strip.querySelectorAll("[data-v27-pmove]").forEach(b => b.addEventListener("click", () => {
     const i = Number(b.dataset.i) || 0;
