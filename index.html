@@ -18920,16 +18920,20 @@ async function v27AutoCancelUnpaid(silent) {
     if (!stale.length) { if (!silent) saveToast(t("unpaid48None")); return 0; }
     if (!silent && !window.confirm(tt("unpaid48Confirm", { n: stale.length }))) return 0;
 
-    /* 1) 서버 RPC 우선 — 취소·재고·포인트 복구를 DB 안에서 처리하고, 메일은 취소된 건에만 보낸다 */
+    /* 1) 서버 RPC 우선 — 취소·재고·포인트 복구를 DB 안에서 처리하고, 메일은 취소된 건에만 보낸다.
+          서버가 처리하지 못하고 남긴 주문은 아래 2)에서 한 번 더 시도한다. */
+    let done = 0;
+    let remaining = stale;
     const rpc = await v27RpcCancelStale();
     if (rpc.ok) {
-      let n = rpc.cancelled;
+      done = rpc.cancelled;
       try { await loadAdminOrders(); } catch (e) {}
       const fresh = new Map((adminOrders || []).map(o => [String(o.id), o]));
       let mailed = 0;
+      remaining = [];
       for (const o of stale) {
         const cur = fresh.get(String(o.id));
-        if (!cur || String(cur.status) !== "cancelled") continue;   // 목록엔 있었지만 아직 pending → 메일 없음
+        if (!cur || String(cur.status) !== "cancelled") { remaining.push(o); continue; }
         mailed++;
         try {
           sendMailEvent("order_status", {
@@ -18942,24 +18946,15 @@ async function v27AutoCancelUnpaid(silent) {
           });
         } catch (e) {}
       }
-      if (mailed > n) n = mailed;
-      if (n) {
-        try { adminLog("미입금 48시간 자동취소(서버)", n + "건"); } catch (e) {}
-        saveToast(tt("unpaid48Done", { n }));
-        try { await fetchProducts(); } catch (e) {}
-        v27RefreshNotifs(false);
-      } else if (!silent) {
-        saveToast(t("unpaid48None"));
-      }
-      return n;
-    }
-    if (!rpc.missing) {
+      if (mailed > done) done = mailed;
+      if (done) { try { adminLog("미입금 48시간 자동취소(서버)", done + "건"); } catch (e) {} }
+    } else if (!rpc.missing) {
       try { adminLog("미입금 자동취소 RPC 오류", String(rpc.error || "").slice(0, 120)); } catch (e) {}
     }
 
-    /* 2) 서버 함수가 없는 DB — 주문별 cancel_order_safe → cancel_order → 직접 업데이트 */
+    /* 2) 서버가 없거나 서버가 남긴 주문 — 주문별 cancel_order_safe → cancel_order → 직접 업데이트 */
     let ok = 0;
-    for (const o of stale) {
+    for (const o of remaining) {
       let cancelled = false;
       try {
         const api = await sb.rpc("cancel_order_safe", { p_order_id: o.id, p_phone: null });
@@ -18991,16 +18986,16 @@ async function v27AutoCancelUnpaid(silent) {
         } catch (e) {}
       }
     }
-    if (ok) {
-      try { adminLog("미입금 48시간 자동취소", ok + "건"); } catch (e) {}
-      saveToast(tt("unpaid48Done", { n: ok }));
+    if (done + ok) {                       // 알림·새로고침은 전체 합계로 한 번만
+      if (ok) { try { adminLog("미입금 48시간 자동취소", ok + "건"); } catch (e) {} }
+      saveToast(tt("unpaid48Done", { n: done + ok }));
       try { await loadAdminOrders(); } catch (e) {}
       try { await fetchProducts(); } catch (e) {}
       v27RefreshNotifs(false);
     } else if (!silent) {
       saveToast(t("unpaid48None"));
     }
-    return ok;
+    return done + ok;
   } finally {
     V27.unpaidBusy = false;
   }
