@@ -6,11 +6,12 @@
  *  · Supabase API · 외부 CDN 요청은 가로채지 않는다(주문·로그인·결제에 영향 없음).
  *  · 파일을 고칠 때는 아래 CACHE 이름의 버전만 올리면 이전 캐시는 자동으로 지워진다.
  */
-const CACHE = "fossil-6600ly-v23";
+const CACHE = "fossil-6600ly-v24";
 const PRECACHE = [
   "./", "./index.html", "./locales.js", "./logo.png", "./logo.jpg",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./assets/dex/taxa.json"     // 오프라인에서도 도감 목록이 열리도록 (사진은 방문한 것만 캐시)
 ];
 const FALLBACK = "index.html";
 const NAV_TIMEOUT = 3500;    // 화면 요청: 이만큼 기다려도 안 오면 캐시로 먼저 띄운다

@@ -19740,6 +19740,31 @@ updateCheckoutTotal = function () {
   }, { passive: true });
 })();
 
+  // 찜한 상품의 가격이 내리면 사이트에서도 알려 준다(메일 알림은 관리자 수정 시 발송)
+  function v27WishPriceWatch() {
+    try {
+      if (!wishlist.length || !products.length) return;
+      const snap = v27read("fossil_wish_prices", {}) || {};
+      let changed = 0, dirty = false;
+      wishlist.forEach(id => {
+        const it = products.find(p => String(p.id) === String(id));
+        if (!it) return;
+        const cur = effectivePrice(it);
+        const prev = Number(snap[id]);
+        if (isFinite(prev) && prev > 0 && cur < prev - 0.5 && it.status !== "sold") changed++;
+        if (!isFinite(prev) || prev !== cur) { snap[id] = cur; dirty = true; }
+      });
+      if (dirty) v27write("fossil_wish_prices", snap);
+      if (changed) { try { showShareToast(tt("wishPriceDropped", { n: changed }), null); } catch (e) {} }
+    } catch (e) {}
+  }
+  const v27OriginFetchProducts = fetchProducts;
+  fetchProducts = async function () {
+    const out = await v27OriginFetchProducts.apply(this, arguments);
+    try { v27WishPriceWatch(); } catch (e) {}
+    return out;
+  };
+
   init();
   try { initV27(); } catch (e) { console.warn('initV27', e); }
 })();

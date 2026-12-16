@@ -1195,6 +1195,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "표본 더 보기 ({n}개 남음)",
     reviewDupBlocked: "같은 내용을 방금 등록했습니다. 다른 내용으로 작성해 주세요.",
     restockAsk: "재입고되면 알려 주세요",
+    wishPriceDropped: "찜한 표본 {n}개의 가격이 내렸습니다. 찜 목록에서 확인해 보세요.",
   },
   "en": {
     addrZipGB: "Postcode",
@@ -2392,6 +2393,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Show more specimens ({n} left)",
     reviewDupBlocked: "The same text was just posted. Please write something else.",
     restockAsk: "Notify me when it is back",
+    wishPriceDropped: "{n} wishlist item(s) dropped in price. Open your wishlist to see them.",
   },
   "ja": {
     addrZipGB: "郵便番号",
@@ -3589,6 +3591,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "さらに標本を表示 ({n} 左)",
     reviewDupBlocked: "先ほども同じ文章が投稿されました。他に何か書いてください。",
     restockAsk: "戻ってきたら通知してください",
+    wishPriceDropped: "{n} ウィッシュリストのアイテムが値下げされました。ウィッシュリストを開いて確認してください。",
   },
   "zh-CN": {
     addrZipGB: "邮政编码",
@@ -4786,6 +4789,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "显示更多标本（左{n}）",
     reviewDupBlocked: "刚刚发布了相同的文本。请写点别的。",
     restockAsk: "返回时通知我",
+    wishPriceDropped: "{n} 心愿单商品价格下降。打开您的愿望清单即可查看它们。",
   },
   "zh-TW": {
     addrZipGB: "郵遞區號",
@@ -5983,6 +5987,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "顯示更多標本（左{n}）",
     reviewDupBlocked: "剛剛發布了相同的文字。請寫點別的。",
     restockAsk: "返回時通知我",
+    wishPriceDropped: "{n} 心願單商品價格下降。打開您的願望清單即可查看它們。",
   },
   "de": {
     addrZipGB: "Postleitzahl",
@@ -7180,6 +7185,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Weitere Exemplare anzeigen ({n} links)",
     reviewDupBlocked: "Der gleiche Text wurde gerade gepostet. Bitte schreiben Sie etwas anderes.",
     restockAsk: "Benachrichtigen Sie mich, wenn es wieder verfügbar ist",
+    wishPriceDropped: "{n} Artikel auf der Wunschliste sind im Preis gesunken. Öffnen Sie Ihre Wunschliste, um sie anzuzeigen.",
   },
   "fr": {
     addrZipGB: "Code postal",
@@ -8377,6 +8383,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Afficher plus de spécimens ({n} à gauche)",
     reviewDupBlocked: "Le même texte vient d'être publié. S'il vous plaît, écrivez autre chose.",
     restockAsk: "Prévenez-moi quand il sera de retour",
+    wishPriceDropped: "Le prix de {n} article(s) de la liste de souhaits a baissé. Ouvrez votre liste de souhaits pour les voir.",
   },
   "es": {
     addrZipGB: "Código postal",
@@ -9574,6 +9581,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Mostrar más ejemplares ({n} izquierda)",
     reviewDupBlocked: "El mismo texto acaba de publicarse. Por favor escribe algo más.",
     restockAsk: "Avísame cuando vuelva",
+    wishPriceDropped: "{n} Los artículos de la lista de deseos bajaron de precio. Abre tu lista de deseos para verlos.",
   },
   "pt": {
     addrZipGB: "Código postal",
@@ -10771,6 +10779,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Mostrar mais espécimes ({n} à esquerda)",
     reviewDupBlocked: "O mesmo texto acabou de ser postado. Por favor, escreva outra coisa.",
     restockAsk: "Avise-me quando voltar",
+    wishPriceDropped: "{n} itens da lista de desejos tiveram queda de preço. Abra sua lista de desejos para vê-los.",
   },
   "it": {
     addrZipGB: "Codice postale",
@@ -11968,6 +11977,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Mostra più esemplari ({n} a sinistra)",
     reviewDupBlocked: "Lo stesso testo è stato appena pubblicato. Per favore scrivi qualcos'altro.",
     restockAsk: "Avvisami quando ritorna",
+    wishPriceDropped: "{n} Prezzo degli articoli della lista dei desideri diminuito. Apri la tua lista dei desideri per vederli.",
   },
   "nl": {
     addrZipGB: "Postcode",
@@ -13165,6 +13175,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Toon meer exemplaren ({n} links)",
     reviewDupBlocked: "Dezelfde tekst is zojuist geplaatst. Schrijf alstublieft iets anders.",
     restockAsk: "Laat het me weten als het terug is",
+    wishPriceDropped: "{n} item(s) op de verlanglijst zijn in prijs gedaald. Open je verlanglijst om ze te zien.",
   },
   "pl": {
     addrZipGB: "Kod pocztowy",
@@ -14362,6 +14373,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Pokaż więcej okazów (pozostało {n})",
     reviewDupBlocked: "Właśnie ukazał się ten sam tekst. Proszę napisać coś innego.",
     restockAsk: "Powiadom mnie, gdy wróci",
+    wishPriceDropped: "{n} pozycji z listy życzeń obniżona cena. Otwórz swoją listę życzeń, aby je zobaczyć.",
   },
   "ru": {
     addrZipGB: "Почтовый индекс",
@@ -15559,6 +15571,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Показать больше образцов (осталось {n})",
     reviewDupBlocked: "Тот же текст был только что опубликован. Напишите, пожалуйста, что-нибудь еще.",
     restockAsk: "Сообщите мне, когда он вернется",
+    wishPriceDropped: "{n} пункт(ы) списка желаний упали в цене. Откройте свой список желаний, чтобы увидеть их.",
   },
   "uk": {
     addrZipGB: "Поштовий індекс",
@@ -16756,6 +16769,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Показати більше зразків ({n} зліва)",
     reviewDupBlocked: "Цей самий текст щойно опублікували. Будь ласка, напишіть щось інше.",
     restockAsk: "Повідомте мене, коли він повернеться",
+    wishPriceDropped: "{n} пункт(ів) списку бажань впав у ціні. Відкрийте свій список бажань, щоб побачити їх.",
   },
   "cs": {
     addrZipGB: "PSČ",
@@ -17953,6 +17967,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Zobrazit další vzorky (zbývá {n})",
     reviewDupBlocked: "Stejný text byl právě zveřejněn. Napište prosím něco jiného.",
     restockAsk: "Upozorněte mě, až bude zpět",
+    wishPriceDropped: "{n} položek seznamu přání klesla cena. Chcete-li je zobrazit, otevřete svůj seznam přání.",
   },
   "sv": {
     addrZipGB: "Postnummer",
@@ -19150,6 +19165,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Visa fler exemplar ({n} kvar)",
     reviewDupBlocked: "Samma text postades precis. Skriv gärna något annat.",
     restockAsk: "Meddela mig när den är tillbaka",
+    wishPriceDropped: "{n} önskelista objekt(er) sjönk i pris. Öppna din önskelista för att se dem.",
   },
   "no": {
     addrZipGB: "postnummer",
@@ -20347,6 +20363,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Vis flere prøver ({n} venstre)",
     reviewDupBlocked: "Den samme teksten ble nettopp lagt ut. Skriv noe annet.",
     restockAsk: "Gi meg beskjed når den er tilbake",
+    wishPriceDropped: "{n} ønskeliste vare(r) falt i pris. Åpne ønskeliste for å se dem.",
   },
   "da": {
     addrZipGB: "postnummer",
@@ -21544,6 +21561,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Vis flere prøver ({n} venstre)",
     reviewDupBlocked: "Den samme tekst er lige blevet postet. Skriv venligst noget andet.",
     restockAsk: "Giv mig besked, når den er tilbage",
+    wishPriceDropped: "{n} vare(r) på ønskeliste er faldet i pris. Åbn din ønskeliste for at se dem.",
   },
   "fi": {
     addrZipGB: "Postinumero",
@@ -22741,6 +22759,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Näytä lisää näytteitä ({n} jäljellä)",
     reviewDupBlocked: "Sama teksti julkaistiin juuri. Kirjoita jotain muuta.",
     restockAsk: "Ilmoita minulle, kun se on palannut",
+    wishPriceDropped: "{n} toivelistatuotteen hinta laskenut. Avaa toivelistasi nähdäksesi ne.",
   },
   "el": {
     addrZipGB: "Ταχυδρομικός τομέας",
@@ -23938,6 +23957,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Εμφάνιση περισσότερων δειγμάτων (απομένουν {n})",
     reviewDupBlocked: "Μόλις αναρτήθηκε το ίδιο κείμενο. Παρακαλώ γράψτε κάτι άλλο.",
     restockAsk: "Ειδοποιήστε με όταν επιστρέψει",
+    wishPriceDropped: "{n} προϊόντα της λίστας επιθυμιών έπεσαν σε τιμή. Ανοίξτε τη λίστα επιθυμιών σας για να τα δείτε.",
   },
   "tr": {
     addrZipGB: "Posta kodu",
@@ -25135,6 +25155,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Daha fazla örnek göster ({n} sol)",
     reviewDupBlocked: "Aynı metin az önce yayınlandı. Lütfen başka bir şey yazın.",
     restockAsk: "Geri döndüğünde bana haber ver",
+    wishPriceDropped: "{n} İstek listesi öğelerinin fiyatı düştü. Bunları görmek için istek listenizi açın.",
   },
   "ar": {
     addrZipGB: "شفرة البريد",
@@ -26332,6 +26353,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "إظهار المزيد من العينات ({n} اليسار)",
     reviewDupBlocked: "تم نشر نفس النص للتو. يرجى كتابة شيء آخر.",
     restockAsk: "أعلمني عندما يعود",
+    wishPriceDropped: "{n} انخفض سعر عناصر قائمة الرغبات. افتح قائمة أمنياتك لرؤيتهم.",
   },
   "he": {
     addrZipGB: "מיקוד",
@@ -27529,6 +27551,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "הצג דגימות נוספות ({n} משמאל)",
     reviewDupBlocked: "אותו טקסט פורסם זה עתה. בבקשה תכתוב משהו אחר.",
     restockAsk: "הודע לי כשהיא חוזרת",
+    wishPriceDropped: "{n} פריטי רשימת המשאלות ירדו במחיר. פתח את רשימת המשאלות שלך כדי לראות אותם.",
   },
   "hi": {
     addrZipGB: "पोस्टकोड",
@@ -28726,6 +28749,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "अधिक नमूने दिखाएँ ({n} बाएँ)",
     reviewDupBlocked: "वही पाठ अभी पोस्ट किया गया था. कृपया कुछ और लिखें.",
     restockAsk: "जब यह वापस आ जाए तो मुझे सूचित करें",
+    wishPriceDropped: "{n} इच्छा सूची वाली वस्तुओं की कीमत में गिरावट आई। उन्हें देखने के लिए अपनी इच्छा सूची खोलें.",
   },
   "th": {
     addrZipGB: "รหัสไปรษณีย์",
@@ -29923,6 +29947,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "แสดงตัวอย่างเพิ่มเติม (เหลือ {n})",
     reviewDupBlocked: "ข้อความเดียวกันนี้เพิ่งถูกโพสต์ กรุณาเขียนอย่างอื่น.",
     restockAsk: "แจ้งเตือนฉันเมื่อมันกลับมา",
+    wishPriceDropped: "{n} สินค้าที่อยากได้ลดราคา เปิดสิ่งที่ปรารถนาของคุณเพื่อดูพวกเขา",
   },
   "vi": {
     addrZipGB: "Mã bưu điện",
@@ -31120,6 +31145,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Hiển thị thêm mẫu vật ({n} bên trái)",
     reviewDupBlocked: "Văn bản tương tự vừa được đăng. Hãy viết cái gì đó khác.",
     restockAsk: "Thông báo cho tôi khi nó trở lại",
+    wishPriceDropped: "{n} (các) mặt hàng trong danh sách yêu thích đã giảm giá. Mở danh sách mong muốn của bạn để xem chúng.",
   },
   "id": {
     addrZipGB: "Kode pos",
@@ -32317,6 +32343,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Tampilkan lebih banyak spesimen ({n} kiri)",
     reviewDupBlocked: "Teks yang sama baru saja diposting. Silakan tulis sesuatu yang lain.",
     restockAsk: "Beritahu saya jika sudah kembali",
+    wishPriceDropped: "{n} item daftar keinginan turun harganya. Buka daftar keinginan Anda untuk melihatnya.",
   },
   "ms": {
     addrZipGB: "Poskod",
@@ -33514,6 +33541,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Tunjukkan lebih banyak spesimen ({n} kiri)",
     reviewDupBlocked: "Teks yang sama baru sahaja disiarkan. Sila tulis sesuatu yang lain.",
     restockAsk: "Beritahu saya apabila ia kembali",
+    wishPriceDropped: "{n} item senarai hajat turun harga. Buka senarai hajat anda untuk melihat mereka.",
   },
   "tl": {
     addrZipGB: "Postcode",
@@ -34711,6 +34739,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Magpakita ng higit pang mga specimen ({n} natitira)",
     reviewDupBlocked: "Kaka-post lang ng parehong text. Mangyaring sumulat ng iba pa.",
     restockAsk: "Ipaalam sa akin kapag ito ay bumalik",
+    wishPriceDropped: "{n} (mga) item sa wishlist ang bumaba sa presyo. Buksan ang iyong wishlist para makita sila.",
   },
   "hu": {
     addrZipGB: "Irányítószám",
@@ -35908,6 +35937,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "További példányok megjelenítése ({n} balra)",
     reviewDupBlocked: "Ugyanezt a szöveget tették közzé. Kérlek írj még valamit.",
     restockAsk: "Értesítsen, ha visszatér",
+    wishPriceDropped: "{n} kívánságlista-elemek ára csökkent. Megtekintésükhöz nyissa meg a kívánságlistát.",
   },
   "ro": {
     addrZipGB: "Cod poștal",
@@ -37105,6 +37135,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Afișați mai multe exemplare ({n} stânga)",
     reviewDupBlocked: "Același text tocmai a fost postat. Vă rog să scrieți altceva.",
     restockAsk: "Anunta-ma cand se intorc",
+    wishPriceDropped: "{n} articole din lista de dorințe au scăzut în preț. Deschide-ți lista de dorințe pentru a le vedea.",
   },
   "sk": {
     addrZipGB: "PSČ",
@@ -38302,6 +38333,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Zobraziť viac vzoriek (zostáva {n})",
     reviewDupBlocked: "Rovnaký text bol práve zverejnený. Prosím napíšte niečo iné.",
     restockAsk: "Upozorniť ma, keď bude späť",
+    wishPriceDropped: "Cena {n} položiek zoznamu želaní klesla. Ak ich chcete vidieť, otvorte si zoznam želaní.",
   },
   "bg": {
     addrZipGB: "Пощенски код",
@@ -39499,6 +39531,7 @@ window.FOSSIL_LOCALES = {
     loadMore: "Показване на още екземпляри ({n} вляво)",
     reviewDupBlocked: "Току що беше публикуван същият текст. Моля, напишете нещо друго.",
     restockAsk: "Уведомете ме, когато се върне",
+    wishPriceDropped: "{n} артикул(и) от списъка с желания с намалена цена. Отворете списъка си с желания, за да ги видите.",
   },
   "hr": {
     addrZipGB: "Poštanski broj",
@@ -40696,5 +40729,6 @@ window.FOSSIL_LOCALES = {
     loadMore: "Prikaži više primjeraka ({n} lijevo)",
     reviewDupBlocked: "Isti tekst je upravo objavljen. Molim te napiši nešto drugo.",
     restockAsk: "Obavijesti me kada se vrati",
+    wishPriceDropped: "{n} stavki popisa želja pala je cijena. Otvorite svoju listu želja da ih vidite.",
   },
 };
