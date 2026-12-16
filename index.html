@@ -14532,7 +14532,7 @@
     const now = Date.now();
     const fails = (now - Number(st.at || 0) < 600000) ? (Number(st.n || 0) + 1) : 1;
     const out = { n: fails, at: now };
-    if (fails >= 5) { out.lockUntil = now + 60000; out.n = 0; }
+    if (fails >= 5) { out.lockUntil = now + 300000; out.n = 0; }   // 5회 오입력 → 5분 잠금(새로고침해도 유지)
     try { localStorage.setItem(GUEST_FAIL_KEY, JSON.stringify(out)); } catch (e) {}
   }
   function renderGuestLock() {
