@@ -767,6 +767,8 @@
     backdrop-filter: blur(5px); display: none; align-items: flex-end; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
+  /* 프로필 모달(z-index 50) 안에서 여는 회원 탈퇴·비밀번호 변경 모달은 프로필 모달 바로 위에 뜬다 */
+  #withdrawModal, #pwChangeModal { z-index: 60; }
   @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
 
   /* 모달은 머리(제목·닫기) 고정 + 본문만 스크롤 (iOS Safari 에서 안쪽 스크롤이 되게 하는 구조) */
