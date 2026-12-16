@@ -19857,6 +19857,13 @@ updateCheckoutTotal = function () {
     return out;
   };
 
+  // 메일 발송 실패를 관리자 도구 기록에도 남긴다
+  const v27OriginNoteError = noteSiteError;
+  noteSiteError = function (kind, msg) {
+    try { if (String(kind) === "mail") v27MailFailAdd({ at: new Date().toISOString(), ok: false, reason: String(msg || "send failed") }); } catch (e) {}
+    return v27OriginNoteError.apply(this, arguments);
+  };
+
   init();
   try { initV27(); } catch (e) { console.warn('initV27', e); }
 })();
