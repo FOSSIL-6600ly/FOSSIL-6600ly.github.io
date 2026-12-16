@@ -1,0 +1,840 @@
+/**
+ * FOSSIL.6600ly — 구매자·대표님 메일 자동 발송 (Google Apps Script 웹 앱)
+ * ---------------------------------------------------------------------------
+ * 1) https://script.google.com → 새 프로젝트 → 이 파일 내용 전체를 붙여넣기
+ * 2) 저장(Ctrl+S)
+ * 3) 오른쪽 위 [배포] → [새 배포] → 유형: 웹 앱
+ *      - 설명: FOSSIL mail hook
+ *      - 다음 사용자로 실행: 나(지민기)
+ *      - 액세스 권한: 모든 사용자
+ *    → [배포] → 권한 승인(내 계정) → 웹 앱 URL 복사 (…/exec)
+ * 4) 사이트 관리자 → 링크 관리(설정) → "📧 메일 발송 웹 앱 URL" 칸에 붙여넣고 저장
+ *
+ * 보내는 메일
+ *   - order_new    : 새 주문 접수 → 구매자(주문 접수 + 입금 계좌 안내) + 대표님(새 주문 알림)
+ *   - order_status : 입금 확인(preparing) / 배송 시작(shipping, 운송장 + 택배사 바로조회 링크) / 배송 완료(done) → 구매자
+ *   - inquiry      : 새 고객 문의 → 대표님
+ *   - wishlist_alert : 찜한 상품 가격 인하 · 할인/타임세일 · 품절 임박 → 그 상품을 찜한 회원 여러 명
+ *   - auction_bid    : 새 입찰 접수 → 입찰자(접수 확인) + 대표님(새 입찰 알림)
+ *   - auction_outbid : 경매에서 더 높은 입찰이 들어옴 → 직전 최고가 입찰자
+ *
+ * ※ 이 파일을 고쳤다면 Apps Script 편집기에서 저장 후
+ *    [배포] → [배포 관리] → 기존 배포 편집 → 버전: 새 버전 → [배포] 로 다시 배포해야
+ *    사이트의 메일 발송 웹 앱 URL이 새 내용으로 동작합니다.
+ *
+ * 무료 Gmail 계정 기준 하루 100통까지 발송됩니다.
+ */
+
+var CONFIG = {
+  /* 대표(관리자) 알림 수신처 — 새 주문·새 입찰 알림이 이 주소로 갑니다. */
+  OWNER_EMAIL: 'fossil6600ly@gmail.com',
+  /* 고객에게 보이는 문의 주소 — 메일 하단 '문의:', replyTo, 새 고객 문의 알림 수신처.
+     (2026-12-17 대표 주소와 같은 값으로 통일. 관리자 로그인 판정은 사이트 index.html의
+      ADMIN_EMAIL = jimingi9797@gmail.com 이고 이 파일과는 별개입니다.) */
+  SUPPORT_EMAIL: 'fossil6600ly@gmail.com',
+  SITE_NAME: 'FOSSIL.6600ly',
+  SITE_URL: 'https://fossil-6600ly.github.io/',
+  BANK_NAME: '저축은행',
+  BANK_ACCOUNT: '06520132813635',
+  BANK_OWNER: '지민기',
+  SENDER_NAME: 'FOSSIL.6600ly'
+};
+
+/* ------------------------------------------------------------------ */
+/* 구매국 언어 템플릿 (주요 언어 + 영어/한국어, 그 외는 영어로 안내)          */
+/* ------------------------------------------------------------------ */
+
+var TEXT = {
+  ko: {
+    subject: '주문 접수 안내 · Order received',
+    greeting: '주문이 정상 접수되었습니다. 아래 계좌로 결제 금액을 입금해 주시면 입금 확인 후 배송을 준비합니다.',
+    orderNo: '주문번호', items: '주문 상품', qty: '수량', total: '결제 금액',
+    bankTitle: '입금 계좌', holder: '예금주',
+    senderNote: '입금자명을 주문자 성함과 같게 입력해 주세요. 입금이 확인되면 &lsquo;배송 준비중&rsquo;으로 바뀌고, 운송장 번호가 등록되면 사이트 &lsquo;내 프로필 · 배송조회&rsquo;에서 확인하실 수 있습니다.',
+    coaTitle: '정품 인증서 (COA) 발급', coaSerial: '고유 인증번호', coaScan: 'QR 스캔 · 표본 페이지 열기',
+    coaIssued: '발급일 (입금 확인일)', coaGuarantee: '100% 진품 보증 · 불일치 시 전액 환불',
+    coaText: '이 표본의 정품 인증서가 발급되었습니다. 아래 QR코드를 휴대폰 카메라로 스캔하면 지금 보시는 언어로 인증서가 열립니다.'
+  },
+  en: {
+    subject: 'Order received',
+    greeting: 'Your order has been received. Please transfer the total below; we will prepare shipping once payment is confirmed.',
+    orderNo: 'Order No.', items: 'Items', qty: 'Qty', total: 'Total',
+    bankTitle: 'Bank transfer', holder: 'Account holder',
+    senderNote: 'Please use the same sender name as the order name. When payment is confirmed the status changes to &ldquo;Preparing&rdquo;, and tracking appears in &ldquo;My profile&rdquo; on the site.',
+    coaTitle: 'Certificate of Authenticity (COA)', coaSerial: 'Certificate No.', coaScan: 'Scan the QR to open the specimen page',
+    coaIssued: 'Issued on (payment confirmed)', coaGuarantee: '100% Authenticity & Full Refund Guarantee',
+    coaText: 'A certificate of authenticity has been issued for this specimen. Scan the QR code below with your phone camera and the certificate opens in the language you are reading now.'
+  },
+  ja: {
+    subject: 'ご注文受付のお知らせ · Order received',
+    greeting: 'ご注文を承りました。下記口座へお振込みください。入金確認後に発送準備を進めます。',
+    orderNo: '注文番号', items: 'ご注文商品', qty: '数量', total: 'お支払金額',
+    bankTitle: 'お振込先', holder: '口座名義',
+    senderNote: 'お振込名義はご注文者様のお名前でお願いいたします。入金確認後に「発送準備中」へ変わり、追跡番号が登録されるとサイトの「マイページ・配送照会」でご確認いただけます。',
+    coaTitle: '正品証明書（COA）発行', coaSerial: '証明書番号', coaScan: 'QRをスキャンして証明書を開く',
+    coaText: 'この標本の正品証明書を発行しました。下のQRコードをスマートフォンのカメラで読み取ると、いまご覧の言語で証明書が開きます。'
+  },
+  'zh-CN': {
+    subject: '订单受理通知 · Order received',
+    greeting: '您的订单已受理。请将款项汇入以下账户，确认到账后我们将准备发货。',
+    orderNo: '订单号', items: '订购商品', qty: '数量', total: '付款金额',
+    bankTitle: '汇款账户', holder: '账户名',
+    senderNote: '汇款人姓名请与订购人姓名一致。确认到账后状态将变为“备货中”，运单号登记后可在网站“我的资料·物流查询”中查看。',
+    coaTitle: '正品证书（COA）', coaSerial: '证书编号', coaScan: '扫描二维码打开证书',
+    coaText: '该标本的正品证书已签发。用手机相机扫描下方二维码，即可以您现在使用的语言打开证书。'
+  },
+  'zh-TW': {
+    subject: '訂單受理通知 · Order received',
+    greeting: '您的訂單已受理。請將款項匯入以下帳戶，確認到帳後我們將準備出貨。',
+    orderNo: '訂單號', items: '訂購商品', qty: '數量', total: '付款金額',
+    bankTitle: '匯款帳戶', holder: '帳戶名義',
+    senderNote: '匯款人名稱請與訂購人姓名一致。確認到帳後狀態將變為「備貨中」，運單號登記後可在網站「我的資料·物流查詢」中查看。',
+    coaTitle: '正品證書（COA）', coaSerial: '證書編號', coaScan: '掃描 QR 開啟證書',
+    coaText: '此標本的正品證書已簽發。用手機相機掃描下方 QR 碼，即可以您現在使用的語言開啟證書。'
+  },
+  es: {
+    subject: 'Pedido recibido · Order received',
+    greeting: 'Hemos recibido su pedido. Realice la transferencia a la cuenta indicada; prepararemos el envío al confirmar el pago.',
+    orderNo: 'N.º de pedido', items: 'Artículos', qty: 'Cantidad', total: 'Total',
+    bankTitle: 'Transferencia bancaria', holder: 'Titular',
+    senderNote: 'Use el mismo nombre del pedido como nombre del remitente. Al confirmar el pago el estado pasa a &laquo;Preparando&raquo; y el seguimiento aparece en &laquo;Mi perfil&raquo;.',
+    coaTitle: 'Certificado de autenticidad (COA)', coaSerial: 'N.º de certificado', coaScan: 'Escanee el QR para abrir el certificado',
+    coaText: 'Se ha emitido un certificado de autenticidad para este espécimen. Escanee el código QR con la cámara del teléfono y el certificado se abrirá en el idioma que está leyendo.'
+  },
+  fr: {
+    subject: 'Commande reçue · Order received',
+    greeting: 'Votre commande a bien été reçue. Effectuez le virement sur le compte ci-dessous ; nous préparerons l’expédition dès réception.',
+    orderNo: 'N° de commande', items: 'Articles', qty: 'Quantité', total: 'Total',
+    bankTitle: 'Virement bancaire', holder: 'Titulaire',
+    senderNote: 'Indiquez le même nom d’expéditeur que le nom de la commande. Dès réception du paiement, le statut passe à « En préparation » et le suivi apparaît dans « Mon profil ».',
+    coaTitle: 'Certificat d’authenticité (COA)', coaSerial: 'N° de certificat', coaScan: 'Scannez le QR pour ouvrir le certificat',
+    coaText: 'Un certificat d’authenticité a été délivré pour ce spécimen. Scannez le code QR ci-dessous avec l’appareil photo de votre téléphone : le certificat s’ouvre dans la langue que vous lisez.'
+  },
+  de: {
+    subject: 'Bestellung eingegangen · Order received',
+    greeting: 'Ihre Bestellung ist eingegangen. Bitte überweisen Sie den Betrag auf das untenstehende Konto; nach Zahlungseingang bereiten wir den Versand vor.',
+    orderNo: 'Bestellnr.', items: 'Artikel', qty: 'Menge', total: 'Gesamt',
+    bankTitle: 'Banküberweisung', holder: 'Kontoinhaber',
+    senderNote: 'Bitte verwenden Sie als Absendernamen denselben Namen wie in der Bestellung. Nach Zahlungseingang wechselt der Status auf „In Vorbereitung“, die Sendungsverfolgung erscheint in „Mein Profil“.',
+    coaTitle: 'Echtheitszertifikat (COA)', coaSerial: 'Zertifikatsnr.', coaScan: 'QR scannen und Zertifikat öffnen',
+    coaText: 'Für dieses Exemplar wurde ein Echtheitszertifikat ausgestellt. Scannen Sie den QR-Code unten mit Ihrer Handykamera – das Zertifikat öffnet sich in der Sprache, die Sie gerade lesen.'
+  },
+  pt: {
+    subject: 'Pedido recebido · Order received',
+    greeting: 'Recebemos o seu pedido. Efetue a transferência para a conta abaixo; prepararemos o envio após a confirmação do pagamento.',
+    orderNo: 'N.º do pedido', items: 'Itens', qty: 'Quantidade', total: 'Total',
+    bankTitle: 'Transferência bancária', holder: 'Titular',
+    senderNote: 'Use o mesmo nome do pedido como nome do remetente. Após a confirmação do pagamento o estado passa a «Em preparação» e o rastreio aparece em «Meu perfil».',
+    coaTitle: 'Certificado de autenticidade (COA)', coaSerial: 'N.º do certificado', coaScan: 'Leia o QR para abrir o certificado',
+    coaText: 'Foi emitido um certificado de autenticidade para este espécime. Leia o código QR abaixo com a câmara do telemóvel e o certificado abre no idioma que está a ler.'
+  },
+  ru: {
+    subject: 'Заказ получен · Order received',
+    greeting: 'Ваш заказ получен. Переведите сумму на указанный ниже счёт; после подтверждения оплаты мы подготовим отправку.',
+    orderNo: 'Номер заказа', items: 'Товары', qty: 'Кол-во', total: 'Итого',
+    bankTitle: 'Банковский перевод', holder: 'Получатель',
+    senderNote: 'Укажите то же имя отправителя, что и в заказе. После подтверждения оплаты статус изменится на «Подготовка», а трек-номер появится в разделе «Мой профиль».',
+    coaTitle: 'Сертификат подлинности (COA)', coaSerial: 'Номер сертификата', coaScan: 'Отсканируйте QR, чтобы открыть сертификат',
+    coaText: 'Для этого образца выпущен сертификат подлинности. Отсканируйте QR-код ниже камерой телефона — сертификат откроется на языке, который вы сейчас читаете.'
+  },
+  ar: {
+    subject: 'تم استلام الطلب · Order received',
+    greeting: 'تم استلام طلبكم. يرجى تحويل المبلغ إلى الحساب أدناه، وسنجهّز الشحن بعد تأكيد الدفع.',
+    orderNo: 'رقم الطلب', items: 'المنتجات', qty: 'الكمية', total: 'الإجمالي',
+    bankTitle: 'تحويل بنكي', holder: 'صاحب الحساب',
+    senderNote: 'يرجى استخدام اسم المرسل نفسه لاسم الطلب. بعد تأكيد الدفع تتغير الحالة إلى «قيد التحضير» ويظهر رقم التتبع في «ملفي».',
+    coaTitle: 'شهادة الأصالة (COA)', coaSerial: 'رقم الشهادة', coaScan: 'امسح رمز QR لفتح الشهادة',
+    coaText: 'تم إصدار شهادة أصالة لهذه العينة. امسح رمز QR أدناه بكاميرا الهاتف وستُفتح الشهادة باللغة التي تقرأ بها الآن.'
+  }
+};
+
+var LANG_NAMES = {
+  ko: '한국어', en: 'English', ja: '日本語', 'zh-CN': '简体中文', 'zh-TW': '繁體中文', es: 'Español',
+  fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ar: 'العربية', it: 'Italiano',
+  nl: 'Nederlands', pl: 'Polski', tr: 'Türkçe', vi: 'Tiếng Việt', th: 'ไทย', id: 'Bahasa Indonesia',
+  hi: 'हिन्दी', he: 'עברית', el: 'Ελληνικά', sv: 'Svenska', da: 'Dansk', fi: 'Suomi', no: 'Norsk',
+  cs: 'Čeština', hu: 'Magyar', ro: 'Română', sk: 'Slovenčina', bg: 'Български', hr: 'Hrvatski',
+  uk: 'Українська', ms: 'Bahasa Melayu', tl: 'Filipino'
+};
+
+/** 사이트의 34개 언어 코드를 메일 템플릿 언어로 정규화 (없으면 en) */
+function normLang(v) {
+  var s = String(v || '').trim();
+  if (!s) return 'en';
+  if (TEXT[s]) return s;
+  var low = s.toLowerCase();
+  if (low.indexOf('zh-tw') === 0 || low.indexOf('zh-hk') === 0) return 'zh-TW';
+  if (low.indexOf('zh') === 0) return 'zh-CN';
+  if (low.indexOf('ko') === 0) return 'ko';
+  if (low.indexOf('ja') === 0) return 'ja';
+  if (low.indexOf('es') === 0) return 'es';
+  if (low.indexOf('fr') === 0) return 'fr';
+  if (low.indexOf('de') === 0) return 'de';
+  if (low.indexOf('pt') === 0) return 'pt';
+  if (low.indexOf('ru') === 0) return 'ru';
+  if (low.indexOf('ar') === 0) return 'ar';
+  return 'en';
+}
+
+/** 언어별 문구 (없으면 영어) */
+function tr(lang, key) {
+  var lg = normLang(lang);
+  var row = TEXT[lg] || TEXT.en;
+  return row[key] || TEXT.en[key] || '';
+}
+
+/** 주문 언어 기억: 입금 확인·배송 안내 메일에서도 같은 언어를 쓴다 */
+function rememberOrderLang(id, langCode) {
+  try {
+    if (!id) return;
+    PropertiesService.getScriptProperties().setProperty('lang_' + String(id), normLang(langCode));
+  } catch (e) {}
+}
+
+function langForOrder(order) {
+  var explicit = order && order.lang ? normLang(order.lang) : '';
+  if (explicit) return explicit;
+  try {
+    if (order && order.id) {
+      var v = PropertiesService.getScriptProperties().getProperty('lang_' + String(order.id));
+      if (v) return normLang(v);
+    }
+  } catch (e) {}
+  return 'en';
+}
+
+/** 인증서 QR 링크 */
+function coaUrlOf(order) {
+  var serial = String((order && (order.coa_id || order.product_id)) || '').trim();
+  var lg = langForOrder(order);
+  if (!serial || /^MULTI-/i.test(serial)) return CONFIG.SITE_URL;
+  // 인증서는 구매자 전용(내 프로필 → 주문 내역)이므로 QR 은 표본 페이지로 보낸다
+  return CONFIG.SITE_URL + '?item=' + encodeURIComponent(serial) + '&lang=' + encodeURIComponent(lg);
+}
+
+/** 인증서 블록(인증번호 + 스캔용 QR + 링크) */
+function coaBlock(order) {
+  var lg = langForOrder(order);
+  var url = coaUrlOf(order);
+  var serial = String((order && (order.coa_id || order.product_id)) || '').trim();
+  var issued = String((order && order.coa_issued) || '').trim();
+  var qrImg = 'https://api.qrserver.com/v1/create-qr-code/?size=170x170&margin=0&data=' + encodeURIComponent(url);
+  return '<div style="margin-top:18px;padding:14px 16px;background:rgba(217,155,67,.10);border:1px solid rgba(217,155,67,.45);border-radius:8px;">'
+    + '  <div style="color:#D99B43;font-size:12px;font-weight:700;margin-bottom:8px;">' + esc(tr(lg, 'coaTitle')) + '</div>'
+    + '  <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>'
+    + '    <td style="padding-right:14px;vertical-align:top;">'
+    + '      <a href="' + esc(url) + '" style="text-decoration:none;"><img src="' + esc(qrImg) + '" width="120" height="120" alt="QR" style="display:block;background:#fff;padding:5px;border-radius:6px;border:1px solid #D99B43;"></a>'
+    + '    </td>'
+    + '    <td style="vertical-align:top;">'
+    + '      <div style="color:#A1A6B0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;">' + esc(tr(lg, 'coaSerial')) + '</div>'
+    + '      <div style="color:#F0C06A;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;word-break:break-all;margin-bottom:8px;">' + esc(serial || '-') + '</div>'
+    + (issued ? '      <div style="color:#A1A6B0;font-size:11px;margin-bottom:6px;">' + esc(tr(lg, 'coaIssued')) + ': <b style="color:#F0C06A;">' + esc(issued) + '</b></div>' : '')
+    + '      <div style="color:#A1A6B0;font-size:12px;line-height:1.6;">' + esc(tr(lg, 'coaText')) + '</div>'
+    + '      <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(217,155,67,.35);color:#F0C06A;font-size:11px;line-height:1.6;">'
+    + '        <b>100% Authenticity &amp; Full Refund Guarantee</b><br>' + esc(tr(lg, 'coaGuarantee')) + '</div>'
+    + '      <div style="margin-top:8px;"><a href="' + esc(url) + '" style="color:#D99B43;font-size:12px;text-decoration:none;">' + esc(tr(lg, 'coaScan')) + ' →</a></div>'
+    + '    </td>'
+    + '  </tr></table>'
+    + '</div>';
+}
+
+/** 구매국 언어 안내 줄 */
+function langLine(order) {
+  var lg = langForOrder(order);
+  var name = LANG_NAMES[lg] || lg;
+  return '<div style="color:#6E7480;font-size:11px;margin-top:14px;">Certificate language / 구매국 언어: <b style="color:#A1A6B0;">'
+    + esc(name) + ' (' + esc(lg) + ')</b></div>';
+}
+
+/** 웹 앱 상태 확인용 (브라우저에서 URL 열면 ok)
+ *  사이트 관리자 [연결 테스트] 버튼은 ?ping=1&callback=fn 으로 불러 결과를 읽는다(JSONP).
+ *  Apps Script 는 POST 응답에 CORS 헤더를 주지 않아 사이트에서 응답을 읽을 수 없기 때문에,
+ *  연결 확인만은 script 태그로 받을 수 있게 doGet 에서 callback 을 지원한다. */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var payload = { ok: true, service: CONFIG.SITE_NAME, ping: String(p.ping || "") === "1", time: new Date().toISOString() };
+  var cb = String(p.callback || "").replace(/[^A-Za-z0-9_.$]/g, "");
+  if (cb) {
+    return ContentService
+      .createTextOutput(cb + '(' + JSON.stringify(payload) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 사이트에서 POST 로 호출하는 진입점 */
+function doPost(e) {
+  var result = { ok: false };
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+    var data = raw ? JSON.parse(raw) : {};
+    var type = String(data.type || '').trim();
+
+    if (type === 'order_new') {
+      var order = data.order || {};
+      rememberOrderLang(order.id, order.lang);
+      var sentBuyer = sendOrderReceived(order, data.bank || {});
+      sendOwnerNewOrder(order);
+      result = { ok: true, type: type, buyer: sentBuyer };
+    } else if (type === 'order_status') {
+      var o2 = data.order || {};
+      result = { ok: true, type: type, buyer: sendOrderStatus(o2) };
+    } else if (type === 'inquiry') {
+      sendOwnerInquiry(data.inquiry || {});
+      result = { ok: true, type: type };
+    } else if (type === 'wishlist_alert') {
+      result = { ok: true, type: type, sent: sendWishlistAlert(data.alert || {}) };
+    } else if (type === 'auction_bid') {
+      var bid = data.bid || {};
+      result = { ok: true, type: type, bidder: sendAuctionBidReceived(bid), owner: sendOwnerNewBid(bid) };
+    } else if (type === 'auction_outbid') {
+      result = { ok: true, type: type, sent: sendAuctionOutbid(data.outbid || {}) };
+    } else if (type === 'signup_welcome') {
+      result = { ok: true, type: type, sent: sendSignupWelcome(data) };
+    } else if (type === 'payment_reminder') {
+      result = { ok: true, type: type, sent: sendPaymentReminder(data.order || {}, data.bank || {}) };
+    } else if (type === 'review_new') {
+      sendOwnerReview(data.review || {});
+      result = { ok: true, type: type };
+    } else if (type === 'order_cancel') {
+      sendOwnerCancel(data.order || {});
+      result = { ok: true, type: type };
+    } else if (type === 'ping') {
+      result = { ok: true, type: 'ping' };
+    } else {
+      result = { ok: false, message: 'unknown type: ' + type };
+    }
+  } catch (err) {
+    result = { ok: false, message: String(err && err.message ? err.message : err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ------------------------------------------------------------------ */
+/* 메일 본문 공통                                                      */
+/* ------------------------------------------------------------------ */
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function won(n) {
+  var v = Number(n || 0);
+  return '₩' + v.toLocaleString('en-US');
+}
+
+function today() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+}
+
+function statusLabel(status) {
+  var map = {
+    pending: '입금 확인중 / Awaiting payment',
+    preparing: '입금 확인 완료 · 배송 준비중 / Payment confirmed',
+    shipping: '배송중 / Shipped',
+    done: '배송 완료 / Delivered'
+  };
+  return map[String(status || '')] || String(status || '');
+}
+
+function row(k, v) {
+  return '<tr>'
+    + '<td style="padding:7px 10px;border-bottom:1px solid #1F2229;color:#A1A6B0;font-size:12px;white-space:nowrap;vertical-align:top;">' + esc(k) + '</td>'
+    + '<td style="padding:7px 10px;border-bottom:1px solid #1F2229;color:#F5F5F7;font-size:13px;font-weight:600;word-break:break-word;">' + v + '</td>'
+    + '</tr>';
+}
+
+/** 블랙 & 골드 톤 공통 레이아웃 */
+function layout(titleKo, titleEn, innerHtml) {
+  return ''
+    + '<div style="background:#000000;padding:26px 18px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;">'
+    + '  <div style="max-width:560px;margin:0 auto;background:#0C0D10;border:1px solid #1F2229;border-radius:12px;overflow:hidden;">'
+    + '    <div style="padding:18px 20px;border-bottom:1px solid #D99B43;background:#08080A;">'
+    + '      <div style="font-family:ui-monospace,Menlo,monospace;color:#F5F5F7;font-size:16px;font-weight:700;letter-spacing:.04em;">' + esc(CONFIG.SITE_NAME) + '</div>'
+    + '      <div style="color:#D99B43;font-size:10px;letter-spacing:.22em;text-transform:uppercase;margin-top:2px;">Natural History Archive</div>'
+    + '    </div>'
+    + '    <div style="padding:22px 20px 26px;">'
+    + '      <div style="color:#D99B43;font-size:16px;font-weight:700;margin-bottom:2px;">' + esc(titleKo) + '</div>'
+    + '      <div style="color:#A1A6B0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;">' + esc(titleEn) + '</div>'
+    + innerHtml
+    + '      <div style="margin-top:22px;padding-top:14px;border-top:1px solid #1F2229;color:#6E7480;font-size:11px;line-height:1.6;">'
+    + '        ' + esc(CONFIG.SITE_NAME) + ' · <a href="' + esc(CONFIG.SITE_URL) + '" style="color:#D99B43;text-decoration:none;">' + esc(CONFIG.SITE_URL) + '</a><br>'
+    + '        이 메일은 주문·문의 처리 안내를 위해 자동 발송되었습니다. / Automated message, please do not reply.<br>'
+    + '        문의: <a href="mailto:' + esc(CONFIG.SUPPORT_EMAIL) + '" style="color:#D99B43;text-decoration:none;">' + esc(CONFIG.SUPPORT_EMAIL) + '</a>'
+    + '      </div>'
+    + '    </div>'
+    + '  </div>'
+    + '</div>';
+}
+
+
+/* ------------------------------------------------------------------ */
+/* 회원가입 환영 메일 / 미입금 안내 메일                                */
+/* ------------------------------------------------------------------ */
+
+/** 회원가입 환영 메일 — 신규 가입 3,000원 할인권 안내 (한국어 + 영어) */
+function sendSignupWelcome(data) {
+  var email = String((data && data.email) || '').trim();
+  if (!email) return false;
+  var name = String((data && data.name) || '').trim();
+  var amount = Number((data && data.coupon_amount) || 3000);
+  var minOrder = Number((data && data.coupon_min) || 20000);
+  var site = String((data && data.site) || CONFIG.SITE_URL);
+
+  var inner = ''
+    + '<p style="color:#F5F5F7;font-size:13px;line-height:1.8;margin:0 0 14px;">'
+    + esc(name ? name + '님, ' : '') + 'FOSSIL.6600ly 회원이 되신 것을 환영합니다. 가입해 주셔서 감사합니다.</p>'
+    + '<div style="border:1px dashed #D99B43;border-radius:10px;padding:14px 16px;background:rgba(217,155,67,0.08);margin:0 0 16px;">'
+    + '  <div style="color:#D99B43;font-size:12px;font-weight:700;letter-spacing:.04em;">신규 가입 감사 할인권</div>'
+    + '  <div style="color:#F5F5F7;font-size:22px;font-weight:700;margin-top:6px;">-' + esc(won(amount).replace('₩','')) + '원</div>'
+    + '  <div style="color:#A1A6B0;font-size:12px;margin-top:4px;">' + esc(won(minOrder)) + ' 이상 주문 시 사용할 수 있습니다.</div>'
+    + '</div>'
+    + '<p style="color:#A1A6B0;font-size:12px;line-height:1.8;margin:0 0 10px;">'
+    + 'Welcome to FOSSIL.6600ly. Your sign-up coupon of ' + esc(won(amount)) + ' is available on orders over ' + esc(won(minOrder)) + '.</p>'
+    + '<p style="color:#F5F5F7;font-size:13px;line-height:1.8;margin:0 0 8px;">'
+    + '· 진품 화석과 표본을 34개 언어로 안내합니다.<br>'
+    + '· 정품 인증서(COA)와 QR 코드가 함께 발송됩니다.<br>'
+    + '· 전 세계 우체국 EMS 배송이 가능합니다.</p>'
+    + '<div style="margin-top:18px;">'
+    + '  <a href="' + esc(site) + '" style="display:inline-block;background:#D99B43;color:#111215;font-weight:700;font-size:13px;padding:11px 18px;border-radius:8px;text-decoration:none;">FOSSIL.6600ly 둘러보기 / Visit the archive</a>'
+    + '</div>';
+
+  sendMail(email, '[FOSSIL.6600ly] 가입을 환영합니다 · Welcome', layout('회원가입을 환영합니다', 'Welcome aboard', inner));
+  return true;
+}
+
+/** 입금 대기 손님에게 보내는 미입금 안내 메일 */
+function sendPaymentReminder(order, bank) {
+  var email = String((order && order.buyer_email) || '').trim();
+  if (!email) return false;
+  var bankName = String((bank && bank.bank) || CONFIG.BANK_NAME);
+  var account = String((bank && bank.account) || CONFIG.BANK_ACCOUNT);
+  var owner = String((bank && bank.owner) || CONFIG.BANK_OWNER);
+
+  var inner = ''
+    + '<p style="color:#F5F5F7;font-size:13px;line-height:1.8;margin:0 0 14px;">'
+    + esc(order.buyer_name || '') + '님, 주문 ' + esc(order.id || '') + ' 의 입금이 아직 확인되지 않았습니다.</p>'
+    + tableRows([
+        ['주문번호 / Order', String(order.id || '')],
+        ['상품 / Item', String(order.product_title || '')],
+        ['수량 / Qty', String(order.qty || 1)],
+        ['입금 금액 / Amount', won(order.total)]
+      ])
+    + '<div style="border:1px dashed #D99B43;border-radius:10px;padding:14px 16px;background:rgba(217,155,67,0.08);margin:14px 0;">'
+    + '  <div style="color:#D99B43;font-size:12px;font-weight:700;">입금 계좌 / Bank transfer</div>'
+    + '  <div style="color:#F5F5F7;font-size:18px;font-weight:700;margin-top:6px;font-family:ui-monospace,monospace;">' + esc(account) + '</div>'
+    + '  <div style="color:#A1A6B0;font-size:12px;margin-top:4px;">' + esc(bankName) + ' · ' + esc(owner) + '</div>'
+    + '</div>'
+    + '<p style="color:#A1A6B0;font-size:12px;line-height:1.8;margin:0;">'
+    + '주문 후 24시간이 지나면 자동으로 취소될 수 있습니다. 이미 입금하셨다면 이 메일은 무시하셔도 됩니다.<br>'
+    + 'Orders unpaid for 24 hours may be cancelled automatically. If you already paid, please ignore this message.</p>';
+
+  sendMail(email, '[FOSSIL.6600ly] 입금 안내 · Payment reminder · ' + String(order.id || ''), layout('입금을 기다리고 있습니다', 'Payment reminder', inner));
+  return true;
+}
+
+/** 간단한 2열 표 (라벨/값) */
+function tableRows(rows) {
+  var html = '<table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#F5F5F7;">';
+  rows.forEach(function (r) {
+    html += '<tr>'
+      + '<td style="padding:7px 0;border-bottom:1px solid #1F2229;color:#A1A6B0;width:45%;">' + esc(r[0]) + '</td>'
+      + '<td style="padding:7px 0;border-bottom:1px solid #1F2229;text-align:right;">' + esc(r[1]) + '</td>'
+      + '</tr>';
+  });
+  return html + '</table>';
+}
+
+function table(rowsHtml) {
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#08080A;border:1px solid #1F2229;border-radius:8px;">' + rowsHtml + '</table>';
+}
+
+function para(text, extra) {
+  return '<p style="color:#F5F5F7;font-size:13.5px;line-height:1.7;margin:0 0 12px;' + (extra || '') + '">' + text + '</p>';
+}
+
+function buyerEmailOf(order) {
+  var e = String(order.buyer_email || order.user_email || '').trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : '';
+}
+
+function sendMail(to, subject, html) {
+  if (!to) return false;
+  try {
+    GmailApp.sendEmail(to, subject, stripTags(html), {
+      htmlBody: html,
+      name: CONFIG.SENDER_NAME,
+      replyTo: CONFIG.SUPPORT_EMAIL
+    });
+    return true;
+  } catch (err) {
+    Logger.log('send failed: ' + to + ' / ' + err);
+    return false;
+  }
+}
+
+function stripTags(html) {
+  return String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|tr|div)>/gi, '\n')
+    .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ------------------------------------------------------------------ */
+/* 1) 새 주문 접수 → 구매자                                             */
+/* ------------------------------------------------------------------ */
+
+function sendOrderReceived(order, bank) {
+  var to = buyerEmailOf(order);
+  if (!to) return false;
+  var lg = langForOrder(order);
+  var bankName = bank.bank || CONFIG.BANK_NAME;
+  var acct = bank.account || CONFIG.BANK_ACCOUNT;
+  var owner = bank.owner || CONFIG.BANK_OWNER;
+  var dir = (lg === 'ar') ? ' dir="rtl"' : '';
+
+  var inner = ''
+    + para('<span style="font-size:13.5px;color:#F5F5F7;">' + esc(tr(lg, 'greeting')) + '</span>', '')
+    + table(
+      row(tr(lg, 'orderNo'), esc(order.id || '-'))
+      + row(tr(lg, 'items'), esc(order.product_title || '-'))
+      + row(tr(lg, 'qty'), esc(order.qty || 1))
+      + row(tr(lg, 'total'), '<span style="color:#E4504A;">' + esc(won(order.total)) + '</span>')
+    )
+    + '<div style="margin:18px 0 0;padding:14px 16px;background:rgba(217,155,67,.12);border:1px solid rgba(217,155,67,.45);border-radius:8px;">'
+    + '  <div style="color:#D99B43;font-size:12px;font-weight:700;margin-bottom:6px;">' + esc(tr(lg, 'bankTitle')) + '</div>'
+    + '  <div style="color:#F5F5F7;font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:700;letter-spacing:.02em;">' + esc(acct) + '</div>'
+    + '  <div style="color:#A1A6B0;font-size:12px;margin-top:4px;">' + esc(bankName) + ' · ' + esc(tr(lg, 'holder')) + ': ' + esc(owner) + '</div>'
+    + '</div>'
+    + coaBlock(order)
+    + para('<span style="color:#A1A6B0;font-size:12px;">' + esc(tr(lg, 'senderNote')).replace(/&amp;lsquo;/g, '&lsquo;').replace(/&amp;rsquo;/g, '&rsquo;').replace(/&amp;ldquo;/g, '&ldquo;').replace(/&amp;rdquo;/g, '&rdquo;') + '</span>', 'margin-top:16px;margin-bottom:0;')
+    + langLine(order);
+
+  var html = layout(tr(lg, 'subject'), 'Order received · ' + (LANG_NAMES[lg] || lg), inner).replace('<div style="max-width:560px', '<div' + dir + ' style="max-width:560px');
+  return sendMail(to, '[' + CONFIG.SITE_NAME + '] ' + tr(lg, 'subject') + ' (' + (order.id || '') + ')', html);
+}
+
+/* 새 주문 → 대표님 알림 */
+function sendOwnerNewOrder(order) {
+  var inner = ''
+    + para('<b style="color:#F0C06A;">새 주문이 접수되었습니다.</b>')
+    + table(
+      row('주문번호', esc(order.id || '-'))
+      + row('상품', esc(order.product_title || '-'))
+      + row('수량', esc(order.qty || 1))
+      + row('금액', esc(won(order.total)) + (Number(order.discount) ? ' <span style="color:#A1A6B0;">(할인 -' + esc(won(order.discount)) + ')</span>' : ''))
+      + row('구매자', esc(order.buyer_name || '-'))
+      + row('연락처', esc(order.buyer_phone || '-'))
+      + row('이메일', esc(buyerEmailOf(order) || '없음'))
+      + row('주소', esc(order.buyer_address || '-'))
+      + row('접수 시각', esc(today()))
+    )
+    + para('<span style="color:#A1A6B0;font-size:12px;">관리자 → 주문·배송 관리에서 &lsquo;입금 확인 → 배송 준비&rsquo;를 누르면 재고가 차감되고 구매자에게 안내 메일이 발송됩니다.</span>', 'margin-top:16px;margin-bottom:0;');
+  sendMail(CONFIG.OWNER_EMAIL, '[새 주문] ' + (order.id || '') + ' · ' + won(order.total) + ' · ' + (order.buyer_name || ''), layout('새 주문 알림', 'New order', inner));
+}
+
+/* ------------------------------------------------------------------ */
+/* 2) 주문 상태 변경 → 구매자                                            */
+/* ------------------------------------------------------------------ */
+
+function sendOrderStatus(order) {
+  var to = buyerEmailOf(order);
+  if (!to) return false;
+  var lg = langForOrder(order);          // 주문 언어(입금 확인 메일 표 머리글에 사용)
+  var status = String(order.status || '');
+  var titleKo = '주문 상태 안내';
+  var titleEn = 'Order update';
+  var subject = '[' + CONFIG.SITE_NAME + '] 주문 상태 안내 (' + (order.id || '') + ')';
+  var body = '';
+
+  if (status === 'preparing') {
+    titleKo = '입금이 확인되었습니다';
+    titleEn = 'Payment confirmed';
+    subject = '[' + CONFIG.SITE_NAME + '] 입금 확인 완료 · Payment confirmed (' + (order.id || '') + ')';
+    body = para('입금이 정상 확인되어 <b style="color:#8FD182;">배송 준비중</b>으로 상태가 변경되었습니다. 표본을 안전하게 포장해 곧 발송해 드리겠습니다.')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Payment confirmed. Your specimen is being prepared for shipment.</span>', 'margin-bottom:16px;')
+      + table(
+        row(tr(lg, 'orderNo'), esc(order.id || '-'))
+        + row(tr(lg, 'items'), esc(order.product_title || '-'))
+        + row(tr(lg, 'total'), esc(won(order.total)))
+      )
+      + coaBlock(order)
+      + para('사이트의 <b>&lsquo;내 프로필 → 주문 내역&rsquo;</b>에서 정품 인증서를 다시 열어 인쇄하거나 PDF로 저장하실 수 있습니다.', 'margin-top:16px;margin-bottom:0;')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Open &ldquo;My profile &rarr; Orders&rdquo; on the site to print or save your certificate as a PDF at any time.</span>', 'margin-bottom:0;');
+  } else if (status === 'shipping') {
+    titleKo = '배송이 시작되었습니다';
+    titleEn = 'Your order has shipped';
+    subject = '[' + CONFIG.SITE_NAME + '] 배송 시작' + (order.tracking_number ? ' · ' + order.tracking_number : '') + ' (' + (order.id || '') + ')';
+    var tracking = order.tracking_number
+      ? row('운송장 번호 / Tracking', '<span style="font-family:ui-monospace,Menlo,monospace;color:#F0C06A;">' + esc(order.tracking_number) + '</span>')
+      : row('운송장 번호 / Tracking', '등록 준비중 / Pending');
+    body = para('주문하신 표본이 발송되었습니다. 아래 운송장 번호로 배송 상황을 확인하실 수 있습니다.')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Your order is on its way. Track it with the number below.</span>', 'margin-bottom:16px;')
+      + table(
+        row('주문번호 / Order No.', esc(order.id || '-'))
+        + row('상품 / Items', esc(order.product_title || '-'))
+        + row('택배사 / Carrier', esc(order.carrier || '-'))
+        + tracking
+        + (order.tracking_url
+          ? row('배송 조회 / Track', '<a href="' + esc(order.tracking_url) + '" style="color:#F0C06A;font-weight:700;text-decoration:none;">' + esc(order.tracking_url) + '</a>')
+          : '')
+      )
+      + (order.tracking_url
+        ? '<div style="margin-top:16px;"><a href="' + esc(order.tracking_url) + '" style="display:inline-block;background:#D99B43;color:#14120F;font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;text-decoration:none;">배송 조회하기 · Track shipment</a></div>'
+        : '');
+  } else if (status === 'done') {
+    titleKo = '배송이 완료되었습니다';
+    titleEn = 'Delivered';
+    subject = '[' + CONFIG.SITE_NAME + '] 배송 완료 · Delivered (' + (order.id || '') + ')';
+    body = para('주문하신 표본이 배송 완료되었습니다. 진품 표본이 안전하게 도착했는지 확인해 주세요.')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Your specimen has been delivered. Thank you for collecting with us.</span>', 'margin-bottom:16px;')
+      + table(
+        row('주문번호 / Order No.', esc(order.id || '-'))
+        + row('상품 / Items', esc(order.product_title || '-'))
+        + row('상태 / Status', esc(statusLabel(status)))
+      )
+      + para('사이트 <b>&lsquo;내 프로필 → 주문 내역&rsquo;</b> 또는 <b>비회원 주문 조회</b>에서 <b style="color:#F0C06A;">정품 인증서(COA)</b>를 열어 인쇄하거나 PDF로 저장하실 수 있습니다.', 'margin-top:16px;margin-bottom:0;')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Open &ldquo;Certificate (COA)&rdquo; in your order history to print or save it as a PDF.</span>', 'margin-bottom:0;')
+      + coaBlock(order)
+      + langLine(order);
+  } else if (status === 'cancelled') {
+    titleKo = '주문이 취소되었습니다';
+    titleEn = 'Order cancelled';
+    subject = '[' + CONFIG.SITE_NAME + '] 주문 취소 · Order cancelled (' + (order.id || '') + ')';
+    var noteKo = String(order.note || '주문이 취소되었습니다.');
+    body = para('주문이 <b style="color:#E4504A;">취소</b>되었습니다.')
+      + para(esc(noteKo), 'margin-top:0;')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Your order has been cancelled. If this was not expected, please reply to this mail.</span>', 'margin-bottom:16px;')
+      + table(
+        row(tr(lg, 'orderNo'), esc(order.id || '-'))
+        + row(tr(lg, 'items'), esc(order.product_title || '-'))
+        + row(tr(lg, 'total'), esc(won(order.total)))
+      );
+  } else {
+    body = para('주문 상태가 <b>' + esc(statusLabel(status)) + '</b> 로 변경되었습니다.')
+      + para('<span style="color:#A1A6B0;font-size:12px;">Your order status is now ' + esc(statusLabel(status)) + '.</span>', 'margin-bottom:0;');
+  }
+
+  var html = layout(titleKo, titleEn, body);
+  return sendMail(to, subject, html);
+}
+
+/* 새 후기 → 대표님 알림 */
+function sendOwnerReview(rv) {
+  var stars = '';
+  for (var i = 0; i < 5; i++) stars += (i < Number(rv.rating || 0)) ? '★' : '☆';
+  var inner = ''
+    + para('<b style="color:#F0C06A;">새 구매 후기가 등록되었습니다.</b>')
+    + table(
+      row('상품', esc(rv.product_title || rv.product_id || '-'))
+      + row('별점', '<span style="color:#F0C06A;">' + esc(stars) + '</span> (' + esc(rv.rating || '-') + '/5)')
+      + row('작성자', esc(rv.author || '-'))
+      + row('내용', esc(rv.body || '-'))
+      + row('사진', esc(rv.photos ? rv.photos + '장' : '없음'))
+      + row('접수 시각', esc(today()))
+    )
+    + (rv.url
+      ? para('<a href="' + esc(rv.url) + '" style="color:#F0C06A;font-weight:700;text-decoration:none;">상품 페이지에서 답글 달기 · Reply on the product page</a>', 'margin-top:14px;')
+      : '')
+    + para('<span style="color:#A1A6B0;font-size:12px;">사이트 상품 페이지의 후기 카드에서 [답글]로 판매자 답글을 남길 수 있습니다.</span>', 'margin-bottom:0;');
+  sendMail(CONFIG.OWNER_EMAIL, '[새 후기] ' + stars + ' · ' + (rv.product_title || rv.product_id || ''), layout('새 후기 알림', 'New review', inner));
+}
+
+/* 주문 취소 → 대표님 알림 */
+function sendOwnerCancel(order) {
+  var who = String(order.by || '') === 'admin' ? '관리자' : '구매자';
+  var inner = ''
+    + para('<b style="color:#F0C06A;">주문이 취소되었습니다.</b>')
+    + table(
+      row('주문번호', esc(order.id || '-'))
+      + row('상품', esc(order.product_title || '-'))
+      + row('금액', esc(won(order.total)))
+      + row('구매자', esc(order.buyer_name || '-'))
+      + row('연락처', esc(order.buyer_phone || '-'))
+      + row('취소한 쪽', esc(who))
+      + row('시각', esc(today()))
+    )
+    + para('<span style="color:#A1A6B0;font-size:12px;">재고·쿠폰은 취소와 함께 자동 복구됩니다(사이트 RPC 사용 시).</span>', 'margin-bottom:0;');
+  sendMail(CONFIG.OWNER_EMAIL, '[주문 취소] ' + (order.id || '') + ' · ' + (order.buyer_name || ''), layout('주문 취소 알림', 'Order cancelled', inner));
+}
+
+/* ------------------------------------------------------------------ */
+/* 3) 새 고객 문의 → 대표님                                             */
+/* ------------------------------------------------------------------ */
+
+function sendOwnerInquiry(inq) {
+  var inner = ''
+    + para('<b style="color:#F0C06A;">새 고객 문의가 등록되었습니다.</b>')
+    + table(
+      row('문의번호', esc(inq.id || '-'))
+      + row('유형', esc(inq.type || '-'))
+      + row('제목', esc(inq.title || '-'))
+      + row('작성자', esc(inq.author || '-'))
+      + row('등록 시각', esc(today()))
+    )
+    + '<div style="margin-top:14px;padding:14px 16px;background:#08080A;border:1px solid #1F2229;border-radius:8px;color:#F5F5F7;font-size:13px;line-height:1.7;white-space:pre-wrap;">' + esc(inq.body || '') + '</div>'
+    + para('<span style="color:#A1A6B0;font-size:12px;">사이트 관리자 → 고객 문의 센터에서 답변을 등록할 수 있습니다.</span>', 'margin-top:16px;margin-bottom:0;');
+  sendMail(CONFIG.SUPPORT_EMAIL, '[새 문의] ' + (inq.title || inq.id || ''), layout('새 고객 문의', 'New inquiry', inner));
+}
+
+/* ------------------------------------------------------------------ */
+/* 4) 찜한 상품 할인 · 품절 임박 알림 → 찜한 회원들                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * alert = {
+ *   product_id, title, latin, url, reason(price|sale|timesale|laststock),
+ *   price, old_price, discount, stock, sale_end, emails[]
+ * }
+ * 찜한 회원이 여러 명이면 한 명씩 같은 내용으로 발송한다(하루 무료 한도 100통 주의).
+ */
+function sendWishlistAlert(alert) {
+  var list = (alert && alert.emails) ? alert.emails : [];
+  var to = [];
+  for (var i = 0; i < list.length; i++) {
+    var e = String(list[i] || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && to.indexOf(e) < 0) to.push(e);
+  }
+  if (!to.length) return 0;
+
+  var reason = String(alert.reason || '');
+  var title = String(alert.title || '');
+  var price = won(alert.price);
+  var oldPrice = Number(alert.old_price || 0) > 0 ? won(alert.old_price) : '';
+  var url = String(alert.url || CONFIG.SITE_URL);
+  var subjectKo = '찜한 표본 소식';
+  var subjectEn = 'Wishlist update';
+  var headKo = '찜한 표본의 새 소식이 있습니다';
+  var headEn = 'An update on a specimen you liked';
+  var leadKo = '';
+  var leadEn = '';
+
+  if (reason === 'price') {
+    subjectKo = '찜한 표본 가격이 내려갔습니다 · ' + title;
+    subjectEn = 'Price drop on your wishlist · ' + title;
+    headKo = '찜한 표본 가격 인하';
+    headEn = 'Price drop';
+    leadKo = '찜해 두신 표본의 가격이 <b style="color:#8FD182;">' + esc(oldPrice) + ' → ' + esc(price) + '</b> 로 내려갔습니다.';
+    leadEn = 'The price of a specimen on your wishlist dropped from <b style="color:#8FD182;">' + esc(oldPrice) + ' to ' + esc(price) + '</b>.';
+  } else if (reason === 'sale' || reason === 'timesale') {
+    subjectKo = '찜한 표본이 할인 중입니다 · ' + title;
+    subjectEn = 'Your wishlist item is on sale · ' + title;
+    headKo = reason === 'timesale' ? '찜한 표본 타임세일 시작' : '찜한 표본 할인 시작';
+    headEn = reason === 'timesale' ? 'Time sale started' : 'Discount started';
+    leadKo = '찜해 두신 표본이 지금 <b style="color:#8FD182;">' + esc(price) + '</b>'
+      + (Number(alert.discount || 0) > 0 ? ' (<b style="color:#F0C06A;">' + esc(alert.discount) + '% OFF</b>)' : '')
+      + ' 에 판매 중입니다.';
+    leadEn = 'A specimen on your wishlist is now <b style="color:#8FD182;">' + esc(price) + '</b>'
+      + (Number(alert.discount || 0) > 0 ? ' (<b style="color:#F0C06A;">' + esc(alert.discount) + '% off</b>)' : '') + '.';
+    if (alert.sale_end) {
+      var endStr = String(alert.sale_end).slice(0, 16).replace('T', ' ');
+      leadKo += ' 종료: ' + esc(endStr) + ' (KST)';
+      leadEn += ' Ends: ' + esc(endStr) + ' (KST)';
+    }
+  } else {
+    subjectKo = '찜한 표본이 품절 직전입니다 · ' + title;
+    subjectEn = 'Only one left · ' + title;
+    headKo = '품절 임박';
+    headEn = 'Last one left';
+    leadKo = '찜해 두신 표본이 <b style="color:#FF8B86;">마지막 1점</b> 만 남았습니다. 원하시면 서둘러 주문해 주세요.';
+    leadEn = 'Only <b style="color:#FF8B86;">one piece</b> of a specimen on your wishlist is left.';
+  }
+
+  var body = para(leadKo)
+    + para('<span style="color:#A1A6B0;font-size:12px;">' + leadEn + '</span>', 'margin-bottom:16px;')
+    + table(
+      row('표본 / Specimen', esc(title || '-'))
+      + (alert.latin ? row('학명 / Scientific name', '<i>' + esc(alert.latin) + '</i>') : '')
+      + row('현재 가격 / Price', esc(price))
+      + (Number(alert.stock || 0) > 0 ? row('남은 수량 / Stock', esc(String(alert.stock))) : '')
+    )
+    + '<div style="margin-top:16px;"><a href="' + esc(url) + '" style="display:inline-block;background:#D99B43;color:#14120F;font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;text-decoration:none;">표본 보기 · View specimen</a></div>'
+    + para('<span style="color:#A1A6B0;font-size:12px;">이 메일은 찜한 표본의 가격·재고 소식을 받아보기로 한 회원께 발송됩니다. 원하지 않으시면 사이트에서 찜을 해제해 주세요.</span>', 'margin-top:16px;margin-bottom:0;')
+    + para('<span style="color:#6E7480;font-size:11px;">You receive this because the specimen is on your wishlist. Remove it from your wishlist to stop these updates.</span>', 'margin-bottom:0;');
+
+  var html = layout(headKo, headEn, body);
+  var sent = 0;
+  for (var j = 0; j < to.length; j++) {
+    if (sendMail(to[j], '[' + CONFIG.SITE_NAME + '] ' + subjectKo, html)) sent++;
+  }
+  return sent;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5a) 새 입찰 접수 → 입찰자 / 새 입찰 알림 → 대표님                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * bid = { product_id, title, url, name, email, phone, amount, prev, ends, lang }
+ */
+function sendAuctionBidReceived(bid) {
+  var b = bid || {};
+  var to = String(b.email || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return false;
+  var name = String(b.name || '');
+  var amount = won(b.amount);
+  var prev = Number(b.prev || 0) > 0 ? won(b.prev) : '';
+  var url = String(b.url || CONFIG.SITE_URL);
+  var body = para((name ? esc(name) + ' 님, ' : '') + '입찰이 정상 접수되었습니다.')
+    + para('<span style="color:#A1A6B0;font-size:12px;">Your bid has been placed.</span>', 'margin-bottom:16px;')
+    + table(
+      row('표본 / Specimen', esc(b.title || '-'))
+      + row('내 입찰가 / Your bid', '<b style="color:#F0C06A;">' + esc(amount) + '</b>')
+      + (prev ? row('직전 최고가 / Previous bid', esc(prev)) : '')
+      + (b.ends ? row('경매 마감 / Ends', esc(String(b.ends))) : '')
+    )
+    + '<div style="margin-top:16px;"><a href="' + esc(url) + '" style="display:inline-block;background:#D99B43;color:#14120F;font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;text-decoration:none;">경매 보기 · View auction</a></div>'
+    + para('<span style="color:#A1A6B0;font-size:12px;">마감 전에 더 높은 입찰이 들어오면 다시 안내드립니다. 낙찰되면 같은 이메일로 결제 안내를 보내 드립니다.</span>', 'margin-top:16px;margin-bottom:0;');
+  return sendMail(to, '[' + CONFIG.SITE_NAME + '] 입찰 접수 · Bid received · ' + (b.title || ''), layout('입찰이 접수되었습니다', 'Bid received', body));
+}
+
+function sendOwnerNewBid(bid) {
+  var b = bid || {};
+  var body = para('<b style="color:#F0C06A;">새 입찰이 들어왔습니다.</b>')
+    + table(
+      row('표본', esc(b.title || '-'))
+      + row('입찰가', '<b style="color:#F0C06A;">' + esc(won(b.amount)) + '</b>')
+      + (Number(b.prev || 0) > 0 ? row('직전 최고가', esc(won(b.prev))) : row('직전 최고가', '없음 (첫 입찰)'))
+      + row('입찰자', esc(b.name || '-'))
+      + row('연락처', esc(b.phone || '-'))
+      + row('이메일', esc(b.email || '없음'))
+      + row('접수 시각', esc(today()))
+    )
+    + '<div style="margin-top:16px;"><a href="' + esc(String(b.url || CONFIG.SITE_URL)) + '" style="display:inline-block;background:#D99B43;color:#14120F;font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;text-decoration:none;">경매 보기</a></div>'
+    + para('<span style="color:#A1A6B0;font-size:12px;">낙찰 후 구매자가 주문하지 않으면 관리자 → 주문·배송 관리에서 직접 안내해 주세요.</span>', 'margin-top:16px;margin-bottom:0;');
+  return sendMail(CONFIG.OWNER_EMAIL, '[새 입찰] ' + (b.title || '') + ' · ' + won(b.amount) + ' · ' + (b.name || ''), layout('새 입찰 알림', 'New bid', body));
+}
+
+/* ------------------------------------------------------------------ */
+/* 5) 경매 상회 입찰 알림 → 직전 최고가 입찰자                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * outbid = { email, name, amount(직전 최고가), newAmount, title, url, product_id }
+ * 직전까지 1등이던 분께 "더 높은 입찰이 들어왔다"고 알려 다시 입찰할 기회를 드린다.
+ */
+function sendAuctionOutbid(outbid) {
+  var o = outbid || {};
+  var to = String(o.email || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return false;
+  var title = String(o.title || '');
+  var prev = won(o.amount);
+  var now = won(o.newAmount);
+  var url = String(o.url || CONFIG.SITE_URL);
+  var name = String(o.name || '');
+
+  var body = para(name ? esc(name) + ' 님, 더 높은 입찰이 들어왔습니다.' : '더 높은 입찰이 들어왔습니다.')
+    + para('<span style="color:#A1A6B0;font-size:12px;">A higher bid has been placed on a specimen you were leading.</span>', 'margin-bottom:16px;')
+    + table(
+      row('표본 / Specimen', esc(title || '-'))
+      + row('내 입찰가 / Your bid', esc(prev))
+      + row('현재 최고가 / Current bid', '<b style="color:#F0C06A;">' + esc(now) + '</b>')
+    )
+    + '<div style="margin-top:16px;"><a href="' + esc(url) + '" style="display:inline-block;background:#D99B43;color:#14120F;font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;text-decoration:none;">다시 입찰하기 · Bid again</a></div>'
+    + para('<span style="color:#A1A6B0;font-size:12px;">경매 마감 전에 다시 입찰하면 다시 최고가가 될 수 있습니다.</span>', 'margin-top:16px;margin-bottom:0;')
+    + para('<span style="color:#6E7480;font-size:11px;">Bid again before the auction closes to take the lead.</span>', 'margin-bottom:0;');
+
+  return sendMail(to, '[' + CONFIG.SITE_NAME + '] 상회 입찰 알림 · ' + title, layout('더 높은 입찰이 들어왔습니다', 'You have been outbid', body));
+}
