@@ -2542,7 +2542,8 @@
   .hero-dots { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 5px; }
   .hero-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); display: block; }
   .hero-dots i.on { background: var(--gold); }
-  @media (max-width: 560px) { .hero-cell img, .hero-cell .hc-svg { height: 176px; } .hero-cell .hc-svg svg { height: 140px; } }
+  /* 좁은 화면에서는 사진이 176px 로 줄어드는데 칸(min-height:200px)이 그대로라 하단 가격 줄이 사진 경계에 걸쳐 줄이 그어진 것처럼 보였다 → 칸 높이를 사진에 맞춘다 */
+  @media (max-width: 560px) { .hero-cell { min-height: 0; } .hero-cell img, .hero-cell .hc-svg { height: 176px; } .hero-cell .hc-svg svg { height: 140px; } .hero-info { padding: 10px 12px; } }
 
   /* 목록 툴바 */
   .list-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
