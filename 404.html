@@ -2,7 +2,7 @@
 <html lang="en" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://t1.kakaocdn.net https://t1.daumcdn.net https://cdn.jsdelivr.net https://buuujvzlcbsxuxuoqusf.supabase.co https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://buuujvzlcbsxuxuoqusf.supabase.co wss://buuujvzlcbsxuxuoqusf.supabase.co https://api.country.is https://ipapi.co https://open.er-api.com https://api.zippopotam.us https://nominatim.openstreetmap.org https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; frame-src https://postcode.map.kakao.com https://postcode.map.daum.net https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com https://buuujvzlcbsxuxuoqusf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://buuujvzlcbsxuxuoqusf.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://t1.kakaocdn.net https://t1.daumcdn.net https://cdn.jsdelivr.net https://buuujvzlcbsxuxuoqusf.supabase.co https://accounts.google.com https://apis.google.com https://script.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://buuujvzlcbsxuxuoqusf.supabase.co wss://buuujvzlcbsxuxuoqusf.supabase.co https://api.country.is https://ipapi.co https://open.er-api.com https://api.zippopotam.us https://nominatim.openstreetmap.org https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; frame-src https://postcode.map.kakao.com https://postcode.map.daum.net https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com https://buuujvzlcbsxuxuoqusf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://buuujvzlcbsxuxuoqusf.supabase.co">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>FOSSIL.6600ly · 진품 화석 쇼핑몰 | Authentic Dinosaur Fossils &amp; Natural History Specimens</title>
 <link rel="icon" type="image/png" href="./logo.png">
@@ -18972,7 +18972,7 @@ function v27CartIssues() {
     if (!it) return;
     const cur = effectivePrice(it);
     const stock = stockOf(it);
-    if (c.v27p == null) { c.v27p = cur; c.v27stock = stock; c.v27st = it.status; }
+    if (c.v27p == null) { c.v27p = cur; c.v27stock = stock; c.v27st = it.status; v27CartSnapDirty = true; }
     if (it.status === "sold" && c.v27st !== "sold") out.push({ id: it.id, kind: "sold", item: it });
     else if (cur < c.v27p - 0.5) out.push({ id: it.id, kind: "down", item: it, a: c.v27p, b: cur });
     else if (cur > c.v27p + 0.5) out.push({ id: it.id, kind: "up", item: it, a: c.v27p, b: cur });
@@ -18981,7 +18981,9 @@ function v27CartIssues() {
   return out;
 }
 
+let v27CartSnapDirty = false;
 function v27CartAlertHtml(issues, compact) {
+  if (v27CartSnapDirty) { v27CartSnapDirty = false; try { saveCart(); } catch (e) {} }
   if (!issues.length) return "";
   return `<div class="v27-cart-alert">
     <div class="v27-ca-head">${escapeHtml(t("cartAlertTitle"))}</div>
