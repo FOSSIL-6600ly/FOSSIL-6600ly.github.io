@@ -16227,6 +16227,7 @@
   /* --- 24시간 미입금 주문 일괄 취소 --- */
   async function cancelStaleUnpaidOrders() {
     if (!isAdmin() || !sb) return;
+    if (V27.unpaidBusy) return;      // 자동 정리가 도는 중이면 같은 주문을 두 번 취소하지 않는다
     const now = Date.now();
     const stale = (adminOrders || []).filter(o => String(o.status) === "pending" && o.created_at && (now - new Date(o.created_at).getTime()) > 48 * 3600000);
     if (!stale.length) { saveToast(t("unpaid48None")); return; }
@@ -18205,7 +18206,8 @@ const V27 = {
   editPhotos: null,
   editTouched: false,
   photoBusy: false,
-  autoUnpaidDone: false
+  autoUnpaidDone: false,
+  unpaidBusy: false
 };
 
 function v27read(key, fallback) {
@@ -18886,59 +18888,122 @@ resetAddModalToCreate = function () {
 /* ------------------------------------------------------------------ */
 function v27PendingHours() { return 48; }
 
+/* 서버 함수 cancel_stale_unpaid(48시간) — 관리자 로그인 때 서버에서 미입금 주문을 한 번에 정리한다.
+   · 함수가 없는 DB(구 스키마)면 { ok:false, missing:true } 로 돌려준다.
+   · 호출이 실패하면(함수 없음·권한·네트워크) 부르는 쪽이 기록을 남기고 예전 주문별 경로로 처리한다. */
+async function v27RpcCancelStale() {
+  if (!sb) return { ok: false, missing: false, error: "no client" };
+  try {
+    const { data, error } = await sb.rpc("cancel_stale_unpaid", { p_hours: v27PendingHours() });
+    if (error) {
+      const c = String((error.code || "") + " " + (error.message || ""));
+      return { ok: false, missing: /PGRST202|404|does not exist|schema cache|Could not find the function/i.test(c), error: c };
+    }
+    if (!data || data.ok === false) return { ok: false, missing: false, error: "rejected" };
+    return { ok: true, cancelled: Number(data.cancelled) || 0 };
+  } catch (e) {
+    return { ok: false, missing: false, error: String((e && e.message) || e) };
+  }
+}
+
 async function v27AutoCancelUnpaid(silent) {
   if (!isAdmin() || !sb) return 0;
-  if (!Array.isArray(adminOrders) || !adminOrders.length) {
-    try { await loadAdminOrders(); } catch (e) {}
-  }
-  const now = Date.now();
-  const limit = v27PendingHours() * 3600000;
-  const stale = (adminOrders || []).filter(o => String(o.status) === "pending" && o.created_at && (now - new Date(o.created_at).getTime()) > limit);
-  if (!stale.length) { if (!silent) saveToast(t("unpaid48None")); return 0; }
-  if (!silent && !window.confirm(tt("unpaid48Confirm", { n: stale.length }))) return 0;
-  let ok = 0;
-  for (const o of stale) {
-    let cancelled = false;
-    try {
-      const api = await sb.rpc("cancel_order_safe", { p_order_id: o.id, p_phone: null });
-      if (!api.error) { cancelled = true; }
-      else {
-        const c = String((api.error.code || "") + " " + (api.error.message || ""));
-        if (!/PGRST202|404|does not exist|schema cache|Could not find the function/i.test(c)) continue;
-        const old = await sb.rpc("cancel_order", { p_order_id: o.id, p_phone: null });
-        if (!old.error) cancelled = true;
+  if (V27.unpaidBusy) return 0;            // 로그인 자동 정리·버튼 정리가 겹쳐도 한 번만
+  V27.unpaidBusy = true;
+  try {
+    if (!Array.isArray(adminOrders) || !adminOrders.length) {
+      try { await loadAdminOrders(); } catch (e) {}
+    }
+    const now = Date.now();
+    const limit = v27PendingHours() * 3600000;
+    const stale = (adminOrders || []).filter(o => String(o.status) === "pending" && o.created_at && (now - new Date(o.created_at).getTime()) > limit);
+    if (!stale.length) { if (!silent) saveToast(t("unpaid48None")); return 0; }
+    if (!silent && !window.confirm(tt("unpaid48Confirm", { n: stale.length }))) return 0;
+
+    /* 1) 서버 RPC 우선 — 취소·재고·포인트 복구를 DB 안에서 처리하고, 메일은 취소된 건에만 보낸다 */
+    const rpc = await v27RpcCancelStale();
+    if (rpc.ok) {
+      let n = rpc.cancelled;
+      try { await loadAdminOrders(); } catch (e) {}
+      const fresh = new Map((adminOrders || []).map(o => [String(o.id), o]));
+      let mailed = 0;
+      for (const o of stale) {
+        const cur = fresh.get(String(o.id));
+        if (!cur || String(cur.status) !== "cancelled") continue;   // 목록엔 있었지만 아직 pending → 메일 없음
+        mailed++;
+        try {
+          sendMailEvent("order_status", {
+            order: {
+              id: o.id, product_title: o.product_title, qty: o.qty, total: o.total,
+              buyer_name: o.buyer_name, buyer_email: o.user_email || "",
+              buyer_phone: o.buyer_phone, status: "cancelled",
+              note: t("unpaid48MailNote"), lang: lang
+            }
+          });
+        } catch (e) {}
       }
-    } catch (e) {}
-    if (!cancelled) {
-      try {
-        const { error: e2 } = await sb.from("orders").update({ status: "cancelled" }).eq("id", o.id).eq("status", "pending");
-        if (!e2) { cancelled = true; try { await restoreOrderStock(o); } catch (e) {} }
-      } catch (e) {}
+      if (mailed > n) n = mailed;
+      if (n) {
+        try { adminLog("미입금 48시간 자동취소(서버)", n + "건"); } catch (e) {}
+        saveToast(tt("unpaid48Done", { n }));
+        try { await fetchProducts(); } catch (e) {}
+        v27RefreshNotifs(false);
+      } else if (!silent) {
+        saveToast(t("unpaid48None"));
+      }
+      return n;
     }
-    if (cancelled) {
-      ok++;
-      try {
-        sendMailEvent("order_status", {
-          order: {
-            id: o.id, product_title: o.product_title, qty: o.qty, total: o.total,
-            buyer_name: o.buyer_name, buyer_email: o.user_email || "",
-            buyer_phone: o.buyer_phone, status: "cancelled",
-            note: t("unpaid48MailNote"), lang: lang
-          }
-        });
-      } catch (e) {}
+    if (!rpc.missing) {
+      try { adminLog("미입금 자동취소 RPC 오류", String(rpc.error || "").slice(0, 120)); } catch (e) {}
     }
+
+    /* 2) 서버 함수가 없는 DB — 주문별 cancel_order_safe → cancel_order → 직접 업데이트 */
+    let ok = 0;
+    for (const o of stale) {
+      let cancelled = false;
+      try {
+        const api = await sb.rpc("cancel_order_safe", { p_order_id: o.id, p_phone: null });
+        if (!api.error) { cancelled = true; }
+        else {
+          const c = String((api.error.code || "") + " " + (api.error.message || ""));
+          if (!/PGRST202|404|does not exist|schema cache|Could not find the function/i.test(c)) continue;
+          const old = await sb.rpc("cancel_order", { p_order_id: o.id, p_phone: null });
+          if (!old.error) cancelled = true;
+        }
+      } catch (e) {}
+      if (!cancelled) {
+        try {
+          const { error: e2 } = await sb.from("orders").update({ status: "cancelled" }).eq("id", o.id).eq("status", "pending");
+          if (!e2) { cancelled = true; try { await restoreOrderStock(o); } catch (e) {} }
+        } catch (e) {}
+      }
+      if (cancelled) {
+        ok++;
+        try {
+          sendMailEvent("order_status", {
+            order: {
+              id: o.id, product_title: o.product_title, qty: o.qty, total: o.total,
+              buyer_name: o.buyer_name, buyer_email: o.user_email || "",
+              buyer_phone: o.buyer_phone, status: "cancelled",
+              note: t("unpaid48MailNote"), lang: lang
+            }
+          });
+        } catch (e) {}
+      }
+    }
+    if (ok) {
+      try { adminLog("미입금 48시간 자동취소", ok + "건"); } catch (e) {}
+      saveToast(tt("unpaid48Done", { n: ok }));
+      try { await loadAdminOrders(); } catch (e) {}
+      try { await fetchProducts(); } catch (e) {}
+      v27RefreshNotifs(false);
+    } else if (!silent) {
+      saveToast(t("unpaid48None"));
+    }
+    return ok;
+  } finally {
+    V27.unpaidBusy = false;
   }
-  if (ok) {
-    try { adminLog("미입금 48시간 자동취소", ok + "건"); } catch (e) {}
-    saveToast(tt("unpaid48Done", { n: ok }));
-    try { await loadAdminOrders(); } catch (e) {}
-    try { await fetchProducts(); } catch (e) {}
-    v27RefreshNotifs(false);
-  } else if (!silent) {
-    saveToast(t("unpaid48None"));
-  }
-  return ok;
 }
 
 /* ------------------------------------------------------------------ */
