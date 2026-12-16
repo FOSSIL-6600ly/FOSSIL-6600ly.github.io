@@ -2822,6 +2822,10 @@
   .v27-pv-nav button[disabled] { opacity: 0.3; cursor: default; }
   .v27-pay-eta { font-size: 11.5px; color: var(--gold); margin: 2px 0 8px; line-height: 1.5; }
   .guide-sec li .v27-gloss-tools { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }
+  @media (max-width: 560px) {
+    .tl-results-head { flex-wrap: wrap; gap: 6px; }
+    .tl-results-head [data-v27-era] { margin-left: 0 !important; width: 100%; justify-content: center; }
+  }
   .guide-sec li.is-read { opacity: .72; }
   .guide-sec li.is-marked { color: var(--gold); }
   /* 쿠키 배너가 떠 있는 동안에는 하단 문의 바를 잠시 숨겨 서로 가리지 않게 한다(동의 후 다시 나타남) */
