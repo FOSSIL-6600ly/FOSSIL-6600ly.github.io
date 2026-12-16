@@ -3634,7 +3634,7 @@
           <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">입금 계좌 안내 (입금 확인 후 배송 준비)</div>
           <div class="bank-num" style="margin-top:6px;">06520132813635</div>
           <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
-          <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;" data-i18n="orderTimeoutNote">주문 접수 후 24시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
+          <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;" data-i18n="orderTimeoutNote">주문 접수 후 48시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
         </div>
 
         <!-- 주소·제출 버튼 바로 위 요약: 국가별 배송비와 최종 합계를 여기서도 바로 보이게 -->
@@ -3970,7 +3970,7 @@
           <option value="month">이번 달</option>
         </select>
         <button class="btn" id="admTrackingMissing" type="button" style="height:34px;">송장 미입력</button>
-        <button class="btn" id="admUnpaid24" type="button" style="height:34px;">24시간 미입금 정리</button>
+        <button class="btn" id="admUnpaid24" type="button" style="height:34px;">48시간 미입금 정리</button>
         <button class="btn" id="admOrderCsv" type="button" style="height:34px;">주문 CSV</button>
         <button class="btn" id="admProdCsv" type="button" style="height:34px;">상품 CSV</button>
         <button class="btn" id="admToolsBtn" type="button" style="height:34px;">관리자 도구</button>
@@ -7711,6 +7711,10 @@
         if (!body) return;
         const spamIssue = spamTextIssue(body);
         if (spamIssue) { alert(spamIssue); return; }
+        // v27: 같은 내용을 연달아 올리는 도배 차단
+        let lastReviewText = "";
+        try { lastReviewText = localStorage.getItem("fossil_last_review_text") || ""; } catch (e) {}
+        if (lastReviewText && lastReviewText === body) { alert(t("reviewDupBlocked")); return; }
         isSavingReview = true;
         if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute("aria-busy", "true"); }
         try {
@@ -7738,6 +7742,17 @@
           insertErr = plain.error;
         }
         if (insertErr) { alert("Error: " + insertErr.message); return; }
+        try { localStorage.setItem("fossil_last_review_text", body); } catch (e) {}
+        // 새 후기 → 대표님 메일 알림
+        try {
+          sendMailEvent("review_new", {
+            review: {
+              product_id: productId, product_title: (products.find(p => String(p.id) === String(productId)) || {}).title || "",
+              rating: reviewFormRating, body: body, author: (myProfile.full_name || (currentUser.email || "").split("@")[0]),
+              photos: reviewPhotoUrls.length, id: reviewId, url: itemShareUrl(productId), lang: lang
+            }
+          });
+        } catch (e) {}
         // 후기 포인트 적립 (SQL 설치 시에만 동작 · 상품당 1회)
         try {
           const { data: pr, error: pe } = await sb.rpc("award_review_points", { p_review_id: reviewId });
@@ -7758,7 +7773,7 @@
       // 눌러도 조용히 실패해 '삭제해도 다시 나타나는' 것처럼 보이므로 관리자에게만 노출한다.
       const canDel = isAdmin();
       const lock = r.is_secret ? `<span style="font-size:11px;color:var(--gold);font-weight:700;">${escapeHtml(t("reviewPrivateBadge"))}</span>` : "";
-      return `<div class="review-card">
+      return `<div class="review-card" data-rid="${escapeHtml(r.id)}">
         <div class="review-top">
           <span class="review-stars">${starStr(r.rating)}</span>
           <span class="review-author">${authorLabel(r)}</span>
@@ -8695,7 +8710,7 @@
     playSound("order");
     try {
       const pend = lsReadJSON("fossil_my_pending_orders", []);
-      const list = (Array.isArray(pend) ? pend : []).filter(x => x && x.id && (Date.now() - Number(x.at || 0)) < 24 * 3600000 && String(x.id) !== String(orderId));
+      const list = (Array.isArray(pend) ? pend : []).filter(x => x && x.id && (Date.now() - Number(x.at || 0)) < 48 * 3600000 && String(x.id) !== String(orderId));
       list.push({ id: orderId, at: Date.now() });
       localStorage.setItem("fossil_my_pending_orders", JSON.stringify(list.slice(-20)));
     } catch (e) {}
@@ -8787,7 +8802,7 @@
 
   // 미입금(pending) 주문이 24시간 안에 몇 건인지 센다 — 회원은 본인 주문, 비회원은 같은 전화·이메일 기준
   async function countPendingUnpaidOrders(phoneRaw, emailRaw) {
-    const since = new Date(Date.now() - 24 * 3600000).toISOString();
+    const since = new Date(Date.now() - 48 * 3600000).toISOString();
     const seen = new Set();
     try {
       if (sb) {
@@ -8806,7 +8821,7 @@
     try {
       const local = lsReadJSON("fossil_my_pending_orders", []);
       (Array.isArray(local) ? local : []).forEach(x => {
-        if (x && x.id && (Date.now() - Number(x.at || 0)) < 24 * 3600000) seen.add(String(x.id));
+        if (x && x.id && (Date.now() - Number(x.at || 0)) < 48 * 3600000) seen.add(String(x.id));
       });
     } catch (e) {}
     return seen.size;
@@ -8855,7 +8870,7 @@
       </div>`;
     const copyBtn = document.getElementById("copyOrderNo");
     const cdEl = document.getElementById("orderPayCountdown");
-    if (cdEl) { cdEl.dataset.payUntil = String(Date.now() + 24 * 3600000); cdEl.dataset.payLabel = "orderPayDeadline"; }
+    if (cdEl) { cdEl.dataset.payUntil = String(Date.now() + 48 * 3600000); cdEl.dataset.payLabel = "orderPayDeadline"; }
     startPayCountdown();
     if (copyBtn) copyBtn.addEventListener("click", async () =>{
       const ok = await copyText(orderId);
@@ -8978,7 +8993,7 @@
     await fetchUserData();
     const { data: myOrders } = await sb.from("orders").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
     try {
-      const pend = (Array.isArray(myOrders) ? myOrders : []).filter(o => String(o.status) === "pending" && (Date.now() - new Date(o.created_at || 0).getTime()) < 24 * 3600000)
+      const pend = (Array.isArray(myOrders) ? myOrders : []).filter(o => String(o.status) === "pending" && (Date.now() - new Date(o.created_at || 0).getTime()) < 48 * 3600000)
         .map(o => ({ id: o.id, at: new Date(o.created_at || Date.now()).getTime() }));
       localStorage.setItem("fossil_my_pending_orders", JSON.stringify(pend));
     } catch (e) {}
@@ -9001,7 +9016,7 @@
               <div style="font-weight:700;font-size:14px;">${escapeHtml(o.product_title)} × ${o.qty}</div>
               <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${formatWon(o.total)}</div>
               <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(o.buyer_name)} · ${escapeHtml(o.buyer_phone)}<br>${fullAddressHtml(o.buyer_address)}</div>
-              ${String(o.status) === "pending" && o.created_at ? `<div style="font-size:11.5px;color:var(--gold);font-family:var(--font-mono);" data-pay-until="${new Date(o.created_at).getTime() + 24 * 3600000}" data-pay-label="orderPayDeadline"></div>` : ""}
+              ${String(o.status) === "pending" && o.created_at ? `<div style="font-size:11.5px;color:var(--gold);font-family:var(--font-mono);" data-pay-until="${new Date(o.created_at).getTime() + 48 * 3600000}" data-pay-label="orderPayDeadline"></div>` : ""}
               ${trackInfo}
               ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${escapeHtml(o.id)}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
               ${orderActionsHtml(o)}
@@ -11142,6 +11157,11 @@
       photos.push(url);
     }
     let photo = photos.length === 0 ? undefined : (photos.length === 1 ? photos[0] : JSON.stringify(photos));
+    // v27: 수정 화면에서 기존 사진을 지우거나 순서를 바꿨으면 그 결과를 그대로 저장한다
+    if (currentEditingId() && V27.editTouched) {
+      const merged = (V27.editPhotos || []).concat(photos);
+      photo = merged.length === 0 ? "" : (merged.length === 1 ? merged[0] : JSON.stringify(merged));
+    }
     // 복제: 사진을 새로 고르지 않았으면 원본 사진(여러 장이면 순서 그대로)을 저장한다
     if (photo === undefined && dupPhotoSrc) photo = dupPhotoSrc;
     const originVal = document.getElementById("addOrigin").value.trim();
@@ -11489,7 +11509,7 @@
     "이번 주": "This week",
     "이번 달": "This month",
     "송장 미입력": "No tracking no.",
-    "24시간 미입금 정리": "Clean up unpaid after 24h",
+    "48시간 미입금 정리": "Clean up unpaid after 48h",
     "주문 CSV": "Orders CSV",
     "상품 CSV": "Products CSV",
     "송장 일괄 입력 (주문번호, 택배사, 송장번호 · 줄바꿈으로 여러 건)": "Bulk tracking (order no., carrier, tracking no. · one per line)",
@@ -13809,6 +13829,16 @@
         const pend = lsReadJSON("fossil_my_pending_orders", []);
         localStorage.setItem("fossil_my_pending_orders", JSON.stringify((Array.isArray(pend) ? pend : []).filter(x => x && String(x.id) !== String(oid))));
       } catch (e) {}
+      // 주문 취소 → 대표님 메일 알림(누가·무엇을 취소했는지)
+      try {
+        sendMailEvent("order_cancel", {
+          order: {
+            id: oid, product_title: row.product_title, qty: row.qty, total: row.total,
+            buyer_name: row.buyer_name, buyer_email: row.user_email || "", buyer_phone: row.buyer_phone,
+            by: isAdmin() ? "admin" : "buyer", lang: lang
+          }
+        });
+      } catch (e) {}
       // RPC는 서버에서 재고·할인권을 되돌리므로, 직접 업데이트했을 때만 여기서 복구한다(이중 복구 방지)
       if (!viaRpc) {
         try { await restoreOrderStock(row); } catch (e) {}
@@ -13986,6 +14016,14 @@
     }));
   }
   async function submitQna(productId) {
+    // v27: 같은 질문을 연달아 올리는 도배 차단
+    try {
+      const ta = document.getElementById("qnaBody");
+      const bodyNow = ta ? String(ta.value || "").trim() : "";
+      const lastQna = localStorage.getItem("fossil_last_qna_text") || "";
+      if (bodyNow && bodyNow === lastQna) { alert(t("reviewDupBlocked")); return; }
+      if (bodyNow) localStorage.setItem("fossil_last_qna_text", bodyNow);
+    } catch (e) {}
     const bodyEl = document.getElementById("qnaBody");
     const note = document.getElementById("qnaNote");
     const btn = document.getElementById("qnaSubmitBtn");
@@ -16075,9 +16113,9 @@
   async function cancelStaleUnpaidOrders() {
     if (!isAdmin() || !sb) return;
     const now = Date.now();
-    const stale = (adminOrders || []).filter(o => String(o.status) === "pending" && o.created_at && (now - new Date(o.created_at).getTime()) > 24 * 3600000);
-    if (!stale.length) { saveToast("24시간 넘은 미입금 주문이 없습니다"); return; }
-    if (!window.confirm(`24시간 넘은 미입금 주문 ${stale.length}건을 취소하고 재고를 복구할까요?`)) return;
+    const stale = (adminOrders || []).filter(o => String(o.status) === "pending" && o.created_at && (now - new Date(o.created_at).getTime()) > 48 * 3600000);
+    if (!stale.length) { saveToast(t("unpaid48None")); return; }
+    if (!window.confirm(tt("unpaid48Confirm", { n: stale.length }))) return;
     let ok = 0;
     for (const o of stale) {
       try {
@@ -16770,7 +16808,109 @@
       <style>body{font-family:-apple-system,system-ui,sans-serif;padding:16px;color:#111}
       .lbl{border:2px solid #111;border-radius:8px;padding:14px;margin-bottom:10px}
       .k{font-size:11px;letter-spacing:.12em;color:#666;text-transform:uppercase;margin-bottom:4px}
-      .big{font-size:18px;font-weight:700}.mid{font-size:14px;margin-top:4px}</style></head><body>
+      .big{font-size:18px;font-weight:700}.mid{font-size:14px;margin-top:4px}  /* ===== v27 (2026-12-17) 신규 UI ===== */
+  .v27-bell { position: relative; }
+  .v27-bell.has-new { color: var(--gold); animation: v27bell 2.4s ease-in-out infinite; }
+  @keyframes v27bell { 0%,92%,100% { transform: rotate(0); } 94% { transform: rotate(-12deg); } 96% { transform: rotate(10deg); } 98% { transform: rotate(-6deg); } }
+  .v27-notif-row { display: flex; gap: 9px; width: 100%; text-align: left; align-items: flex-start;
+    padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2);
+    margin-bottom: 6px; color: var(--ink); font: inherit; cursor: pointer; }
+  .v27-notif-row:hover { border-color: var(--gold); }
+  .v27-notif-row.is-new { border-color: rgba(217,155,67,0.55); background: rgba(217,155,67,0.07); }
+  .v27-ni { font-size: 15px; line-height: 1.2; }
+  .v27-nb { flex: 1 1 auto; min-width: 0; }
+  .v27-nt { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; }
+  .v27-nt em { font-style: normal; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+  .v27-nd { display: block; font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v27-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-top: 5px; flex: 0 0 auto; }
+  .v27-verified { font-size: 10px; font-weight: 700; color: #8FD182; border: 1px solid rgba(143,209,130,0.5);
+    border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+  .v27-hist { margin: 4px 0 12px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+  .v27-hist-t { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; }
+  .v27-hist-row { display: flex; align-items: center; gap: 7px; font-size: 11px; margin: 2px 0; }
+  .v27-hist-k { width: 24px; color: var(--gold); font-family: var(--font-mono); }
+  .v27-hist-bar { flex: 1 1 auto; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.07); overflow: hidden; }
+  .v27-hist-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #8FD182); }
+  .v27-hist-n { width: 26px; text-align: right; color: var(--ink-muted); font-family: var(--font-mono); }
+  .v27-reply { margin-top: 8px; }
+  .v27-reply-head { font-size: 11px; font-weight: 700; color: #8FD182; }
+  .v27-reply-body { font-size: 12.5px; padding: 7px 9px; border-radius: 6px; background: rgba(143,209,130,0.08); margin-top: 3px; white-space: pre-line; }
+  .v27-rev-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .v27-mini { font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--ink-muted); cursor: pointer; }
+  .v27-mini:hover { color: var(--ink); border-color: var(--gold); }
+  .v27-mini.danger { color: #FF8B86; border-color: rgba(228,80,74,0.5); }
+  .v27-hidden-badge { font-size: 10px; color: var(--gold); border: 1px solid rgba(217,155,67,0.5); border-radius: 999px; padding: 1px 6px; }
+  .review-card.v27-hidden { opacity: 0.55; }
+  .v27-cart-alert { border: 1px solid rgba(217,155,67,0.5); background: rgba(217,155,67,0.07);
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 10px; }
+  .v27-ca-head { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 5px; }
+  .v27-ca-row { display: flex; flex-direction: column; font-size: 11.5px; color: var(--ink-muted); margin: 3px 0; }
+  .v27-ca-row b { color: var(--ink); font-size: 12px; }
+  .v27-ca-btns { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .v27-photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .v27-photo-cell { margin: 0; width: 76px; }
+  .v27-photo-cell img { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block; }
+  .v27-photo-cell figcaption { display: flex; justify-content: space-between; gap: 2px; margin-top: 3px; }
+  .v27-photo-cell button { flex: 1 1 auto; font-size: 11px; line-height: 1.5; padding: 1px 0; border-radius: 4px;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--ink-muted); cursor: pointer; }
+  .v27-photo-cell button:hover:not([disabled]) { color: var(--gold); border-color: var(--gold); }
+  .v27-photo-cell button[disabled] { opacity: 0.35; cursor: default; }
+  .v27-more-wrap { display: flex; justify-content: center; padding: 18px 0 6px; }
+  .v27-typo { text-align: center; margin: 10px 0 4px; }
+  .v27-typo-t { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 7px; }
+  .v27-typo button { margin: 0 4px 6px; font-size: 12px; padding: 4px 11px; border-radius: 999px;
+    border: 1px solid rgba(217,155,67,0.5); color: var(--gold); background: transparent; cursor: pointer; }
+  .v27-dex-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted);
+    margin: 6px 0 0; cursor: pointer; }
+  .v27-dex-toggle input { width: 15px; height: 15px; accent-color: var(--gold); }
+  .v27-dex-suggest { position: relative; z-index: 5; }
+  .v27-dex-suggest button { display: flex; justify-content: space-between; width: 100%; text-align: left;
+    font-size: 12px; padding: 6px 9px; background: var(--surface-2); border: 1px solid var(--line);
+    border-top: 0; color: var(--ink); cursor: pointer; }
+  .v27-dex-suggest button small { color: var(--ink-muted); }
+  .v27-gloss-tools { display: flex; gap: 6px; margin-top: 5px; }
+  .v27-gloss-tools button { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--ink-muted); cursor: pointer; }
+  .v27-gloss-tools button.on { color: var(--gold); border-color: var(--gold); background: rgba(217,155,67,0.1); }
+  .gloss-item.is-read { opacity: 0.72; }
+  .gloss-item.is-marked { border-left: 2px solid var(--gold); }
+  .v27-dep-mismatch { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    font-size: 11.5px; font-weight: 700; color: var(--gold); background: rgba(217,155,67,0.1);
+    border: 1px solid rgba(217,155,67,0.45); border-radius: 6px; padding: 5px 8px; margin: 6px 0; }
+  .v27-prof-block { border-top: 1px dashed var(--line-strong); padding-top: 12px; margin-top: 14px; }
+  .v27-prof-block h4 { font-size: 13px; margin: 0 0 6px; }
+  .v27-prof-block p { font-size: 11.5px; color: var(--ink-muted); margin: 0 0 8px; line-height: 1.5; }
+  .v27-invite-row { display: flex; gap: 8px; align-items: center; }
+  .v27-invite-row code { flex: 1 1 auto; font-family: var(--font-mono); font-size: 13px; letter-spacing: 1px;
+    padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-2); color: var(--gold); }
+  .v27-pt-list, .v27-dev-list { display: flex; flex-direction: column; gap: 4px; }
+  .v27-pt-row, .v27-dev-row { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--ink-muted);
+    padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .v27-pt-row b { margin-left: auto; color: var(--ink); font-family: var(--font-mono); }
+  .v27-pt-kind { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-strong); }
+  .v27-pt-kind.earn { color: #8FD182; border-color: rgba(143,209,130,0.5); }
+  .v27-pt-kind.use { color: #FF8B86; border-color: rgba(228,80,74,0.5); }
+  .v27-dev-row { justify-content: space-between; }
+  .v27-skip { position: fixed; left: 8px; top: -60px; z-index: 9999; background: var(--gold); color: #111;
+    font-weight: 700; font-size: 13px; padding: 9px 14px; border-radius: 8px; text-decoration: none; transition: top .15s; }
+  .v27-skip:focus { top: 8px; }
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v27-bell.has-new { animation: none; }
+    * { scroll-behavior: auto !important; }
+  }
+  .v27-hist-bar i { min-width: 2px; }
+  .v27-pv-nav { display: flex; gap: 3px; justify-content: center; margin-top: 3px; }
+  .v27-pv-nav button { font-size: 11px; line-height: 1.4; padding: 0 6px; border-radius: 4px;
+    border: 1px solid var(--line-strong); background: rgba(0,0,0,0.45); color: var(--ink); cursor: pointer; }
+  .v27-pv-nav button:hover:not([disabled]) { border-color: var(--gold); color: var(--gold); }
+  .v27-pv-nav button[disabled] { opacity: 0.3; cursor: default; }
+  .v27-pay-eta { font-size: 11.5px; color: var(--gold); margin: 2px 0 8px; line-height: 1.5; }
+
+</style></head><body>
       <div class="lbl"><div class="k">From</div><div class="big">FOSSIL.6600ly</div><div class="mid">South Korea<br>010-4871-0928 · fossil6600ly@gmail.com</div></div>
       <div class="lbl"><div class="k">To</div><div class="big">${escapeHtml(o.buyer_name || "")}</div><div class="mid">${escapeHtml(o.buyer_phone || "")}<br>${addr}</div></div>
       <div class="lbl"><div class="k">Order</div><div class="mid">${escapeHtml(o.id)} · ${escapeHtml(String(o.product_title || ""))}</div></div>
@@ -18040,7 +18180,1562 @@
     if (e.target && e.target.closest && e.target.closest(PROTECTED_IMG_SEL)) e.preventDefault();
   });
 
+/* ==========================================================================
+   v27 · 2026-12-17 신규 기능 (1/2) — 관리자 알림 · 후기 관리 · 메일 도구 ·
+   사진(WebP 주소 전환 · 개별 삭제 · 순서) · 미입금 48시간 처리
+   ========================================================================== */
+const V27 = {
+  notifItems: [],
+  notifTimer: null,
+  revRows: {},
+  editPhotos: null,
+  editTouched: false,
+  photoBusy: false,
+  autoUnpaidDone: false
+};
+
+function v27read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw == null) return fallback;
+    const v = JSON.parse(raw);
+    return v == null ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function v27write(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function v27when(iso) {
+  const s = String(iso || "");
+  if (!s) return "";
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return s.slice(0, 16).replace("T", " ");
+  const q = n => String(n).padStart(2, "0");
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + q(d.getHours()) + ":" + q(d.getMinutes());
+}
+function v27ago(iso) {
+  const ms = Date.now() - new Date(iso || 0).getTime();
+  if (!isFinite(ms) || ms < 0) return "";
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return "<1m";
+  if (m < 60) return m + "m";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + "h";
+  return Math.floor(h / 24) + "d";
+}
+
+/* ------------------------------------------------------------------ */
+/* 1) 관리자 알림 센터 — 새 주문 · 후기 · 문의 · 입찰 · 취소              */
+/* ------------------------------------------------------------------ */
+const V27_SEEN_KEY = "fossil_v27_notif_seen";
+
+function v27SeenList() {
+  const a = v27read(V27_SEEN_KEY, []);
+  return Array.isArray(a) ? a.map(String) : [];
+}
+function v27MarkSeen(ids) {
+  const cur = v27SeenList();
+  const set = new Set(cur);
+  (ids || []).forEach(id => set.add(String(id)));
+  const arr = Array.from(set).slice(-500);
+  v27write(V27_SEEN_KEY, arr);
+  v27PaintBell();
+  v27RenderNotifList();
+}
+
+async function v27GatherNotifs() {
+  if (!sb || !isAdmin()) return [];
+  const out = [];
+  try {
+    const { data: orders } = await sb.from("orders")
+      .select("id,created_at,status,buyer_name,total,product_title")
+      .order("created_at", { ascending: false }).limit(30);
+    (orders || []).forEach(o => {
+      const cancelled = String(o.status || "") === "cancelled";
+      out.push({
+        id: (cancelled ? "c:" : "o:") + o.id,
+        kind: cancelled ? "cancel" : "order",
+        title: cancelled ? t("notifCancel") : t("notifNewOrder"),
+        body: [o.product_title, o.buyer_name, cancelled ? "" : formatWon(o.total || 0)].filter(Boolean).join(" · "),
+        when: o.created_at,
+        ref: o.id
+      });
+    });
+  } catch (e) {}
+  try {
+    const { data: inq } = await sb.from("inquiries")
+      .select("id,title,author_name,created_at,body")
+      .order("created_at", { ascending: false }).limit(40);
+    (inq || []).forEach(q => {
+      const ti = String(q.title || "");
+      if (isReviewRow(q)) {
+        const meta = parseReviewTitle(ti) || {};
+        out.push({
+          id: "r:" + q.id,
+          kind: "review",
+          title: t("notifNewReview") + " " + starStr(meta.rating || 0),
+          body: String(q.body || "").slice(0, 80),
+          when: q.created_at,
+          ref: meta.productId || ""
+        });
+      } else if (/^\[QNA:/.test(ti)) {
+        out.push({
+          id: "q:" + q.id,
+          kind: "inquiry",
+          title: t("qnaTitle"),
+          body: String(q.body || "").slice(0, 80),
+          when: q.created_at,
+          ref: ti.replace(/^\[QNA:([^:\]]+).*$/, "$1")
+        });
+      } else if (!/^\[ALERT:/.test(ti)) {
+        out.push({
+          id: "i:" + q.id,
+          kind: "inquiry",
+          title: t("notifNewInquiry"),
+          body: (q.title ? q.title + " · " : "") + String(q.body || "").slice(0, 70),
+          when: q.created_at,
+          ref: q.id
+        });
+      }
+    });
+  } catch (e) {}
+  if (auctionReady) {
+    try {
+      const { data: bids } = await sb.from("bid_history")
+        .select("*").order("created_at", { ascending: false }).limit(15);
+      (bids || []).forEach(b => {
+        out.push({
+          id: "b:" + (b.id != null ? b.id : (b.product_id + "|" + b.created_at)),
+          kind: "bid",
+          title: t("notifNewBid"),
+          body: [b.bidder_name || "", formatWon(b.amount || 0)].filter(Boolean).join(" · "),
+          when: b.created_at,
+          ref: b.product_id || ""
+        });
+      });
+    } catch (e) {}
+  }
+  out.sort((a, b) => new Date(b.when || 0) - new Date(a.when || 0));
+  return out.slice(0, 40);
+}
+
+function v27PaintBell() {
+  const bell = document.getElementById("v27Bell");
+  if (!bell) return;
+  if (!isAdmin()) { bell.style.display = "none"; return; }
+  bell.style.display = "";
+  const seen = new Set(v27SeenList());
+  const unread = V27.notifItems.filter(n => !seen.has(n.id)).length;
+  const badge = document.getElementById("v27BellBadge");
+  if (badge) {
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.style.display = unread ? "" : "none";
+  }
+  bell.setAttribute("aria-label", unread ? t("notifBellAria") + " · " + tt("notifUnreadN", { n: unread }) : t("notifBellAria"));
+  bell.classList.toggle("has-new", unread > 0);
+}
+
+function v27NotifModalHtml() {
+  const seen = new Set(v27SeenList());
+  const rows = V27.notifItems;
+  const icon = k => k === "order" ? "🛒" : k === "review" ? "★" : k === "bid" ? "🔨" : k === "cancel" ? "✕" : "💬";
+  return `
+    <div class="modal-backdrop" id="v27NotifModal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="v27NotifHead">
+        <div class="modal-head">
+          <strong id="v27NotifHead" style="font-size:16px;">${escapeHtml(t("notifTitle"))}</strong>
+          <button class="modal-close" data-v27-close="v27NotifModal" type="button" aria-label="close">×</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+          <button class="btn" id="v27NotifReadAll" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("notifAllRead"))}</button>
+          <button class="btn" id="v27NotifReload" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("notifRefresh"))}</button>
+        </div>
+        <div id="v27NotifList"></div>
+      </div>
+    </div>`;
+}
+
+function v27RenderNotifList() {
+  const box = document.getElementById("v27NotifList");
+  if (!box) return;
+  const seen = new Set(v27SeenList());
+  if (!V27.notifItems.length) {
+    box.innerHTML = `<div style="font-size:12.5px;color:var(--ink-muted);padding:14px 0;text-align:center;">${escapeHtml(t("notifNone"))}</div>`;
+    return;
+  }
+  const icon = k => k === "order" ? "🛒" : k === "review" ? "★" : k === "bid" ? "🔨" : k === "cancel" ? "✕" : "💬";
+  box.innerHTML = V27.notifItems.map(n => {
+    const isNew = !seen.has(n.id);
+    return `<button class="v27-notif-row${isNew ? " is-new" : ""}" type="button" data-nid="${escapeHtml(n.id)}" data-kind="${escapeHtml(n.kind)}" data-ref="${escapeHtml(n.ref || "")}">
+      <span class="v27-ni">${icon(n.kind)}</span>
+      <span class="v27-nb">
+        <span class="v27-nt">${escapeHtml(n.title)}<em>${escapeHtml(v27ago(n.when))}</em></span>
+        <span class="v27-nd">${escapeHtml(n.body || "")}</span>
+      </span>
+      ${isNew ? `<span class="v27-dot" aria-label="${escapeHtml(t("notifUnreadN", { n: 1 }))}"></span>` : ""}
+    </button>`;
+  }).join("");
+  box.querySelectorAll("[data-nid]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.nid, kind = btn.dataset.kind, ref = btn.dataset.ref;
+      v27MarkSeen([id]);
+      document.getElementById("v27NotifModal").classList.remove("open");
+      setTimeout(() => {
+        if (kind === "order" || kind === "cancel") { openAdminOrdersModal(); }
+        else if (kind === "bid") { if (ref && products.some(p => String(p.id) === String(ref))) { openProductPage(ref); } else { openAdminOrdersModal(); } }
+        else if (kind === "review") { if (ref && products.some(p => String(p.id) === String(ref))) { openProductPage(ref); setTimeout(() => { const r = document.getElementById("pdReviews"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" }); }, 600); } else { openInquiriesModal(); } }
+        else { openInquiriesModal(); }
+      }, 120);
+    });
+  });
+}
+
+async function v27RefreshNotifs(showToast) {
+  if (!isAdmin()) { V27.notifItems = []; v27PaintBell(); return; }
+  try {
+    V27.notifItems = await v27GatherNotifs();
+  } catch (e) { V27.notifItems = []; }
+  v27PaintBell();
+  if (document.getElementById("v27NotifList")) v27RenderNotifList();
+  if (showToast) { try { showShareToast(t("notifRefresh"), null); } catch (e) {} }
+}
+
+function v27OpenNotifModal() {
+  let modal = document.getElementById("v27NotifModal");
+  if (!modal) {
+    document.body.insertAdjacentHTML("beforeend", v27NotifModalHtml());
+    modal = document.getElementById("v27NotifModal");
+    modal.querySelectorAll("[data-v27-close]").forEach(b => b.addEventListener("click", () => modal.classList.remove("open")));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+    const all = document.getElementById("v27NotifReadAll");
+    if (all) all.addEventListener("click", () => { v27MarkSeen(V27.notifItems.map(n => n.id)); });
+    const re = document.getElementById("v27NotifReload");
+    if (re) re.addEventListener("click", () => { v27RefreshNotifs(true); });
+  }
+  v27RenderNotifList();
+  modal.classList.add("open");
+  v27RefreshNotifs(false);
+}
+
+function v27InitBell() {
+  const actions = document.querySelector(".top-actions");
+  if (!actions || document.getElementById("v27Bell")) return;
+  const bell = document.createElement("button");
+  bell.id = "v27Bell";
+  bell.type = "button";
+  bell.className = "icon-btn v27-bell";
+  bell.style.display = "none";
+  bell.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="cart-badge zero" id="v27BellBadge" style="display:none;">0</span>`;
+  bell.addEventListener("click", v27OpenNotifModal);
+  const cartBtn = document.getElementById("cartBtn");
+  if (cartBtn && cartBtn.parentNode === actions) actions.insertBefore(bell, cartBtn);
+  else actions.appendChild(bell);
+  v27PaintBell();
+  // 관리자로 로그인한 동안에만 2분마다 새 알림을 확인한다
+  clearInterval(V27.notifTimer);
+  V27.notifTimer = setInterval(() => { if (isAdmin()) v27RefreshNotifs(false); }, 120000);
+  if (isAdmin()) v27RefreshNotifs(false);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2) 후기 관리 — 구매 인증 배지 · 별점 분포 · 관리자 답글 · 숨김/복구     */
+/* ------------------------------------------------------------------ */
+const v27OriginRenderReviews = renderReviews;
+renderReviews = function (productId) {
+  const p = v27OriginRenderReviews.apply(this, arguments);
+  Promise.resolve(p).then(() => {
+    try { v27ReviewExtras(productId); } catch (e) { console.warn("v27 review extras", e); }
+  }).catch(() => {});
+  return p;
+};
+
+async function v27ReviewExtras(productId) {
+  const list = document.getElementById("pdReviewList");
+  const sum = document.getElementById("pdReviewSummary");
+  if (!list) return;
+  const cards = Array.from(list.querySelectorAll(".review-card"));
+  if (!cards.length) {
+    const old = document.getElementById("v27Histogram");
+    if (old) old.remove();
+    return;
+  }
+  // 별점 분포 막대그래프 (DOM 의 별점에서 바로 센다)
+  const dist = [0, 0, 0, 0, 0];
+  let total = 0;
+  cards.forEach(c => {
+    const s = c.querySelector(".review-stars");
+    const filled = s ? (String(s.textContent || "").match(/★/g) || []).length : 0;
+    if (filled >= 1 && filled <= 5) { dist[filled - 1]++; total++; }
+  });
+  let hist = document.getElementById("v27Histogram");
+  if (!hist) {
+    hist = document.createElement("div");
+    hist.id = "v27Histogram";
+    hist.className = "v27-hist";
+    if (sum && sum.parentNode) sum.parentNode.insertBefore(hist, sum.nextSibling);
+    else list.parentNode.insertBefore(hist, list);
+  }
+  if (total) {
+    hist.innerHTML = `<div class="v27-hist-t">${escapeHtml(t("reviewHistogram"))}</div>` + [5, 4, 3, 2, 1].map(n => {
+      const c = dist[n - 1];
+      const pct = Math.round(c / total * 100);
+      return `<div class="v27-hist-row"><span class="v27-hist-k">${n}★</span>
+        <span class="v27-hist-bar"><i style="width:${pct}%"></i></span>
+        <span class="v27-hist-n">${c}</span></div>`;
+    }).join("");
+    hist.style.display = "";
+  } else { hist.style.display = "none"; }
+
+  // 구매 인증 배지 — 후기는 배송 완료 구매자만 쓸 수 있으므로 실제 구매 후기다
+  cards.forEach(c => {
+    const top = c.querySelector(".review-top");
+    if (top && !top.querySelector(".v27-verified")) {
+      const b = document.createElement("span");
+      b.className = "v27-verified";
+      b.textContent = "✓ " + t("reviewVerified");
+      top.insertBefore(b, top.querySelector(".review-del"));
+    }
+  });
+
+  if (!isAdmin() || !sb) return;
+  // 관리자: 답글 내용·숨김 상태를 작은 조회로 받아 카드에 붙인다(사진 base64 는 빼고)
+  let rows = [];
+  try {
+    const { data, error } = await sb.from("inquiries")
+      .select("id,admin_reply,replied_at,is_secret")
+      .like("title", REVIEW_TAG + productId + ":%")
+      .order("created_at", { ascending: false });
+    if (!error && Array.isArray(data)) rows = data;
+  } catch (e) {}
+  const byId = {};
+  rows.forEach(r => { byId[String(r.id)] = r; });
+  cards.forEach(card => {
+    const rid = card.getAttribute("data-rid");
+    if (!rid) return;
+    const row = byId[rid] || {};
+    const hidden = !!row.is_secret;
+    card.classList.toggle("v27-hidden", hidden);
+    let replyBox = card.querySelector(".v27-reply");
+    if (!replyBox) {
+      replyBox = document.createElement("div");
+      replyBox.className = "v27-reply";
+      card.appendChild(replyBox);
+    }
+    const tools = document.createElement("div");
+    tools.className = "v27-rev-tools";
+    tools.innerHTML = `<button class="v27-mini" type="button" data-v27-reply="${escapeHtml(rid)}">${escapeHtml(row.admin_reply ? t("reviewReplyEdit") : t("reviewReplyAdd"))}</button>
+      ${row.admin_reply ? `<button class="v27-mini danger" type="button" data-v27-replydel="${escapeHtml(rid)}">${escapeHtml(t("reviewReplyDelete"))}</button>` : ""}
+      <button class="v27-mini" type="button" data-v27-hide="${escapeHtml(rid)}" data-hidden="${hidden ? "1" : ""}">${escapeHtml(hidden ? t("reviewRestore") : t("reviewHide"))}</button>
+      ${hidden ? `<span class="v27-hidden-badge">${escapeHtml(t("reviewHiddenBadge"))}</span>` : ""}`;
+    const oldTools = card.querySelector(".v27-rev-tools");
+    if (oldTools) oldTools.remove();
+    card.appendChild(tools);
+    replyBox.innerHTML = row.admin_reply
+      ? `<div class="v27-reply-head">${escapeHtml(t("reviewReplyBy"))}${row.replied_at ? ` · ${escapeHtml(v27when(row.replied_at))}` : ""}</div>
+         <div class="v27-reply-body">${escapeHtml(row.admin_reply)}</div>`
+      : "";
+    const editBtn = tools.querySelector("[data-v27-reply]");
+    if (editBtn) editBtn.addEventListener("click", () => v27OpenReplyEditor(card, rid, row.admin_reply || ""));
+    const delBtn = tools.querySelector("[data-v27-replydel]");
+    if (delBtn) delBtn.addEventListener("click", async () => {
+      if (!confirm(t("reviewReplyConfirmDel"))) return;
+      delBtn.disabled = true;
+      const { error } = await sb.from("inquiries").update({ admin_reply: null, replied_at: null }).eq("id", rid);
+      if (error) { delBtn.disabled = false; alert(String(error.message || error)); return; }
+      showShareToast(t("reviewReplyDeleted"), null);
+      v27ReviewExtras(productId);
+    });
+    const hideBtn = tools.querySelector("[data-v27-hide]");
+    if (hideBtn) hideBtn.addEventListener("click", async () => {
+      const nowHidden = hideBtn.dataset.hidden === "1";
+      if (!confirm(nowHidden ? t("reviewRestoreConfirm") : t("reviewHideConfirm"))) return;
+      hideBtn.disabled = true;
+      const { error } = await sb.from("inquiries").update({ is_secret: !nowHidden }).eq("id", rid);
+      if (error) { hideBtn.disabled = false; alert(String(error.message || error)); return; }
+      showShareToast(t(nowHidden ? "reviewRestore" : "reviewHide"), null);
+      v27ReviewExtras(productId);
+    });
+  });
+}
+
+function v27OpenReplyEditor(card, rid, current) {
+  const box = card.querySelector(".v27-reply");
+  if (!box) return;
+  box.innerHTML = `<textarea class="form-control" rows="2" maxlength="600" style="font-size:12.5px;"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px;">
+      <button class="btn btn-primary" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("reviewReplySave"))}</button>
+      <button class="btn" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("cancel"))}</button>
+    </div>`;
+  const ta = box.querySelector("textarea");
+  if (ta) { ta.value = current || ""; ta.focus(); }
+  const [saveBtn, cancelBtn] = box.querySelectorAll("button");
+  if (cancelBtn) cancelBtn.addEventListener("click", () => v27ReviewExtras(currentId));
+  if (saveBtn) saveBtn.addEventListener("click", async () => {
+    const val = (ta ? ta.value : "").trim();
+    if (!val) return;
+    saveBtn.disabled = true;
+    const { error } = await sb.from("inquiries").update({ admin_reply: val, replied_at: new Date().toISOString() }).eq("id", rid);
+    if (error) { saveBtn.disabled = false; alert(String(error.message || error)); return; }
+    showShareToast(t("reviewReplySaved"), null);
+    v27ReviewExtras(currentId);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* 3) 회원 프로필 이름 변경 → 작성한 후기 이름 반영                       */
+/* ------------------------------------------------------------------ */
+//  RLS 상 회원은 inquiries 를 고칠 수 없어 서버 함수(update_my_review_name)가 필요하다.
+//  함수가 있으면 그것을 쓰고, 없으면 관리자 계정에서만 직접 반영한다.
+async function v27SyncReviewName(name) {
+  const nm = String(name || "").trim();
+  if (!sb || !currentUser || !nm) return false;
+  try {
+    const { data, error } = await sb.rpc("update_my_review_name", { p_name: nm });
+    if (!error) return !(data && data.ok === false);
+  } catch (e) {}
+  return await syncMyAuthoredNames(nm);
+}
+const v27OriginSaveProfile = saveProfileWithUsername;
+saveProfileWithUsername = async function (payload) {
+  const res = await v27OriginSaveProfile.apply(this, arguments);
+  try {
+    if (payload && payload.full_name) {
+      const ok = await v27SyncReviewName(payload.full_name);
+      if (ok) { try { showShareToast(t("reviewNameSynced"), null); } catch (e) {} }
+    }
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 4) 메일 도구 — 연결 테스트(ping) · 발송 실패 기록                      */
+/* ------------------------------------------------------------------ */
+const V27_MAILKEY = "fossil_v27_mail_ping";
+
+// Apps Script doGet(?ping=1&callback=...) 로 실제 응답을 받아 연결을 확인한다(JSONP).
+function v27MailPing() {
+  return new Promise(resolve => {
+    const url = mailHookUrl();
+    if (!url) { resolve({ ok: false, reason: "no-url" }); return; }
+    const cb = "v27PingCb" + Date.now();
+    const script = document.createElement("script");
+    let done = false;
+    const finish = (v) => {
+      if (done) return;
+      done = true;
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+      resolve(v);
+    };
+    window[cb] = (data) => finish({ ok: !!(data && data.ok), data: data });
+    script.onerror = () => finish({ ok: false, reason: "network" });
+    script.src = url + (url.indexOf("?") > -1 ? "&" : "?") + "ping=1&callback=" + cb + "&t=" + Date.now();
+    document.body.appendChild(script);
+    setTimeout(() => finish({ ok: false, reason: "timeout" }), 12000);
+  });
+}
+
+function v27MailFailList() {
+  const a = v27read(V27_MAILKEY, []);
+  return Array.isArray(a) ? a : [];
+}
+function v27MailFailAdd(rec) {
+  const a = v27MailFailList();
+  a.push(rec);
+  v27write(V27_MAILKEY, a.slice(-30));
+}
+
+function v27MailToolsHtml() {
+  return `<div class="notice-admin" id="v27MailTools" style="margin-top:12px;">
+    <div class="notice-admin-head">${escapeHtml(t("mailPing"))}</div>
+    <div class="notice-admin-hint">${escapeHtml(t("mailFailLog"))}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+      <button class="btn btn-primary" id="v27MailPingBtn" type="button" style="font-size:12px;">${escapeHtml(t("mailPing"))}</button>
+      <button class="btn" id="v27MailFailToggle" type="button" style="font-size:12px;">${escapeHtml(t("mailFailLog"))}</button>
+      <button class="btn" id="v27MailFailClear" type="button" style="font-size:12px;">${escapeHtml(t("mailFailClear"))}</button>
+    </div>
+    <div class="admin-points-line" id="v27MailPingState"></div>
+    <div id="v27MailFailBox" style="display:none;"></div>
+  </div>`;
+}
+
+function v27BindMailTools() {
+  const box = document.getElementById("mailAdminBox");
+  if (!box || document.getElementById("v27MailTools")) return;
+  box.insertAdjacentHTML("beforeend", v27MailToolsHtml());
+  const ping = document.getElementById("v27MailPingBtn");
+  const state = document.getElementById("v27MailPingState");
+  if (ping) ping.addEventListener("click", async () => {
+    ping.disabled = true;
+    if (state) state.textContent = t("mailPingTesting");
+    const r = await v27MailPing();
+    if (state) {
+      state.textContent = r.ok ? t("mailPingOk") : t("mailPingFail") + (r.reason ? " (" + r.reason + ")" : "");
+      state.style.color = r.ok ? "#8FD182" : "var(--red)";
+    }
+    v27MailFailAdd({ at: new Date().toISOString(), ok: r.ok, reason: r.reason || "" });
+    ping.disabled = false;
+  });
+  const toggle = document.getElementById("v27MailFailToggle");
+  const listBox = document.getElementById("v27MailFailBox");
+  if (toggle && listBox) toggle.addEventListener("click", () => {
+    const show = listBox.style.display === "none";
+    listBox.style.display = show ? "" : "none";
+    if (!show) return;
+    const rows = v27MailFailList().slice().reverse();
+    listBox.innerHTML = rows.length
+      ? rows.map(r => `<div style="font-size:11.5px;font-family:var(--font-mono);padding:4px 0;border-bottom:1px solid var(--line);">
+          ${r.ok ? "✓" : "✕"} ${escapeHtml(String(r.at || "").replace("T", " ").slice(0, 16))} ${escapeHtml(r.reason || "")}
+        </div>`).join("")
+      : `<div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(t("mailFailEmpty"))}</div>`;
+  });
+  const clear = document.getElementById("v27MailFailClear");
+  if (clear && listBox) clear.addEventListener("click", () => {
+    v27write(V27_MAILKEY, []);
+    listBox.innerHTML = `<div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(t("mailFailEmpty"))}</div>`;
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* 5) 상품 사진 — WebP 주소 일괄 전환 (관리자 도구)                       */
+/* ------------------------------------------------------------------ */
+async function v27FetchManifest() {
+  const res = await fetch("assets/spec/manifest.json", { cache: "no-store" });
+  if (!res.ok) throw new Error("manifest " + res.status);
+  return await res.json();
+}
+function v27ImgOk(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+async function v27ConvertPhotos(progress) {
+  if (!isAdmin() || !sb) return { done: 0, skipped: 0, fail: 0 };
+  const manifest = await v27FetchManifest();
+  const ids = Object.keys(manifest);
+  let done = 0, skipped = 0, fail = 0;
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    const urls = manifest[id] || [];
+    if (progress) progress(i + 1, ids.length);
+    if (!urls.length) { skipped++; continue; }
+    // 지금 사진이 이미 주소면 건너뛴다
+    let row = null;
+    try {
+      const { data } = await sb.from("products").select("id,photo").eq("id", id).limit(1);
+      row = (data && data[0]) || null;
+    } catch (e) {}
+    if (!row) { skipped++; continue; }
+    const cur = row.photo;
+    if (typeof cur === "string" && /^https?:\/\//i.test(cur.trim())) { skipped++; continue; }
+    const okFirst = await v27ImgOk(urls[0]);
+    if (!okFirst) { skipped++; continue; }
+    const value = urls.length === 1 ? urls[0] : JSON.stringify(urls);
+    const { error } = await sb.from("products").update({ photo: value }).eq("id", id);
+    if (error) { fail++; continue; }
+    done++;
+  }
+  return { done, skipped, fail };
+}
+
+function v27PhotoToolHtml() {
+  return `<div class="notice-admin" id="v27PhotoTool">
+    <div class="notice-admin-head">${escapeHtml(t("photoUrlTitle"))}</div>
+    <div class="notice-admin-hint">${escapeHtml(t("photoUrlHint"))}</div>
+    <button class="btn btn-primary" id="v27PhotoConvertBtn" type="button" style="margin-top:8px;font-size:12px;">${escapeHtml(t("photoUrlBtn"))}</button>
+    <div class="admin-points-line" id="v27PhotoConvertState"></div>
+  </div>`;
+}
+
+function v27BindPhotoTool() {
+  if (typeof toolsTab !== "undefined" && toolsTab !== "settings") return;
+  const host = document.getElementById("toolsBody") || document.getElementById("toolsModal");
+  if (!host) return;
+  const tab = document.getElementById("v27PhotoTool");
+  if (tab) return;
+  const anchor = document.getElementById("toolsSettings") || host;
+  anchor.insertAdjacentHTML("beforeend", v27PhotoToolHtml());
+  const btn = document.getElementById("v27PhotoConvertBtn");
+  const state = document.getElementById("v27PhotoConvertState");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    if (V27.photoBusy) return;
+    if (!confirm(t("photoUrlHint"))) return;
+    V27.photoBusy = true;
+    btn.disabled = true;
+    try {
+      const r = await v27ConvertPhotos((i, n) => { if (state) state.textContent = tt("photoUrlRunning", { i, n }); });
+      if (state) {
+        state.textContent = (r.done ? tt("photoUrlDone", { n: r.done }) : t("photoUrlNone"))
+          + (r.skipped ? " · " + tt("photoUrlSkipped", { n: r.skipped }) : "")
+          + (r.fail ? " · ✕ " + r.fail : "");
+      }
+      adminLog("사진 WebP 전환", r.done + "건");
+      await fetchProducts();
+    } catch (e) {
+      if (state) state.textContent = tt("photoUrlFail", { msg: String(e && e.message || e) });
+    } finally {
+      V27.photoBusy = false;
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* 6) 상품 수정 — 기존 사진 개별 삭제 · 순서 변경                         */
+/* ------------------------------------------------------------------ */
+function v27EditPhotoStripHtml() {
+  const photos = V27.editPhotos || [];
+  return `<div class="notice-admin" id="v27EditPhotos" style="margin:10px 0;border:1px dashed var(--line-strong);">
+    <div class="notice-admin-head" style="font-size:12px;">${escapeHtml(t("photoEditExisting"))}</div>
+    <div class="notice-admin-hint">${escapeHtml(t("photoEditHint"))}</div>
+    <div class="v27-photo-strip" id="v27EditPhotoGrid">
+      ${photos.length ? photos.map((u, i) => `<figure class="v27-photo-cell">
+        <img src="${escapeHtml(safeImgSrc(u))}" alt="">
+        <figcaption>
+          <button type="button" data-v27-pmove="up" data-i="${i}" aria-label="${escapeHtml(t("photoMoveUp"))}"${i === 0 ? " disabled" : ""}>←</button>
+          <button type="button" data-v27-pmove="down" data-i="${i}" aria-label="${escapeHtml(t("photoMoveDown"))}"${i === photos.length - 1 ? " disabled" : ""}>→</button>
+          <button type="button" data-v27-pdel="${i}" aria-label="${escapeHtml(t("photoDelete"))}">×</button>
+        </figcaption>
+      </figure>`).join("") : `<div style="font-size:11.5px;color:var(--ink-muted);">${escapeHtml(t("photoEditHint"))}</div>`}
+    </div>
+  </div>`;
+}
+
+function v27RenderEditPhotos() {
+  const old = document.getElementById("v27EditPhotos");
+  if (old) old.remove();
+  const input = document.getElementById("addPhoto");
+  if (!input) return;
+  const wrap = document.getElementById("addPreviewWrap");
+  const host = wrap && wrap.parentNode ? wrap : input.parentNode;
+  if (!host) return;
+  host.insertAdjacentHTML("beforeend", v27EditPhotoStripHtml());
+  const strip = document.getElementById("v27EditPhotos");
+  strip.querySelectorAll("[data-v27-pmove]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.i) || 0;
+    const dir = b.dataset.v27Pmove === "up" ? -1 : 1;
+    const j = i + dir;
+    if (j < 0 || j >= V27.editPhotos.length) return;
+    const arr = V27.editPhotos;
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    V27.editTouched = true;
+    v27RenderEditPhotos();
+  }));
+  strip.querySelectorAll("[data-v27-pdel]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.v27Pdel) || 0;
+    if (!confirm(t("photoDelete") + "?")) return;
+    V27.editPhotos.splice(i, 1);
+    V27.editTouched = true;
+    v27RenderEditPhotos();
+  }));
+}
+
+const v27OriginOpenEditModal = openEditModal;
+openEditModal = function (item) {
+  const res = v27OriginOpenEditModal.apply(this, arguments);
+  try {
+    V27.editPhotos = parsePhotos(item && item.photo).slice();
+    V27.editTouched = false;
+    v27RenderEditPhotos();
+  } catch (e) {}
+  return res;
+};
+const v27OriginResetAdd = resetAddModalToCreate;
+resetAddModalToCreate = function () {
+  const res = v27OriginResetAdd.apply(this, arguments);
+  V27.editPhotos = null;
+  V27.editTouched = false;
+  const s = document.getElementById("v27EditPhotos");
+  if (s) s.remove();
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 7) 미입금 48시간 경과 자동 취소 · 재고 복구                            */
+/* ------------------------------------------------------------------ */
+function v27PendingHours() { return 48; }
+
+async function v27AutoCancelUnpaid(silent) {
+  if (!isAdmin() || !sb) return 0;
+  if (!Array.isArray(adminOrders) || !adminOrders.length) {
+    try { await loadAdminOrders(); } catch (e) {}
+  }
+  const now = Date.now();
+  const limit = v27PendingHours() * 3600000;
+  const stale = (adminOrders || []).filter(o => String(o.status) === "pending" && o.created_at && (now - new Date(o.created_at).getTime()) > limit);
+  if (!stale.length) { if (!silent) saveToast(t("unpaid48None")); return 0; }
+  if (!silent && !window.confirm(tt("unpaid48Confirm", { n: stale.length }))) return 0;
+  let ok = 0;
+  for (const o of stale) {
+    let cancelled = false;
+    try {
+      const api = await sb.rpc("cancel_order_safe", { p_order_id: o.id, p_phone: null });
+      if (!api.error) { cancelled = true; }
+      else {
+        const c = String((api.error.code || "") + " " + (api.error.message || ""));
+        if (!/PGRST202|404|does not exist|schema cache|Could not find the function/i.test(c)) continue;
+        const old = await sb.rpc("cancel_order", { p_order_id: o.id, p_phone: null });
+        if (!old.error) cancelled = true;
+      }
+    } catch (e) {}
+    if (!cancelled) {
+      try {
+        const { error: e2 } = await sb.from("orders").update({ status: "cancelled" }).eq("id", o.id).eq("status", "pending");
+        if (!e2) { cancelled = true; try { await restoreOrderStock(o); } catch (e) {} }
+      } catch (e) {}
+    }
+    if (cancelled) {
+      ok++;
+      try {
+        sendMailEvent("order_status", {
+          order: {
+            id: o.id, product_title: o.product_title, qty: o.qty, total: o.total,
+            buyer_name: o.buyer_name, buyer_email: o.user_email || "",
+            buyer_phone: o.buyer_phone, status: "cancelled",
+            note: t("unpaid48MailNote"), lang: lang
+          }
+        });
+      } catch (e) {}
+    }
+  }
+  if (ok) {
+    try { adminLog("미입금 48시간 자동취소", ok + "건"); } catch (e) {}
+    saveToast(tt("unpaid48Done", { n: ok }));
+    try { await loadAdminOrders(); } catch (e) {}
+    try { await fetchProducts(); } catch (e) {}
+    v27RefreshNotifs(false);
+  } else if (!silent) {
+    saveToast(t("unpaid48None"));
+  }
+  return ok;
+}
+
+/* ------------------------------------------------------------------ */
+/* 8) 관리자 도구 탭 연결                                                */
+/* ------------------------------------------------------------------ */
+const v27OriginRenderTools = renderTools;
+renderTools = function () {
+  const res = v27OriginRenderTools.apply(this, arguments);
+  try {
+    if (isAdmin()) {
+      v27BindPhotoTool();
+    }
+  } catch (e) {}
+  return res;
+};
+
+function v27InitAdminExtras() {
+  v27InitBell();
+  try { v27BindMailTools(); } catch (e) {}
+  // 관리자 화면이 열릴 때: 미입금 48시간 자동 정리(세션당 1회) + 알림 갱신
+  if (isAdmin() && !V27.autoUnpaidDone) {
+    V27.autoUnpaidDone = true;
+    setTimeout(() => { v27AutoCancelUnpaid(true).catch(() => {}); }, 4000);
+  }
+}
+
+/* ==========================================================================
+   v27 · 2026-12-17 신규 기능 (2/2) — 장바구니 변동 · 짧은 링크 · 계좌 복사 ·
+   Q&A 이동 · 도감/타임라인/용어사전 · 검색 보정 · 더보기 · 접근성 · 초대/포인트
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ */
+/* 9) 장바구니: 품절 · 가격 변동을 주문 전에 알린다                       */
+/* ------------------------------------------------------------------ */
+const v27OriginAddToCart = addToCart;
+addToCart = function (id, qty) {
+  const ok = v27OriginAddToCart.apply(this, arguments);
+  try {
+    const it = products.find(p => String(p.id) === String(id));
+    const line = cart.find(c => String(c.id) === String(id));
+    if (ok && it && line) {
+      line.v27p = effectivePrice(it);
+      line.v27stock = stockOf(it);
+      line.v27st = it.status;
+      saveCart();
+    }
+  } catch (e) {}
+  return ok;
+};
+
+function v27CartIssues() {
+  const out = [];
+  (cart || []).forEach(c => {
+    const it = products.find(p => String(p.id) === String(c.id));
+    if (!it) return;
+    const cur = effectivePrice(it);
+    const stock = stockOf(it);
+    if (c.v27p == null) { c.v27p = cur; c.v27stock = stock; c.v27st = it.status; }
+    if (it.status === "sold" && c.v27st !== "sold") out.push({ id: it.id, kind: "sold", item: it });
+    else if (cur < c.v27p - 0.5) out.push({ id: it.id, kind: "down", item: it, a: c.v27p, b: cur });
+    else if (cur > c.v27p + 0.5) out.push({ id: it.id, kind: "up", item: it, a: c.v27p, b: cur });
+    else if (stock > 0 && stock < (Number(c.qty) || 1)) out.push({ id: it.id, kind: "stock", item: it, n: stock });
+  });
+  return out;
+}
+
+function v27CartAlertHtml(issues, compact) {
+  if (!issues.length) return "";
+  return `<div class="v27-cart-alert">
+    <div class="v27-ca-head">${escapeHtml(t("cartAlertTitle"))}</div>
+    ${issues.map(i => {
+      const line = i.kind === "sold" ? t("cartSoldNow")
+        : i.kind === "down" ? tt("cartPriceDown", { a: formatWon(i.a), b: formatWon(i.b) })
+        : i.kind === "up" ? tt("cartPriceUp", { a: formatWon(i.a), b: formatWon(i.b) })
+        : tt("cartStockLeft", { n: i.n });
+      return `<div class="v27-ca-row"><b>${escapeHtml(i.item.title)}</b><span>${escapeHtml(line)}</span></div>`;
+    }).join("")}
+    ${compact ? "" : `<div class="v27-ca-btns">
+      <button class="btn btn-primary" type="button" data-v27-ca="update" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("cartAlertUpdated"))}</button>
+      <button class="btn" type="button" data-v27-ca="ok" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("cartAlertOk"))}</button>
+    </div>`}
+  </div>`;
+}
+
+const v27OriginRenderCart = renderCart;
+renderCart = function () {
+  const res = v27OriginRenderCart.apply(this, arguments);
+  try {
+    const list = document.getElementById("cartList");
+    const old = document.getElementById("v27CartAlertBox");
+    if (old) old.remove();
+    const issues = v27CartIssues();
+    if (list && issues.length) {
+      list.insertAdjacentHTML("beforebegin", `<div id="v27CartAlertBox">${v27CartAlertHtml(issues)}</div>`);
+      const box = document.getElementById("v27CartAlertBox");
+      box.querySelectorAll("[data-v27-ca]").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.v27Ca === "update") {
+          (cart || []).forEach(c => {
+            const it = products.find(p => String(p.id) === String(c.id));
+            if (!it) return;
+            c.v27p = effectivePrice(it); c.v27stock = stockOf(it); c.v27st = it.status;
+          });
+          saveCart();
+          renderCart();
+          showShareToast(t("cartAlertUpdated"), null);
+        } else {
+          box.remove();
+        }
+      }));
+    }
+  } catch (e) {}
+  return res;
+};
+
+const v27OriginOpenOrderModal = openOrderModal;
+openOrderModal = function (items) {
+  const res = v27OriginOpenOrderModal.apply(this, arguments);
+  try {
+    V27.orderOpenedAt = Date.now();
+    const issues = v27CartIssues();
+    const body = document.querySelector("#orderModal .modal");
+    const old = document.getElementById("v27OrderAlertBox");
+    if (old) old.remove();
+    if (body && issues.length) {
+      body.insertAdjacentHTML("afterbegin", `<div id="v27OrderAlertBox">${v27CartAlertHtml(issues, true)}</div>`);
+    }
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 10) 쇼츠·릴스 공유용 짧은 링크 복사                                   */
+/* ------------------------------------------------------------------ */
+function v27InitShortLink() {
+  const share = document.getElementById("pdShareBtn");
+  if (!share || document.getElementById("v27ShortBtn")) return;
+  const btn = document.createElement("button");
+  btn.className = "btn";
+  btn.id = "v27ShortBtn";
+  btn.type = "button";
+  btn.textContent = t("shortLinkCopy");
+  btn.addEventListener("click", async () => {
+    if (!currentId) return;
+    const ok = await copyText(itemShareUrl(currentId));
+    btn.textContent = ok ? t("shortLinkCopied") : t("copyFailed");
+    setTimeout(() => { btn.textContent = t("shortLinkCopy"); }, 1800);
+  });
+  share.parentNode.insertBefore(btn, share.nextSibling);
+}
+
+/* ------------------------------------------------------------------ */
+/* 11) 주문 완료 창 — 입금 계좌·금액 원클릭 복사                          */
+/* ------------------------------------------------------------------ */
+const v27OriginShowOrderSuccess = showOrderSuccess;
+showOrderSuccess = function (orderId, isGuest) {
+  const res = v27OriginShowOrderSuccess.apply(this, arguments);
+  try {
+    const box = document.getElementById("orderSuccess");
+    if (!box) return res;
+    const bank = box.querySelector(".bank-box");
+    if (bank && !document.getElementById("v27AcctCopy")) {
+      const raw = bank.querySelector(".bank-num");
+      const amountText = (document.getElementById("orderTotalDisp") || {}).textContent || "";
+      const amountNum = (String(amountText).match(/[\d,]+/) || [""])[0].replace(/,/g, "");
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;";
+      row.innerHTML = `<button class="btn" id="v27AcctCopy" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("acctCopy"))}</button>
+        ${amountNum ? `<button class="btn" id="v27AmtCopy" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("amountCopy"))} · ${escapeHtml(formatWon(Number(amountNum)))}</button>` : ""}`;
+      bank.appendChild(row);
+      const ab = document.getElementById("v27AcctCopy");
+      if (ab) ab.addEventListener("click", async () => {
+        const ok = await copyText((raw ? raw.textContent : BANK_INFO.account).replace(/\s/g, ""));
+        ab.textContent = ok ? t("acctCopied") : t("copyFailed");
+        setTimeout(() => { ab.textContent = t("acctCopy"); }, 1600);
+      });
+      const mb = document.getElementById("v27AmtCopy");
+      if (mb && amountNum) mb.addEventListener("click", async () => {
+        const ok = await copyText(String(Number(amountNum)));
+        mb.textContent = ok ? t("amountCopied") : t("copyFailed");
+        setTimeout(() => { mb.textContent = t("amountCopy") + " · " + formatWon(Number(amountNum)); }, 1600);
+      });
+    }
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 12) 상품 상세 → Q&A 입력창 바로 가기                                  */
+/* ------------------------------------------------------------------ */
+function v27InitQnaJump() {
+  const zone = document.getElementById("pdQna");
+  const head = zone && zone.querySelector(".qna-head");
+  if (!head || document.getElementById("v27QnaJump")) return;
+  const b = document.createElement("button");
+  b.className = "btn";
+  b.id = "v27QnaJump";
+  b.type = "button";
+  b.textContent = t("qnaJump");
+  b.style.cssText = "font-size:11.5px;padding:4px 10px;margin-left:auto;";
+  b.addEventListener("click", () => {
+    zone.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { const ta = document.getElementById("qnaBody"); if (ta) ta.focus(); }, 420);
+  });
+  head.appendChild(b);
+}
+
+/* ------------------------------------------------------------------ */
+/* 13) 도감 — 판매 중인 종만 · 검색어 자동완성                            */
+/* ------------------------------------------------------------------ */
+const v27OriginDexFiltered = dexFiltered;
+dexFiltered = function () {
+  const rows = v27OriginDexFiltered.apply(this, arguments);
+  if (!V27.dexOnSale) return rows;
+  return rows.filter(tx => {
+    try { return dexRelated(tx[0]).some(p => String(p.status) !== "sold"); } catch (e) { return false; }
+  });
+};
+
+function v27InitDexExtras() {
+  const search = document.getElementById("encSearch");
+  if (!search || document.getElementById("v27DexSale")) return;
+  const host = search.parentNode;
+  const wrap = document.createElement("label");
+  wrap.className = "v27-dex-toggle";
+  wrap.innerHTML = `<input type="checkbox" id="v27DexSale"><span>${escapeHtml(t("dexOnSaleOnly"))}</span>`;
+  host.appendChild(wrap);
+  const cb = document.getElementById("v27DexSale");
+  if (cb) cb.addEventListener("change", () => { V27.dexOnSale = cb.checked; dexPage = 1; renderDexList(); });
+  // 자동완성 목록
+  const dl = document.createElement("div");
+  dl.id = "v27DexSuggest";
+  dl.className = "v27-dex-suggest";
+  dl.style.display = "none";
+  host.appendChild(dl);
+  search.setAttribute("autocomplete", "off");
+  search.addEventListener("input", async () => {
+    const q = String(search.value || "").trim().toLowerCase();
+    if (q.length < 2) { dl.style.display = "none"; return; }
+    const data = await loadDex();
+    if (!data) return;
+    const rows = (data.taxa || []).filter(tx => dexHaystack(tx).indexOf(q) > -1).slice(0, 6);
+    if (!rows.length) { dl.style.display = "none"; return; }
+    dl.innerHTML = rows.map(tx => `<button type="button" data-v27-tax="${escapeHtml(tx[0])}">${escapeHtml(tx[0])}<small>${escapeHtml(dexCladeLabel(tx[1]))}</small></button>`).join("");
+    dl.style.display = "";
+    dl.querySelectorAll("[data-v27-tax]").forEach(b => b.addEventListener("click", () => {
+      search.value = b.dataset.v27Tax;
+      dexQuery = b.dataset.v27Tax;
+      dexPage = 1;
+      dl.style.display = "none";
+      renderDexList();
+    }));
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* 14) 타임라인 — 시대 클릭 시 그 시대 판매 화석으로 즉시 필터             */
+/* ------------------------------------------------------------------ */
+const v27OriginRenderTimeline = renderTimeline;
+renderTimeline = function () {
+  const res = v27OriginRenderTimeline.apply(this, arguments);
+  try {
+    if (!tlActive) return res;
+    const panel = document.getElementById("tlPanel-" + tlActive);
+    const head = panel && panel.querySelector(".tl-results-head");
+    if (head && !head.querySelector("[data-v27-era]")) {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.dataset.v27Era = tlActive;
+      b.textContent = t("eraSeeProducts");
+      b.style.cssText = "font-size:11.5px;padding:4px 10px;margin-left:8px;";
+      b.addEventListener("click", () => {
+        eraFilterVal = tlActive;
+        document.getElementById("timelineModal").classList.remove("open");
+        try { renderFilterSelects(); } catch (e) {}
+        renderGrid();
+        const grid = document.getElementById("specimenGrid");
+        if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+        showShareToast(t("eraSeeProducts"), null);
+      });
+      head.appendChild(b);
+    }
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 15) 용어사전 · 진품 구별법 — 북마크 · 읽음 체크 저장                    */
+/* ------------------------------------------------------------------ */
+const V27_GLOSS_KEY = "fossil_v27_gloss";
+function v27GlossState() {
+  const s = v27read(V27_GLOSS_KEY, {});
+  return (s && typeof s === "object") ? s : {};
+}
+const v27OriginRenderGloss = renderGloss;
+renderGloss = function () {
+  const res = v27OriginRenderGloss.apply(this, arguments);
+  try {
+    const box = document.getElementById("glossBody");
+    if (!box) return res;
+    const st = v27GlossState();
+    box.querySelectorAll(".gloss-item").forEach(item => {
+      const b = item.querySelector("b");
+      const name = b ? String(b.firstChild ? b.firstChild.textContent : b.textContent).trim() : "";
+      if (!name) return;
+      const rec = st[name] || {};
+      item.classList.toggle("is-read", !!rec.read);
+      item.classList.toggle("is-marked", !!rec.mark);
+      const tools = document.createElement("div");
+      tools.className = "v27-gloss-tools";
+      tools.innerHTML = `<button type="button" data-v27-gm="${escapeHtml(name)}" class="${rec.mark ? "on" : ""}" aria-pressed="${rec.mark ? "true" : "false"}">★ ${escapeHtml(t("glossBookmark"))}</button>
+        <button type="button" data-v27-gr="${escapeHtml(name)}" class="${rec.read ? "on" : ""}" aria-pressed="${rec.read ? "true" : "false"}">✓ ${escapeHtml(t("glossRead"))}</button>`;
+      item.appendChild(tools);
+    });
+    box.querySelectorAll("[data-v27-gm]").forEach(btn => btn.addEventListener("click", () => {
+      const st2 = v27GlossState();
+      const k = btn.dataset.v27Gm;
+      const rec = st2[k] || {};
+      rec.mark = !rec.mark;
+      st2[k] = rec;
+      v27write(V27_GLOSS_KEY, st2);
+      renderGloss();
+    }));
+    box.querySelectorAll("[data-v27-gr]").forEach(btn => btn.addEventListener("click", () => {
+      const st2 = v27GlossState();
+      const k = btn.dataset.v27Gr;
+      const rec = st2[k] || {};
+      rec.read = !rec.read;
+      st2[k] = rec;
+      v27write(V27_GLOSS_KEY, st2);
+      renderGloss();
+    }));
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 16) 검색 — 오타 보정 · 유사 학명 추천 · 더보기 · 지연 로딩              */
+/* ------------------------------------------------------------------ */
+function v27Levenshtein(a, b) {
+  a = String(a || ""); b = String(b || "");
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function v27SuggestFor(q) {
+  const query = String(q || "").trim().toLowerCase();
+  if (query.length < 3) return [];
+  const candidates = {};
+  (products || []).forEach(p => {
+    [p.title, p.latin, p.description].forEach(v => String(v || "").split(/[\s,()·/–—-]+/).forEach(w => {
+      const s = w.toLowerCase().replace(/[^a-z0-9가-힣]/g, "");
+      if (s.length >= 4) candidates[s] = true;
+    }));
+  });
+  const words = Object.keys(candidates);
+  const scored = [];
+  words.forEach(w => {
+    if (Math.abs(w.length - query.length) > 3) return;
+    const d = v27Levenshtein(query, w);
+    const limit = query.length <= 5 ? 1 : 2;
+    if (d > 0 && d <= limit) scored.push({ w, d });
+  });
+  scored.sort((a, b) => a.d - b.d || a.w.length - b.w.length);
+  return scored.slice(0, 4).map(x => x.w);
+}
+
+const v27OriginRenderGrid = renderGrid;
+let v27GridLimit = 12;
+let v27GridSig = "";
+renderGrid = function () {
+  const res = v27OriginRenderGrid.apply(this, arguments);
+  try {
+    const grid = document.getElementById("specimenGrid");
+    if (!grid) return res;
+    // 필터·검색이 바뀌면 더보기 개수를 처음으로 되돌린다
+    const sig = [activeFilter, searchQuery, (document.getElementById("sortSelect") || {}).value, kindFilterVal, eraFilterVal, originFilterVal].join("|");
+    if (sig !== v27GridSig) { v27GridSig = sig; v27GridLimit = 12; }
+    const cards = Array.from(grid.querySelectorAll("article.card"));
+    const prevBtn = document.getElementById("v27MoreWrap");
+    if (prevBtn) prevBtn.remove();
+    if (cards.length > v27GridLimit) {
+      cards.forEach((c, i) => { if (i >= v27GridLimit) c.style.display = "none"; });
+      const left = cards.length - v27GridLimit;
+      const wrap = document.createElement("div");
+      wrap.id = "v27MoreWrap";
+      wrap.className = "v27-more-wrap";
+      wrap.innerHTML = `<button class="btn btn-gold" type="button" id="v27MoreBtn">${escapeHtml(tt("loadMore", { n: left }))}</button>`;
+      grid.parentNode.insertBefore(wrap, grid.nextSibling);
+      const btn = document.getElementById("v27MoreBtn");
+      if (btn) btn.addEventListener("click", () => {
+        v27GridLimit += 12;
+        renderGrid();
+      });
+    }
+    // 이미지 지연 로딩 + 디코딩 힌트 (첫 4장은 바로)
+    Array.from(grid.querySelectorAll("article.card img")).forEach((img, i) => {
+      if (i >= 4) { img.loading = "lazy"; }
+      img.decoding = "async";
+    });
+    // 결과가 없고 검색어가 있으면 오타 보정 후보를 보여 준다
+    if (!cards.length && searchQuery.trim().length >= 3) {
+      const empty = grid.querySelector(".empty-state");
+      if (empty && !document.getElementById("v27TypoBox")) {
+        const sugg = v27SuggestFor(searchQuery);
+        const box = document.createElement("div");
+        box.id = "v27TypoBox";
+        box.className = "v27-typo";
+        box.innerHTML = sugg.length
+          ? `<div class="v27-typo-t">${escapeHtml(t("searchTypoTitle"))}</div>` +
+            sugg.map(s => `<button type="button" data-v27-typo="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")
+          : `<div class="v27-typo-t">${escapeHtml(t("searchTypoNone"))}</div>`;
+        empty.parentNode.insertBefore(box, empty.nextSibling);
+        box.querySelectorAll("[data-v27-typo]").forEach(b => b.addEventListener("click", () => {
+          const inp = document.getElementById("searchInput");
+          if (inp) inp.value = b.dataset.v27Typo;
+          searchQuery = b.dataset.v27Typo;
+          applySearch();
+        }));
+      }
+    } else {
+      const old = document.getElementById("v27TypoBox");
+      if (old) old.remove();
+    }
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 17) 입금자명 불일치 — 관리자 원클릭 안내 메일                          */
+/* ------------------------------------------------------------------ */
+function v27DepositorOf(order) {
+  const m = String((order && order.buyer_address) || "").match(/\[DEPOSITOR:([^\]]+)\]/);
+  if (!m) return "";
+  return String(m[1] || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
+const v27OriginRenderAdminOrders = renderAdminOrders;
+renderAdminOrders = function () {
+  const res = v27OriginRenderAdminOrders.apply(this, arguments);
+  try {
+    const box = document.getElementById("ordersList");
+    if (!box || !isAdmin()) return res;
+    Array.from(box.querySelectorAll(".order-card")).forEach(card => {
+      const strong = card.querySelector("strong");
+      const oid = strong ? String(strong.textContent || "").trim() : "";
+      const o = (adminOrders || []).find(x => String(x.id) === oid);
+      if (!o) return;
+      const dep = v27DepositorOf(o);
+      if (!dep) return;
+      const norm = s => String(s || "").replace(/\s/g, "").toLowerCase();
+      if (norm(dep) === norm(o.buyer_name)) return;
+      if (card.querySelector(".v27-dep-mismatch")) return;
+      const badge = document.createElement("div");
+      badge.className = "v27-dep-mismatch";
+      badge.innerHTML = `<span>⚠ ${escapeHtml(t("depositorMismatch"))}: ${escapeHtml(dep)}</span>
+        <button class="btn" type="button" style="font-size:11px;padding:3px 8px;">${escapeHtml(t("depositorMailBtn"))}</button>`;
+      const btns = badge.querySelector("button");
+      if (btns) btns.addEventListener("click", () => {
+        try {
+          sendMailEvent("payment_reminder", {
+            order: {
+              id: o.id, product_title: o.product_title, total: o.total, buyer_name: o.buyer_name,
+              buyer_email: o.user_email || "", buyer_phone: o.buyer_phone, lang: lang,
+              note: t("depositorMismatch") + " (" + dep + ")"
+            },
+            bank: BANK_INFO
+          });
+          btns.textContent = t("depositorMailSent");
+          btns.disabled = true;
+        } catch (e) {}
+      });
+      const anchor = card.querySelector("[style*='grid-template-columns']");
+      if (anchor) card.insertBefore(badge, anchor);
+      else card.appendChild(badge);
+    });
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 18) 초대 코드 · 포인트 내역 · 최근 로그인 기기 (내 프로필)              */
+/* ------------------------------------------------------------------ */
+function v27InviteCode() {
+  if (!currentUser) return "";
+  const fromProfile = myProfile && myProfile.invite_code;
+  if (fromProfile) return String(fromProfile).toUpperCase();
+  const raw = String(currentUser.id || "").replace(/-/g, "");
+  let h = 0;
+  for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) % 1679616;
+  return "F" + h.toString(36).toUpperCase().padStart(4, "0");
+}
+function v27InviteLink() {
+  let p = location.pathname.replace(/index\.html?$/i, "");
+  if (!p.endsWith("/")) p += "/";
+  return location.origin + p + "?invite=" + encodeURIComponent(v27InviteCode());
+}
+function v27PendingInvite() {
+  try { return String(localStorage.getItem("fossil_invite_ref") || "").trim(); } catch (e) { return ""; }
+}
+
+async function v27ClaimInvite() {
+  const code = v27PendingInvite();
+  if (!code || !sb || !currentUser) return;
+  try {
+    const { error } = await sb.rpc("claim_invite", { p_code: code });
+    if (!error) {
+      localStorage.removeItem("fossil_invite_ref");
+      try { showShareToast(t("inviteApplied"), null); } catch (e) {}
+    }
+  } catch (e) {}
+}
+
+async function v27ProfileExtrasHtml() {
+  const code = v27InviteCode();
+  let pointsRows = null;
+  try {
+    const { data, error } = await sb.rpc("my_point_history", { p_limit: 20 });
+    if (!error && Array.isArray(data)) pointsRows = data;
+  } catch (e) {}
+  if (!pointsRows) {
+    pointsRows = [];
+    try {
+      const { data } = await sb.from("orders").select("id,created_at,points_earned,points_used,total,product_title").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(20);
+      (data || []).forEach(o => {
+        if (Number(o.points_earned) > 0) pointsRows.push({ created_at: o.created_at, kind: "earn", points: Number(o.points_earned), note: o.product_title || o.id });
+        if (Number(o.points_used) > 0) pointsRows.push({ created_at: o.created_at, kind: "use", points: Number(o.points_used), note: o.product_title || o.id });
+      });
+    } catch (e) {}
+  }
+  const pointsHtml = pointsRows.length
+    ? pointsRows.map(r => `<div class="v27-pt-row"><span>${escapeHtml(String(r.created_at || "").slice(0, 10))}</span>
+        <span class="v27-pt-kind ${r.kind === "use" ? "use" : "earn"}">${escapeHtml(t(r.kind === "use" ? "pointsUsed" : "pointsEarned"))}</span>
+        <b>${formatWon(Number(r.points) || 0)}</b></div>`).join("")
+    : `<div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(t("pointsHistoryEmpty"))}</div>`;
+
+  const devices = v27read("fossil_login_devices", []);
+  const devHtml = (Array.isArray(devices) && devices.length)
+    ? devices.slice(0, 5).map((d, i) => `<div class="v27-dev-row"><span>${escapeHtml(d.device || "")}</span>
+        <span style="color:var(--ink-muted);">${escapeHtml(String(d.at || "").replace("T", " ").slice(0, 16))}${i === 0 ? " · " + escapeHtml(t("devicesCurrent")) : ""}</span></div>`).join("")
+    : `<div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(t("devicesEmpty"))}</div>`;
+
+  return `<div class="v27-prof-block">
+      <h4>${escapeHtml(t("inviteTitle"))}</h4>
+      <p>${escapeHtml(t("inviteHint"))}</p>
+      <div class="v27-invite-row"><code id="v27InviteCode">${escapeHtml(code)}</code>
+        <button class="btn btn-gold" type="button" id="v27InviteCopy" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("inviteCopy"))}</button></div>
+    </div>
+    <div class="v27-prof-block">
+      <h4>${escapeHtml(t("pointsHistoryTitle"))}</h4>
+      <div class="v27-pt-list">${pointsHtml}</div>
+    </div>
+    <div class="v27-prof-block">
+      <h4>${escapeHtml(t("devicesTitle"))}</h4>
+      <div class="v27-dev-list">${devHtml}</div>
+    </div>`;
+}
+
+const v27OriginOpenProfile = openProfileModal;
+openProfileModal = async function () {
+  const res = await v27OriginOpenProfile.apply(this, arguments);
+  try {
+    const box = document.getElementById("profileContent");
+    if (!box || !currentUser) return res;
+    const old = document.getElementById("v27ProfExtras");
+    if (old) old.remove();
+    const html = await v27ProfileExtrasHtml();
+    const wrap = document.createElement("div");
+    wrap.id = "v27ProfExtras";
+    wrap.innerHTML = html;
+    box.appendChild(wrap);
+    const cp = document.getElementById("v27InviteCopy");
+    if (cp) cp.addEventListener("click", async () => {
+      const ok = await copyText(v27InviteLink());
+      cp.textContent = ok ? t("inviteCopied") : t("copyFailed");
+      setTimeout(() => { cp.textContent = t("inviteCopy"); }, 1600);
+    });
+  } catch (e) {}
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 19) 초고속 봇 입력 차단 (주문서 · 경매 입찰 · 가입)                    */
+/* ------------------------------------------------------------------ */
+function v27MarkFormOpen(kind) { V27["form_" + kind] = Date.now(); }
+function v27TooFast(kind, minMs) {
+  const at = V27["form_" + kind];
+  if (!at) return false;
+  return (Date.now() - at) < (minMs || 1500);
+}
+const v27OriginInsertOrderSafe = insertOrderSafe;
+insertOrderSafe = async function () {
+  if (v27TooFast("order", 1500)) {
+    try { alert(t("botTooFast")); } catch (e) {}
+    return { error: { message: t("botTooFast") }, server: false };
+  }
+  return await v27OriginInsertOrderSafe.apply(this, arguments);
+};
+const v27OriginOnBidSubmit = onBidSubmit;
+onBidSubmit = async function () {
+  if (v27TooFast("bid", 1200)) {
+    try { alert(t("botTooFast")); } catch (e) {}
+    return false;
+  }
+  return await v27OriginOnBidSubmit.apply(this, arguments);
+};
+document.addEventListener("submit", (e) => {
+  const f = e.target;
+  if (!f || f.id !== "authForm") return;
+  if (v27TooFast("signup", 1200)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    try { alert(t("botTooFast")); } catch (err) {}
+  }
+}, true);
+document.addEventListener("click", (e) => {
+  const b = e.target && e.target.closest ? e.target.closest("#authBtn,[data-open-auth],#bidBtn,[data-bid]") : null;
+  if (!b) return;
+  const kind = b.id === "authBtn" ? "signup" : "bid";
+  v27MarkFormOpen(kind);
+}, true);
+const v27OriginAuthPanel = setAuthMode;
+setAuthMode = function () {
+  const res = v27OriginAuthPanel.apply(this, arguments);
+  v27MarkFormOpen("signup");
+  return res;
+};
+
+/* ------------------------------------------------------------------ */
+/* 20) 접근성 — 건너뛰기 링크 · 포커스 표시 · 라이브 영역                  */
+/* ------------------------------------------------------------------ */
+function v27InitA11y() {
+  if (document.getElementById("v27Skip")) return;
+  const a = document.createElement("a");
+  a.id = "v27Skip";
+  a.className = "v27-skip";
+  a.href = "#specimenGrid";
+  a.textContent = t("a11ySkip");
+  document.body.insertBefore(a, document.body.firstChild);
+  const main = document.querySelector("main");
+  if (main && !main.id) main.id = "main";
+  // 아이콘만 있는 버튼에 이름을 붙인다
+  document.querySelectorAll("button.icon-btn").forEach(b => {
+    if (!b.getAttribute("aria-label") && !b.getAttribute("data-i18n-aria")) {
+      const ttl = b.getAttribute("title");
+      if (ttl) b.setAttribute("aria-label", ttl);
+    }
+  });
+  // 키보드 Tab 으로 열리는 모달 안에서 포커스가 밖으로 새지 않게 첫 요소로 보낸다
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const open = document.querySelector(".modal-backdrop.open .modal");
+    if (!open) return;
+    const focusables = open.querySelectorAll("a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])");
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* 21) 최근 로그인 기기 기록                                             */
+/* ------------------------------------------------------------------ */
+function v27RecordDevice() {
+  if (!currentUser) return;
+  const list = v27read("fossil_login_devices", []);
+  const arr = Array.isArray(list) ? list : [];
+  const dev = (function () { try { return deviceSummary(); } catch (e) { return navigator.userAgent.slice(0, 60); } })();
+  const at = new Date().toISOString();
+  const top = arr[0];
+  if (top && top.device === dev && (Date.now() - new Date(top.at || 0).getTime()) < 3600000) return;
+  arr.unshift({ device: dev, at });
+  v27write("fossil_login_devices", arr.slice(0, 10));
+}
+
+/* ------------------------------------------------------------------ */
+/* 초기화                                                                */
+/* ------------------------------------------------------------------ */
+function initV27() {
+  try { v27InitA11y(); } catch (e) {}
+  try { v27InitBell(); } catch (e) {}
+  try { v27InitShortLink(); } catch (e) {}
+  try { v27InitQnaJump(); } catch (e) {}
+  try { v27InitDexExtras(); } catch (e) {}
+  try {
+    if (sb && sb.auth) {
+      sb.auth.onAuthStateChange((evt, session) => {
+        try {
+          if (session && session.user) {
+            setTimeout(() => {
+              v27InitBell();
+              v27RecordDevice();
+              v27ClaimInvite();
+              if (isAdmin()) v27InitAdminExtras();
+            }, 800);
+          } else {
+            V27.notifItems = [];
+            v27PaintBell();
+          }
+        } catch (e) {}
+      });
+    }
+  } catch (e) {}
+  // 초대 링크로 들어오면 코드를 저장해 두었다가 가입 뒤에 지급한다
+  try {
+    const inv = new URLSearchParams(location.search).get("invite");
+    if (inv && /^[A-Za-z0-9_-]{2,24}$/.test(inv)) localStorage.setItem("fossil_invite_ref", inv.toUpperCase());
+  } catch (e) {}
+  if (isAdmin()) setTimeout(() => { v27InitAdminExtras(); }, 1500);
+}
+
+
+/* ==========================================================================
+   v27 · 2026-12-17 신규 기능 (3/3) — 사진 순서 · 결제 예상 도착일 · 더블탭 확대
+   ========================================================================== */
+function v27ReorderSelected(from, to) {
+  const input = document.getElementById("addPhoto");
+  if (!input || !input.files || !input.files.length) return;
+  const arr = Array.from(input.files);
+  if (to < 0 || to >= arr.length || from < 0 || from >= arr.length || from === to) return;
+  const moved = arr.splice(from, 1)[0];
+  arr.splice(to, 0, moved);
+  try {
+    const dt = new DataTransfer();
+    arr.forEach(f => dt.items.add(f));
+    input.files = dt.files;
+  } catch (e) { return; }
+  renderAddPhotoPreview();
+}
+function v27AttachPreviewArrows() {
+  const grid = document.getElementById("addPreviewGrid");
+  if (!grid) return;
+  const cells = Array.from(grid.querySelectorAll(".add-preview-cell"));
+  cells.forEach((cell, i) => {
+    if (cell.querySelector(".v27-pv-nav")) return;
+    const nav = document.createElement("div");
+    nav.className = "v27-pv-nav";
+    nav.innerHTML = `<button type="button" data-pv="up" data-i="${i}" aria-label="${escapeHtml(t("photoMoveUp"))}"${i === 0 ? " disabled" : ""}>←</button><button type="button" data-pv="down" data-i="${i}" aria-label="${escapeHtml(t("photoMoveDown"))}"${i === cells.length - 1 ? " disabled" : ""}>→</button>`;
+    cell.appendChild(nav);
+    nav.querySelectorAll("[data-pv]").forEach(b => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = Number(b.dataset.i) || 0;
+      v27ReorderSelected(idx, idx + (b.dataset.pv === "up" ? -1 : 1));
+    }));
+  });
+}
+const v27OriginPreview2 = renderAddPhotoPreview;
+renderAddPhotoPreview = async function () {
+  const r = await v27OriginPreview2.apply(this, arguments);
+  try { v27AttachPreviewArrows(); } catch (e) {}
+  return r;
+};
+
+// 결제 화면: 고른 국가의 예상 배송비·도착일을 한 줄로 실시간 표시
+const v27OriginUpdateCheckout2 = updateCheckoutTotal;
+updateCheckoutTotal = function () {
+  const out = v27OriginUpdateCheckout2.apply(this, arguments);
+  try {
+    const sel = document.getElementById("orderCountry");
+    if (!sel) return out;
+    const code = sel.value || "KR";
+    const islandBox = document.getElementById("orderJeju");
+    const island = code === "KR" && !!(islandBox && islandBox.checked);
+    const ship = currentShipping();
+    let box = document.getElementById("v27PayEta");
+    if (!box) {
+      const anchor = document.getElementById("payShipping");
+      const row = anchor && anchor.closest(".sum-row, .pay-row, div");
+      box = document.createElement("div");
+      box.id = "v27PayEta";
+      box.className = "v27-pay-eta";
+      if (row && row.parentNode) row.parentNode.insertBefore(box, row.nextSibling);
+      else {
+        const host = document.getElementById("orderForm");
+        if (host) host.insertBefore(box, host.firstChild);
+      }
+    }
+    if (box) {
+      box.textContent = "· " + t("payShipping") + " " + formatWon(ship) + " · " + etaText(code, island);
+    }
+  } catch (e) {}
+  return out;
+};
+
+// 사진 확대: 더블탭/더블클릭으로 1배 ↔ 2배
+(function () {
+  const host = document.getElementById("lightbox") || document.body;
+  document.addEventListener("dblclick", (e) => {
+    const img = e.target && e.target.id === "lbImg" ? e.target : null;
+    if (!img) return;
+    if (typeof lbZoom === "undefined") return;
+    setLbZoom(lbZoom === 1 ? 2 : 1);
+  });
+  let lastTap = 0, lastX = 0, lastY = 0;
+  document.addEventListener("touchend", (e) => {
+    const img = e.target && e.target.id === "lbImg" ? e.target : null;
+    if (!img || !e.changedTouches || !e.changedTouches.length) return;
+    const now = Date.now();
+    const tp = e.changedTouches[0];
+    if (now - lastTap < 320 && Math.abs(tp.clientX - lastX) < 30 && Math.abs(tp.clientY - lastY) < 30) {
+      if (typeof lbZoom !== "undefined") setLbZoom(lbZoom === 1 ? 2 : 1);
+      lastTap = 0;
+      return;
+    }
+    lastTap = now; lastX = tp.clientX; lastY = tp.clientY;
+  }, { passive: true });
+})();
+
   init();
+  try { initV27(); } catch (e) { console.warn('initV27', e); }
 })();
 </script>
 
