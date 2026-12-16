@@ -5357,9 +5357,13 @@
     document.getElementById("adminBar").classList.toggle("open", isAdmin());
   }
 
+  let guestToastPending = false;
   function maybeShowGuestToast(force) {
     if (currentUser) return;
     if (!force && sessionStorage.getItem("toast_dismissed")) return;
+    // 쿠키 동의 배너가 떠 있는 동안에는 가입 팝업을 겹쳐 띄우지 않는다(배너를 닫으면 이어서 보인다)
+    const cb = document.getElementById("cookieBanner");
+    if (cb && !cb.hidden) { guestToastPending = true; return; }
     document.getElementById("guestToast").classList.add("show");
   }
 
@@ -15670,6 +15674,7 @@
     if (!b) return;
     b.hidden = !show;
     document.body.classList.toggle("cookie-open", !!show);
+    if (!show && guestToastPending) { guestToastPending = false; setTimeout(() => maybeShowGuestToast(false), 600); }
   }
   function openCookieModal() {
     const c = cookieConsent();
