@@ -2821,6 +2821,9 @@
   .v27-pv-nav button:hover:not([disabled]) { border-color: var(--gold); color: var(--gold); }
   .v27-pv-nav button[disabled] { opacity: 0.3; cursor: default; }
   .v27-pay-eta { font-size: 11.5px; color: var(--gold); margin: 2px 0 8px; line-height: 1.5; }
+  .guide-sec li .v27-gloss-tools { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }
+  .guide-sec li.is-read { opacity: .72; }
+  .guide-sec li.is-marked { color: var(--gold); }
   /* 쿠키 배너가 떠 있는 동안에는 하단 문의 바를 잠시 숨겨 서로 가리지 않게 한다(동의 후 다시 나타남) */
   body.cookie-open .bottom-bar { opacity: 0; pointer-events: none; transform: translateY(18px); transition: opacity .18s ease, transform .18s ease; }
 </style> 
@@ -6148,7 +6151,7 @@
       if (noticeRow) {
         try {
           const p = JSON.parse(noticeRow.description || "{}");
-          if (p && typeof p === "object") siteNotice = { on: p.on !== false, text: String(p.text || "") };
+          if (p && typeof p === "object") siteNotice = { on: p.on !== false, text: String(p.text || ""), from: String(p.from || ""), to: String(p.to || "") };
         } catch (e) {}
       }
       // __site_links__ / __site_notice__ 같은 숨김 시스템 레코드는 상품 목록에서 제외
@@ -6805,7 +6808,10 @@
     if (!isAdmin() || !sb) return;
     const input = document.getElementById("noticeTextInput");
     const box = document.getElementById("noticeOnInput");
-    const payload = { on: !!(box && box.checked), text: (input ? input.value : "").replace(/\r/g, "").trim() };
+    const fromEl = document.getElementById("v27NoticeFrom");
+    const toEl = document.getElementById("v27NoticeTo");
+    const payload = { on: !!(box && box.checked), text: (input ? input.value : "").replace(/\r/g, "").trim(),
+      from: fromEl ? String(fromEl.value || "") : "", to: toEl ? String(toEl.value || "") : "" };
     const { error } = await sb.from("products").upsert({
       id: SITE_NOTICE_ID,
       title: "__site_notice__",
@@ -19762,6 +19768,92 @@ updateCheckoutTotal = function () {
   fetchProducts = async function () {
     const out = await v27OriginFetchProducts.apply(this, arguments);
     try { v27WishPriceWatch(); } catch (e) {}
+    return out;
+  };
+
+  /* 공지 배너 표시 기간(관리자에서 직접 수정) — 비어 있으면 기간 제한 없음 */
+  const v27OriginRenderNotice = renderSiteNotice;
+  renderSiteNotice = function () {
+    try {
+      const n = siteNotice || {};
+      const now = Date.now();
+      const from = n.from ? new Date(n.from).getTime() : 0;
+      const to = n.to ? new Date(n.to).getTime() : 0;
+      const out = (from && now < from) || (to && now > to);
+      if (out) {
+        const bar = document.getElementById("siteNoticeBar");
+        const track = document.getElementById("noticeTrack");
+        if (bar) bar.style.display = "none";
+        if (track) track.innerHTML = "";
+        return;
+      }
+    } catch (e) {}
+    return v27OriginRenderNotice.apply(this, arguments);
+  };
+  const v27OriginNoticeAdmin = renderNoticeAdmin;
+  renderNoticeAdmin = function () {
+    const out = v27OriginNoticeAdmin.apply(this, arguments);
+    try {
+      const box = document.getElementById("noticeAdminBox");
+      if (box && !document.getElementById("v27NoticeFrom")) {
+        const wrap = document.createElement("div");
+        wrap.className = "spec-grid";
+        wrap.style.margin = "0 0 8px";
+        wrap.innerHTML = `<div class="form-group" style="margin-bottom:0;"><label for="v27NoticeFrom">${escapeHtml(t("v27NoticeFrom"))}</label><input class="form-control" id="v27NoticeFrom" type="datetime-local"></div>
+          <div class="form-group" style="margin-bottom:0;"><label for="v27NoticeTo">${escapeHtml(t("v27NoticeTo"))}</label><input class="form-control" id="v27NoticeTo" type="datetime-local"></div>`;
+        const toggle = box.querySelector(".notice-admin-toggle");
+        if (toggle && toggle.parentNode) toggle.parentNode.insertBefore(wrap, toggle);
+        else box.appendChild(wrap);
+      }
+      const f = document.getElementById("v27NoticeFrom");
+      const tt2 = document.getElementById("v27NoticeTo");
+      if (f) f.value = (siteNotice && siteNotice.from) ? String(siteNotice.from).slice(0, 16) : "";
+      if (tt2) tt2.value = (siteNotice && siteNotice.to) ? String(siteNotice.to).slice(0, 16) : "";
+    } catch (e) {}
+    return out;
+  };
+
+  /* 진품 구별법(가이드) 항목에도 용어사전과 같은 북마크·읽음 저장을 붙인다 */
+  const v27OriginRenderGuide = renderGuide;
+  renderGuide = function () {
+    const out = v27OriginRenderGuide.apply(this, arguments);
+    try {
+      const box = document.getElementById("guideBody");
+      if (!box) return out;
+      const st = v27GlossState();
+      box.querySelectorAll(".guide-sec li").forEach(li => {
+        const key = "guide:" + String(li.textContent || "").trim().slice(0, 80);
+        const rec = st[key] || {};
+        li.classList.toggle("is-read", !!rec.read);
+        li.classList.toggle("is-marked", !!rec.mark);
+        if (li.querySelector(".v27-gloss-tools")) return;
+        const tools = document.createElement("span");
+        tools.className = "v27-gloss-tools";
+        tools.innerHTML = `<button type="button" data-v27-gm="${escapeHtml(key)}" class="${rec.mark ? "on" : ""}" aria-pressed="${rec.mark ? "true" : "false"}">★ ${escapeHtml(t("glossBookmark"))}</button>
+          <button type="button" data-v27-gr="${escapeHtml(key)}" class="${rec.read ? "on" : ""}" aria-pressed="${rec.read ? "true" : "false"}">✓ ${escapeHtml(t("glossRead"))}</button>`;
+        li.appendChild(tools);
+      });
+      box.querySelectorAll("[data-v27-gm]").forEach(btn => btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const st2 = v27GlossState();
+        const k = btn.dataset.v27Gm;
+        const rec = st2[k] || {};
+        rec.mark = !rec.mark;
+        st2[k] = rec;
+        v27write(V27_GLOSS_KEY, st2);
+        renderGuide();
+      }));
+      box.querySelectorAll("[data-v27-gr]").forEach(btn => btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const st2 = v27GlossState();
+        const k = btn.dataset.v27Gr;
+        const rec = st2[k] || {};
+        rec.read = !rec.read;
+        st2[k] = rec;
+        v27write(V27_GLOSS_KEY, st2);
+        renderGuide();
+      }));
+    } catch (e) {}
     return out;
   };
 

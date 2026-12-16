@@ -1196,6 +1196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "같은 내용을 방금 등록했습니다. 다른 내용으로 작성해 주세요.",
     restockAsk: "재입고되면 알려 주세요",
     wishPriceDropped: "찜한 표본 {n}개의 가격이 내렸습니다. 찜 목록에서 확인해 보세요.",
+    v27NoticeFrom: "표시 시작 (선택)",
+    v27NoticeTo: "표시 종료 (선택)",
   },
   "en": {
     addrZipGB: "Postcode",
@@ -2394,6 +2396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "The same text was just posted. Please write something else.",
     restockAsk: "Notify me when it is back",
     wishPriceDropped: "{n} wishlist item(s) dropped in price. Open your wishlist to see them.",
+    v27NoticeFrom: "Show from (optional)",
+    v27NoticeTo: "Show until (optional)",
   },
   "ja": {
     addrZipGB: "郵便番号",
@@ -3592,6 +3596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "先ほども同じ文章が投稿されました。他に何か書いてください。",
     restockAsk: "戻ってきたら通知してください",
     wishPriceDropped: "{n} ウィッシュリストのアイテムが値下げされました。ウィッシュリストを開いて確認してください。",
+    v27NoticeFrom: "表示元 (オプション)",
+    v27NoticeTo: "まで表示 (オプション)",
   },
   "zh-CN": {
     addrZipGB: "邮政编码",
@@ -4790,6 +4796,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "刚刚发布了相同的文本。请写点别的。",
     restockAsk: "返回时通知我",
     wishPriceDropped: "{n} 心愿单商品价格下降。打开您的愿望清单即可查看它们。",
+    v27NoticeFrom: "显示来自（可选）",
+    v27NoticeTo: "显示直到（可选）",
   },
   "zh-TW": {
     addrZipGB: "郵遞區號",
@@ -5988,6 +5996,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "剛剛發布了相同的文字。請寫點別的。",
     restockAsk: "返回時通知我",
     wishPriceDropped: "{n} 心願單商品價格下降。打開您的願望清單即可查看它們。",
+    v27NoticeFrom: "顯示來自（可選）",
+    v27NoticeTo: "顯示直到（可選）",
   },
   "de": {
     addrZipGB: "Postleitzahl",
@@ -7186,6 +7196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Der gleiche Text wurde gerade gepostet. Bitte schreiben Sie etwas anderes.",
     restockAsk: "Benachrichtigen Sie mich, wenn es wieder verfügbar ist",
     wishPriceDropped: "{n} Artikel auf der Wunschliste sind im Preis gesunken. Öffnen Sie Ihre Wunschliste, um sie anzuzeigen.",
+    v27NoticeFrom: "Anzeigen von (optional)",
+    v27NoticeTo: "Anzeigen bis (optional)",
   },
   "fr": {
     addrZipGB: "Code postal",
@@ -8384,6 +8396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Le même texte vient d'être publié. S'il vous plaît, écrivez autre chose.",
     restockAsk: "Prévenez-moi quand il sera de retour",
     wishPriceDropped: "Le prix de {n} article(s) de la liste de souhaits a baissé. Ouvrez votre liste de souhaits pour les voir.",
+    v27NoticeFrom: "Afficher à partir de (facultatif)",
+    v27NoticeTo: "Afficher jusqu'à (facultatif)",
   },
   "es": {
     addrZipGB: "Código postal",
@@ -9582,6 +9596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "El mismo texto acaba de publicarse. Por favor escribe algo más.",
     restockAsk: "Avísame cuando vuelva",
     wishPriceDropped: "{n} Los artículos de la lista de deseos bajaron de precio. Abre tu lista de deseos para verlos.",
+    v27NoticeFrom: "Mostrar desde (opcional)",
+    v27NoticeTo: "Mostrar hasta (opcional)",
   },
   "pt": {
     addrZipGB: "Código postal",
@@ -10780,6 +10796,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "O mesmo texto acabou de ser postado. Por favor, escreva outra coisa.",
     restockAsk: "Avise-me quando voltar",
     wishPriceDropped: "{n} itens da lista de desejos tiveram queda de preço. Abra sua lista de desejos para vê-los.",
+    v27NoticeFrom: "Mostrar de (opcional)",
+    v27NoticeTo: "Mostrar até (opcional)",
   },
   "it": {
     addrZipGB: "Codice postale",
@@ -11978,6 +11996,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Lo stesso testo è stato appena pubblicato. Per favore scrivi qualcos'altro.",
     restockAsk: "Avvisami quando ritorna",
     wishPriceDropped: "{n} Prezzo degli articoli della lista dei desideri diminuito. Apri la tua lista dei desideri per vederli.",
+    v27NoticeFrom: "Mostra da (facoltativo)",
+    v27NoticeTo: "Mostra fino al (facoltativo)",
   },
   "nl": {
     addrZipGB: "Postcode",
@@ -13176,6 +13196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Dezelfde tekst is zojuist geplaatst. Schrijf alstublieft iets anders.",
     restockAsk: "Laat het me weten als het terug is",
     wishPriceDropped: "{n} item(s) op de verlanglijst zijn in prijs gedaald. Open je verlanglijst om ze te zien.",
+    v27NoticeFrom: "Tonen vanaf (optioneel)",
+    v27NoticeTo: "Toon tot (optioneel)",
   },
   "pl": {
     addrZipGB: "Kod pocztowy",
@@ -14374,6 +14396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Właśnie ukazał się ten sam tekst. Proszę napisać coś innego.",
     restockAsk: "Powiadom mnie, gdy wróci",
     wishPriceDropped: "{n} pozycji z listy życzeń obniżona cena. Otwórz swoją listę życzeń, aby je zobaczyć.",
+    v27NoticeFrom: "Pokaż z (opcjonalnie)",
+    v27NoticeTo: "Pokaż do (opcjonalnie)",
   },
   "ru": {
     addrZipGB: "Почтовый индекс",
@@ -15572,6 +15596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Тот же текст был только что опубликован. Напишите, пожалуйста, что-нибудь еще.",
     restockAsk: "Сообщите мне, когда он вернется",
     wishPriceDropped: "{n} пункт(ы) списка желаний упали в цене. Откройте свой список желаний, чтобы увидеть их.",
+    v27NoticeFrom: "Показать из (необязательно)",
+    v27NoticeTo: "Показать до (необязательно)",
   },
   "uk": {
     addrZipGB: "Поштовий індекс",
@@ -16770,6 +16796,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Цей самий текст щойно опублікували. Будь ласка, напишіть щось інше.",
     restockAsk: "Повідомте мене, коли він повернеться",
     wishPriceDropped: "{n} пункт(ів) списку бажань впав у ціні. Відкрийте свій список бажань, щоб побачити їх.",
+    v27NoticeFrom: "Показати з (необов'язково)",
+    v27NoticeTo: "Показати до (необов'язково)",
   },
   "cs": {
     addrZipGB: "PSČ",
@@ -17968,6 +17996,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Stejný text byl právě zveřejněn. Napište prosím něco jiného.",
     restockAsk: "Upozorněte mě, až bude zpět",
     wishPriceDropped: "{n} položek seznamu přání klesla cena. Chcete-li je zobrazit, otevřete svůj seznam přání.",
+    v27NoticeFrom: "Zobrazit od (volitelné)",
+    v27NoticeTo: "Zobrazit do (volitelné)",
   },
   "sv": {
     addrZipGB: "Postnummer",
@@ -19166,6 +19196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Samma text postades precis. Skriv gärna något annat.",
     restockAsk: "Meddela mig när den är tillbaka",
     wishPriceDropped: "{n} önskelista objekt(er) sjönk i pris. Öppna din önskelista för att se dem.",
+    v27NoticeFrom: "Visa från (valfritt)",
+    v27NoticeTo: "Visa tills (valfritt)",
   },
   "no": {
     addrZipGB: "postnummer",
@@ -20364,6 +20396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Den samme teksten ble nettopp lagt ut. Skriv noe annet.",
     restockAsk: "Gi meg beskjed når den er tilbake",
     wishPriceDropped: "{n} ønskeliste vare(r) falt i pris. Åpne ønskeliste for å se dem.",
+    v27NoticeFrom: "Vis fra (valgfritt)",
+    v27NoticeTo: "Vis frem til (valgfritt)",
   },
   "da": {
     addrZipGB: "postnummer",
@@ -21562,6 +21596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Den samme tekst er lige blevet postet. Skriv venligst noget andet.",
     restockAsk: "Giv mig besked, når den er tilbage",
     wishPriceDropped: "{n} vare(r) på ønskeliste er faldet i pris. Åbn din ønskeliste for at se dem.",
+    v27NoticeFrom: "Vis fra (valgfrit)",
+    v27NoticeTo: "Vis indtil (valgfrit)",
   },
   "fi": {
     addrZipGB: "Postinumero",
@@ -22760,6 +22796,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Sama teksti julkaistiin juuri. Kirjoita jotain muuta.",
     restockAsk: "Ilmoita minulle, kun se on palannut",
     wishPriceDropped: "{n} toivelistatuotteen hinta laskenut. Avaa toivelistasi nähdäksesi ne.",
+    v27NoticeFrom: "Näytä lähettäjältä (valinnainen)",
+    v27NoticeTo: "Näytä asti (valinnainen)",
   },
   "el": {
     addrZipGB: "Ταχυδρομικός τομέας",
@@ -23958,6 +23996,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Μόλις αναρτήθηκε το ίδιο κείμενο. Παρακαλώ γράψτε κάτι άλλο.",
     restockAsk: "Ειδοποιήστε με όταν επιστρέψει",
     wishPriceDropped: "{n} προϊόντα της λίστας επιθυμιών έπεσαν σε τιμή. Ανοίξτε τη λίστα επιθυμιών σας για να τα δείτε.",
+    v27NoticeFrom: "Εμφάνιση από (προαιρετικό)",
+    v27NoticeTo: "Εμφάνιση έως (προαιρετικό)",
   },
   "tr": {
     addrZipGB: "Posta kodu",
@@ -25156,6 +25196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Aynı metin az önce yayınlandı. Lütfen başka bir şey yazın.",
     restockAsk: "Geri döndüğünde bana haber ver",
     wishPriceDropped: "{n} İstek listesi öğelerinin fiyatı düştü. Bunları görmek için istek listenizi açın.",
+    v27NoticeFrom: "Şuradan göster (isteğe bağlı)",
+    v27NoticeTo: "Şu tarihe kadar göster (isteğe bağlı)",
   },
   "ar": {
     addrZipGB: "شفرة البريد",
@@ -26354,6 +26396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "تم نشر نفس النص للتو. يرجى كتابة شيء آخر.",
     restockAsk: "أعلمني عندما يعود",
     wishPriceDropped: "{n} انخفض سعر عناصر قائمة الرغبات. افتح قائمة أمنياتك لرؤيتهم.",
+    v27NoticeFrom: "عرض من (اختياري)",
+    v27NoticeTo: "عرض حتى (اختياري)",
   },
   "he": {
     addrZipGB: "מיקוד",
@@ -27552,6 +27596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "אותו טקסט פורסם זה עתה. בבקשה תכתוב משהו אחר.",
     restockAsk: "הודע לי כשהיא חוזרת",
     wishPriceDropped: "{n} פריטי רשימת המשאלות ירדו במחיר. פתח את רשימת המשאלות שלך כדי לראות אותם.",
+    v27NoticeFrom: "הצג מ (אופציונלי)",
+    v27NoticeTo: "הצג עד (אופציונלי)",
   },
   "hi": {
     addrZipGB: "पोस्टकोड",
@@ -28750,6 +28796,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "वही पाठ अभी पोस्ट किया गया था. कृपया कुछ और लिखें.",
     restockAsk: "जब यह वापस आ जाए तो मुझे सूचित करें",
     wishPriceDropped: "{n} इच्छा सूची वाली वस्तुओं की कीमत में गिरावट आई। उन्हें देखने के लिए अपनी इच्छा सूची खोलें.",
+    v27NoticeFrom: "से दिखाएँ (वैकल्पिक)",
+    v27NoticeTo: "तक दिखाएं (वैकल्पिक)",
   },
   "th": {
     addrZipGB: "รหัสไปรษณีย์",
@@ -29948,6 +29996,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "ข้อความเดียวกันนี้เพิ่งถูกโพสต์ กรุณาเขียนอย่างอื่น.",
     restockAsk: "แจ้งเตือนฉันเมื่อมันกลับมา",
     wishPriceDropped: "{n} สินค้าที่อยากได้ลดราคา เปิดสิ่งที่ปรารถนาของคุณเพื่อดูพวกเขา",
+    v27NoticeFrom: "แสดงจาก (ไม่บังคับ)",
+    v27NoticeTo: "แสดงจนถึง (ไม่บังคับ)",
   },
   "vi": {
     addrZipGB: "Mã bưu điện",
@@ -31146,6 +31196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Văn bản tương tự vừa được đăng. Hãy viết cái gì đó khác.",
     restockAsk: "Thông báo cho tôi khi nó trở lại",
     wishPriceDropped: "{n} (các) mặt hàng trong danh sách yêu thích đã giảm giá. Mở danh sách mong muốn của bạn để xem chúng.",
+    v27NoticeFrom: "Hiển thị từ (tùy chọn)",
+    v27NoticeTo: "Hiển thị cho đến khi (tùy chọn)",
   },
   "id": {
     addrZipGB: "Kode pos",
@@ -32344,6 +32396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Teks yang sama baru saja diposting. Silakan tulis sesuatu yang lain.",
     restockAsk: "Beritahu saya jika sudah kembali",
     wishPriceDropped: "{n} item daftar keinginan turun harganya. Buka daftar keinginan Anda untuk melihatnya.",
+    v27NoticeFrom: "Tampilkan dari (opsional)",
+    v27NoticeTo: "Tampilkan sampai (opsional)",
   },
   "ms": {
     addrZipGB: "Poskod",
@@ -33542,6 +33596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Teks yang sama baru sahaja disiarkan. Sila tulis sesuatu yang lain.",
     restockAsk: "Beritahu saya apabila ia kembali",
     wishPriceDropped: "{n} item senarai hajat turun harga. Buka senarai hajat anda untuk melihat mereka.",
+    v27NoticeFrom: "Tunjukkan daripada (pilihan)",
+    v27NoticeTo: "Tunjukkan sehingga (pilihan)",
   },
   "tl": {
     addrZipGB: "Postcode",
@@ -34740,6 +34796,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Kaka-post lang ng parehong text. Mangyaring sumulat ng iba pa.",
     restockAsk: "Ipaalam sa akin kapag ito ay bumalik",
     wishPriceDropped: "{n} (mga) item sa wishlist ang bumaba sa presyo. Buksan ang iyong wishlist para makita sila.",
+    v27NoticeFrom: "Ipakita mula sa (opsyonal)",
+    v27NoticeTo: "Ipakita hanggang (opsyonal)",
   },
   "hu": {
     addrZipGB: "Irányítószám",
@@ -35938,6 +35996,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Ugyanezt a szöveget tették közzé. Kérlek írj még valamit.",
     restockAsk: "Értesítsen, ha visszatér",
     wishPriceDropped: "{n} kívánságlista-elemek ára csökkent. Megtekintésükhöz nyissa meg a kívánságlistát.",
+    v27NoticeFrom: "Megjelenítés innen (nem kötelező)",
+    v27NoticeTo: "Megjelenítés eddig (nem kötelező)",
   },
   "ro": {
     addrZipGB: "Cod poștal",
@@ -37136,6 +37196,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Același text tocmai a fost postat. Vă rog să scrieți altceva.",
     restockAsk: "Anunta-ma cand se intorc",
     wishPriceDropped: "{n} articole din lista de dorințe au scăzut în preț. Deschide-ți lista de dorințe pentru a le vedea.",
+    v27NoticeFrom: "Afișați de la (opțional)",
+    v27NoticeTo: "Afișați până la (opțional)",
   },
   "sk": {
     addrZipGB: "PSČ",
@@ -38334,6 +38396,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Rovnaký text bol práve zverejnený. Prosím napíšte niečo iné.",
     restockAsk: "Upozorniť ma, keď bude späť",
     wishPriceDropped: "Cena {n} položiek zoznamu želaní klesla. Ak ich chcete vidieť, otvorte si zoznam želaní.",
+    v27NoticeFrom: "Zobraziť od (voliteľné)",
+    v27NoticeTo: "Zobraziť do (voliteľné)",
   },
   "bg": {
     addrZipGB: "Пощенски код",
@@ -39532,6 +39596,8 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Току що беше публикуван същият текст. Моля, напишете нещо друго.",
     restockAsk: "Уведомете ме, когато се върне",
     wishPriceDropped: "{n} артикул(и) от списъка с желания с намалена цена. Отворете списъка си с желания, за да ги видите.",
+    v27NoticeFrom: "Показване от (по избор)",
+    v27NoticeTo: "Показване до (по избор)",
   },
   "hr": {
     addrZipGB: "Poštanski broj",
@@ -40730,5 +40796,7 @@ window.FOSSIL_LOCALES = {
     reviewDupBlocked: "Isti tekst je upravo objavljen. Molim te napiši nešto drugo.",
     restockAsk: "Obavijesti me kada se vrati",
     wishPriceDropped: "{n} stavki popisa želja pala je cijena. Otvorite svoju listu želja da ih vidite.",
+    v27NoticeFrom: "Prikaži od (nije obavezno)",
+    v27NoticeTo: "Prikaži do (nije obavezno)",
   },
 };
