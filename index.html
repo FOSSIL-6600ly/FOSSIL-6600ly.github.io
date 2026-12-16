@@ -69,8 +69,6 @@
       "areaServed": { "@type": "Place", "name": "Worldwide" },
       "address": {
         "@type": "PostalAddress",
-        "addressLocality": "Sejong",
-        "addressRegion": "Sejong-si",
         "addressCountry": "KR"
       },
       "contactPoint": [
@@ -97,11 +95,9 @@
       "image": "https://fossil-6600ly.github.io/logo.png",
       "description": "대한민국의 작은 자연사 박물관, FOSSIL.6600ly. 진품 화석·광물 표본을 다루는 개인 운영 자연사 표본 쇼핑몰로, 진품 공룡 화석·상어 이빨·호박·광물 표본을 실물 사진과 함께 판매합니다. A small natural history museum in Korea: a personal authentic fossil and mineral specimen shop.",
       "foundingDate": "2026",
-      "foundingLocation": { "@type": "Place", "name": "Sejong, 대한민국 (Republic of Korea)" },
+      "foundingLocation": { "@type": "Place", "name": "대한민국 (Republic of Korea)" },
       "address": {
         "@type": "PostalAddress",
-        "addressLocality": "Sejong",
-        "addressRegion": "Sejong-si",
         "addressCountry": "KR"
       },
       "email": "fossil6600ly@gmail.com",
@@ -3064,15 +3060,6 @@
           <a href="mailto:fossil6600ly@gmail.com">fossil6600ly@gmail.com</a>
           <a class="foot-phone" id="footPhone" href="#" hidden></a>
           <button class="foot-linkish" id="footerInquiriesBtn" type="button" data-i18n="footInquiries">고객 문의 센터 바로가기</button>
-        </div>
-        <div class="biz-info" style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.75;color:var(--ink-muted);">
-          <div style="font-weight:700;color:var(--ink);margin-bottom:2px;" data-i18n="bizInfoTitle">사업자 정보</div>
-          <div data-i18n="bizLineName">상호: FOSSIL.6600ly</div>
-          <div data-i18n="bizLineCeo">대표: 지민기</div>
-          <div data-i18n="bizLineReg">사업자등록번호: 준비 중</div>
-          <div data-i18n="bizLineMail">통신판매업 신고: 준비 중</div>
-          <div data-i18n="bizLineAddr">주소: 세종특별자치시</div>
-          <div><a href="mailto:fossil6600ly@gmail.com" style="color:var(--ink-muted);">fossil6600ly@gmail.com</a></div>
         </div>
       </div>
 
@@ -11426,7 +11413,7 @@
         <img src="./logo.png" alt="FOSSIL.6600ly">
         <div>
           <div class="coa-brand-name">FOSSIL.6600ly</div>
-          <div class="coa-brand-sub">Natural History Archive · Sejong, Korea</div>
+          <div class="coa-brand-sub">Natural History Archive · South Korea</div>
         </div>
         <div class="coa-crest" aria-hidden="true">${coaCrestSvg()}</div>
       </div>
@@ -11472,7 +11459,7 @@
       <div class="coa-verify">${escapeHtml(t("coaVerifyNote"))}</div>
       <div class="coa-sign">
         <div class="coa-sign-line"><span>Curator · FOSSIL.6600ly</span></div>
-        <div class="coa-sign-date">Sejong, Republic of Korea<br>${escapeHtml(coaIssueDate(order, item))}</div>
+        <div class="coa-sign-date">South Korea<br>${escapeHtml(coaIssueDate(order, item))}</div>
       </div>
     `;
   }
@@ -11724,7 +11711,7 @@
     { iso: "CHN", label: "China", ko: "중국", kw: ["china", "chinese", "liaoning", "jehol", "yixian", "guizhou", "sichuan", "chaoyang", "중국"] },
     { iso: "BRA", label: "Brazil", ko: "브라질", kw: ["brazil", "santana", "araripe", "minas gerais", "브라질"] },
     { iso: "MEX", label: "Mexico", ko: "멕시코", kw: ["mexico", "chiapas", "coahuila", "멕시코"] },
-    { iso: "KOR", label: "South Korea", ko: "대한민국", kw: ["korea", "korean", "한국", "대한민국", "sejong", "jeju", "haenam", "boseong", "gyeongsang", "세종"] },
+    { iso: "KOR", label: "South Korea", ko: "대한민국", kw: ["korea", "korean", "한국", "대한민국", "jeju", "haenam", "boseong", "gyeongsang"] },
     { iso: "RUS", label: "Russia", ko: "러시아", kw: ["russia", "siberia", "yakutia", "러시아"] },
     { iso: "DEU", label: "Germany", ko: "독일", kw: ["germany", "solnhofen", "holzmaden", "eifel", "messel", "독일"] },
     { iso: "MDG", label: "Madagascar", ko: "마다가스카르", kw: ["madagascar", "mahajanga", "ambilobe", "마다가스카르"] },
@@ -13066,7 +13053,7 @@
     const dateStr = isNaN(when.getTime()) ? "-" : when.getFullYear() + "-" + pad2d(when.getMonth() + 1) + "-" + pad2d(when.getDate()) + " " + pad2d(when.getHours()) + ":" + pad2d(when.getMinutes());
     const paid = ["preparing", "shipping", "done", "confirmed"].indexOf(String(o.status)) > -1;
     return `<div class="rc-head">
-        <div class="rc-brand">FOSSIL.6600ly<small>NATURAL HISTORY ARCHIVE · SEJONG, KR</small></div>
+        <div class="rc-brand">FOSSIL.6600ly<small>NATURAL HISTORY ARCHIVE · SOUTH KOREA</small></div>
         <div class="rc-kind">${escapeHtml(t("receiptKind"))}<br><span style="font-weight:400;letter-spacing:0.04em;">${escapeHtml(dateStr)}</span></div>
       </div>
       <div class="rc-no">${escapeHtml(o.id || "-")}</div>
@@ -14750,7 +14737,7 @@
     }).join("");
     return `<div class="inv-doc">
       <div class="inv-top">
-        <div><strong>FOSSIL.6600ly</strong><small>NATURAL HISTORY ARCHIVE · SEJONG, REPUBLIC OF KOREA</small></div>
+        <div><strong>FOSSIL.6600ly</strong><small>NATURAL HISTORY ARCHIVE · SOUTH KOREA</small></div>
         <div style="text-align:right;font-size:11px;color:var(--ink-muted);">
           <div>${escapeHtml(t("invoiceTitle"))}</div>
           <div style="font-family:var(--font-mono);">${escapeHtml(o.id || "-")}</div>
@@ -14758,7 +14745,7 @@
         </div>
       </div>
       <div class="inv-grid">
-        <div><b>Seller / Exporter</b>FOSSIL.6600ly<br>Sejong-si, Republic of Korea<br>fossil6600ly@gmail.com</div>
+        <div><b>Seller / Exporter</b>FOSSIL.6600ly<br>South Korea<br>fossil6600ly@gmail.com</div>
         <div><b>Buyer / Consignee</b>${escapeHtml(o.buyer_name || "-")}<br>${escapeHtml(buyerAddr || "-")}<br>${escapeHtml(o.buyer_phone || "")}</div>
       </div>
       <table class="inv-table">
@@ -15922,7 +15909,7 @@
       ctx.strokeStyle = "rgba(217,155,67,0.55)"; ctx.lineWidth = 4; ctx.strokeRect(40, 40, cv.width - 80, cv.height - 80);
       ctx.textAlign = "center";
       ctx.fillStyle = gold; ctx.font = "700 76px system-ui, sans-serif"; ctx.fillText("FOSSIL.6600ly", cv.width / 2, 190);
-      ctx.fillStyle = dim; ctx.font = "500 26px ui-monospace, monospace"; ctx.fillText("NATURAL HISTORY ARCHIVE · SEJONG, KR", cv.width / 2, 240);
+      ctx.fillStyle = dim; ctx.font = "500 26px ui-monospace, monospace"; ctx.fillText("NATURAL HISTORY ARCHIVE · SOUTH KOREA", cv.width / 2, 240);
       if (qrProductId) {
         const p = products.find(x => String(x.id) === String(qrProductId));
         if (p) {
@@ -16002,7 +15989,7 @@
       .lbl{border:2px solid #111;border-radius:8px;padding:14px;margin-bottom:10px}
       .k{font-size:11px;letter-spacing:.12em;color:#666;text-transform:uppercase;margin-bottom:4px}
       .big{font-size:18px;font-weight:700}.mid{font-size:14px;margin-top:4px}</style></head><body>
-      <div class="lbl"><div class="k">From</div><div class="big">FOSSIL.6600ly</div><div class="mid">Sejong-si, Republic of Korea<br>010-4871-0928 · fossil6600ly@gmail.com</div></div>
+      <div class="lbl"><div class="k">From</div><div class="big">FOSSIL.6600ly</div><div class="mid">South Korea<br>010-4871-0928 · fossil6600ly@gmail.com</div></div>
       <div class="lbl"><div class="k">To</div><div class="big">${escapeHtml(o.buyer_name || "")}</div><div class="mid">${escapeHtml(o.buyer_phone || "")}<br>${addr}</div></div>
       <div class="lbl"><div class="k">Order</div><div class="mid">${escapeHtml(o.id)} · ${escapeHtml(String(o.product_title || ""))}</div></div>
       <scr" + "ipt>window.onload=function(){setTimeout(function(){window.print();},200);}</scr" + "ipt></body></html>`);
