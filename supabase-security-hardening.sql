@@ -39,11 +39,15 @@ grant execute on function public.is_admin() to anon, authenticated;
 --    · 마감 1분 이내 입찰이면 2분 자동 연장(사이트와 같은 규칙)
 --    · 한 트랜잭션 안에서 잠그고(advisory lock) 검사 → 동시 입찰에도 최고가가 꼬이지 않음
 -- ---------------------------------------------------------------------------
+-- (이전 4개 인자 버전이 있으면 지우고 5개 인자 버전으로 교체 — 입찰자 전화번호 누락 방지)
+drop function if exists public.place_bid(text, text, text, integer);
+
 create or replace function public.place_bid(
-  p_item_id     text,
-  p_bidder_name text,
+  p_item_id      text,
+  p_bidder_name  text,
   p_bidder_email text,
-  p_amount      integer
+  p_bidder_phone text,
+  p_amount       integer
 )
 returns jsonb
 language plpgsql
@@ -116,8 +120,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'too_low', 'min', v_min);
   end if;
 
-  insert into public.bids (product_id, bidder_name, bidder_email, amount)
-  values (p_item_id, trim(p_bidder_name), nullif(trim(coalesce(p_bidder_email, '')), ''), p_amount);
+  insert into public.bids (product_id, bidder_name, bidder_email, bidder_phone, amount)
+  values (p_item_id, trim(p_bidder_name), nullif(trim(coalesce(p_bidder_email, '')), ''),
+          nullif(trim(coalesce(p_bidder_phone, '')), ''), p_amount);
 
   -- 마감 1분 이내 입찰이면 2분 연장 (사이트 규칙과 동일)
   if v_end - v_now <= interval '60 seconds' then
@@ -134,7 +139,7 @@ begin
 end;
 $$;
 
-grant execute on function public.place_bid(text, text, text, integer) to anon, authenticated;
+grant execute on function public.place_bid(text, text, text, text, integer) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 2) 관리자 감사 로그 (관리자 작업 영구 기록)
@@ -216,6 +221,249 @@ create policy "inquiries_admin_delete" on public.inquiries for delete using (pub
 create policy "profiles_self_read"   on public.profiles for select using (public.is_admin() or auth.uid() = id);
 create policy "profiles_self_insert" on public.profiles for insert with check (public.is_admin() or auth.uid() = id);
 create policy "profiles_self_update" on public.profiles for update using (public.is_admin() or auth.uid() = id) with check (public.is_admin() or auth.uid() = id);
+
+
+-- ---------------------------------------------------------------------------
+-- 4) 주문 금액 서버 재검증 + 재고 원자적 차감 — create_safe_order()
+--    · 클라이언트가 보낸 단가·합계를 믿지 않고 products 테이블의 실제 가격으로 다시 계산
+--    · 쿠폰(coupons)·포인트(profiles.points)도 서버에서 다시 확인
+--    · 재고(auth_note 안의 [STOCK:n])를 잠그고 차감 → 마지막 1개 동시 주문 방지
+--    · 사이트(supabase-order-safe 미설치)에서는 기존 insert 로 자동 폴백하므로 실행 전에도 사이트는 정상
+--    반환: { ok:true, order_id, total, ... } 또는 { ok:false, error:'...', ... }
+-- ---------------------------------------------------------------------------
+create or replace function public.create_safe_order(
+  p_payload jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_items      jsonb := coalesce(p_payload -> 'items', '[]'::jsonb);
+  v_item       jsonb;
+  v_pid        text;
+  v_qty        int;
+  v_price      int;
+  v_note       text;
+  v_stock      int;
+  v_subtotal   int := 0;
+  v_ship       int := 0;
+  v_coupon     text := nullif(trim(coalesce(p_payload ->> 'coupon_id', '')), '');
+  v_disc       int := 0;
+  v_points     int := greatest(0, coalesce((p_payload ->> 'points_used')::int, 0));
+  v_total      int := 0;
+  v_order_id   text := nullif(trim(coalesce(p_payload ->> 'id', '')), '');
+  v_uid        uuid := auth.uid();
+  v_balance    int := 0;
+  v_new_stock  int;
+  v_stock_done boolean := false;
+  i            int;
+begin
+  if v_order_id is null then
+    return jsonb_build_object('ok', false, 'error', 'order_id_required');
+  end if;
+  if jsonb_typeof(v_items) <> 'array' or jsonb_array_length(v_items) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'items_required');
+  end if;
+  if exists (select 1 from public.orders where id = v_order_id) then
+    return jsonb_build_object('ok', false, 'error', 'duplicate_order');
+  end if;
+
+  -- 1) 상품 단가·재고를 서버 값으로 다시 계산하며 한 줄씩 잠근다
+  for i in 0 .. jsonb_array_length(v_items) - 1 loop
+    v_item := v_items -> i;
+    v_pid  := trim(coalesce(v_item ->> 'id', ''));
+    v_qty  := greatest(1, coalesce((v_item ->> 'qty')::int, 1));
+    if v_pid = '' then
+      return jsonb_build_object('ok', false, 'error', 'item_id_required');
+    end if;
+    select coalesce(price, 0), auth_note into v_price, v_note
+      from public.products where id::text = v_pid for update;
+    if not found then
+      return jsonb_build_object('ok', false, 'error', 'item_not_found', 'item', v_pid);
+    end if;
+    -- 재고 확인 ([STOCK:n] 태그가 없으면 재고 관리 대상 아님)
+    v_stock := nullif(regexp_replace(coalesce((regexp_match(coalesce(v_note, ''), '\[STOCK:([0-9]+)\]'))[1], ''), '\D', '', 'g'), '')::int;
+    if v_stock is not null and v_stock < v_qty then
+      return jsonb_build_object('ok', false, 'error', 'out_of_stock', 'item', v_pid, 'stock', greatest(0, coalesce(v_stock, 0)));
+    end if;
+    v_subtotal := v_subtotal + greatest(0, coalesce(v_price, 0)) * v_qty;
+  end loop;
+
+  -- 2) 배송비: 클라이언트 계산값을 받되 상한선(20만 원)과 형식만 검증한다
+  --    (해외 EMS 요금표를 서버에 복제하지 않기 위해 범위 검증 방식)
+  v_ship := greatest(0, coalesce((p_payload ->> 'shipping')::int, 0));
+  if v_ship > 200000 then
+    return jsonb_build_object('ok', false, 'error', 'shipping_invalid');
+  end if;
+
+  -- 3) 쿠폰 재검증 (coupons 테이블이 있을 때만)
+  if v_coupon is not null then
+    begin
+      select coalesce(discount_amount, 0) into v_disc
+        from public.coupons
+        where id = v_coupon and coalesce(is_used, false) = false
+        limit 1;
+      if v_disc is null then v_disc := 0; end if;
+      if v_disc > 0 then
+        update public.coupons set is_used = true, used_order_id = v_order_id where id = v_coupon;
+      end if;
+    exception when undefined_table or undefined_column then
+      v_disc := 0;
+    end;
+  end if;
+  v_disc := least(v_disc, v_subtotal);
+
+  -- 4) 포인트 재검증 (회원만 · 100원 단위)
+  if v_points > 0 then
+    if v_uid is null then
+      return jsonb_build_object('ok', false, 'error', 'points_login_required');
+    end if;
+    if v_points % 100 <> 0 then
+      return jsonb_build_object('ok', false, 'error', 'points_unit');
+    end if;
+    select coalesce(points, 0) into v_balance from public.profiles where id = v_uid for update;
+    if v_points > coalesce(v_balance, 0) then
+      return jsonb_build_object('ok', false, 'error', 'points_exceed', 'points_left', coalesce(v_balance, 0));
+    end if;
+    if v_points > (v_subtotal - v_disc) + v_ship then
+      return jsonb_build_object('ok', false, 'error', 'points_exceed');
+    end if;
+  end if;
+
+  v_total := greatest(0, (v_subtotal - v_disc) + v_ship - v_points);
+
+  -- 5) 클라이언트가 보여 준 합계와 다르면 주문을 만들지 않는다(금액 변조 차단)
+  if (p_payload ->> 'expected_total') is not null
+     and coalesce((p_payload ->> 'expected_total')::int, -1) <> v_total then
+    return jsonb_build_object('ok', false, 'error', 'total_mismatch', 'total', v_total);
+  end if;
+  if (p_payload ->> 'expected_subtotal') is not null
+     and coalesce((p_payload ->> 'expected_subtotal')::int, -1) <> v_subtotal then
+    return jsonb_build_object('ok', false, 'error', 'subtotal_mismatch', 'subtotal', v_subtotal);
+  end if;
+
+  -- 6) 재고 차감 (잠근 행을 그대로 갱신)
+  for i in 0 .. jsonb_array_length(v_items) - 1 loop
+    v_item := v_items -> i;
+    v_pid  := trim(coalesce(v_item ->> 'id', ''));
+    v_qty  := greatest(1, coalesce((v_item ->> 'qty')::int, 1));
+    select auth_note into v_note from public.products where id::text = v_pid for update;
+    v_stock := nullif(regexp_replace(coalesce((regexp_match(coalesce(v_note, ''), '\[STOCK:([0-9]+)\]'))[1], ''), '\D', '', 'g'), '')::int;
+    if v_stock is not null then
+      v_new_stock := greatest(0, v_stock - v_qty);
+      update public.products
+         set auth_note = regexp_replace(coalesce(v_note, ''), '\[STOCK:[0-9]+\]', '[STOCK:' || v_new_stock || ']')
+       where id::text = v_pid;
+      v_stock_done := true;
+    end if;
+  end loop;
+
+  -- 7) 주문 저장 (금액은 서버 계산값으로 덮어쓴다)
+  insert into public.orders (
+    id, user_id, user_email, product_id, product_title, qty,
+    subtotal, discount_amount, total, coupon_id, buyer_name, buyer_phone, buyer_address, status, points_used
+  ) values (
+    v_order_id,
+    coalesce(v_uid, nullif(p_payload ->> 'user_id', '')::uuid),
+    nullif(trim(coalesce(p_payload ->> 'user_email', '')), ''),
+    nullif(trim(coalesce(p_payload ->> 'product_id', '')), ''),
+    nullif(trim(coalesce(p_payload ->> 'product_title', '')), ''),
+    coalesce((p_payload ->> 'qty')::int, 1),
+    v_subtotal, v_disc, v_total, v_coupon,
+    nullif(trim(coalesce(p_payload ->> 'buyer_name', '')), ''),
+    nullif(trim(coalesce(p_payload ->> 'buyer_phone', '')), ''),
+    (coalesce(p_payload ->> 'buyer_address', '')
+      || case when v_stock_done then E'\n[STOCKDONE:1]' else '' end),
+    coalesce(nullif(trim(coalesce(p_payload ->> 'status', '')), ''), 'pending'),
+    v_points
+  );
+
+  -- 8) 포인트 차감
+  if v_points > 0 then
+    update public.profiles set points = greatest(0, coalesce(points, 0) - v_points) where id = v_uid;
+  end if;
+
+  return jsonb_build_object('ok', true, 'order_id', v_order_id, 'subtotal', v_subtotal,
+                            'discount', v_disc, 'shipping', v_ship, 'points_used', v_points, 'total', v_total);
+end;
+$$;
+
+grant execute on function public.create_safe_order(jsonb) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 5) 주문 취소 시 포인트·쿠폰 복구 — cancel_order_safe()
+--    · 기존 cancel_order(p_order_id, p_phone) 를 먼저 시도하고, 실패하면 이 함수로 복구까지 처리
+--    · 이미 취소된 주문은 두 번 복구하지 않는다
+-- ---------------------------------------------------------------------------
+create or replace function public.cancel_order_safe(
+  p_order_id text,
+  p_phone    text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order   public.orders;
+  v_note    text;
+  v_stock   int;
+  v_uid     uuid := auth.uid();
+  v_is_adm  boolean := public.is_admin();
+  v_phone   text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+begin
+  select * into v_order from public.orders where id = p_order_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'not_found');
+  end if;
+  if coalesce(v_order.status, '') = 'cancelled' then
+    return jsonb_build_object('ok', false, 'error', 'already_cancelled');
+  end if;
+  -- 권한: 관리자 / 주문 본인 / 비회원 주문이면 전화번호 뒷자리 확인
+  if not v_is_adm
+     and (v_order.user_id is null or v_uid is null or v_order.user_id <> v_uid)
+     and v_phone <> ''
+     and right(regexp_replace(coalesce(v_order.buyer_phone, ''), '\D', '', 'g'), 8) <> right(v_phone, 8) then
+    return jsonb_build_object('ok', false, 'error', 'forbidden');
+  end if;
+
+  update public.orders set status = 'cancelled' where id = p_order_id;
+
+  -- create_safe_order 가 주문 시점에 차감한 재고([STOCKDONE:1])를 되돌린다
+  if position('[STOCKDONE:1]' in coalesce(v_order.buyer_address, '')) > 0
+     and position('MULTI-' in coalesce(v_order.product_id, '')) = 0 then
+    select auth_note into v_note from public.products where id::text = v_order.product_id for update;
+    if found then
+      v_stock := nullif(regexp_replace(coalesce((regexp_match(coalesce(v_note, ''), '\[STOCK:([0-9]+)\]'))[1], ''), '\D', '', 'g'), '')::int;
+      if v_stock is not null then
+        update public.products
+           set auth_note = regexp_replace(coalesce(v_note, ''), '\[STOCK:[0-9]+\]', '[STOCK:' || (v_stock + greatest(1, coalesce(v_order.qty, 1))) || ']')
+         where id::text = v_order.product_id;
+      end if;
+    end if;
+  end if;
+
+  -- 포인트 복구
+  if coalesce(v_order.points_used, 0) > 0 and v_order.user_id is not null then
+    update public.profiles set points = coalesce(points, 0) + v_order.points_used where id = v_order.user_id;
+  end if;
+  -- 쿠폰 복구
+  if v_order.coupon_id is not null then
+    begin
+      update public.coupons set is_used = false, used_order_id = null where id = v_order.coupon_id;
+    exception when undefined_table or undefined_column then null;
+    end;
+  end if;
+
+  return jsonb_build_object('ok', true, 'order_id', p_order_id,
+                            'points_refunded', coalesce(v_order.points_used, 0),
+                            'coupon_restored', v_order.coupon_id is not null);
+end;
+$$;
+
+grant execute on function public.cancel_order_safe(text, text) to anon, authenticated;
 
 -- ============================================================================
 -- 되돌리기 (사이트가 동작하지 않을 때만 실행)

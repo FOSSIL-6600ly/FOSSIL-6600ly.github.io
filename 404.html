@@ -77,7 +77,7 @@
         {
           "@type": "ContactPoint",
           "contactType": "customer service",
-          "email": "jimingi9797@gmail.com",
+          "email": "fossil6600ly@gmail.com",
           "availableLanguage": ["Korean", "English"]
         }
       ],
@@ -104,7 +104,7 @@
         "addressRegion": "Sejong-si",
         "addressCountry": "KR"
       },
-      "email": "jimingi9797@gmail.com",
+      "email": "fossil6600ly@gmail.com",
       "sameAs": [
         "https://www.instagram.com/lithaveus",
         "https://youtube.com/@fossil_6600"
@@ -2549,7 +2549,39 @@
   .diag-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
   .diag-row b { font-family: var(--font-mono); font-size: 10.5px; }
   .diag-ok { color: #8FD182; } .diag-warn { color: var(--gold); } .diag-bad { color: #FF8B86; }
-</style> 
+
+    /* ── 보안·안정성 마무리 UI (2026-12-16) ── */
+    .fab-support { background: #1B1D22; color: #F5F5F7; border: 1px solid rgba(255,255,255,.18); }
+    .fab-support:hover { background: #23262D; }
+    .net-banner { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -130%); z-index: 9999;
+      background: #1A1D23; color: #F5F5F7; border: 1px solid var(--line-strong); border-radius: 999px;
+      padding: 10px 18px; font-size: 12.5px; font-weight: 700; transition: transform .25s ease; pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,.55); max-width: 92vw; text-align: center; }
+    .net-banner.show { transform: translate(-50%, 0); }
+    .sw-update-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 9998; display: flex;
+      align-items: center; gap: 10px; justify-content: space-between; background: #12151A; color: #F5F5F7;
+      border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 12px 34px rgba(0,0,0,.6); }
+    @media (min-width: 720px) { .sw-update-bar { left: auto; right: 18px; max-width: 360px; } }
+    .sw-update-bar button { background: var(--gold); color: #14100A; border: 0; border-radius: 8px; padding: 7px 12px;
+      font-size: 12px; font-weight: 800; cursor: pointer; }
+    .site-err-badge { position: fixed; right: 12px; bottom: 78px; z-index: 9997; background: #E4504A; color: #fff;
+      border: 0; border-radius: 999px; padding: 8px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+    .hv-check { display: none; gap: 8px; align-items: flex-start; margin: 10px 0 6px; padding: 10px 12px;
+      border: 1px solid var(--gold); border-radius: 10px; background: rgba(217,155,67,.08); font-size: 12.5px; line-height: 1.55; }
+    .hv-check.show { display: flex; }
+    .hv-check input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--gold); flex: 0 0 auto; }
+    .auc-urgent { color: var(--red) !important; font-weight: 800; animation: aucPulse 1s ease-in-out infinite; }
+    @keyframes aucPulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+    .coa-chk { display: inline-block; margin-left: 6px; font-family: var(--font-mono); font-size: 11px;
+      letter-spacing: .06em; color: #C9B07A; }
+    .privacy-extra h4 { margin: 14px 0 6px; font-size: 13px; color: var(--gold); }
+    .privacy-extra p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.7; color: var(--ink-muted); }
+    .prof-danger { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+    .prof-danger h4 { margin: 0 0 8px; font-size: 13px; color: var(--red); }
+    .prof-danger p { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: var(--ink-muted); }
+  </style> 
 </head>
 <body>
   <!-- 첫 렌더부터 상품이 준비될 때까지 덮는 로딩 오버레이 -->
@@ -2963,7 +2995,8 @@
         </div>
         <p style="margin:0 0 12px;font-size:12.5px;line-height:1.65;" data-i18n="footAbout">모든 표본은 실제 사진과 상세 정보로 안내하며, 주문 전 궁금한 점은 언제든 문의해 주세요.</p>
         <div class="foot-list">
-          <a href="mailto:jimingi9797@gmail.com">jimingi9797@gmail.com</a>
+          <a href="mailto:fossil6600ly@gmail.com">fossil6600ly@gmail.com</a>
+          <a href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer">Support</a>
           <a class="foot-phone" id="footPhone" href="#" hidden></a>
           <button class="foot-linkish" id="footerInquiriesBtn" type="button" data-i18n="footInquiries">고객 문의 센터 바로가기</button>
         </div>
@@ -2980,7 +3013,9 @@
 
       <div>
         <span class="foot-h" data-i18n="footFollow">Follow</span>
-        <div class="foot-list" id="siteLinksFoot"></div>
+        <div class="foot-list" id="siteLinksFoot">
+          <a href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer">Support</a>
+        </div>
         <span class="foot-h" style="margin-top:16px;" data-i18n="drawerExplore">Explore</span>
         <div class="foot-list foot-explore">
           <button class="foot-linkish" data-open-view="timeline" type="button" data-i18n="navTimeline">지질 시대 타임라인</button>
@@ -3071,6 +3106,10 @@
     <button class="fab fab-top" id="toTopBtn" type="button" data-i18n-aria="backToTop" aria-label="맨 위로" title="맨 위로">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
     </button>
+    <a class="fab fab-support" id="fabSupport" href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer" aria-label="Support">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+      <span class="fab-label">Support</span>
+    </a>
     <a class="fab fab-insta" id="fabInsta" href="https://www.instagram.com/lithaveus" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
       <span class="fab-label" data-i18n="fabInsta">인스타 문의</span>
@@ -4026,6 +4065,10 @@
         <span data-i18n="contactPhoneLabel">대표 연락처</span>
         <a id="inqPhone" href="#"></a>
       </div>
+      <div class="contact-phone-row">
+        <span data-i18n="inqYouTubeLabel">Support</span>
+        <a href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer">Support</a>
+      </div>
 
       <div class="faq-zone" id="faqZone">
         <div class="faq-title"><span>FAQ</span><span data-i18n="faqTitle">자주 묻는 질문</span></div>
@@ -4465,7 +4508,7 @@
 
   async function loadFxRates() {
     try {
-      const res = await fetch("https://open.er-api.com/v6/latest/KRW", { cache: "no-store" });
+      const res = await fetchWithTimeout("https://open.er-api.com/v6/latest/KRW", { cache: "no-store" }, 5000);
       if (!res.ok) return;
       const j = await res.json();
       if (j && j.rates && typeof j.rates.USD === "number") {
@@ -5856,14 +5899,17 @@
   function sendMailEvent(type, payload) {
     const url = mailHookUrl();
     if (!url) return;
-    try {
-      fetch(url, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(Object.assign({ type }, payload || {}))
-      }).catch(() => {});
-    } catch (e) {}
+    const body = JSON.stringify(Object.assign({ type }, payload || {}));
+    const post = () => fetchWithTimeout(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: body
+    }, 8000);
+    // 실패하면 1.5초 뒤 한 번만 다시 보내고, 그래도 실패하면 관리자 오류 배지에 남긴다
+    post().catch(() => {
+      setTimeout(() => { post().catch(() => { try { noteSiteError("mail", type); } catch (e) {} }); }, 1500);
+    });
   }
 
   // 실제 등록된 상품의 category 값만 분류로 쓴다 (DB에 없는 고정 분류는 만들지 않는다)
@@ -7131,6 +7177,8 @@
         if (isSavingReview || (submitBtn && submitBtn.disabled)) return;      // 연타 방지
         const body = document.getElementById("reviewBody").value.trim();
         if (!body) return;
+        const spamIssue = spamTextIssue(body);
+        if (spamIssue) { alert(spamIssue); return; }
         isSavingReview = true;
         if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute("aria-busy", "true"); }
         try {
@@ -7682,6 +7730,21 @@
       alert(t("blackBlocked"));
       return;
     }
+    // 같은 기기에서 60초 안에 또 주문하지 못하게 한다(새로고침해도 유지)
+    const devLeft = orderCdLeft();
+    if (devLeft > 0) { alert(tt("orderCdWait", { s: devLeft })); return; }
+    // 입력 형식 엄격 검증
+    if (!validBuyerName((document.getElementById("orderName").value || "").trim())) { alert(t("orderBadName")); return; }
+    if (!validEmail((document.getElementById("orderEmail").value || "").trim())) { alert(t("orderBadEmail")); return; }
+    if (!validPhone((document.getElementById("orderPhone").value || "").trim())) { alert(t("orderBadPhone")); return; }
+    // 50만 원 이상 고액 주문은 금액·입금자명을 다시 확인해야 한다
+    let hvTotal = 0;
+    try { hvTotal = Number((checkoutAmounts() || {}).total) || 0; } catch (e) { hvTotal = 0; }
+    if (hvTotal >= HIGH_VALUE_WON) {
+      syncHighValueBox();
+      const hv = document.getElementById("hvCheckInput");
+      if (!hv || !hv.checked) { alert(tt("highValueWarn", { p: formatWon(hvTotal) })); return; }
+    }
     // 도배 방지: 같은 브라우저에서 30초 쿨다운 (서버 트리거가 한 번 더 막는다)
     const orderCd = isGuest ? "order" : "order_" + String(currentUser.id).slice(0, 8);
     if (!cdGuard(orderCd)) return;
@@ -7760,7 +7823,16 @@
     };
     let pointsRecorded = usedPoints >0 && !!currentUser;
     if (pointsRecorded) orderPayload.points_used = usedPoints;
-    let { error } = await sb.from("orders").insert(orderPayload);
+    // 서버 금액 재검증(create_safe_order) 우선 → SQL 미설치면 기존 insert 로 안전 폴백
+    let serverHandled = false;
+    const safeRes = await insertOrderSafe(orderPayload, {
+      items: orderItems.map(l => ({ id: String(l.item.id), qty: l.qty })),
+      subtotal: subtotal, shipping: shipping, expected_total: total,
+      coupon_id: couponId, points_used: pointsRecorded ? usedPoints : 0
+    });
+    let error = safeRes.error;
+    if (!error && safeRes.server) serverHandled = true;
+    if (!error && !serverHandled) ({ error } = await sb.from("orders").insert(orderPayload));
     // SQL(supabase-points.sql)이 아직 실행되지 않으면 points_used 컴럼이 없어 실패한다 → 포인트 없이 다시 저장
     if (error && pointsRecorded && /points_used/i.test(String(error.message || ""))) {
       delete orderPayload.points_used;
@@ -7788,11 +7860,12 @@
       bank: BANK_INFO
     });
     playSound("order");
+    orderCdStamp();        // 같은 기기 60초 주문 쿨다운 시작
     cdStart(orderCd);      // 주문 접수 성공 → 쿨다운 시작
     cdLockButton(cdBtn, orderCd);
 
     // 사용한 포인트 차감: 서버 RPC(security definer) 우선 → 없으면 직접 업데이트 폴백
-    if (pointsRecorded) {
+    if (pointsRecorded && !serverHandled) {
       let deducted = false;
       try {
         const { data: rpcData, error: rpcErr } = await sb.rpc("use_order_points", { p_order_id: orderId, p_points: usedPoints });
@@ -7821,7 +7894,7 @@
       addGuestOrder(orderId);
     }
 
-    if (couponId && currentUser) {
+    if (couponId && currentUser && !serverHandled) {
       await sb.from("coupons").update({ is_used: true, used_order_id: orderId }).eq("id", couponId);
       // 사용한 할인권은 바로 목록에서 사라지게 한다(프로필·주문서 둘 다)
       myCoupons = (myCoupons || []).filter(c => String(c.id) !== String(couponId));
@@ -8077,12 +8150,23 @@
       <div id="profCoupons">${couponsHtml}</div>
       <div style="font-weight:700;font-size:14px;margin:14px 0 8px;" data-i18n="myOrders">${escapeHtml(t("myOrders"))}</div>
       ${ordersHtml}
+      <div class="prof-danger">
+        <h4>${escapeHtml(t("dataRightsTitle"))}</h4>
+        <p>${escapeHtml(t("dataRightsNote"))}</p>
+        <button class="btn" id="downloadMyDataBtn" type="button" style="width:100%;justify-content:center;margin-bottom:8px;">${escapeHtml(t("dataDownload"))}</button>
+        <button class="btn" id="withdrawAccountBtn" type="button" style="width:100%;justify-content:center;color:var(--red);border-color:var(--red);">${escapeHtml(t("withdrawBtn"))}</button>
+        <p style="margin-top:8px;">${escapeHtml(t("withdrawWarn"))}</p>
+      </div>
     `;
 
     fillCountrySelect(document.getElementById("profCountry"), savedAddr.country);
     applyCountryFormat("prof", savedAddr.country);
     box.querySelectorAll(".coa-btn").forEach(b =>b.addEventListener("click", () =>openCoa(b.dataset.oid)));
     bindOrderActions(box);
+    const dlBtn = document.getElementById("downloadMyDataBtn");
+    if (dlBtn) dlBtn.addEventListener("click", () => downloadMyData(myOrders || []));
+    const wdBtn = document.getElementById("withdrawAccountBtn");
+    if (wdBtn) wdBtn.addEventListener("click", () => withdrawAccount());
     document.getElementById("profCountry").addEventListener("change", () =>{
       applyCountryFormat("prof", document.getElementById("profCountry").value);
     });
@@ -8492,6 +8576,8 @@
   // 주문 1건의 상품 재고를 주문 수량만큼 차감하고, 0 이하가 되면 자동 품절(sold)
   async function deductStockForOrder(order) {
     if (!sb || !order) return [];
+    // create_safe_order 가 주문 시점에 이미 차감한 주문([STOCKDONE:1])은 두 번 빼지 않는다
+    if (String(order.buyer_address || "").indexOf("[STOCKDONE:1]") > -1) return [];
     const changes = [];
     const push = (item, qty) =>{
       if (!item) return;
@@ -8788,6 +8874,7 @@
   document.getElementById("authBtn").addEventListener("click", async () =>{
     if (currentUser) {
       await sb.auth.signOut();
+      try { localStorage.setItem(AUTH_SYNC_KEY, "out:" + Date.now()); } catch (e) {}
       currentUser = null;
       myCoupons = [];
       myProfile = { full_name: "", phone: "", address: "" };
@@ -8977,13 +9064,16 @@
         submitBtn.disabled = false;
       }
       if (resolved.error) { showAuthNotice(resolved.error); return; }
+      const lockLeft = loginLockLeft();
+      if (lockLeft > 0) { showAuthNotice(tt("loginLockedWait", { s: Math.ceil(lockLeft / 1000) })); return; }
       const { data, error } = await sb.auth.signInWithPassword({ email: resolved.email, password });
       if (error) {
-        showAuthNotice(error.message === "Invalid login credentials"
-          ? t("msgBadCredentials")
-          : error.message);
+        const st = loginFailAdd();
+        if (st.lockUntil) showAuthNotice(tt("loginLockedWait", { s: 180 }));
+        else showAuthNotice((error.message === "Invalid login credentials" ? t("msgBadCredentials") : error.message) + " (" + Math.max(1, 5 - Number(st.n || 0)) + "/5)");
         return;
       }
+      loginFailClear();
       currentUser = data.user;
       await fetchUserData();
       document.getElementById("authModal").classList.remove("open");
@@ -9093,6 +9183,12 @@
     e.preventDefault();
     if (isSavingInquiry) return;            // 연타 방지
     if (isHoneypotFilled("inqWebsite")) { showAuthNotice(t("msgSpamBlocked")); return; }
+    const inqSpam = (function () {
+      const title = (document.getElementById("inqTitle") || {}).value || "";
+      const body = (document.getElementById("inqBody") || {}).value || "";
+      return spamTextIssue(String(title) + " " + String(body));
+    })();
+    if (inqSpam) { showAuthNotice(inqSpam); return; }
     if (!currentUser) {
       document.getElementById("inquiriesModal").classList.remove("open");
       showAuthNotice(t("msgNeedLoginInquiry"));
@@ -9886,6 +9982,14 @@
       const inp = document.getElementById("addCatNew");
       if (inp) inp.focus();
       return;
+    }
+    // 가격 오타(0원·음수·지나치게 큰 값)는 저장 전에 한 번 더 확인한다
+    const priceRaw = String((document.getElementById("addPrice") || {}).value || "").trim();
+    const priceNum = Number(priceRaw);
+    if (saleType !== "auction" && (!priceRaw || !isFinite(priceNum) || priceNum <= 0)) {
+      if (!window.confirm(t("priceZeroNote"))) return;
+    } else if (isFinite(priceNum) && priceNum > 0 && (priceNum < 1000 || priceNum > 100000000)) {
+      if (!window.confirm(t("adminPriceWarn") + " (" + formatWon(priceNum) + ")")) return;
     }
     const payload = {
       title: document.getElementById("addTitle").value.trim(),
@@ -10856,7 +10960,7 @@
         ${field(t("specSize"), escapeHtml(fmtSize(item.size || "")))}
         <div class="coa-field wide">
           <div class="coa-k">${escapeHtml(t("coaSerialLabel"))}</div>
-          <div class="coa-v"><span class="coa-serial">${escapeHtml(serial || "-")}</span></div>
+          <div class="coa-v"><span class="coa-serial">${escapeHtml(serial || "-")}</span><span class="coa-chk">V-${escapeHtml(coaCheckCode(serial))}</span></div>
         </div>
         ${order ? field(t("orderNoLabel"), `<span class="coa-mono">${escapeHtml(order.id)}</span>`) : ""}
         ${field(t("coaIssued"), `<span class="coa-mono">${escapeHtml(coaIssueDate(order, item))}</span>`, !order)}
@@ -11369,15 +11473,13 @@
     if (lang === "ko") return CLADE_KO[c] || CLADE_LATIN[c] || c;
     return CLADE_LATIN[c] || c;
   }
-  // 사진: 속별 실물 화석 사진이 있으면 그것, 없으면 계통군 대표 골격 사진
+  // 사진: 그 속(genus)의 실제 사진이 있으면 그것만 쓴다.
+  //  계통군 대표 사진을 다른 속에 돌려 쓰면 '다른 동물 사진'이 되므로, 없으면 실루엣으로 그린다.
   function dexPhoto(name, clade) {
     const d = dexData || {};
     const own = d.genus && d.genus[name];
     if (own && own.f) return own;
-    const cs = d.clades || {};
-    if (cs[clade]) return cs[clade];
-    // 공룡 계통만 공룡 대표 사진으로 대체한다. 해양파충류·포유류 등에 공룡 사진이 붙지 않게 한다.
-    return DINO_CLADES.indexOf(clade) > -1 ? (cs.dinosauria || null) : null;
+    return null;
   }
   // 사진이 없는 계통군은 화석 아이콘으로 채운다
   const CLADE_SVG = {
@@ -11650,7 +11752,7 @@
   }
   function auctionIsLive(info) {
     const end = auctionEndMs(info);
-    return !!info && end > 0 && Date.now() < end;
+    return !!info && end > 0 && srvNow() < end;
   }
   function auctionBidsOf(pid) { return (auctionState[String(pid)] || {}).bids || []; }
   function auctionTopOf(pid) {
@@ -11709,6 +11811,7 @@
           p_item_id: String(payload.product_id),
           p_bidder_name: payload.bidder_name || "",
           p_bidder_email: payload.bidder_email || null,
+          p_bidder_phone: payload.bidder_phone || null,
           p_amount: Number(payload.amount) || 0
         });
         if (!error) return { error: null, server: true };
@@ -11762,7 +11865,7 @@
     const phone = String((myProfile && myProfile.phone) || guest.phone || "").replace(/^\+\d+\s*/, "");
     const head = `<div class="auc-top">
         <div><div class="auc-label">${escapeHtml(t("aucCurrent"))}</div><div class="auc-price">${escapeHtml(formatWon(top > 0 ? top : info.start))}</div></div>
-        <div style="text-align:right"><div class="auc-label">${escapeHtml(t("aucEndsIn"))}</div><div class="auc-timer${live && auctionEndMs(info) - Date.now() < 3600000 ? " urgent" : ""}" data-auc-timer="${escapeHtml(item.id)}">${escapeHtml(auctionLeftText(auctionEndMs(info) - Date.now()))}</div></div>
+        <div style="text-align:right"><div class="auc-label">${escapeHtml(t("aucEndsIn"))}</div><div class="auc-timer${live && auctionEndMs(info) - srvNow() < 3600000 ? " urgent" : ""}${live && auctionEndMs(info) - srvNow() < 60000 ? " auc-urgent" : ""}" data-auc-timer="${escapeHtml(item.id)}">${escapeHtml(auctionLeftText(auctionEndMs(info) - srvNow()))}</div></div>
       </div>
       <div class="auc-meta">
         <span>${escapeHtml(shortAucLabel("aucStartPrice"))} <b>${escapeHtml(formatWon(info.start))}</b></span>
@@ -11830,7 +11933,7 @@
     if (!item) return;
     const info = auctionInfoOf(item);
     if (!info) return;
-    if (!auctionIsLive(info)) { say(t("aucClosedNote"), "err"); return; }
+    if (!auctionIsLive(info) || auctionEndMs(info) - srvNow() <= 0) { say(t("aucClosedNote"), "err"); return; }
     if (!auctionReady || !sb) { say(t("aucNotInstalled"), "err"); return; }
     const name = (document.getElementById("aucName").value || "").trim();
     const phone = (document.getElementById("aucPhone").value || "").trim();
@@ -11920,7 +12023,7 @@
     const n = auctionCountOf(item.id);
     return {
       badge: `<span class="auc-badge${live ? "" : " ended"}">${escapeHtml(live ? t("aucAuction") : t("aucEnded"))}</span>`,
-      line: `<div class="card-auc${live ? "" : " done"}"><span class="auc-left" data-auc-timer="${escapeHtml(item.id)}">${escapeHtml(auctionLeftText(auctionEndMs(info) - Date.now()))}</span><span>${escapeHtml(tt("aucBids", { n }))}${top > 0 ? " · " + escapeHtml(formatWon(top)) : ""}</span></div>`
+      line: `<div class="card-auc${live ? "" : " done"}"><span class="auc-left" data-auc-timer="${escapeHtml(item.id)}">${escapeHtml(auctionLeftText(auctionEndMs(info) - srvNow()))}</span><span>${escapeHtml(tt("aucBids", { n }))}${top > 0 ? " · " + escapeHtml(formatWon(top)) : ""}</span></div>`
     };
   }
   function refreshAuctionMarks() {
@@ -11930,9 +12033,24 @@
       if (!item) return;
       const info = auctionInfoOf(item);
       if (!info) return;
-      const ms = auctionEndMs(info) - Date.now();
+      const ms = auctionEndMs(info) - srvNow();      // 기기 시계가 아니라 서버 시각 기준
       el.textContent = auctionLeftText(ms);
-      if (el.classList.contains("auc-timer")) el.classList.toggle("urgent", ms > 0 && ms < 3600000);
+      const urgent = ms > 0 && ms < 60000;           // 마감 1분 전부터 초단위 강조
+      el.classList.toggle("urgent", ms > 0 && ms < 3600000);
+      el.classList.toggle("auc-urgent", urgent);
+      if (ms <= 0) {
+        // 0초가 되는 순간 입찰 폼을 즉시 잠근다
+        const form = document.getElementById("aucBidForm");
+        if (form && String(form.dataset.pid) === String(pid) && !form.classList.contains("auc-form-closed")) {
+          form.classList.add("auc-form-closed");
+          form.setAttribute("aria-disabled", "true");
+          form.querySelectorAll("input,button").forEach(x => { x.disabled = true; });
+          const note = document.getElementById("aucNote");
+          if (note) { note.textContent = t("aucClosedNote"); note.className = "auc-note err"; }
+          const fresh = products.find(p => String(p.id) === String(pid));
+          if (fresh && currentId === fresh.id) renderDetailAuction(fresh);
+        }
+      }
     });
   }
   function startAuctionTicker() {
@@ -12324,6 +12442,8 @@
     return "fail";
   }
   async function restoreOrderStock(order) {
+    // 서버가 주문 시점에 차감한 주문은 서버(cancel_order_safe)가 되돌린다
+    if (String(order.buyer_address || "").indexOf("[STOCKDONE:1]") > -1) return;
     const ids = String(order.product_id || "").split(",").map(s => s.trim()).filter(Boolean);
     const qty = Math.max(1, Number(order.qty) || 1);
     for (const pid of ids) {
@@ -13927,6 +14047,8 @@
     const inp = document.getElementById("promoInput");
     const code = String((inp && inp.value) || "").trim().toUpperCase();
     if (!code) return;
+    const promoLeft = promoLockLeft();
+    if (promoLeft > 0) { renderPromoNote(tt("promoLockWait", { s: promoLeft }), "err"); return; }
     const subtotal = orderSubtotal(orderItems);
     const gateBase = subtotal;                       // 최소 주문 금액은 배송비 제외 순수 상품 금액 기준
     const wrap = document.getElementById("promoClearBtn");
@@ -13938,11 +14060,13 @@
       if (error) throw error;
       res = Array.isArray(data) ? data[0] : data;
     } catch (e) {
+      promoFailMark();
       renderPromoNote(t("promoInvalid"), "err");
       return;
     }
     if (!res || !res.ok) {
       const reason = res && res.reason;
+      promoFailMark();
       renderPromoNote(reason === "min" ? tt("promoMin", { p: formatWon(res.min || 0) }) : t("promoInvalid"), "err");
       promoState = null;
       if (wrap) wrap.style.display = "none";
@@ -13955,6 +14079,7 @@
     const pDiscount = pKind === "percent"
       ? Math.min(subtotal, Math.round(subtotal * Math.min(pValue, 90) / 100))
       : Math.min(subtotal, pValue);
+    promoFailClear();
     promoState = { code, kind: pKind, value: pValue, discount: pDiscount, min: Number(res.min) || 0 };
     if (wrap) wrap.style.display = "";
     renderPromoNote("", "ok");
@@ -14067,7 +14192,7 @@
         </div>
       </div>
       <div class="inv-grid">
-        <div><b>Seller / Exporter</b>FOSSIL.6600ly<br>Sejong-si, Republic of Korea<br>jimingi9797@gmail.com</div>
+        <div><b>Seller / Exporter</b>FOSSIL.6600ly<br>Sejong-si, Republic of Korea<br>fossil6600ly@gmail.com</div>
         <div><b>Buyer / Consignee</b>${escapeHtml(o.buyer_name || "-")}<br>${escapeHtml(buyerAddr || "-")}<br>${escapeHtml(o.buyer_phone || "")}</div>
       </div>
       <table class="inv-table">
@@ -14455,9 +14580,14 @@
   function adminLog(action, detail) {
     if (!isAdmin()) return;
     try {
-      const arr = JSON.parse(localStorage.getItem("fossil_admin_log") || "[]");
-      arr.unshift({ t: new Date().toISOString().slice(0, 16).replace("T", " "), who: (currentUser && currentUser.email) || "", action, detail: String(detail || "").slice(0, 200) });
-      localStorage.setItem("fossil_admin_log", JSON.stringify(arr.slice(0, 200)));
+      const arr = lsReadJSON("fossil_admin_log", []);
+      const list = Array.isArray(arr) ? arr : [];
+      list.unshift({ t: new Date().toISOString().slice(0, 16).replace("T", " "), who: (currentUser && currentUser.email) || "", action, detail: String(detail || "").slice(0, 200) });
+      localStorage.setItem("fossil_admin_log", JSON.stringify(list.slice(0, 200)));
+    } catch (e) {}
+    // 서버 감사 로그(SQL supabase-security-hardening.sql 의 admin_audit_logs)에도 남긴다 — 없으면 조용히 무시
+    try {
+      if (sb) sb.from("admin_audit_logs").insert({ actor_email: (currentUser && currentUser.email) || "", action: String(action || ""), detail: { text: String(detail || "").slice(0, 500) } }).then(() => {}, () => {});
     } catch (e) {}
   }
   function adminLogList() {
@@ -14893,6 +15023,11 @@
         try {
           const txt = await f.text();
           const data = JSON.parse(txt);
+          // 구조 검증: 필수 키·타입이 맞지 않으면 아무것도 바꾸지 않는다
+          const badBackup = !data || typeof data !== "object" || Array.isArray(data)
+            || (!Array.isArray(data.products) && !data.settings && !data.notice && !data.links && !data.magazine && !data.blacklist && !data.templates && !data.promo)
+            || (data.products !== undefined && !Array.isArray(data.products));
+          if (badBackup) { alert(t("backupBadFile")); try { file.value = ""; } catch (e2) {} return; }
           const note = document.getElementById("backupNote");
           if (data.notice) await sb.from("products").upsert({ id: "__site_notice__", title: "__site_notice__", latin: "", category: "system", status: "own", era: "-", origin: "-", size: "-", price: 0, auth_note: "system", photo: null, description: JSON.stringify(data.notice) }, { onConflict: "id" });
           if (data.links) await sb.from("products").upsert({ id: "__site_links__", title: "__site_links__", latin: "", category: "system", status: "own", era: "-", origin: "-", size: "-", price: 0, auth_note: "system", photo: null, description: JSON.stringify(data.links) }, { onConflict: "id" });
@@ -15289,7 +15424,7 @@
       .lbl{border:2px solid #111;border-radius:8px;padding:14px;margin-bottom:10px}
       .k{font-size:11px;letter-spacing:.12em;color:#666;text-transform:uppercase;margin-bottom:4px}
       .big{font-size:18px;font-weight:700}.mid{font-size:14px;margin-top:4px}</style></head><body>
-      <div class="lbl"><div class="k">From</div><div class="big">FOSSIL.6600ly</div><div class="mid">Sejong-si, Republic of Korea<br>010-4871-0928 · jimingi9797@gmail.com</div></div>
+      <div class="lbl"><div class="k">From</div><div class="big">FOSSIL.6600ly</div><div class="mid">Sejong-si, Republic of Korea<br>010-4871-0928 · fossil6600ly@gmail.com</div></div>
       <div class="lbl"><div class="k">To</div><div class="big">${escapeHtml(o.buyer_name || "")}</div><div class="mid">${escapeHtml(o.buyer_phone || "")}<br>${addr}</div></div>
       <div class="lbl"><div class="k">Order</div><div class="mid">${escapeHtml(o.id)} · ${escapeHtml(String(o.product_title || ""))}</div></div>
       <scr" + "ipt>window.onload=function(){setTimeout(function(){window.print();},200);}</scr" + "ipt></body></html>`);
@@ -15769,12 +15904,13 @@
       necessary: true,
       analytics: !!raw.analytics,
       marketing: !!raw.marketing,
-      decided: true,
+      decided: Boolean(raw.ts),
+      v: Number(raw.v || 0),
       ts: raw.ts || ""
     };
   }
   function saveCookieConsent(analytics, marketing) {
-    const data = { necessary: true, analytics: !!analytics, marketing: !!marketing, ts: new Date().toISOString(), v: 1 };
+    const data = { necessary: true, analytics: !!analytics, marketing: !!marketing, ts: new Date().toISOString(), v: POLICY_VERSION };
     try { localStorage.setItem(COOKIE_KEY, JSON.stringify(data)); } catch (e) {}
     return data;
   }
@@ -15821,6 +15957,24 @@
         if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
         return `<p>${escapeHtml(tr)}</p>`;
       }).join("");
+    // 전자상거래법 보관기간·파기·제3자 제공 안내 + 쿠키 동의 기록 (2026-12-16 보강)
+    if (!isTerms) {
+      const extra = String(t("privacyExtraBody") || "");
+      if (extra) {
+        const html = extra.split(String.fromCharCode(10)).map(line => {
+          const tr = line.trim();
+          if (!tr) return "";
+          if (tr.startsWith("## ")) return `<h4>${escapeHtml(tr.slice(3))}</h4>`;
+          if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
+          return `<p>${escapeHtml(tr)}</p>`;
+        }).join("");
+        body.innerHTML += `<div class="privacy-extra">${html}</div>`;
+      }
+      const ck = cookieConsent();
+      if (ck.decided && ck.ts) {
+        body.innerHTML += `<p style="margin-top:12px;font-size:11.5px;color:var(--ink-muted);">${escapeHtml(tt("cookieConsentRecord", { d: String(ck.ts).slice(0, 16).replace("T", " "), v: Number(ck.v || POLICY_VERSION) }))}</p>`;
+      }
+    }
     document.getElementById("cookieDocModal").classList.add("open");
   }
   document.addEventListener("click", (e) => {
@@ -15851,9 +16005,528 @@
     document.querySelectorAll("[data-cookie-doc]").forEach(b => {
       b.addEventListener("click", () => openCookieDoc(b.dataset.cookieDoc));
     });
-    // 첫 방문(아직 선택 전)에만 배너를 띄운다
-    if (!cookieConsent().decided) setTimeout(() => showCookieBanner(true), 900);
+    // 첫 방문이거나, 정책 버전이 올라갔으면 다시 동의를 받는다
+    const ck0 = cookieConsent();
+    if (!ck0.decided || Number(ck0.v || 0) < POLICY_VERSION) setTimeout(() => showCookieBanner(true), 900);
     else applyCookieConsent();
+  }
+
+
+  /* ==========================================================================
+     보안·안정성 마무리 모듈 (2026-12-16)
+       · 로그인 5회 실패 3분 잠금 / 탭 간 로그아웃 동기화
+       · 관리자 위험 작업 재확인 코드 · 관리자 패널 접속 메일 · 내보내기 세션 재확인
+       · 주문 60초 기기 쿨다운 · 50만 원 이상 재확인 · 형식 검증 · 서버 금액 재검증(RPC)
+       · 경매 마감 서버 시각 동기화 · 마감 임박 강조 · 0초 즉시 잠금
+       · 오프라인 재시도 배너 · 새 버전 안내 · 외부 API 타임아웃 · 메일 1회 재시도
+       · localStorage 손상 자동 복구 · 사이트 오류 감지 배지
+     ========================================================================== */
+  const POLICY_VERSION = 2;
+  const LOGIN_FAIL_KEY = "fossil_login_fail";
+  const AUTH_SYNC_KEY = "fossil_auth_sync";
+  const LAST_ORDER_KEY = "fossil_last_order_at";
+  const ADMIN_MAIL_KEY = "fossil_admin_mail_at";
+  const ORDER_DEVICE_CD_MS = 60000;
+  const HIGH_VALUE_WON = 500000;
+  let srvOffsetMs = 0;
+  let siteErrorCount = 0;
+  const siteErrors = [];
+  let orderRpcMissing = false;
+
+  // ── 서버 시각(기기 시계 조작 차단) ───────────────────────────────────────
+  function srvNow() { return Date.now() + srvOffsetMs; }
+  function fetchWithTimeout(url, opts, ms) {
+    if (typeof AbortController === "undefined") return fetch(url, opts);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, Math.max(500, ms || 5000));
+    const o = Object.assign({}, opts || {}, { signal: ctrl.signal });
+    return fetch(url, o).finally(() => clearTimeout(timer));
+  }
+  async function syncServerClock() {
+    try {
+      const url = location.origin + location.pathname + "?clk=" + Date.now();
+      const res = await fetchWithTimeout(url, { method: "HEAD", cache: "no-store", credentials: "omit" }, 4000);
+      const d = res && res.headers ? res.headers.get("date") : "";
+      const ms = d ? Date.parse(d) : NaN;
+      if (!isNaN(ms)) {
+        const off = ms - Date.now();
+        if (Math.abs(off) < 1000 * 60 * 60 * 24) srvOffsetMs = off;   // 하루 이상 차이나면 무시
+      }
+    } catch (e) { /* 오프라인·헤더 없음 → 기기 시각 그대로 */ }
+  }
+
+  // ── localStorage 손상 자동 복구 ─────────────────────────────────────────
+  function lsReadJSON(key, fallback) {
+    let raw = null;
+    try { raw = localStorage.getItem(key); } catch (e) { return fallback; }
+    if (raw === null || raw === "") return fallback;
+    try { return JSON.parse(raw); }
+    catch (e) {
+      try { localStorage.setItem("fossil_corrupt_" + String(key).slice(0, 20), String(raw).slice(0, 300)); } catch (_) {}
+      try { localStorage.removeItem(key); } catch (_) {}
+      return fallback;
+    }
+  }
+  function repairLocalStorage() {
+    ["fossil_wishlist", "fossil_cart", "fossil_recent", "fossil_cookie_consent", "guest_info",
+     "fossil_addr_book", "fossil_admin_log", LOGIN_FAIL_KEY, AUTH_SYNC_KEY].forEach(k => lsReadJSON(k, null));
+    try {
+      Object.keys(localStorage).forEach(k => {
+        if (k.indexOf("fossil_cd_") === 0 || k.indexOf("cd_") === 0) {
+          const v = localStorage.getItem(k);
+          if (v && isNaN(Number(v))) localStorage.removeItem(k);
+        }
+      });
+    } catch (e) {}
+  }
+
+  // ── 로그인 5회 실패 → 3분 잠금 ──────────────────────────────────────────
+  function loginFailState() {
+    const st = lsReadJSON(LOGIN_FAIL_KEY, null);
+    return (st && typeof st === "object") ? st : { n: 0, at: 0 };
+  }
+  function loginLockLeft() {
+    const st = loginFailState();
+    return Math.max(0, Number(st.lockUntil || 0) - Date.now());
+  }
+  function loginFailAdd() {
+    const st = loginFailState();
+    const now = Date.now();
+    const n = (now - Number(st.at || 0) < 600000) ? Number(st.n || 0) + 1 : 1;
+    const out = { n: n, at: now };
+    if (n >= 5) { out.lockUntil = now + 180000; out.n = 0; }
+    try { localStorage.setItem(LOGIN_FAIL_KEY, JSON.stringify(out)); } catch (e) {}
+    return out;
+  }
+  function loginFailClear() { try { localStorage.removeItem(LOGIN_FAIL_KEY); } catch (e) {} }
+
+  // ── 다른 탭 로그아웃 동기화 ─────────────────────────────────────────────
+  async function remoteSignOut() {
+    try { if (sb && sb.auth && sb.auth.signOut) await sb.auth.signOut(); } catch (e) {}
+    currentUser = null;
+    myCoupons = [];
+    myProfile = { full_name: "", phone: "", address: "" };
+    try { clearWishlistOnLogout(); } catch (e) {}
+    try { resetPersonalState(); } catch (e) {}
+    try { syncAuthUI(); } catch (e) {}
+    ["toolsModal", "profileModal", "ordersModal", "orderModal", "bulkModal"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    });
+    try { saveToast(t("sessionLoggedOut")); } catch (e) {}
+  }
+  function initAuthSync() {
+    window.addEventListener("storage", (e) => {
+      if (!e || e.key !== AUTH_SYNC_KEY) return;
+      if (String(e.newValue || "").indexOf("out:") !== 0) return;
+      if (currentUser) remoteSignOut();
+    });
+  }
+
+  // ── 사이트 오류 감지 배지 ───────────────────────────────────────────────
+  function noteSiteError(kind, msg) {
+    siteErrorCount++;
+    try {
+      siteErrors.unshift({ t: new Date().toISOString().slice(0, 16).replace("T", " "), kind: kind, msg: String(msg || "").slice(0, 180) });
+      if (siteErrors.length > 30) siteErrors.length = 30;
+    } catch (e) {}
+    try { renderErrorBadge(); } catch (e) {}
+  }
+  function renderErrorBadge() {
+    const el0 = document.getElementById("siteErrBadge");
+    if (!siteErrorCount || !isAdmin()) { if (el0) el0.remove(); return; }
+    let el = el0;
+    if (!el) {
+      el = document.createElement("button");
+      el.id = "siteErrBadge";
+      el.type = "button";
+      el.className = "site-err-badge";
+      el.addEventListener("click", () => { try { openTools(); } catch (e) {} });
+      document.body.appendChild(el);
+    }
+    el.textContent = "\u26a0 " + siteErrorCount;
+    el.title = t("adminBadgeTitle") + " (" + siteErrorCount + ")";
+  }
+  function initErrorWatch() {
+    window.addEventListener("error", (e) => noteSiteError("js", (e && e.message) || "error"));
+    window.addEventListener("unhandledrejection", (e) => noteSiteError("promise", (e && e.reason && (e.reason.message || e.reason)) || "rejection"));
+  }
+
+  // ── 관리자: 접속 메일 · 위험 작업 재확인 · 내보내기 세션 재확인 ─────────
+  function adminAccessMail() {
+    if (!isAdmin()) return;
+    const now = Date.now();
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(ADMIN_MAIL_KEY) || 0); } catch (e) {}
+    if (now - last < 30 * 60000) return;          // 세션당 30분에 한 번만
+    try { sessionStorage.setItem(ADMIN_MAIL_KEY, String(now)); } catch (e) {}
+    try {
+      sendMailEvent("inquiry", { inquiry: {
+        id: "ADMIN-" + new Date().toISOString().slice(0, 16).replace("T", " "),
+        type: "관리자 패널 접속 알림",
+        title: "Admin panel opened · " + ((currentUser && currentUser.email) || ""),
+        author: "FOSSIL.6600ly security",
+        body: "관리자 패널이 열렸습니다.\n"
+          + "시각: " + new Date().toLocaleString() + "\n"
+          + "계정: " + ((currentUser && currentUser.email) || "-") + "\n"
+          + "기기: " + String(navigator.userAgent || "").slice(0, 170) + "\n"
+          + "화면: " + window.innerWidth + "x" + window.innerHeight
+      } });
+    } catch (e) {}
+  }
+  function adminReconfirm() {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    let typed = null;
+    try { typed = window.prompt(tt("adminReconfirmAsk", { c: code }), ""); } catch (e) { typed = null; }
+    if (typed === null) return false;
+    if (String(typed).trim() !== code) { alert(t("adminReconfirmFail")); return false; }
+    return true;
+  }
+  async function adminSessionOk() {
+    try {
+      const { data } = await sb.auth.getSession();
+      const email = String((data && data.session && data.session.user && data.session.user.email) || "").toLowerCase();
+      if (email !== String(ADMIN_EMAIL).toLowerCase()) { alert(t("exportRecheck")); return false; }
+      return true;
+    } catch (e) { alert(t("exportRecheck")); return false; }
+  }
+
+  // ── 주문서: 형식 검증 · 60초 기기 쿨다운 · 고액 재확인 · 서버 재검증 ──
+  function validEmail(v) { const x = String(v || "").trim(); return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(x) && x.length <= 120; }
+  function validPhone(v) { const d = String(v || "").replace(/\D/g, ""); return d.length >= 7 && d.length <= 15; }
+  function validBuyerName(v) { const x = String(v || "").trim(); return x.length >= 2 && x.length <= 60 && !/[<>]/.test(x); }
+  function orderCdLeft() {
+    let t0 = 0;
+    try { t0 = Number(localStorage.getItem(LAST_ORDER_KEY) || 0) || 0; } catch (e) {}
+    const left = ORDER_DEVICE_CD_MS - (Date.now() - t0);
+    return left > 0 ? Math.ceil(left / 1000) : 0;
+  }
+  function orderCdStamp() { try { localStorage.setItem(LAST_ORDER_KEY, String(Date.now())); } catch (e) {} }
+  function highValueBox() {
+    let box = document.getElementById("hvCheckBox");
+    if (box) return box;
+    const form = document.getElementById("orderForm");
+    if (!form) return null;
+    const btn = form.querySelector('button[type="submit"]');
+    box = document.createElement("label");
+    box.id = "hvCheckBox";
+    box.className = "hv-check";
+    box.innerHTML = '<input type="checkbox" id="hvCheckInput"><span id="hvCheckText"></span>';
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn); else form.appendChild(box);
+    return box;
+  }
+  function syncHighValueBox() {
+    const box = highValueBox();
+    if (!box) return;
+    let total = 0;
+    try { total = Number((checkoutAmounts() || {}).total) || 0; } catch (e) { total = 0; }
+    const on = total >= HIGH_VALUE_WON;
+    box.classList.toggle("show", on);
+    const txt = document.getElementById("hvCheckText");
+    if (txt) txt.textContent = tt("highValueCheck", { p: formatWon(total), n: (document.getElementById("orderName") || {}).value || "" });
+    if (!on) { const cb = document.getElementById("hvCheckInput"); if (cb) cb.checked = false; }
+  }
+  /* 주문 저장: 서버 검증 RPC(create_safe_order) 우선 → 미설치(PGRST202/404)면 기존 방식 */
+  async function insertOrderSafe(payload, ctx) {
+    if (!sb) return { error: { message: "no-client" }, server: false };
+    if (!orderRpcMissing) {
+      try {
+        const { data, error } = await sb.rpc("create_safe_order", {
+          p_payload: Object.assign({}, payload, {
+            items: (ctx && ctx.items) || [],
+            shipping: (ctx && ctx.shipping) || 0,
+            expected_subtotal: (ctx && ctx.subtotal),
+            expected_total: (ctx && ctx.expected_total),
+            points_used: (ctx && ctx.points_used) || 0
+          })
+        });
+        if (!error) {
+          if (data && data.ok === false) return { error: { message: String(data.error || "order_rejected"), data: data }, server: true };
+          return { error: null, server: true, data: data };
+        }
+        const code = String((error && (error.code || "")) + " " + (error && (error.message || "")));
+        if (!/PGRST202|404|does not exist|schema cache|Could not find the function/i.test(code)) {
+          return { error: error, server: true };
+        }
+        orderRpcMissing = true;
+      } catch (e) { orderRpcMissing = true; }
+    }
+    return { error: null, server: false };
+  }
+
+  // ── 리뷰·문의 스팸(링크·도배) 차단 ──────────────────────────────────────
+  function spamTextIssue(text) {
+    const s0 = String(text || "");
+    if (/https?:\/\//i.test(s0) || /www\.[a-z0-9-]+\.[a-z]{2,}/i.test(s0)) return t("spamBlockedLink");
+    const low = s0.toLowerCase();
+    const words = ["카지노", "도박", "대출", "비아그라", "야동", "성인사이트", "casino", "viagra", "porn", "betting", "loan offer"];
+    let hit = 0;
+    words.forEach(w => { if (low.indexOf(w) > -1) hit++; });
+    if (hit >= 2) return t("spamBlockedLink");
+    if (/(.)\1{9,}/.test(s0)) return t("spamBlockedLink");
+    return "";
+  }
+
+  // ── 장바구니·찜: 품절/삭제 상품 자동 정리 ───────────────────────────────
+  function pruneStaleCart() {
+    if (!Array.isArray(cart) || !cart.length || !products.length) return 0;
+    const before = cart.length;
+    cart = cart.filter(l => {
+      const p = products.find(x => String(x.id) === String(l.id));
+      return !!p && stockOf(p) > 0;
+    });
+    const removed = before - cart.length;
+    if (removed > 0) { saveCart(); updateCartBadge(); }
+    return removed;
+  }
+  function pruneStaleWishlist() {
+    if (!products.length) return 0;
+    let key = null;
+    try { key = wishKeyFor(); } catch (e) { return 0; }
+    if (!key) return 0;
+    const list = readWishList(key);
+    if (!list.length) return 0;
+    const keep = list.filter(id => products.some(p => String(p.id) === String(id)));
+    const removed = list.length - keep.length;
+    if (removed > 0) { writeWishList(key, keep); try { updateWishCounts(); } catch (e) {} }
+    return removed;
+  }
+  function notifyStale(removed) {
+    if (!removed) return;
+    try { saveToast(tt("cartStaleNote", { n: removed })); } catch (e) {}
+  }
+  function initStaleCleanup() {
+    ["cartBtn", "openCartBtn", "wishBtn", "openWishBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", () => {
+        setTimeout(() => { notifyStale(pruneStaleCart() + pruneStaleWishlist()); }, 300);
+      });
+    });
+  }
+
+  // ── 네트워크: 오프라인 배너 · 자동 재시도 · 새 버전 안내 ─────────────────
+  function setNetBanner(kind) {
+    const el = document.getElementById("netBanner");
+    if (!el) return;
+    if (!kind) { el.classList.remove("show"); return; }
+    el.textContent = kind === "off" ? t("offlineBanner") : t("onlineAgain");
+    el.classList.add("show");
+    if (kind === "on") setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function initNetBanner() {
+    window.addEventListener("offline", () => setNetBanner("off"));
+    window.addEventListener("online", () => {
+      setNetBanner("on");
+      try { if (typeof fetchProducts === "function") fetchProducts(); } catch (e) {}
+    });
+    try { if (!navigator.onLine) setNetBanner("off"); } catch (e) {}
+  }
+  function swUpdateNotice() {
+    if (document.getElementById("swUpdateBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "swUpdateBar";
+    bar.className = "sw-update-bar";
+    const span = document.createElement("span");
+    span.textContent = t("updateReady");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = t("updateNow");
+    btn.addEventListener("click", () => {
+      try {
+        navigator.serviceWorker.getRegistration().then(r => { if (r && r.waiting) r.waiting.postMessage("skipWaiting"); });
+      } catch (e) {}
+      setTimeout(() => location.reload(), 500);
+    });
+    bar.appendChild(span);
+    bar.appendChild(btn);
+    document.body.appendChild(bar);
+  }
+  function watchSwUpdate() {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.ready.then((reg) => {
+      const check = () => {
+        try { reg.update(); } catch (e) {}
+        if (reg.waiting && navigator.serviceWorker.controller) swUpdateNotice();
+      };
+      check();
+      setInterval(check, 30 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) swUpdateNotice();
+        });
+      });
+    }).catch(() => {});
+  }
+
+  // ── 정품 인증서 번호 검증 코드(체크섬) ─────────────────────────────────
+  const COA_ALPH = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  function coaCheckCode(serial) {
+    const x = String(serial || "");
+    let h = 2166136261;
+    for (let i = 0; i < x.length; i++) {
+      h ^= x.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    let out = "";
+    for (let i = 0; i < 4; i++) { out = COA_ALPH[h % 32] + out; h = Math.floor(h / 32); }
+    return out;
+  }
+
+  // ── 민감 정보 모달 닫을 때 DOM 즉시 비우기 ──────────────────────────────
+  function clearSensitiveModals() {
+    [["coaBody", "coaModal"], ["receiptBody", "receiptModal"], ["invoiceBody", "invoiceModal"], ["labelBody", "labelModal"]].forEach(pair => {
+      const el = document.getElementById(pair[0]);
+      const modal = document.getElementById(pair[1]);
+      if (el && modal && !modal.classList.contains("open")) el.innerHTML = "";
+    });
+  }
+  function initSensitiveClear() {
+    document.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-close="coaModal"],[data-close="receiptModal"],[data-close="invoiceModal"],[data-close="labelModal"]') : null;
+      if (!btn) return;
+      const id = btn.getAttribute("data-close");
+      const map = { coaModal: "coaBody", receiptModal: "receiptBody", invoiceModal: "invoiceBody", labelModal: "labelBody" };
+      const target = document.getElementById(map[id] || "");
+      if (target) setTimeout(() => { target.innerHTML = ""; }, 30);
+    });
+    setInterval(clearSensitiveModals, 15000);
+  }
+
+  // ── 내 개인정보·주문 JSON 내려받기 (개인정보 이동권) ────────────────────
+  function downloadMyData(orders) {
+    try {
+      let wish = [];
+      try { wish = readWishList(wishKeyFor()); } catch (e) { wish = []; }
+      const payload = {
+        exported_at: new Date().toISOString(),
+        account: { id: (currentUser && currentUser.id) || null, email: (currentUser && currentUser.email) || "" },
+        profile: { full_name: myProfile.full_name || "", phone: myProfile.phone || "", address: myProfile.address || "" },
+        points: myPointBalance(),
+        wishlist: wish,
+        cart: Array.isArray(cart) ? cart : [],
+        coupons: myCoupons || [],
+        orders: (orders || []).map(o => ({
+          id: o.id, created_at: o.created_at, status: o.status, product_title: o.product_title,
+          qty: o.qty, subtotal: o.subtotal, discount: o.discount_amount, total: o.total,
+          buyer_name: o.buyer_name, buyer_phone: o.buyer_phone, buyer_address: o.buyer_address,
+          tracking_number: o.tracking_number || ""
+        }))
+      };
+      downloadFile("fossil-6600ly-my-data-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(payload, null, 2), "application/json");
+      saveToast(t("dataDownloadDone"));
+    } catch (e) { alert(String((e && e.message) || e)); }
+  }
+
+  // ── 회원 탈퇴: 프로필·찜·장바구니 등 개인정보 파기 후 로그아웃 ──────────
+  async function withdrawAccount() {
+    if (!currentUser || !sb) return;
+    if (!window.confirm(t("withdrawWarn"))) return;
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    let typed = null;
+    try { typed = window.prompt(tt("adminReconfirmAsk", { c: code }), ""); } catch (e) { typed = null; }
+    if (typed === null || String(typed).trim() !== code) { alert(t("adminReconfirmFail")); return; }
+    try {
+      await sb.from("profiles").upsert({
+        id: currentUser.id, email: "", full_name: "", phone: "", address: "", wishlist: []
+      }, { onConflict: "id" });
+    } catch (e) {}
+    try { await sb.from("inquiries").update({ author_name: "withdrawn" }).eq("user_id", currentUser.id); } catch (e) {}
+    try { localStorage.removeItem("fossil_cart"); } catch (e) {}
+    try { localStorage.removeItem(WISH_LEGACY_KEY); } catch (e) {}
+    try { writeWishList(wishKeyFor(), []); } catch (e) {}
+    cart = [];
+    try { saveCart(); updateCartBadge(); } catch (e) {}
+    myCoupons = [];
+    myProfile = { full_name: "", phone: "", address: "" };
+    try { document.getElementById("profileModal").classList.remove("open"); } catch (e) {}
+    await remoteSignOut();
+    alert(t("withdrawDone"));
+  }
+
+  // ── 할인·선물코드 5회 오입력 → 2분 잠금 ────────────────────────────────
+  const PROMO_FAIL_KEY = "fossil_promo_fail";
+  function promoLockLeft() {
+    const st = lsReadJSON(PROMO_FAIL_KEY, null) || {};
+    return Math.max(0, Math.ceil((Number(st.lockUntil || 0) - Date.now()) / 1000));
+  }
+  function promoFailMark() {
+    const st = lsReadJSON(PROMO_FAIL_KEY, null) || {};
+    const now = Date.now();
+    const n = (now - Number(st.at || 0) < 300000) ? Number(st.n || 0) + 1 : 1;
+    const out = { n: n, at: now };
+    if (n >= 5) { out.lockUntil = now + 120000; out.n = 0; }
+    try { localStorage.setItem(PROMO_FAIL_KEY, JSON.stringify(out)); } catch (e) {}
+    return out;
+  }
+  function promoFailClear() { try { localStorage.removeItem(PROMO_FAIL_KEY); } catch (e) {} }
+
+  // ── 계좌번호 변조 방지 + 복사 직후 재확인 안내 ─────────────────────────
+  function bankAccountNo() { return String((BANK_INFO && BANK_INFO.account) || ""); }
+  function initBankGuard() {
+    const fix = () => {
+      document.querySelectorAll(".bank-num").forEach(el => {
+        const shown = String(el.textContent || "").replace(/\D/g, "");
+        if (shown !== bankAccountNo()) { el.textContent = bankAccountNo(); noteSiteError("bank", "account number tampered in page"); }
+      });
+    };
+    fix();
+    setInterval(fix, 4000);
+    document.addEventListener("click", (e) => {
+      const el = e.target && e.target.closest ? e.target.closest(".bank-num") : null;
+      if (!el) return;
+      fix();
+      copyText(bankAccountNo()).then(() => {
+        saveToast(tt("bankCopyToast", { n: (BANK_INFO && BANK_INFO.owner) || "" }));
+      }).catch(() => {});
+    });
+  }
+
+  function initSecurityAddon() {
+    repairLocalStorage();
+    initErrorWatch();
+    initAuthSync();
+    initNetBanner();
+    initSensitiveClear();
+    initStaleCleanup();
+    initBankGuard();
+    syncServerClock();
+    watchSwUpdate();
+    // 관리자 패널·내보내기 훅
+    const _openTools = openTools;
+    openTools = function () { try { adminAccessMail(); } catch (e) {} return _openTools.apply(this, arguments); };
+    const _exportCsv = exportCsv;
+    exportCsv = async function (kind) {
+      if (!isAdmin()) return;
+      const ok = await adminSessionOk();
+      if (!ok) return;
+      return _exportCsv.apply(this, arguments);
+    };
+    const _bulkApply = bulkApply;
+    bulkApply = async function (kind) {
+      if (!isAdmin()) return;
+      if (!adminReconfirm()) return;
+      return _bulkApply.apply(this, arguments);
+    };
+    const _cancelStale = cancelStaleUnpaidOrders;
+    cancelStaleUnpaidOrders = async function () {
+      if (!isAdmin()) return;
+      if (!adminReconfirm()) return;
+      return _cancelStale.apply(this, arguments);
+    };
+    const _updateCheckoutTotal = updateCheckoutTotal;
+    updateCheckoutTotal = function () {
+      const out = _updateCheckoutTotal.apply(this, arguments);
+      try { syncHighValueBox(); } catch (e) {}
+      return out;
+    };
+    // 관리자 로그인 상태가 바뀌면 오류 배지도 갱신
+    const _syncAuthUI = syncAuthUI;
+    syncAuthUI = function () { const out = _syncAuthUI.apply(this, arguments); setTimeout(renderErrorBadge, 50); return out; };
+    setTimeout(renderErrorBadge, 1500);
   }
 
   initAddonsBase();
@@ -15865,9 +16538,12 @@
   initMagazineAdmin();
   initAdvFilter();
   initCookieConsent();
+  initSecurityAddon();
   init();
 })();
 </script>
 
+  <!-- 보안·안정성 마무리 UI (2026-12-16) -->
+  <div class="net-banner" id="netBanner" role="status" aria-live="polite"></div>
 </body>
 </html>
