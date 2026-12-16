@@ -128,7 +128,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261216a"></script>
+<script src="locales.js?v=20261216b"></script>
 <style>
   :root {
     --bg: #000000;
@@ -245,7 +245,7 @@
 
   /* --- 화면 확대(핀치·더블탭) 막기: 앱처럼 고정된 화면으로 보여 준다 --- */
   html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  .fab, .fab-top, .toggle-btn, .sound-btn, .btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .fab, .fab-top, .fab-item, .fab-toggle, .toggle-btn, .sound-btn, .btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   /* 사진 라이트박스(1×·2×·3× 버튼과 드래그 이동)는 확대·이동이 필요하므로 예외 */
   .lightbox, #lbFrame { touch-action: none; }
   /* iOS는 16px 미만 입력칸을 누르면 화면을 확대한다 → 모바일에서는 최소 16px 보장 */
@@ -1399,22 +1399,56 @@
   .ck-actions { display: flex; gap: 8px; margin-top: 13px; flex-wrap: wrap; }
   .ck-actions .btn { flex: 1 1 150px; justify-content: center; }
   .ck-note { margin-top: 9px; font-size: 11px; color: var(--ink-muted); line-height: 1.55; }
-  .cookie-doc { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); max-height: 62vh; overflow: auto; }
+  .cookie-doc { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
   .cookie-doc h4 { margin: 14px 0 5px; font-size: 12.5px; color: var(--gold); letter-spacing: 0.04em; }
   .cookie-doc p { margin: 0 0 9px; }
   .cookie-doc ul { margin: 0 0 9px; padding-left: 17px; }
   .cookie-doc li { margin-bottom: 4px; }
 
-  /* ===== 우측 하단 빠른 문의 플로팅 버튼 ===== */
+  /* ===== 우측 하단 접이식 문의 메뉴 (인스타그램 · 유튜브 · Support · 사이트 문의) =====
+     하단 바 오른쪽 '문의하기' 버튼이 토글이다. 한 번 누르면 4개 항목이 위로 펼쳐지고
+     다시 누르거나 바깥을 누르면 접힌다. ↑(맨 위로) 버튼은 같은 흐름의 맨 위에 있어
+     메뉴가 펼쳐지면 함께 위로 밀려 절대 겹치지 않는다. */
+  .fab-dock { position: relative; display: inline-flex; }
+  /* 아랍어·히브리어(RTL)에서도 '문의하기' 토글과 펼침 메뉴는 오른쪽 아래에 붙는다 */
+  html[dir="rtl"] .bottom-inner { flex-direction: row-reverse; }
+  html[dir="rtl"] .fab-stack, html[dir="rtl"] .fab-menu { align-items: flex-start; }
   .fab-stack {
-    position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 35;
+    position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 35;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
   .fab-stack.away { opacity: 0; transform: translateY(8px); pointer-events: none; }
-  /* 본문이 플로팅 버튼·하단 바에 가리지 않도록 아래 여백을 넉넉히 준다 */
+  /* 본문이 하단 바·펼침 메뉴에 가리지 않도록 아래 여백을 넉넉히 준다 */
   main.container { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
   @media (max-width: 560px) { main.container { padding-bottom: calc(130px + env(safe-area-inset-bottom)); } }
+  .fab-menu {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+    width: max-content; max-width: calc(100vw - 24px);
+    max-height: 0; opacity: 0; visibility: hidden; overflow: hidden;
+    transform: translateY(8px); pointer-events: none;
+    transition: max-height 0.26s ease, opacity 0.2s ease, transform 0.26s ease, visibility 0.26s;
+  }
+  .fab-menu.open { max-height: 280px; opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+  .fab-item {
+    display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+    height: 40px; padding: 0 14px; border-radius: 20px; cursor: pointer; text-decoration: none;
+    border: 1px solid var(--line-strong); background: rgba(12, 13, 16, 0.95); color: var(--ink);
+    font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); backdrop-filter: blur(10px);
+    transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  }
+  .fab-item:hover { transform: translateY(-1px); }
+  .fab-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .fab-item-insta { border-color: rgba(217, 155, 67, 0.55); color: #F0C06A; }
+  .fab-item-yt { border-color: rgba(255, 107, 107, 0.5); color: #FF9A96; }
+  .fab-item-support { background: #1B1D22; color: #F5F5F7; border-color: rgba(255, 255, 255, 0.18); }
+  .fab-item-inquiry { border-color: rgba(228, 80, 74, 0.55); color: #FF8B86; }
+  .fab-toggle { padding: 8px 12px; gap: 6px; }
+  .fab-toggle svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .fab-toggle .fab-caret { width: 11px; height: 11px; transition: transform 0.2s ease; }
+  .fab-toggle[aria-expanded="true"] .fab-caret { transform: rotate(180deg); }
+  .fab-toggle[aria-expanded="true"] { background: var(--red-hover); }
   .fab {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     height: 40px; padding: 0 13px; border-radius: 20px; cursor: pointer; text-decoration: none;
@@ -1423,18 +1457,13 @@
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); backdrop-filter: blur(10px);
     transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
-  .fab svg { width: 16px; height: 16px; flex-shrink: 0; }
-  .fab:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
-  .fab-insta { border-color: rgba(217, 155, 67, 0.5); color: #F0C06A; }
-  .fab-ask { border-color: rgba(228, 80, 74, 0.55); color: #FF8B86; }
+  .fab svg { width: 17px; height: 17px; flex-shrink: 0; }
   @media (max-width: 560px) {
-    .fab-stack { right: 6px; bottom: calc(72px + env(safe-area-inset-bottom)); gap: 6px; }
+    .fab-stack { bottom: calc(100% + 8px); gap: 6px; }
+    .fab-item { height: 38px; padding: 0 12px; font-size: 12px; gap: 6px; }
+    .fab-item svg { width: 15px; height: 15px; }
+    .fab-toggle { padding: 8px 10px; gap: 5px; }
     .fab { width: 38px; height: 38px; padding: 0; border-radius: 50%; opacity: 0.94; }
-    .fab-top { width: 34px; min-width: 34px; height: 34px; }
-    /* 모바일에서는 하단 바에 '문의'가 있으므로 인스타·문의 플로팅 버튼은 숨겨 상품을 가리지 않게 한다 */
-    #fabInsta, #fabAsk { display: none; }
-    .fab .fab-label { display: none; }
-    .fab svg { width: 17px; height: 17px; }
   }
 
   /* ==========================================================================
@@ -1527,6 +1556,8 @@
     opacity: 0.5; cursor: not-allowed; pointer-events: none;
   }
   .auc-form-closed { border-top-style: solid; }
+  .auc-nocancel { font-size: 11.5px; font-weight: 700; color: #FFB4B0; background: rgba(228,80,74,.12);
+    border: 1px dashed rgba(228,80,74,.45); border-radius: 8px; padding: 6px 10px; text-align: center; letter-spacing: .01em; }
 
   /* --- 넓은 모달(타임라인 · 지도 · 백과사전) --- */
   .modal.modal-wide { max-width: 1000px; }
@@ -2231,7 +2262,7 @@
     .modal-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0, 0, 0, 0.86); }
     .drawer-backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0, 0, 0, 0.74); }
     .bottom-bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0, 0, 0, 0.97); }
-    .fab { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(12, 13, 16, 0.97); }
+    .fab, .fab-item { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(12, 13, 16, 0.97); }
     /* 바깥 화면이 스크롤 채로 뒤따라 움직이지 않도록 (터치가 모달 밖으로 새는 현상 방지) */
     .modal, .cat-drawer { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   }
@@ -2551,13 +2582,48 @@
   .diag-ok { color: #8FD182; } .diag-warn { color: var(--gold); } .diag-bad { color: #FF8B86; }
 
     /* ── 보안·안정성 마무리 UI (2026-12-16) ── */
-    .fab-support { background: #1B1D22; color: #F5F5F7; border: 1px solid rgba(255,255,255,.18); }
-    .fab-support:hover { background: #23262D; }
     .net-banner { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -130%); z-index: 9999;
       background: #1A1D23; color: #F5F5F7; border: 1px solid var(--line-strong); border-radius: 999px;
       padding: 10px 18px; font-size: 12.5px; font-weight: 700; transition: transform .25s ease; pointer-events: none;
       box-shadow: 0 10px 30px rgba(0,0,0,.55); max-width: 92vw; text-align: center; }
     .net-banner.show { transform: translate(-50%, 0); }
+    .login-info-banner { position: fixed; left: 50%; top: 10px; transform: translate(-50%, -150%); z-index: 9999;
+      display: flex; align-items: center; gap: 10px; max-width: min(92vw, 480px);
+      background: #14171D; color: #F5F5F7; border: 1px solid var(--gold); border-radius: 12px;
+      padding: 10px 14px; font-size: 12.5px; font-weight: 700; line-height: 1.5;
+      box-shadow: 0 12px 34px rgba(0,0,0,.6); transition: transform .28s ease; }
+    .login-info-banner.show { transform: translate(-50%, 0); }
+    .login-info-banner button { background: none; border: 0; color: var(--ink-muted); font-size: 18px; cursor: pointer; padding: 0 2px; flex-shrink: 0; }
+
+    /* ── 2026-12-16 고급지고 깔끔한 박물관 큐레이션 톤 정리 ── */
+    .card { border-color: rgba(255,255,255,.085); box-shadow: 0 1px 0 rgba(255,255,255,.03) inset; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    .card:hover { border-color: rgba(217,155,67,.38); box-shadow: 0 12px 30px rgba(0,0,0,.42); transform: translateY(-2px); }
+    .card-body { padding: 14px 14px 13px; gap: 5px; }
+    .card-title { letter-spacing: -.005em; }
+    .card-latin { letter-spacing: .01em; }
+    .btn { letter-spacing: .01em; border-color: rgba(255,255,255,.14); }
+    .btn-red { box-shadow: 0 6px 18px rgba(228,80,74,.22); }
+    .btn:hover { border-color: rgba(217,155,67,.5); }
+    .modal { border-color: rgba(255,255,255,.10); box-shadow: 0 28px 80px rgba(0,0,0,.72), 0 1px 0 rgba(255,255,255,.04) inset; padding: 20px 20px 18px; }
+    .modal > .modal-head { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .modal-head strong { letter-spacing: .01em; }
+    .form-group { margin-bottom: 14px; }
+    .form-control { border-color: rgba(255,255,255,.13); background: rgba(255,255,255,.025); }
+    .form-control:focus { border-color: rgba(217,155,67,.6); background: rgba(217,155,67,.045); }
+    .chip { letter-spacing: .01em; }
+    .foot-list a, .foot-linkish { line-height: 1.6; }
+    .site-footer { gap: 30px 36px; }
+    /* 상품 원본 사진에만 우클릭·드래그 방지 (일반 UI 버튼·텍스트 선택은 그대로) */
+    .card-media img, .pd-gallery img, .pd-thumb img, .recent-card-media img, .coa-photo img, #lbImg {
+      -webkit-user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    @media (max-width: 560px) {
+      .card-body { padding: 12px 12px 11px; }
+      .card-title { font-size: 13.5px; }
+      .grid { gap: 12px; }
+      .chip { padding: 6px 11px; font-size: 12px; }
+      .modal { padding: 18px 16px 16px; }
+    }
     .sw-update-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 9998; display: flex;
       align-items: center; gap: 10px; justify-content: space-between; background: #12151A; color: #F5F5F7;
       border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 700;
@@ -2999,6 +3065,15 @@
           <a class="foot-phone" id="footPhone" href="#" hidden></a>
           <button class="foot-linkish" id="footerInquiriesBtn" type="button" data-i18n="footInquiries">고객 문의 센터 바로가기</button>
         </div>
+        <div class="biz-info" style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.75;color:var(--ink-muted);">
+          <div style="font-weight:700;color:var(--ink);margin-bottom:2px;" data-i18n="bizInfoTitle">사업자 정보</div>
+          <div data-i18n="bizLineName">상호: FOSSIL.6600ly</div>
+          <div data-i18n="bizLineCeo">대표: 지민기</div>
+          <div data-i18n="bizLineReg">사업자등록번호: 준비 중</div>
+          <div data-i18n="bizLineMail">통신판매업 신고: 준비 중</div>
+          <div data-i18n="bizLineAddr">주소: 세종특별자치시</div>
+          <div><a href="mailto:fossil6600ly@gmail.com" style="color:var(--ink-muted);">fossil6600ly@gmail.com</a></div>
+        </div>
       </div>
 
       <div>
@@ -3011,9 +3086,9 @@
       </div>
 
       <div>
-        <span class="foot-h" data-i18n="footFollow">Follow</span>
+        <span class="foot-h" data-i18n="footFollow">SNS</span>
         <div class="foot-list" id="siteLinksFoot"></div>
-        <div class="foot-list"><a href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer">Support</a></div>
+        <div class="foot-list"><a href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span>Support</span></a></div>
         <span class="foot-h" style="margin-top:16px;" data-i18n="drawerExplore">Explore</span>
         <div class="foot-list foot-explore">
           <button class="foot-linkish" data-open-view="timeline" type="button" data-i18n="navTimeline">지질 시대 타임라인</button>
@@ -3095,27 +3170,81 @@
   <footer class="bottom-bar">
     <div class="bottom-inner">
       <button class="btn" id="openProfileBtn" type="button" data-i18n="myProfile">내 프로필 · 배송조회</button>
-      <button class="btn btn-red" id="openInquiriesBtn" type="button" data-i18n="askPickle">고객 문의 센터</button>
+      <div class="fab-dock" id="fabDock">
+        <!-- 우측 하단 접이식 문의 메뉴: 토글 한 번으로 인스타그램 · 유튜브 · Support · 사이트 문의 4개가 펼쳐진다 -->
+        <div class="fab-stack" id="fabStack">
+          <button class="fab fab-top" id="toTopBtn" type="button" data-i18n-aria="backToTop" data-i18n-title="backToTop" aria-label="맨 위로" title="맨 위로">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          </button>
+          <div class="fab-menu" id="fabMenu" role="menu" aria-labelledby="fabToggle" aria-hidden="true">
+            <a class="fab-item fab-item-insta" id="fabInsta" role="menuitem" href="https://www.instagram.com/lithaveus" target="_blank" rel="noopener noreferrer" data-i18n-aria="fabInstagram" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+              <span data-i18n="fabInstagram">인스타그램</span>
+            </a>
+            <a class="fab-item fab-item-yt" id="fabYouTube" role="menuitem" href="https://youtube.com/@fossil_6600" target="_blank" rel="noopener noreferrer" data-i18n-aria="fabYouTube" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              <span data-i18n="fabYouTube">유튜브</span>
+            </a>
+            <a class="fab-item fab-item-support" id="fabSupport" role="menuitem" href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer" data-i18n-aria="fabSupport" aria-label="Support">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              <span data-i18n="fabSupport">Support</span>
+            </a>
+            <button class="fab-item fab-item-inquiry" id="fabAsk" role="menuitem" type="button" data-i18n-aria="fabSiteInquiry" aria-label="사이트 문의">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5l-5-5Z"/><path d="M14 3.5V9h5M8.5 13h6M8.5 16.5h4"/></svg>
+              <span data-i18n="fabSiteInquiry">사이트 문의</span>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-red fab-toggle" id="fabToggle" type="button" aria-expanded="false" aria-controls="fabMenu" data-i18n-aria="askPickle" aria-label="문의하기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>
+          <span data-i18n="askPickle">문의하기</span>
+          <svg class="fab-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+      </div>
     </div>
   </footer>
 
-  <!-- 우측 하단 빠른 문의 플로팅 버튼 2개 (인스타 · 상품 문의) -->
-  <div class="fab-stack" id="fabStack">
-    <button class="fab fab-top" id="toTopBtn" type="button" data-i18n-aria="backToTop" aria-label="맨 위로" title="맨 위로">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-    </button>
-    <a class="fab fab-support" id="fabSupport" href="https://www.youtube.com/@lithaveus" target="_blank" rel="noopener noreferrer" aria-label="Support">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
-      <span class="fab-label">Support</span>
-    </a>
-    <a class="fab fab-insta" id="fabInsta" href="https://www.instagram.com/lithaveus" target="_blank" rel="noopener noreferrer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
-      <span class="fab-label" data-i18n="fabInsta">인스타 문의</span>
-    </a>
-    <button class="fab fab-ask" id="fabAsk" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/><path d="M8.5 11.5h7M8.5 8.5h4.5"/></svg>
-      <span class="fab-label" data-i18n="fabAsk">상품 문의</span>
-    </button>
+  <!-- 회원 탈퇴: 현재 비밀번호 확인 모달 (탈퇴 후 30일 유예·로그인 시 복구) -->
+  <div class="modal-backdrop" id="withdrawModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="withdrawModalTitle" style="max-width:420px;">
+      <div class="modal-head">
+        <strong id="withdrawModalTitle" style="font-size:16px;" data-i18n="withdrawPwTitle">회원 탈퇴 확인</strong>
+        <button class="modal-close" data-close="withdrawModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12.5px;line-height:1.65;color:var(--ink-muted);" data-i18n="withdrawPwNote">계정을 바로 삭제하지 않고 30일 동안 유예합니다. 30일 안에 다시 로그인하면 계정이 그대로 복구됩니다.</p>
+      <div id="withdrawPwErr" class="notice-box" style="display:none;" role="alert"></div>
+      <form id="withdrawPwForm">
+        <div class="form-group">
+          <label for="withdrawPwInput" data-i18n="withdrawPwLabel">현재 비밀번호</label>
+          <input class="form-control" id="withdrawPwInput" type="password" autocomplete="current-password">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" data-close="withdrawModal" style="flex:1;justify-content:center;" data-i18n="magCancel">취소</button>
+          <button class="btn btn-red" id="withdrawPwSubmitBtn" type="submit" style="flex:1;justify-content:center;" data-i18n="withdrawPwBtn">탈퇴 진행</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 비밀번호 변경: 현재 비밀번호 재확인 후 변경 + 다른 기기 로그아웃 -->
+  <div class="modal-backdrop" id="pwChangeModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pwChangeModalTitle" style="max-width:420px;">
+      <div class="modal-head">
+        <strong id="pwChangeModalTitle" style="font-size:16px;" data-i18n="pwChangeTitle">비밀번호 변경</strong>
+        <button class="modal-close" data-close="pwChangeModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12.5px;line-height:1.65;color:var(--ink-muted);" data-i18n="pwChangeNote">현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 바꾸면 다른 기기의 로그인은 모두 해제됩니다.</p>
+      <div id="pwChangeErr" class="notice-box" style="display:none;" role="alert"></div>
+      <form id="pwChangeForm">
+        <div class="form-group"><label for="pwCurInput" data-i18n="pwChangeCurrentLabel">현재 비밀번호</label><input class="form-control" id="pwCurInput" type="password" autocomplete="current-password"></div>
+        <div class="form-group"><label for="pwNewInput" data-i18n="pwChangeNewLabel">새 비밀번호</label><input class="form-control" id="pwNewInput" type="password" autocomplete="new-password"></div>
+        <div class="form-group"><label for="pwNew2Input" data-i18n="pwChangeConfirmLabel">새 비밀번호 확인</label><input class="form-control" id="pwNew2Input" type="password" autocomplete="new-password"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" data-close="pwChangeModal" style="flex:1;justify-content:center;" data-i18n="magCancel">취소</button>
+          <button class="btn btn-red" id="pwChangeSubmitBtn" type="submit" style="flex:1;justify-content:center;" data-i18n="changePwBtn">비밀번호 변경</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Auth Modal -->
@@ -3317,8 +3446,28 @@
           <div class="pay-total"><span data-i18n="totalLabel">최종 입금액</span><span id="payTotal">-</span></div>
         </div>
         <div class="form-group">
-          <label for="orderName" data-i18n="buyerNameLabel">성함 (입금자명) *</label>
+          <label for="orderName" data-i18n="orderBuyerNameLabel">주문자 성함 *</label>
           <input class="form-control" id="orderName" required>
+        </div>
+        <div class="wrap-box" style="margin-bottom:12px;">
+          <div class="wrap-check">
+            <input type="checkbox" id="orderDepDiff">
+            <label for="orderDepDiff" data-i18n="depDiffLabel">입금자명이 주문자와 다른 경우 체크</label>
+          </div>
+          <div id="depExtraBox" style="display:none;margin-top:8px;">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="orderDepositor" data-i18n="depNameLabel">실제 입금자명 *</label>
+              <input class="form-control" id="orderDepositor" maxlength="40" autocomplete="off">
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="orderDepRelation" data-i18n="depRelationLabel">관계 (예: 가족 · 친구 · 대리입금) *</label>
+              <input class="form-control" id="orderDepRelation" maxlength="40" autocomplete="off">
+            </div>
+            <div class="wrap-check">
+              <input type="checkbox" id="orderDepConfirm">
+              <label for="orderDepConfirm" data-i18n="depConfirmLabel">입금자명이 주문자와 다르며, 기재한 입금자명·관계가 사실임을 확인합니다. *</label>
+            </div>
+          </div>
         </div>
         <div class="form-group">
           <label for="orderEmail" data-i18n="orderEmailLabel">연락처 이메일 *</label>
@@ -3376,7 +3525,7 @@
         </div>
         <div class="customs-box" id="customsWrap" style="display:none;">
           <input type="checkbox" id="orderCustoms">
-          <label for="orderCustoms" data-i18n="customsCheck">해외 배송 통관·관세 규정을 확인했습니다. (필수)</label>
+          <label for="orderCustoms" data-i18n="customsReturnAgree">해외 배송의 통관·관세·반송 책임이 구매자에게 있음을 확인했습니다. (필수)</label>
         </div>
 
         <div class="bank-box">
@@ -5336,6 +5485,9 @@
     document.querySelectorAll("[data-i18n-aria]").forEach(el =>{
       el.setAttribute("aria-label", t(el.dataset.i18nAria));
     });
+    document.querySelectorAll("[data-i18n-title]").forEach(el =>{
+      el.setAttribute("title", t(el.dataset.i18nTitle));
+    });
     document.getElementById("guestToastText").textContent = (I18N[lang] && I18N[lang].welcomeToast) || I18N.ko.welcomeToast;
     syncAuthUI();
     setAuthMode(authMode);
@@ -7173,6 +7325,8 @@
         if (!urls.length) { if (photoPrev) photoPrev.innerHTML = ""; alert(t("reviewPhotoFail")); return; }
         reviewPhotoUrls = urls;
         drawReviewPhotoPrev();
+        // Canvas 재인코딩으로 원본 EXIF(위치정보 포함)가 통째로 제거된 상태로 저장된다
+        try { showShareToast(t("exifRemovedNote"), null); } catch (e) {}
       });
       form.querySelector("#reviewSubmit").addEventListener("click", async () =>{
         const submitBtn = form.querySelector("#reviewSubmit");
@@ -7712,6 +7866,20 @@
     updateCheckoutTotal();
   });
   document.getElementById("orderCoupon").addEventListener("change", updateCheckoutTotal);
+  (function bindDepDiff() {
+    const cb = document.getElementById("orderDepDiff");
+    const box = document.getElementById("depExtraBox");
+    if (!cb || !box) return;
+    cb.addEventListener("change", () => {
+      box.style.display = cb.checked ? "block" : "none";
+      if (!cb.checked) {
+        ["orderDepositor", "orderDepRelation", "orderDepConfirm"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { if (el.type === "checkbox") el.checked = false; else el.value = ""; }
+        });
+      }
+    });
+  })();
 
   document.getElementById("orderForm").addEventListener("submit", async (e) =>{
     e.preventDefault();
@@ -7747,6 +7915,47 @@
       const hv = document.getElementById("hvCheckInput");
       if (!hv || !hv.checked) { alert(tt("highValueWarn", { p: formatWon(hvTotal) })); return; }
     }
+    // 입금자명이 주문자와 다른 경우: 실제 입금자명·관계·확인 체크 필수
+    let depositorNote = "";
+    const depDiffEl = document.getElementById("orderDepDiff");
+    if (depDiffEl && depDiffEl.checked) {
+      const depName = ((document.getElementById("orderDepositor") || {}).value || "").trim();
+      const depRel = ((document.getElementById("orderDepRelation") || {}).value || "").trim();
+      const depCk = document.getElementById("orderDepConfirm");
+      if (!depName || !depRel || !depCk || !depCk.checked) { alert(t("depRequired")); return; }
+      depositorNote = depName + " (" + depRel + ")";
+    }
+    // 미입금 주문이 3건 이상 쌓이면 추가 주문을 자동 보류한다 (회원/동일 전화·이메일 기준)
+    try {
+      const pCnt = await countPendingUnpaidOrders((document.getElementById("orderPhone").value || "").trim(), (document.getElementById("orderEmail").value || "").trim());
+      if (pCnt >= 3) { alert(tt("orderUnpaidBlock", { n: pCnt })); return; }
+    } catch (e) {}
+    // 결제 직전 실시간 재확인: Supabase의 최신 가격·재고·판매상태를 다시 읽어 바뀌었으면 주문을 중단한다
+    try {
+      const freshIds = orderItems.map(l => String(l.item.id));
+      const { data: freshRows, error: freshErr } = await sb.from("products").select("*").in("id", freshIds);
+      if (!freshErr && Array.isArray(freshRows)) {
+        const problems = [];
+        for (const l of orderItems) {
+          const fresh = freshRows.find(r => String(r.id) === String(l.item.id));
+          if (!fresh) { problems.push(tt("orderChangedGone", { n: l.item.title })); continue; }
+          const freshStock = stockOf(fresh);
+          if (freshStock <= 0 || l.qty > freshStock) problems.push(tt("orderChangedStock", { n: l.item.title, c: Math.max(0, freshStock) }));
+          const oldP = Number(effectivePrice(l.item)) || 0;
+          const newP = Number(effectivePrice(fresh)) || 0;
+          if (newP !== oldP) problems.push(tt("orderChangedPrice", { n: l.item.title, p: formatWon(newP) }));
+          l.item = Object.assign({}, l.item, fresh);
+          const pi = products.findIndex(p => String(p.id) === String(fresh.id));
+          if (pi > -1) products[pi] = Object.assign({}, products[pi], fresh);
+        }
+        if (problems.length) {
+          alert(t("orderChangedTitle") + "\n\n" + problems.join("\n"));
+          updateCheckoutTotal();
+          try { renderGrid(); } catch (e) {}
+          return;
+        }
+      }
+    } catch (e) {}
     // 도배 방지: 같은 브라우저에서 30초 쿨다운 (서버 트리거가 한 번 더 막는다)
     const orderCd = isGuest ? "order" : "order_" + String(currentUser.id).slice(0, 8);
     if (!cdGuard(orderCd)) return;
@@ -7813,6 +8022,7 @@
       extraNotes.push("[CUSTOMS:1]");
     }
     const countryLabel = countryCode === "OTHER" ? (otherCountry || "OTHER") : countryCode;
+    if (depositorNote) extraNotes.push("[DEPOSITOR:" + depositorNote.replace(/\]/g, ")") + "]");
     const buyer_address = `[${countryLabel}] (${zip}) ${[addr1Val, addr2Val].filter(Boolean).join(" ")}${islandNote}${extraNotes.length ? "\n" + extraNotes.join(" · ") : ""}`;
 
     const productTitle = (orderItems.map(l =>`${l.item.title} × ${l.qty}`).join(" + ") + (wantGift ? " + [서비스 화석: 랜덤]" : "")).slice(0, 300);
@@ -7862,6 +8072,12 @@
       bank: BANK_INFO
     });
     playSound("order");
+    try {
+      const pend = lsReadJSON("fossil_my_pending_orders", []);
+      const list = (Array.isArray(pend) ? pend : []).filter(x => x && x.id && (Date.now() - Number(x.at || 0)) < 24 * 3600000 && String(x.id) !== String(orderId));
+      list.push({ id: orderId, at: Date.now() });
+      localStorage.setItem("fossil_my_pending_orders", JSON.stringify(list.slice(-20)));
+    } catch (e) {}
     orderCdStamp();        // 같은 기기 60초 주문 쿨다운 시작
     cdStart(orderCd);      // 주문 접수 성공 → 쿨다운 시작
     cdLockButton(cdBtn, orderCd);
@@ -7948,6 +8164,53 @@
     } catch (e) {}
   }
 
+  // 미입금(pending) 주문이 24시간 안에 몇 건인지 센다 — 회원은 본인 주문, 비회원은 같은 전화·이메일 기준
+  async function countPendingUnpaidOrders(phoneRaw, emailRaw) {
+    const since = new Date(Date.now() - 24 * 3600000).toISOString();
+    const seen = new Set();
+    try {
+      if (sb) {
+        let q = sb.from("orders").select("id,created_at,status").eq("status", "pending").gte("created_at", since).limit(50);
+        if (currentUser) q = q.eq("user_id", currentUser.id);
+        else {
+          const last8 = String(phoneRaw || "").replace(/\D/g, "").slice(-8);
+          if (last8) q = q.ilike("buyer_phone", "%" + last8);
+          else if (emailRaw) q = q.eq("user_email", String(emailRaw).trim().toLowerCase());
+          else return 0;
+        }
+        const { data, error } = await q;
+        if (!error && Array.isArray(data)) data.forEach(o => { if (o && o.id) seen.add(String(o.id)); });
+      }
+    } catch (e) {}
+    try {
+      const local = lsReadJSON("fossil_my_pending_orders", []);
+      (Array.isArray(local) ? local : []).forEach(x => {
+        if (x && x.id && (Date.now() - Number(x.at || 0)) < 24 * 3600000) seen.add(String(x.id));
+      });
+    } catch (e) {}
+    return seen.size;
+  }
+  // ── 입금 기한 24시간 카운트다운 (주문 완료 화면 · 마이페이지 미입금 주문) ──
+  let payCdTimer = null;
+  function payHms(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  }
+  function tickPayCountdowns() {
+    const nodes = document.querySelectorAll("[data-pay-until]");
+    if (!nodes.length) return;
+    const now = Date.now();
+    nodes.forEach(el =>{
+      const until = Number(el.dataset.payUntil) || 0;
+      if (until <= now) { el.textContent = t("payDeadlinePassed"); return; }
+      el.textContent = tt(el.dataset.payLabel || "orderPayDeadline", { t: payHms(until - now) });
+    });
+  }
+  function startPayCountdown() {
+    tickPayCountdowns();
+    if (!payCdTimer) payCdTimer = setInterval(tickPayCountdowns, 1000);
+  }
   function showOrderSuccess(orderId, isGuest) {
     const form = document.getElementById("orderForm");
     const box = document.getElementById("orderSuccess");
@@ -7959,6 +8222,7 @@
         <div style="font-size:32px;"></div>
         <div style="font-weight:700;font-size:16px;">${escapeHtml(t("orderDone"))}</div>
         <div class="order-done-no" id="orderDoneNo">${escapeHtml(orderId)}</div>
+        <div class="order-done-note" id="orderPayCountdown" style="color:var(--gold);font-weight:700;font-family:var(--font-mono);font-size:13px;"></div>
         <button class="btn btn-gold" id="copyOrderNo" type="button" style="width:100%;justify-content:center;margin-bottom:10px;">${escapeHtml(t("copyOrderNo"))}</button>
         <div class="order-done-note">${escapeHtml(t("orderDoneNote"))}</div>
         <button class="btn" id="gotoGuestLookup" type="button" style="width:100%;justify-content:center;">${escapeHtml(t("gotoLookup"))}</button>
@@ -7969,6 +8233,9 @@
         <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">${escapeHtml(t("bankOwner"))}</div>
       </div>`;
     const copyBtn = document.getElementById("copyOrderNo");
+    const cdEl = document.getElementById("orderPayCountdown");
+    if (cdEl) { cdEl.dataset.payUntil = String(Date.now() + 24 * 3600000); cdEl.dataset.payLabel = "orderPayDeadline"; }
+    startPayCountdown();
     if (copyBtn) copyBtn.addEventListener("click", async () =>{
       const ok = await copyText(orderId);
       copyBtn.textContent = ok ? t("copied") : t("copyFailed");
@@ -8089,6 +8356,11 @@
     }
     await fetchUserData();
     const { data: myOrders } = await sb.from("orders").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
+    try {
+      const pend = (Array.isArray(myOrders) ? myOrders : []).filter(o => String(o.status) === "pending" && (Date.now() - new Date(o.created_at || 0).getTime()) < 24 * 3600000)
+        .map(o => ({ id: o.id, at: new Date(o.created_at || Date.now()).getTime() }));
+      localStorage.setItem("fossil_my_pending_orders", JSON.stringify(pend));
+    } catch (e) {}
 
     const savedAddr = unpackAddress(myProfile.address);
     const couponsHtml = profileCouponsHtml();
@@ -8107,6 +8379,7 @@
               <div style="font-weight:700;font-size:14px;">${escapeHtml(o.product_title)} × ${o.qty}</div>
               <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${formatWon(o.total)}</div>
               <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(o.buyer_name)} · ${escapeHtml(o.buyer_phone)}<br>${fullAddressHtml(o.buyer_address)}</div>
+              ${String(o.status) === "pending" && o.created_at ? `<div style="font-size:11.5px;color:var(--gold);font-family:var(--font-mono);" data-pay-until="${new Date(o.created_at).getTime() + 24 * 3600000}" data-pay-label="orderPayDeadline"></div>` : ""}
               ${trackInfo}
               ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${escapeHtml(o.id)}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
               ${orderActionsHtml(o)}
@@ -8135,6 +8408,7 @@
         <div class="form-group"><label for="profAddr2" id="profAddr2Label">${escapeHtml(t(countryInfo(savedAddr.country).a2))}</label><input class="form-control" id="profAddr2" value="${escapeHtml(savedAddr.addr2 || "")}"></div>
         <div class="save-feedback" id="profSaveFeedback" role="status" aria-live="polite"><span aria-hidden="true">✓</span><span>${escapeHtml(t("profileSavedShort"))}</span></div>
         <button class="btn btn-primary" id="profSaveBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="saveProfile">${escapeHtml(t("saveProfile"))}</button>
+        <button class="btn" id="openPwChangeBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;" data-i18n="changePwBtn">${escapeHtml(t("changePwBtn"))}</button>
       </form>
 
     <div class="attend-card" id="attendCard" style="display:none;">
@@ -8156,19 +8430,25 @@
         <h4>${escapeHtml(t("dataRightsTitle"))}</h4>
         <p>${escapeHtml(t("dataRightsNote"))}</p>
         <button class="btn" id="downloadMyDataBtn" type="button" style="width:100%;justify-content:center;margin-bottom:8px;">${escapeHtml(t("dataDownload"))}</button>
+        <button class="btn" id="logoutAllDevicesBtn" type="button" style="width:100%;justify-content:center;margin-bottom:8px;">${escapeHtml(t("logoutAllDevices"))}</button>
         <button class="btn" id="withdrawAccountBtn" type="button" style="width:100%;justify-content:center;color:var(--red);border-color:var(--red);">${escapeHtml(t("withdrawBtn"))}</button>
-        <p style="margin-top:8px;">${escapeHtml(t("withdrawWarn"))}</p>
+        <p style="margin-top:8px;">${escapeHtml(t("withdrawWarn30"))}</p>
       </div>
     `;
 
     fillCountrySelect(document.getElementById("profCountry"), savedAddr.country);
     applyCountryFormat("prof", savedAddr.country);
+    try { startPayCountdown(); } catch (e) {}
     box.querySelectorAll(".coa-btn").forEach(b =>b.addEventListener("click", () =>openCoa(b.dataset.oid)));
     bindOrderActions(box);
     const dlBtn = document.getElementById("downloadMyDataBtn");
     if (dlBtn) dlBtn.addEventListener("click", () => downloadMyData(myOrders || []));
     const wdBtn = document.getElementById("withdrawAccountBtn");
-    if (wdBtn) wdBtn.addEventListener("click", () => withdrawAccount());
+    if (wdBtn) wdBtn.addEventListener("click", () => openWithdrawModal());
+    const pwBtn = document.getElementById("openPwChangeBtn");
+    if (pwBtn) pwBtn.addEventListener("click", () => openPwChangeModal());
+    const loAllBtn = document.getElementById("logoutAllDevicesBtn");
+    if (loAllBtn) loAllBtn.addEventListener("click", () => logoutAllDevices());
     document.getElementById("profCountry").addEventListener("change", () =>{
       applyCountryFormat("prof", document.getElementById("profCountry").value);
     });
@@ -8386,6 +8666,7 @@
       if (!error) console.warn("orders.paid_at 컬럼이 없어 발급일은 주문일로 표시됩니다. supabase-order-paid-at.sql 을 실행해 주세요.");
     }
     if (error) { alert("Error: " + error.message); return; }
+    adminLog(wasEditing ? "주문 상태 변경" : "주문 상태 변경", oid + " " + (prevStatus || "?") + " → " + nextStatus + (number ? " / " + number : ""));
     // 입금 확인(pending → preparing 이상)부터 재고 차감 · 같은 주문에서 재차 변경해도 중복 차감 없음
     if (prevStatus === "pending" && ["preparing", "shipping", "done"].indexOf(nextStatus) > -1 && prevOrder) {
       const changed = await deductStockForOrder(prevOrder);
@@ -8440,6 +8721,7 @@
       const courier = courierByKey(key);
       const { error } = await sb.from("orders").update({ tracking_number: packed, carrier: courier ? courier.ko : "" }).eq("id", oid);
       if (error) { alert("운송장 저장 실패: " + error.message); return; }
+      adminLog("운송장 저장", oid + " " + number);
       showShareToast("운송장 번호가 저장되었습니다", null);
       await loadAdminOrders();
       return;
@@ -8766,6 +9048,10 @@
     if (btn.disabled) return;
     const email = document.getElementById("findEmail").value.trim().toLowerCase();
     if (!EMAIL_RE.test(email)) { setFindNotice(t("msgFindEmailInvalid")); return; }
+    // 비밀번호 재설정 요청 제한: 1분 쿨다운 · 10분 안에 연속 3회까지
+    const gate = pwResetGate();
+    if (gate.lockSec > 0) { setFindNotice(tt("msgResetLimit", { s: gate.lockSec })); return; }
+    if (gate.waitSec > 0) { setFindNotice(tt("msgResetWait", { s: gate.waitSec })); return; }
     btn.disabled = true;
     btn.textContent = t("msgSending");
     const redirectUrl = window.location.origin + window.location.pathname;
@@ -8779,6 +9065,7 @@
       setFindNotice(tt("msgOtpSendFail", { msg: error.message }));
       return;
     }
+    pwResetMark();
     setFindNotice(t("msgOtpSentFind"));
     document.getElementById("findCodeWrap").style.display = "block";
     document.getElementById("findCode").focus();
@@ -8832,6 +9119,8 @@
     const { data, error } = await sb.auth.updateUser({ password: pass });
     btn.disabled = false;
     if (error) { setFindNotice(tt("msgPassChangeFail", { msg: error.message })); return; }
+    try { await sb.auth.signOut({ scope: "others" }); } catch (e) {}
+    try { localStorage.removeItem("fossil_pwreset_rl"); } catch (e) {}
     if (data && data.user) currentUser = data.user;
     await fetchUserData();
     syncAuthUI();
@@ -8873,6 +9162,158 @@
     findLinks.style.display = findMode ? "none" : (isSign ? "none" : "flex");
   }
 
+  /* ── 2026-12-16 보안·보호 기능 (로그인 기록 안내 · 비밀번호 · 임시메일 차단 · 관리자 알림) ── */
+  const DISPOSABLE_DOMAINS = ["mailinator.com", "guerrillamail.com", "sharklasers.com", "grr.la", "guerrillamailblock.com", "10minutemail.com", "10minutemail.net", "tempmail.com", "temp-mail.org", "tempmail.net", "yopmail.com", "yopmail.fr", "trashmail.com", "trashmail.net", "maildrop.cc", "dispostable.com", "getnada.com", "nada.email", "mintemail.com", "mytemp.email", "tempr.email", "throwawaymail.com", "fakemailgenerator.com", "emailondeck.com", "mailnesia.com", "spamgourmet.com", "mohmal.com", "email-temp.com", "tmpmail.org", "tmpmail.net", "burnermail.io", "luxusmail.org", "1secmail.com", "1secmail.net", "1secmail.org", "fexpost.com", "fexbox.org", "mail.tm", "mail.cx", "tempmailo.com", "emailfake.com", "fakeinbox.com", "tempinbox.com", "mailsac.com", "inboxkitten.com", "moakt.com", "anonbox.net", "getairmail.com", "spambox.us", "mailcatch.com", "trash-mail.com", "byom.de", "discard.email"];
+  function isDisposableEmail(email) {
+    const at = String(email || "").lastIndexOf("@");
+    if (at < 0) return false;
+    const dom = String(email).slice(at + 1).toLowerCase().trim();
+    if (!dom) return false;
+    return DISPOSABLE_DOMAINS.some(d => dom === d || dom.endsWith("." + d));
+  }
+  function deviceSummary() {
+    const ua = String(navigator.userAgent || "");
+    const dev = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/i.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Macintosh|Mac OS X/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "Unknown";
+    const br = /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
+    return dev + " · " + br;
+  }
+  function showLoginInfoBanner(msg) {
+    try {
+      let el = document.getElementById("loginInfoBanner");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "loginInfoBanner";
+        el.className = "login-info-banner";
+        el.setAttribute("role", "status");
+        el.innerHTML = '<span id="loginInfoBannerText"></span><button type="button">×</button>';
+        document.body.appendChild(el);
+        el.querySelector("button").setAttribute("aria-label", t("ariaClose"));
+        el.querySelector("button").addEventListener("click", () => el.classList.remove("show"));
+      }
+      el.querySelector("#loginInfoBannerText").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showLoginInfoBanner._t);
+      showLoginInfoBanner._t = setTimeout(() => el.classList.remove("show"), 9000);
+    } catch (e) {}
+  }
+  function noteLoginSession(user, firstDeviceNotice) {
+    if (!user) return;
+    try {
+      const key = "fossil_login_meta_" + user.id;
+      const prev = lsReadJSON(key, null);
+      const nowIso = new Date().toISOString();
+      const dev = deviceSummary();
+      const seenFlag = "fossil_login_noted_" + user.id;
+      let already = false;
+      try { already = !!sessionStorage.getItem(seenFlag); } catch (e) {}
+      if (!already) {
+        if (prev && prev.at) {
+          const d = new Date(prev.at);
+          const p = n => String(n).padStart(2, "0");
+          const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+          showLoginInfoBanner(tt("loginPrevSession", { t: when, d: prev.device || "-" }));
+        } else if (firstDeviceNotice) {
+          showLoginInfoBanner(t("loginFirstDeviceNotice"));
+        }
+        try { sessionStorage.setItem(seenFlag, "1"); } catch (e) {}
+      }
+      localStorage.setItem(key, JSON.stringify({ at: nowIso, device: dev }));
+    } catch (e) {}
+  }
+  function sendAdminLoginAlert() {
+    try {
+      if (!isAdmin()) return;
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      let tz = "";
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+      sendMailEvent("inquiry", { inquiry: {
+        id: "ADMIN_LOGIN",
+        title: "[ADMIN_LOGIN] 관리자 로그인 알림",
+        type: "ADMIN_LOGIN",
+        body: `관리자 계정으로 로그인했습니다.\n시각: ${when} (${tz})\n기기: ${deviceSummary()}\n화면: ${window.screen ? window.screen.width + "×" + window.screen.height : "-"}\n계정: ${(currentUser && currentUser.email) || ""}\n접속 주소: ${location.origin + location.pathname}`,
+        author: (currentUser && currentUser.email) || "",
+        created_at: new Date().toISOString(),
+        lang: "ko"
+      } });
+    } catch (e) {}
+  }
+  function openPwChangeModal() {
+    if (!currentUser || !sb) return;
+    ["pwCurInput", "pwNewInput", "pwNew2Input"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    const err = document.getElementById("pwChangeErr");
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    document.getElementById("pwChangeModal").classList.add("open");
+    setTimeout(() => { try { document.getElementById("pwCurInput").focus(); } catch (e) {} }, 60);
+  }
+  async function submitPwChange(e) {
+    if (e) e.preventDefault();
+    if (!currentUser || !sb) return;
+    const cur = (document.getElementById("pwCurInput") || {}).value || "";
+    const np = (document.getElementById("pwNewInput") || {}).value || "";
+    const np2 = (document.getElementById("pwNew2Input") || {}).value || "";
+    const err = document.getElementById("pwChangeErr");
+    const showErr = (m) => { if (err) { err.textContent = m; err.style.display = "block"; } };
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    if (!cur) { showErr(t("msgEnterPassword")); return; }
+    const pwInfo = passwordStrength(np);
+    if (!pwInfo.ok) { showErr(pwInfo.common ? t("msgPwCommon") : t("msgPwWeak")); return; }
+    if (np !== np2) { showErr(t("msgPassMismatch")); return; }
+    if (np === cur) { showErr(t("pwChangeSame")); return; }
+    const btn = document.getElementById("pwChangeSubmitBtn");
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+    try {
+      // 현재 비밀번호 재확인
+      const { error: vErr } = await sb.auth.signInWithPassword({ email: String(currentUser.email || ""), password: cur });
+      if (vErr) { showErr(vErr.message === "Invalid login credentials" ? t("pwChangeWrong") : (vErr.message || t("pwChangeWrong"))); return; }
+      const { error: uErr } = await sb.auth.updateUser({ password: np });
+      if (uErr) { showErr(tt("msgPassChangeFail", { msg: uErr.message || "" })); return; }
+      // 다른 기기 세션 모두 해제 (현재 기기는 유지)
+      let othersOk = false;
+      try {
+        const { error: sErr } = await sb.auth.signOut({ scope: "others" });
+        othersOk = !sErr;
+      } catch (e) {}
+      try { document.getElementById("pwChangeModal").classList.remove("open"); } catch (e) {}
+      const msg = t(othersOk ? "pwChangeDoneOthers" : "msgPassChanged");
+      try { showShareToast(msg, null); } catch (e) {}
+      try { alert(msg); } catch (e) {}
+    } finally {
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    }
+  }
+  async function logoutAllDevices() {
+    if (!sb) return;
+    if (!window.confirm(t("logoutAllConfirm"))) return;
+    try { await sb.auth.signOut({ scope: "global" }); } catch (e) {}
+    try { localStorage.setItem(AUTH_SYNC_KEY, "out:" + Date.now()); } catch (e) {}
+    await remoteSignOut();
+    try { alert(t("logoutAllDone")); } catch (e) {}
+  }
+  // 비밀번호 재설정 요청: 1분 쿨다운 · 10분 안에 3회 넘으면 제한
+  function pwResetGate() {
+    const now = Date.now();
+    const st = lsReadJSON("fossil_pwreset_rl", null) || { last: 0, times: [] };
+    const times = (Array.isArray(st.times) ? st.times : []).filter(x => now - x < 10 * 60 * 1000);
+    if (times.length >= 3) {
+      const sec = Math.ceil((times[times.length - 1] + 10 * 60 * 1000 - now) / 1000);
+      if (sec > 0) return { waitSec: 0, lockSec: sec };
+    }
+    const last = Number(st.last || 0);
+    if (last && now - last < 60000) return { waitSec: Math.ceil((60000 - (now - last)) / 1000), lockSec: 0 };
+    return { waitSec: 0, lockSec: 0 };
+  }
+  function pwResetMark() {
+    const now = Date.now();
+    const st = lsReadJSON("fossil_pwreset_rl", null) || { last: 0, times: [] };
+    const times = (Array.isArray(st.times) ? st.times : []).filter(x => now - x < 10 * 60 * 1000).concat([now]);
+    try { localStorage.setItem("fossil_pwreset_rl", JSON.stringify({ last: now, times })); } catch (e) {}
+  }
+  (function bindPwChangeForm() {
+    const f = document.getElementById("pwChangeForm");
+    if (f) f.addEventListener("submit", submitPwChange);
+  })();
   document.getElementById("authBtn").addEventListener("click", async () =>{
     if (currentUser) {
       await sb.auth.signOut();
@@ -8924,6 +9365,8 @@
     if (btn.disabled) return;
     const email = document.getElementById("authEmail").value.trim().toLowerCase();
     if (!email) { showAuthNotice(t("msgEnterEmailFirst")); return; }
+    if (!EMAIL_RE.test(email)) { showAuthNotice(t("msgEmailFormat")); return; }
+    if (isDisposableEmail(email)) { showAuthNotice(t("msgDisposableEmail")); return; }
     // Check duplicate email via SECURITY DEFINER RPC
     const { data: exists, error: dupErr } = await sb.rpc("email_exists", { p_email: email });
     if (!dupErr && exists) {
@@ -9011,6 +9454,10 @@
         showAuthNotice(t("msgEmailFormat"));
         return;
       }
+      if (isDisposableEmail(email)) {
+        showAuthNotice(t("msgDisposableEmail"));
+        return;
+      }
       const unameCheck = await checkUsernameExists(username);
       if (unameCheck.exists) {
         showAuthNotice(t("msgUsernameTaken"));
@@ -9077,9 +9524,12 @@
       }
       loginFailClear();
       currentUser = data.user;
+      if (await handleWithdrawnAccount(currentUser)) return;   // 탈퇴 후 30일 지난 계정 → 정리·로그아웃
       await fetchUserData();
       document.getElementById("authModal").classList.remove("open");
       syncAuthUI();
+      noteLoginSession(currentUser, true);
+      if (isAdmin()) sendAdminLoginAlert();
       // 로그인하면 상세 페이지의 후기 작성 권한 안내도 바로 갱신한다
       if (currentId && document.getElementById("productPage").classList.contains("open")) renderReviews(currentId);
     }
@@ -9178,8 +9628,6 @@
   }
 
   let inqFilterUnreplied = false;
-
-  document.getElementById("openInquiriesBtn").addEventListener("click", openInquiriesModal);
 
   document.getElementById("inquiryForm").addEventListener("submit", async (e) =>{
     e.preventDefault();
@@ -10018,6 +10466,7 @@
       ({ error } = await sb.from("products").insert({ id: "item-" + Date.now(), ...payload, photo: photo || null }));
     }
     if (error) { alert("Error: " + error.message); return; }
+    adminLog(wasEditing ? "상품 수정" : "상품 등록", (payload.title || "") + (wasEditing ? " (" + wasEditing + ")" : ""));
     // 할인·타임세일·재고 1개로 줄었을 때 찜한 회원에게 메일 알림
     if (wasEditing && beforeProduct) await notifyWishlistUsers(beforeProduct, Object.assign({}, beforeProduct, payload, { id: wasEditing }));
     closeAddModal();
@@ -10411,8 +10860,44 @@
 
   // 정품 인증서 인쇄 / PDF 저장 (구매자 전용 · 내 주문/비회원 주문 조회에서 연다)
   document.getElementById("coaPrintBtn").addEventListener("click", () =>{ window.print(); });
-  // 우측 하단 플로팅 버튼: 상품 문의 = 고객 문의 센터
-  document.getElementById("fabAsk").addEventListener("click", openInquiriesModal);
+  // 우측 하단 접이식 문의 메뉴: 토글 한 번으로 인스타그램 · 유튜브 · Support · 사이트 문의 4개가 펼쳐진다
+  const fabToggle = document.getElementById("fabToggle");
+  const fabMenu = document.getElementById("fabMenu");
+  function setFabMenu(open) {
+    if (!fabToggle || !fabMenu) return;
+    fabMenu.classList.toggle("open", !!open);
+    fabMenu.setAttribute("aria-hidden", open ? "false" : "true");
+    fabToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (fabToggle && fabMenu) {
+    fabToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setFabMenu(!fabMenu.classList.contains("open"));
+    });
+    document.getElementById("fabAsk").addEventListener("click", () => {
+      setFabMenu(false);
+      openInquiriesModal();
+    });
+    ["fabInsta", "fabYouTube", "fabSupport"].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link) link.addEventListener("click", () => setFabMenu(false));
+    });
+    // 바깥을 누르면 닫힌다
+    document.addEventListener("click", (e) => {
+      if (!fabMenu.classList.contains("open")) return;
+      const dock = document.getElementById("fabDock");
+      if (dock && !dock.contains(e.target)) setFabMenu(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && fabMenu.classList.contains("open")) { setFabMenu(false); fabToggle.focus(); }
+    });
+    // 다른 모달이 열리면 접어 둔다
+    document.querySelectorAll(".modal-backdrop").forEach((m) => {
+      new MutationObserver(() => {
+        if (m.classList.contains("open")) setFabMenu(false);
+      }).observe(m, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
 
 
   /* ===== 순수 JS QR 코드 생성기 (외부 CDN 없이 항상 동작) =====
@@ -11809,14 +12294,24 @@
     if (!sb) return { error: { message: "no-client" }, server: false };
     if (!placeBidRpcMissing) {
       try {
-        const { error } = await sb.rpc("place_bid", {
+        const { data, error } = await sb.rpc("place_bid", {
           p_item_id: String(payload.product_id),
           p_bidder_name: payload.bidder_name || "",
           p_bidder_email: payload.bidder_email || null,
           p_bidder_phone: payload.bidder_phone || null,
           p_amount: Number(payload.amount) || 0
         });
-        if (!error) return { error: null, server: true };
+        if (!error) {
+          // place_bid 는 거부 시에도 error 없이 { ok:false, error:'too_low' } 같은 jsonb 를 돌려준다
+          if (data && data.ok === false) {
+            const code = String(data.error || data.reason || "rejected");
+            const msg = code === "too_low" ? tt("aucTooLow", { p: formatWon(Number(data.min) || 0) })
+              : code === "closed" ? t("aucClosedNote")
+              : code;
+            return { error: { message: msg, code: code, data: data }, server: true };
+          }
+          return { error: null, server: true, data: data };
+        }
         const code = String((error && (error.code || "")) + " " + (error && (error.message || "")) + " " + (error && (error.details || "")));
         if (/PGRST202|404|does not exist|Could not find the function|schema cache/i.test(code)) {
           placeBidRpcMissing = true;
@@ -11907,6 +12402,7 @@
           </div>
           <div class="form-group"><label>${escapeHtml(t("aucEmail"))}</label><input class="form-control" id="aucEmail" type="email" value="${escapeHtml(email)}"></div>
           <div class="form-group"><label>${escapeHtml(tt("aucYourBidLabel", { p: formatWon(min) }))}</label><input class="form-control" id="aucAmount" type="number" min="${min}" step="${Math.max(1, Number(info.step) || 1000)}" value="${min}" inputmode="numeric" required></div>
+          <div class="auc-nocancel" role="note">${escapeHtml(t("aucNoCancelShort"))}</div>
           <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center;">${escapeHtml(tt("aucBidBtn", { p: formatWon(min) }))}</button>
           ${Number(info.buynow) > 0 ? `<button class="btn auc-buynow" type="button" data-buynow="${escapeHtml(item.id)}" style="width:100%;justify-content:center;margin-top:6px;">${escapeHtml(tt("aucBuyNow", { p: formatWon(info.buynow) }))}</button>` : ""}
           <div class="auc-note" id="aucNote">${escapeHtml(t("aucRuleNote"))}</div>
@@ -11924,6 +12420,26 @@
     if (form) form.addEventListener("submit", onBidSubmit);
     const bn = box.querySelector("[data-buynow]");
     if (bn) bn.addEventListener("click", () => auctionBuyNow(item));
+  }
+  // 미입금 경매 낙찰 이력(최근 30일, pending 주문 중 경매 상품) 2건 이상이면 입찰 제한
+  async function bidBlockedByUnpaid() {
+    try {
+      if (!sb) return false;
+      const email = ((document.getElementById("aucEmail") || {}).value || "").trim().toLowerCase();
+      const phone = ((document.getElementById("aucPhone") || {}).value || "").replace(/\D/g, "").slice(-8);
+      const auctionIds = new Set(products.filter(p => auctionInfoOf(p)).map(p => String(p.id)));
+      if (!auctionIds.size) return false;
+      let q = sb.from("orders").select("id,product_id,status,created_at").eq("status", "pending")
+        .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(100);
+      if (currentUser) q = q.eq("user_id", currentUser.id);
+      else if (phone) q = q.ilike("buyer_phone", "%" + phone);
+      else if (email) q = q.eq("user_email", email);
+      else return false;
+      const { data, error } = await q;
+      if (error || !Array.isArray(data)) return false;
+      const cnt = data.filter(o => o && auctionIds.has(String(o.product_id || ""))).length;
+      return cnt >= 2;
+    } catch (e) { return false; }
   }
   async function onBidSubmit(e) {
     e.preventDefault();
@@ -11943,10 +12459,33 @@
     const amount = Math.round(Number(document.getElementById("aucAmount").value) || 0);
     if (!name) { say(t("aucNeedName"), "err"); return; }
     if (isHoneypotFilled("aucWebsite")) { say(t("msgSpamBlocked"), "err"); return; }
-    if (!formCooldown("bid_" + item.id, 5000)) { say(t("msgSlowDown"), "err"); return; }
+    // 13) 관리자(판매자) 계정은 본인 경매 상품에 입찰할 수 없다
+    if (isAdmin()) { say(t("aucAdminBlock"), "err"); return; }
+    // 16) 마감 직전 연속 입찰 폭주 방지: 같은 상품 1.5초 쿨다운
+    if (!formCooldown("bid_" + item.id, 1500)) { say(t("aucBidCooldown"), "err"); return; }
     if (isBlacklisted(email, phone)) { say(t("blackBlocked"), "err"); return; }
     const min = auctionMinBid(item);
     if (amount < min) { say(tt("aucTooLow", { p: formatWon(min) }), "err"); return; }
+    // 14) 현재 최고 입찰자는 자기 입찰을 덮어쓸 수 없다 (자전 입찰 방지)
+    const prevTopNow = auctionBidsOf(item.id)[0] || null;
+    if (prevTopNow) {
+      const topEmail = String(prevTopNow.bidder_email || "").trim().toLowerCase();
+      const myEmail = email.trim().toLowerCase();
+      const topPhone = String(prevTopNow.bidder_phone || "").replace(/\D/g, "").slice(-8);
+      const myPhone = phone.replace(/\D/g, "").slice(-8);
+      const sameEmail = !!(topEmail && myEmail && topEmail === myEmail);
+      const samePhone = !!(topPhone && myPhone && topPhone === myPhone);
+      const sameNameOnly = !(topEmail || topPhone) && String(prevTopNow.bidder_name || "").trim() === name;
+      if (sameEmail || samePhone || sameNameOnly) { say(t("aucSelfBid"), "err"); return; }
+    }
+    // 15) 현재가의 10배 초과 오입력 차단 + 고액 입찰 2차 확인
+    const curBase = auctionTopOf(item.id) || Math.max(0, Number(info.start) || 0);
+    if (curBase > 0 && amount > curBase * 10) { say(t("aucBidTooHigh10"), "err"); return; }
+    if (amount >= 500000) {
+      if (!window.confirm(tt("aucHighConfirm", { p: formatWon(amount) }))) return;
+    }
+    // 17) 미입금 낙찰(경매 상품의 미입금 주문)이 2건 이상이면 입찰을 자동 제한한다
+    if (await bidBlockedByUnpaid()) { say(t("aucUnpaidBlocked"), "err"); return; }
     const btn = form.querySelector('button[type="submit"]');
     if (btn) { btn.disabled = true; btn.textContent = t("aucSending"); }
     try {
@@ -12465,12 +13004,31 @@
     const row = orderCache[oid] || {};
     let ok = false;
     let viaRpc = false;
+    let rpcErrMsg = "";
+    const rpcMissing = (e) => /PGRST202|404|does not exist|schema cache|Could not find the function/i.test(String((e && (e.code || "")) + " " + (e && (e.message || "")) + " " + (e && (e.details || ""))));
     try {
-      const { data, error } = await sb.rpc("cancel_order", { p_order_id: oid, p_phone: phone || null });
-      if (!error) { ok = true; viaRpc = true; }
+      // 새 서버 취소 RPC(포인트·쿠폰·재고까지 원자적 복구) 우선
+      const { data, error } = await sb.rpc("cancel_order_safe", { p_order_id: oid, p_phone: phone || null });
+      if (!error) {
+        if (data && data.ok === false) {
+          const code = String(data.error || "");
+          if (code === "already_cancelled") { ok = true; viaRpc = true; }
+          else rpcErrMsg = code === "forbidden" || code === "not_found" ? t("cancelFail") : code;
+        } else { ok = true; viaRpc = true; }
+      } else if (!rpcMissing(error)) {
+        rpcErrMsg = error.message || t("cancelFail");
+      }
     } catch (e) {}
-    if (!ok) {
-      // RPC(supabase-order-cancel.sql)가 아직 없을 때: 로그인 본인이나 관리자만 직접 바꿈
+    if (!ok && !rpcErrMsg) {
+      // cancel_order_safe 미설치 → 기존 cancel_order 로 폴백
+      try {
+        const { error } = await sb.rpc("cancel_order", { p_order_id: oid, p_phone: phone || null });
+        if (!error) { ok = true; viaRpc = true; }
+        else if (!rpcMissing(error)) rpcErrMsg = error.message || t("cancelFail");
+      } catch (e) {}
+    }
+    if (!ok && !rpcErrMsg) {
+      // 두 RPC 모두 미설치일 때: 로그인 본인이나 관리자만 직접 바꿈
       if (!currentUser) { alert(t("cancelFail")); return false; }
       const own = row.user_id && String(row.user_id) === String(currentUser.id);
       if (!own && !isAdmin()) { alert(t("cancelFail")); return false; }
@@ -12478,7 +13036,12 @@
       if (error) { alert(t("cancelFail") + "\n" + error.message); return false; }
       ok = true;
     }
+    if (!ok && rpcErrMsg) { alert(t("cancelFail") + "\n" + rpcErrMsg); return false; }
     if (ok) {
+      try {
+        const pend = lsReadJSON("fossil_my_pending_orders", []);
+        localStorage.setItem("fossil_my_pending_orders", JSON.stringify((Array.isArray(pend) ? pend : []).filter(x => x && String(x.id) !== String(oid))));
+      } catch (e) {}
       // RPC는 서버에서 재고·할인권을 되돌리므로, 직접 업데이트했을 때만 여기서 복구한다(이중 복구 방지)
       if (!viaRpc) {
         try { await restoreOrderStock(row); } catch (e) {}
@@ -12805,8 +13368,8 @@
         if (session && session.user) {
           currentUser = session.user;
           applyWishlistForUser(currentUser);   // 이 계정의 찜만 불러온다
-          await fetchUserData();
-          syncAuthUI();
+          const wdExpired = await handleWithdrawnAccount(currentUser);
+          if (!wdExpired) { await fetchUserData(); syncAuthUI(); noteLoginSession(currentUser, false); }
         } else {
           toastTimer = setTimeout(() =>maybeShowGuestToast(false), 3500);
         }
@@ -12815,7 +13378,8 @@
             currentUser = session ? session.user : null;
             if (currentUser) {
               applyWishlistForUser(currentUser);
-              await fetchUserData();
+              const wdExpired = await handleWithdrawnAccount(currentUser);
+              if (!wdExpired) await fetchUserData();
             } else {
               clearWishlistOnLogout();
             }
@@ -14748,12 +15312,24 @@
     let ok = 0;
     for (const o of stale) {
       try {
-        const { error } = await sb.rpc("cancel_order", { p_order_id: o.id, p_phone: null });
-        if (!error) ok++;
-        else {
-          const { error: e2 } = await sb.from("orders").update({ status: "cancelled" }).eq("id", o.id).eq("status", "pending");
-          if (!e2) { ok++; try { await restoreOrderStock(o); } catch (e) {} }
+        // cancel_order_safe(포인트·쿠폰·재고 원자적 복구) 우선 → 미설치면 cancel_order → 직접 업데이트
+        let cancelled = false;
+        const api = await sb.rpc("cancel_order_safe", { p_order_id: o.id, p_phone: null });
+        if (!api.error) {
+          if (!api.data || api.data.ok !== false) cancelled = true;
+        } else {
+          const c = String((api.error.code || "") + " " + (api.error.message || ""));
+          if (!/PGRST202|404|does not exist|schema cache|Could not find the function/i.test(c)) {
+            // 서버가 실제 거부(예: 이미 취소)했으면 다음 주문으로 넘어간다
+            continue;
+          }
+          const old = await sb.rpc("cancel_order", { p_order_id: o.id, p_phone: null });
+          if (!old.error) cancelled = true;
         }
+        if (cancelled) { ok++; continue; }
+        if (!api.error) continue;   // safe RPC 가 정상 응답했지만 ok:false
+        const { error: e2 } = await sb.from("orders").update({ status: "cancelled" }).eq("id", o.id).eq("status", "pending");
+        if (!e2) { ok++; try { await restoreOrderStock(o); } catch (e) {} }
       } catch (e) {}
     }
     adminLog("미입금 일괄취소", ok + "건");
@@ -16423,31 +16999,124 @@
     } catch (e) { alert(String((e && e.message) || e)); }
   }
 
-  // ── 회원 탈퇴: 프로필·찜·장바구니 등 개인정보 파기 후 로그아웃 ──────────
-  async function withdrawAccount() {
+  // ── 회원 탈퇴: 현재 비밀번호 확인 → 30일 유예 → 30일 안에 로그인하면 원래 계정 복구 ──
+  const WITHDRAW_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
+  let withdrawHandledUid = "", withdrawHandledAt = 0;
+  function schemaMissingErr(e) {
+    const c = String((e && e.code || "") + " " + (e && e.message || "") + " " + (e && e.details || ""));
+    return /42703|42883|PGRST202|PGRST204|404|does not exist|Could not find the function|schema cache|deleted_at/i.test(c);
+  }
+  function openWithdrawModal() {
     if (!currentUser || !sb) return;
-    if (!window.confirm(t("withdrawWarn"))) return;
-    const code = String(Math.floor(1000 + Math.random() * 9000));
-    let typed = null;
-    try { typed = window.prompt(tt("adminReconfirmAsk", { c: code }), ""); } catch (e) { typed = null; }
-    if (typed === null || String(typed).trim() !== code) { alert(t("adminReconfirmFail")); return; }
+    const m = document.getElementById("withdrawModal");
+    const err = document.getElementById("withdrawPwErr");
+    const inp = document.getElementById("withdrawPwInput");
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    if (inp) inp.value = "";
+    if (m) m.classList.add("open");
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+  }
+  async function wipeProfileFallback() {
+    // SQL(탈퇴 유예 스키마·RPC) 미설치 시 안전 폴백: 기존처럼 개인정보를 바로 지운다
     try {
       await sb.from("profiles").upsert({
         id: currentUser.id, email: "", full_name: "", phone: "", address: "", wishlist: []
       }, { onConflict: "id" });
     } catch (e) {}
     try { await sb.from("inquiries").update({ author_name: "withdrawn" }).eq("user_id", currentUser.id); } catch (e) {}
-    try { localStorage.removeItem("fossil_cart"); } catch (e) {}
-    try { localStorage.removeItem(WISH_LEGACY_KEY); } catch (e) {}
-    try { writeWishList(wishKeyFor(), []); } catch (e) {}
-    cart = [];
-    try { saveCart(); updateCartBadge(); } catch (e) {}
-    myCoupons = [];
-    myProfile = { full_name: "", phone: "", address: "" };
-    try { document.getElementById("profileModal").classList.remove("open"); } catch (e) {}
-    await remoteSignOut();
-    alert(t("withdrawDone"));
   }
+  async function submitWithdrawPassword(e) {
+    if (e) e.preventDefault();
+    if (!currentUser || !sb) return;
+    const inp = document.getElementById("withdrawPwInput");
+    const err = document.getElementById("withdrawPwErr");
+    const btn = document.getElementById("withdrawPwSubmitBtn");
+    const pw = String((inp && inp.value) || "");
+    const showErr = (msg) => { if (err) { err.textContent = msg; err.style.display = "block"; } };
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    if (!pw) { showErr(t("withdrawPwRequired")); return; }
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+    try {
+      // 1) 현재 비밀번호 재확인 — 틀리면 여기서 중단
+      const email = String(currentUser.email || "");
+      const { error: pwErr } = await sb.auth.signInWithPassword({ email, password: pw });
+      if (pwErr) {
+        showErr(pwErr.message === "Invalid login credentials" ? t("withdrawPwWrong") : (pwErr.message || t("withdrawPwWrong")));
+        return;
+      }
+      // 2) 30일 유예 탈퇴 접수: 서버 RPC 우선 → deleted_at 직접 설정 → SQL 미설치 시 기존 방식 폴백
+      let graceOk = false, fallbackWipe = false;
+      try {
+        const { data, error: e1 } = await sb.rpc("request_account_withdrawal");
+        if (!e1) {
+          if (data && data.ok === false) { showErr(String(data.error || "request_failed")); return; }
+          graceOk = true;
+        } else if (schemaMissingErr(e1)) {
+          const { error: e2 } = await sb.from("profiles").update({ deleted_at: new Date().toISOString() }).eq("id", currentUser.id);
+          if (!e2) graceOk = true;
+          else if (schemaMissingErr(e2)) fallbackWipe = true;
+          else { showErr(String(e2.message || "request_failed")); return; }
+        } else { showErr(String(e1.message || "request_failed")); return; }
+      } catch (ex) { fallbackWipe = true; }
+      if (fallbackWipe) await wipeProfileFallback();
+      try { document.getElementById("withdrawModal").classList.remove("open"); } catch (e) {}
+      try { document.getElementById("profileModal").classList.remove("open"); } catch (e) {}
+      cart = [];
+      try { saveCart(); updateCartBadge(); } catch (e) {}
+      myCoupons = [];
+      await remoteSignOut();
+      alert(graceOk ? t("withdrawGraceDone") : t("withdrawDone"));
+    } finally {
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    }
+  }
+  // 로그인·세션 복구 시 탈퇴 유예 계정 처리. true = 만료되어 로그아웃됨(로그인 중단)
+  async function handleWithdrawnAccount(user) {
+    if (!sb || !user) return false;
+    const now = Date.now();
+    if (withdrawHandledUid === user.id && now - withdrawHandledAt < 5000) return false;
+    let prof = null;
+    try {
+      const { data, error } = await sb.from("profiles").select("deleted_at").eq("id", user.id).maybeSingle();
+      if (error) return false;   // SQL 미설치(deleted_at 컬럼 없음) → 기존처럼 사용
+      prof = data;
+    } catch (e) { return false; }
+    if (!prof || !prof.deleted_at) return false;
+    const at = new Date(prof.deleted_at).getTime();
+    if (!Number.isFinite(at)) return false;
+    withdrawHandledUid = user.id; withdrawHandledAt = now;
+    if ((Date.now() - at) <= WITHDRAW_GRACE_MS) {
+      // 30일 이내 → 원래 계정(포인트·쿠폰·주문내역·찜) 그대로 복구
+      let restored = false;
+      try {
+        const { data, error } = await sb.rpc("restore_my_account");
+        if (!error && data && data.ok === true) restored = true;
+        else if (error && schemaMissingErr(error)) {
+          const { error: e2 } = await sb.from("profiles").update({ deleted_at: null }).eq("id", user.id);
+          restored = !e2;
+        }
+      } catch (e) {}
+      if (restored) {
+        try { showShareToast(t("accountRestoredNotice"), null); } catch (e) {}
+        try { alert(t("accountRestoredNotice")); } catch (e) {}
+      }
+      return false;
+    }
+    // 30일 경과 → 만료 계정 정리(같은 이메일로 새로 가입 가능) 후 로그아웃
+    try {
+      const { error } = await sb.rpc("purge_expired_my_account");
+      if (error && schemaMissingErr(error)) await wipeProfileFallback();
+    } catch (e) {}
+    try { await remoteSignOut(); } catch (e) {}
+    currentUser = null;
+    try { syncAuthUI(); } catch (e) {}
+    try { alert(t("accountExpiredNotice")); } catch (e) {}
+    return true;
+  }
+  (function bindWithdrawModal() {
+    const form = document.getElementById("withdrawPwForm");
+    if (form) form.addEventListener("submit", submitWithdrawPassword);
+  })();
 
   // ── 할인·선물코드 5회 오입력 → 2분 잠금 ────────────────────────────────
   const PROMO_FAIL_KEY = "fossil_promo_fail";
@@ -16541,6 +17210,66 @@
   initAdvFilter();
   initCookieConsent();
   initSecurityAddon();
+  /* ===== 2026-12-16 보안·보호 추가 (URL 정리 · 외부 링크 화이트리스트 · 상품 사진 보호) ===== */
+  function sanitizeUrlParams() {
+    try {
+      const q = new URLSearchParams(location.search);
+      let changed = false;
+      const langV = q.get("lang");
+      if (langV !== null && (!/^[A-Za-z-]{2,7}$/.test(langV) || !(window.FOSSIL_LOCALES && window.FOSSIL_LOCALES[langV]))) { q.delete("lang"); changed = true; }
+      const itemV = q.get("item");
+      if (itemV !== null && !/^[A-Za-z0-9_-]{1,80}$/.test(itemV)) { q.delete("item"); changed = true; }
+      ["wish", "cart"].forEach(k => {
+        const v = q.get(k);
+        if (v === null) return;
+        const clean = v.split(",").map(s => s.trim()).filter(s => /^[A-Za-z0-9_-]{1,80}$/.test(s));
+        if (!clean.length) { q.delete(k); changed = true; }
+        else if (clean.join(",") !== v) { q.set(k, clean.join(",")); changed = true; }
+      });
+      const ng = q.get("nogeo");
+      if (ng !== null && ng !== "1") { q.delete("nogeo"); changed = true; }
+      if (changed) {
+        const qs = q.toString();
+        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + (location.hash || ""));
+      }
+      // 남은 용의값(스크립트 태그 등)이 주소에 있으면 파라미터를 통째로 비운다
+      if (/[<>"'`()]/.test(decodeURIComponent(location.search || ""))) {
+        history.replaceState(null, "", location.pathname + (location.hash || ""));
+      }
+    } catch (e) {}
+  }
+  sanitizeUrlParams();
+
+  /* 27) 외부 링크 화이트리스트: 허용된 도메인으로만 이동한다 */
+  const EXT_LINK_ALLOWED = ["youtube.com", "youtu.be", "instagram.com", "wikipedia.org", "wikimedia.org", "paleobiodb.org", "gbif.org", "catalogueoflife.org", "epost.go.kr", "cjlogistics.com", "lotteglogis.com", "ilogen.com", "hanjin.com", "naver.com", "google.com", "github.io"];
+  function extHostAllowed(host) {
+    const h = String(host || "").toLowerCase();
+    return EXT_LINK_ALLOWED.some(d => h === d || h.endsWith("." + d));
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    const href = String(a.getAttribute("href") || "").trim();
+    if (!/^https?:\/\//i.test(href)) return;      // 상대경로 · mailto · tel 은 그대로
+    let u;
+    try { u = new URL(href, location.href); } catch (err) { e.preventDefault(); return; }
+    if (u.origin === location.origin) return;
+    if (!extHostAllowed(u.hostname)) {
+      e.preventDefault();
+      e.stopPropagation();
+      try { showShareToast(t("extLinkBlocked"), null); } catch (err) {}
+    }
+  }, true);
+
+  /* 28) 상품 원본 사진에만 우클릭·드래그 방지 */
+  const PROTECTED_IMG_SEL = ".card-media img, .pd-gallery img, .pd-thumb img, .recent-card-media img, .coa-photo img, #lbImg";
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target && e.target.closest && e.target.closest(PROTECTED_IMG_SEL)) e.preventDefault();
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target && e.target.closest && e.target.closest(PROTECTED_IMG_SEL)) e.preventDefault();
+  });
+
   init();
 })();
 </script>
