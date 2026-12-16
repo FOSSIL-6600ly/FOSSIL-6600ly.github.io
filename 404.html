@@ -4465,7 +4465,10 @@
   }
 
   // 관리자 화면 전용: 저장된 구조화 주소를 국가·우편번호·주/도시·기본·상세까지 읽기 좋게 편다
+  // 서버가 남기는 내부 표시([STOCKDONE:1])는 화면·메일에 보이지 않게 지운다
+  function stripStockMarker(v) { return String(v || "").replace(/\s*\[STOCKDONE:1\]/g, ""); }
   function fullAddressText(raw) {
+    raw = stripStockMarker(raw);
     const a = unpackAddress(raw);
     if (!a.addr1 && !a.addr2 && !a.zip) return String(raw || "-");
     const info = countryInfo(a.country);
@@ -4478,6 +4481,7 @@
     return head.join(" · ") + (body ? "\n" + body : "");
   }
   function fullAddressHtml(raw) {
+    raw = stripStockMarker(raw);
     return escapeHtml(fullAddressText(raw)).replace(/\n/g, "<br>");
   }
 
@@ -7850,7 +7854,7 @@
         id: orderId, product_title: productTitle, qty: totalQty,
         subtotal, discount, total, buyer_name,
         buyer_email: contact_email || (currentUser ? currentUser.email : ""),
-        buyer_phone, buyer_address,
+        buyer_phone, buyer_address: stripStockMarker(buyer_address),
         created_at: new Date().toISOString(),
         lang: lang,
         coa_id: productId,
@@ -16411,7 +16415,7 @@
         orders: (orders || []).map(o => ({
           id: o.id, created_at: o.created_at, status: o.status, product_title: o.product_title,
           qty: o.qty, subtotal: o.subtotal, discount: o.discount_amount, total: o.total,
-          buyer_name: o.buyer_name, buyer_phone: o.buyer_phone, buyer_address: o.buyer_address,
+          buyer_name: o.buyer_name, buyer_phone: o.buyer_phone, buyer_address: stripStockMarker(o.buyer_address),
           tracking_number: o.tracking_number || ""
         }))
       };
