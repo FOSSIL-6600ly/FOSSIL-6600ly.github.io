@@ -5624,7 +5624,14 @@
   }
   // 공개 화면 표기: 일반 방문자에게는 마스킹, 관리자에게는 원명을 괄호로 병기(응대용)
   function authorLabel(row, guestKey) {
-    const raw = String((row && (row.author_name || row.user_email || row.email || row.username)) || "").trim();
+    let raw = String((row && (row.author_name || row.user_email || row.email || row.username)) || "").trim();
+    // 내가 쓴 글(후기·문의)은 지금 프로필 이름으로 보여 준다 — 이름을 바꾸면 바로 반영된다.
+    try {
+      if (row && currentUser && row.user_id && String(row.user_id) === String(currentUser.id)
+        && myProfile && String(myProfile.full_name || "").trim()) {
+        raw = String(myProfile.full_name).trim();
+      }
+    } catch (e) {}
     if (!raw) return guestKey ? escapeHtml(t(guestKey)) : "";
     const masked = maskAuthorName(raw) || raw;
     const adminNote = (isAdmin() && raw !== masked)
@@ -6420,15 +6427,18 @@
     const url = mailHookUrl();
     if (!url) return;
     const body = JSON.stringify(Object.assign({ type }, payload || {}));
+    // Apps Script 웹 앱은 첫 요청에서 5~10초 걸리기도 한다. 짧은 타임아웃은 멀쩡한 메일을
+    // 실패로 세어 관리자 ⚠ 배지를 띄우므로 20초까지 기다리고, keepalive로 페이지 이동 뒤에도 보낸다.
     const post = () => fetchWithTimeout(url, {
       method: "POST",
       mode: "no-cors",
+      keepalive: true,
       headers: { "Content-Type": "text/plain" },
       body: body
-    }, 8000);
-    // 실패하면 1.5초 뒤 한 번만 다시 보내고, 그래도 실패하면 관리자 오류 배지에 남긴다
+    }, 20000);
+    // 실패하면 3초 뒤 한 번만 다시 보내고, 그래도 실패하면 관리자 오류 배지에 남긴다
     post().catch(() => {
-      setTimeout(() => { post().catch(() => { try { noteSiteError("mail", type); } catch (e) {} }); }, 1500);
+      setTimeout(() => { post().catch(() => { try { noteSiteError("mail", type); } catch (e) {} }); }, 3000);
     });
   }
 
@@ -7744,7 +7754,9 @@
     }
 
     list.innerHTML = reviews.length ? reviews.map(r =>{
-      const canDel = isAdmin() || (currentUser && r.user_id === currentUser.id);
+      // 후기 삭제는 RLS 상 관리자만 가능하다(inquiries_admin_delete). 권한 없는 버튼을 보여 주면
+      // 눌러도 조용히 실패해 '삭제해도 다시 나타나는' 것처럼 보이므로 관리자에게만 노출한다.
+      const canDel = isAdmin();
       const lock = r.is_secret ? `<span style="font-size:11px;color:var(--gold);font-weight:700;">${escapeHtml(t("reviewPrivateBadge"))}</span>` : "";
       return `<div class="review-card">
         <div class="review-top">
@@ -7760,7 +7772,24 @@
 
     list.querySelectorAll(".review-del").forEach(b =>b.addEventListener("click", async () =>{
       if (!confirm(t("reviewDeleteConfirm"))) return;
-      await sb.from("inquiries").delete().eq("id", b.dataset.rid);
+      if (b.disabled) return;
+      const rid = b.dataset.rid;
+      b.disabled = true;
+      b.textContent = "…";
+      const { error } = await sb.from("inquiries").delete().eq("id", rid);
+      // 삭제가 실제로 반영됐는지 한 번 더 확인한다(RLS 로 막히면 오류 없이 0건 삭제된다)
+      let gone = false;
+      try {
+        const { data } = await sb.from("inquiries").select("id").eq("id", rid);
+        gone = !(data && data.length);
+      } catch (e) {}
+      if (error || !gone) {
+        b.disabled = false;
+        b.textContent = t("reviewDelete");
+        alert(t("reviewDeleteFailed") || "후기를 삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+        return;
+      }
+      showShareToast(t("reviewDeleteDone") || "후기를 삭제했습니다.", null);
       renderReviews(productId);
     }));
     list.querySelectorAll(".review-photo").forEach(b =>b.addEventListener("click", () =>{
@@ -9099,6 +9128,18 @@
         alert("Error: " + error.message);
         return;
       }
+      // 내가 쓴 후기·문의의 작성자 이름도 새 이름으로 맞춘다
+      const newName = val("profName");
+      if (newName && String(newName) !== String((myProfile && myProfile.full_name) || "")) {
+        myProfile.full_name = newName;
+        await syncMyAuthoredNames(newName);
+        // 지금 열려 있는 상품 페이지의 후기 목록도 새 이름으로 다시 그린다
+        try {
+          if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) {
+            renderReviews(currentId);
+          }
+        } catch (e) {}
+      }
       await openProfileModal();      // 저장된 값으로 모달 다시 그림
       flashProfileSaved();            // 토스트 + 버튼 ✓ 저장됨 피드백
     });
@@ -9541,6 +9582,19 @@
       return { error: t("msgUsernameNotFound") };
     }
     return { email: res.data };
+  }
+
+  // 프로필 이름을 바꾸면 내가 쓴 후기·문의의 작성자 이름도 함께 갱신한다.
+  //  (RLS: inquiries 수정은 관리자만 가능 — 회원은 화면에서 최신 프로필 이름으로 보이고,
+  //   관리자 계정이면 DB에도 실제로 반영된다. 실패해도 저장 흐름은 막지 않는다.)
+  async function syncMyAuthoredNames(name) {
+    if (!sb || !currentUser) return false;
+    const nm = String(name || "").trim();
+    if (!nm) return false;
+    try {
+      const { error } = await sb.from("inquiries").update({ author_name: nm }).eq("user_id", currentUser.id);
+      return !error;
+    } catch (e) { return false; }
   }
 
   // profiles 저장(아이디 포함). username 컬럼이 아직 없으면 아이디 없이 재시도해 가입을 막지 않는다.
