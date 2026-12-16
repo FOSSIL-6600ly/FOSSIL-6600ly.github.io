@@ -2722,6 +2722,8 @@
     .prof-danger p { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: var(--ink-muted); }
     /* ===== v27 (2026-12-17) 신규 UI ===== */
   .v27-bell { position: relative; }
+  .v27-bell.admin-bell { font-size: 12px; padding: 8px 12px; gap: 6px; }
+  .v27-bell.admin-bell.has-new { border-color: var(--gold); color: var(--gold); }
   .v27-bell.has-new { color: var(--gold); animation: v27bell 2.4s ease-in-out infinite; }
   @keyframes v27bell { 0%,92%,100% { transform: rotate(0); } 94% { transform: rotate(-12deg); } 96% { transform: rotate(10deg); } 98% { transform: rotate(-6deg); } }
   .v27-notif-row { display: flex; gap: 9px; width: 100%; text-align: left; align-items: flex-start;
@@ -18441,9 +18443,19 @@ function v27InitBell() {
     bell.style.display = "none";
     bell.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="cart-badge zero" id="v27BellBadge" style="display:none;">0</span>`;
     bell.addEventListener("click", v27OpenNotifModal);
-    const cartBtn = document.getElementById("cartBtn");
-    if (cartBtn && cartBtn.parentNode === actions) actions.insertBefore(bell, cartBtn);
-    else actions.appendChild(bell);
+    const narrow = (typeof window !== "undefined" && window.innerWidth < 560);
+    const adminBar = document.getElementById("adminBar");
+    const addBtn = document.getElementById("openAddBtn");
+    if (narrow && adminBar) {
+      // 좁은 화면에서는 상단 브랜드가 잘리지 않도록 관리자 패널 안에 둔다
+      bell.className = "btn v27-bell admin-bell";
+      if (addBtn && addBtn.parentNode === adminBar) adminBar.insertBefore(bell, addBtn);
+      else adminBar.appendChild(bell);
+    } else {
+      const cartBtn = document.getElementById("cartBtn");
+      if (cartBtn && cartBtn.parentNode === actions) actions.insertBefore(bell, cartBtn);
+      else actions.appendChild(bell);
+    }
   }
   v27PaintBell();
   // 관리자로 로그인한 동안에만 2분마디 새 알림을 확인한다
