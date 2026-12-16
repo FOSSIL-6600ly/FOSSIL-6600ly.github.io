@@ -292,6 +292,8 @@ declare
   v_uid         uuid := auth.uid();
   v_balance     int := 0;
   v_new_stock   int;
+  v_disc_tag    int;
+  v_unit        int;
   v_stock_done  boolean := false;
   i             int;
 begin
@@ -323,7 +325,12 @@ begin
     if v_stock is not null and v_stock < v_qty then
       return jsonb_build_object('ok', false, 'error', 'out_of_stock', 'item', v_pid, 'stock', greatest(0, coalesce(v_stock, 0)));
     end if;
-    v_subtotal := v_subtotal + greatest(0, coalesce(v_price, 0)) * v_qty;
+    -- 타임세일 할인([DISC:n] = n% 할인)을 서버 금액에도 그대로 적용한다 (클라이언트 effectivePrice 와 동일 규칙)
+    v_disc_tag := nullif((regexp_match(coalesce(v_note, ''), '\[DISC:([0-9]{1,2})\]'))[1], '')::int;
+    v_unit := case when coalesce(v_disc_tag, 0) > 0
+                   then round(coalesce(v_price, 0) * (100 - v_disc_tag)::numeric / 100)::int
+                   else coalesce(v_price, 0) end;
+    v_subtotal := v_subtotal + greatest(0, v_unit) * v_qty;
   end loop;
 
   -- 2) 배송비: 클라이언트 계산값을 받되 상한선(20만 원)과 형식만 검증한다
