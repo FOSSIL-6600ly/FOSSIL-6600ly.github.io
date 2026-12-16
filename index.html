@@ -2,7 +2,7 @@
 <html lang="en" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://t1.kakaocdn.net https://t1.daumcdn.net https://cdn.jsdelivr.net https://buuujvzlcbsxuxuoqusf.supabase.co https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://buuujvzlcbsxuxuoqusf.supabase.co wss://buuujvzlcbsxuxuoqusf.supabase.co https://api.country.is https://ipapi.co https://open.er-api.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; frame-src https://postcode.map.kakao.com https://postcode.map.daum.net https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com https://buuujvzlcbsxuxuoqusf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://buuujvzlcbsxuxuoqusf.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://t1.kakaocdn.net https://t1.daumcdn.net https://cdn.jsdelivr.net https://buuujvzlcbsxuxuoqusf.supabase.co https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://buuujvzlcbsxuxuoqusf.supabase.co wss://buuujvzlcbsxuxuoqusf.supabase.co https://api.country.is https://ipapi.co https://open.er-api.com https://api.zippopotam.us https://nominatim.openstreetmap.org https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; frame-src https://postcode.map.kakao.com https://postcode.map.daum.net https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com https://buuujvzlcbsxuxuoqusf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://buuujvzlcbsxuxuoqusf.supabase.co">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>FOSSIL.6600ly · 진품 화석 쇼핑몰 | Authentic Dinosaur Fossils &amp; Natural History Specimens</title>
 <link rel="icon" type="image/png" href="./logo.png">
@@ -856,6 +856,26 @@
   #orderPoints::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   #orderPoints { -moz-appearance: textfield; appearance: textfield; }
   .pc-fallback { padding: 18px 16px 22px; font-size: 13px; line-height: 1.6; color: var(--ink-muted); }
+
+  /* ===== 해외 국가별 주소 양식 · 해외 우편번호/주소 검색 ===== */
+  .addr-fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+  .addr-fields > .form-group { margin-bottom: 0 !important; }
+  .addr-hint { font-size: 11px; color: var(--ink-muted); margin-top: 5px; line-height: 1.45; }
+  .addr-hint.err { color: var(--red); font-weight: 600; }
+  .addr-notice { font-size: 11.5px; color: #E7C083; background: rgba(217, 155, 67, 0.08); border: 1px dashed rgba(217, 155, 67, 0.35); border-radius: var(--radius); padding: 8px 10px; margin: -2px 0 12px; line-height: 1.5; }
+  #postcodeOverseas { padding: 14px 14px 16px; max-height: min(68vh, 520px); overflow-y: auto; }
+  .pcov-country { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px; color: var(--gold); margin-bottom: 10px; line-height: 1.4; }
+  .pcov-search-row { display: flex; gap: 6px; align-items: stretch; }
+  .pcov-search-row .form-control { flex: 1 1 auto; min-width: 0; }
+  .pcov-search-row .btn { flex: 0 0 auto; white-space: nowrap; justify-content: center; }
+  .pcov-status { font-size: 12px; color: var(--ink-muted); margin-top: 10px; line-height: 1.5; min-height: 1px; }
+  .pcov-status.err { color: var(--red); }
+  .pcov-results { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .pcov-item { display: block; width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 9px 11px; cursor: pointer; color: var(--ink); font-family: var(--font-sans); font-size: 12.5px; line-height: 1.5; }
+  .pcov-item:hover, .pcov-item:focus { border-color: rgba(217, 155, 67, 0.6); background: rgba(217, 155, 67, 0.08); }
+  .pcov-item b { display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; word-break: break-word; }
+  .pcov-item small { display: block; color: var(--ink-muted); font-size: 11.5px; word-break: break-word; }
+  .pcov-credit { font-size: 10px; color: var(--ink-muted); opacity: 0.75; margin-top: 12px; text-align: right; line-height: 1.4; }
 
   /* ===== 포인트 · 서비스 화석 ===== */
   .points-card {
@@ -3492,6 +3512,7 @@
               <input class="form-control" id="orderZip" required>
               <button class="zip-search-btn" id="orderZipSearchBtn" type="button" data-i18n="addrSearchBtn" style="display:none;">주소 검색</button>
             </div>
+            <div class="addr-hint" id="orderZipHint"></div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="orderPhone" data-i18n="buyerPhoneLabel">전화번호 *</label>
@@ -3501,22 +3522,25 @@
             </div>
           </div>
         </div>
-        <div class="form-group" id="orderStateWrap" style="margin-bottom:12px;">
-          <label for="orderState" id="orderStateLabel">주·도</label>
-          <input class="form-control" id="orderState">
+        <div id="orderAddrFields" class="addr-fields">
+          <div class="form-group" id="orderStateWrap">
+            <label for="orderState" id="orderStateLabel">주·도</label>
+            <input class="form-control" id="orderState">
+          </div>
+          <div class="form-group" id="orderCityWrap">
+            <label for="orderCity" id="orderCityLabel">도시</label>
+            <input class="form-control" id="orderCity">
+          </div>
+          <div class="form-group" id="orderAddrWrap">
+            <label for="orderAddr" id="orderAddr1Label">기본 주소</label>
+            <input class="form-control" id="orderAddr" required>
+          </div>
+          <div class="form-group" id="orderAddr2Wrap">
+            <label for="orderAddr2" id="orderAddr2Label">상세 주소</label>
+            <input class="form-control" id="orderAddr2">
+          </div>
         </div>
-        <div class="form-group" id="orderCityWrap" style="margin-bottom:12px;">
-          <label for="orderCity" id="orderCityLabel">도시</label>
-          <input class="form-control" id="orderCity">
-        </div>
-        <div class="form-group">
-          <label for="orderAddr" id="orderAddr1Label">기본 주소</label>
-          <input class="form-control" id="orderAddr" required>
-        </div>
-        <div class="form-group">
-          <label for="orderAddr2" id="orderAddr2Label">상세 주소</label>
-          <input class="form-control" id="orderAddr2">
-        </div>
+        <div class="addr-notice" id="orderAddrNotice" style="display:none;"></div>
         <div class="form-group">
           <label for="orderMemo" data-i18n="deliveryMemoLabel">배송 메모</label>
           <input class="form-control" id="orderMemo">
@@ -3561,6 +3585,17 @@
       </div>
       <div id="postcodeWrap"></div>
       <div id="postcodeFallback" class="pc-fallback" style="display:none;"></div>
+      <div id="postcodeOverseas" style="display:none;">
+        <div class="pcov-country" id="pcovCountry"></div>
+        <div class="pcov-search-row">
+          <input class="form-control" id="pcovQuery" type="search" autocomplete="off" enterkeyhint="search">
+          <button class="btn btn-gold" id="pcovSearchBtn" type="button">검색</button>
+        </div>
+        <div class="addr-hint" id="pcovHint"></div>
+        <div class="pcov-status" id="pcovStatus"></div>
+        <div class="pcov-results" id="pcovResults"></div>
+        <div class="pcov-credit">Search data © OpenStreetMap contributors · Zippopotam.us</div>
+      </div>
     </div>
   </div>
 
@@ -4530,26 +4565,254 @@
     sel.value = countryInfo(value).c;
   }
 
-  // 선택 국가에 맞춰 주소 칸 라벨·표시 여부를 바꿔 준다 (prof / order 두 모달 공통)
+  // ===== 국가별 주소 양식 =====
+  // 나라마다 우편번호 자릿수·표기(JP 100-0001, US 10001, CA K1A 0B1, GB SW1A 1AA, DE 10115 …)와
+  // 주소 칸 구성·순서·라벨·예시가 다르다. 아래 표를 근거로 applyCountryFormat() 이 두 모달을 즉시 바꾼다.
+  const ADDR_ZIP_RULES = {
+    KR: { ph: "30153", re: "^\\d{5}$" },
+    JP: { ph: "100-0001", re: "^\\d{3}-?\\d{4}$" },
+    US: { ph: "10001", re: "^\\d{5}(-\\d{4})?$", label: "addrZipUS" },
+    CA: { ph: "K1A 0B1", re: "^[A-Za-z]\\d[A-Za-z][ -]?\\d[A-Za-z]\\d$" },
+    GB: { ph: "SW1A 1AA", re: "^[A-Za-z]{1,2}\\d[A-Za-z\\d]?\\s?\\d[A-Za-z]{2}$", label: "addrZipGB" },
+    AU: { ph: "2000", re: "^\\d{4}$" },
+    NZ: { ph: "1010", re: "^\\d{4}$" },
+    DE: { ph: "10115", re: "^\\d{5}$" },
+    FR: { ph: "75001", re: "^\\d{5}$" },
+    IT: { ph: "00184", re: "^\\d{5}$" },
+    ES: { ph: "28013", re: "^\\d{5}$" },
+    PT: { ph: "1100-001", re: "^\\d{4}-?\\d{3}$" },
+    NL: { ph: "1012 JS", re: "^\\d{4}\\s?[A-Za-z]{2}$" },
+    BE: { ph: "1000", re: "^\\d{4}$" },
+    CH: { ph: "8001", re: "^\\d{4}$" },
+    AT: { ph: "1010", re: "^\\d{4}$" },
+    PL: { ph: "00-001", re: "^\\d{2}-?\\d{3}$" },
+    CZ: { ph: "110 00", re: "^\\d{3}\\s?\\d{2}$" },
+    SK: { ph: "811 01", re: "^\\d{3}\\s?\\d{2}$" },
+    HU: { ph: "1051", re: "^\\d{4}$" },
+    SE: { ph: "111 22", re: "^\\d{3}\\s?\\d{2}$" },
+    NO: { ph: "0150", re: "^\\d{4}$" },
+    DK: { ph: "1050", re: "^\\d{4}$" },
+    FI: { ph: "00100", re: "^\\d{5}$" },
+    GR: { ph: "105 57", re: "^\\d{3}\\s?\\d{2}$" },
+    IE: { ph: "D02 X285", re: "^[A-Za-z]\\d[\\dWw]?\\s?[A-Za-z\\d]{4}$" },
+    RU: { ph: "101000", re: "^\\d{6}$" },
+    UA: { ph: "01001", re: "^\\d{5}$" },
+    CN: { ph: "100000", re: "^\\d{6}$" },
+    TW: { ph: "100", re: "^\\d{3}(-?\\d{2,3})?$" },
+    HK: { ph: "—", re: "^.{0,12}$", opt: true },
+    MO: { ph: "—", re: "^.{0,12}$", opt: true },
+    SG: { ph: "018956", re: "^\\d{6}$" },
+    MY: { ph: "50450", re: "^\\d{5}$" },
+    TH: { ph: "10110", re: "^\\d{5}$" },
+    VN: { ph: "100000", re: "^\\d{5,6}$" },
+    ID: { ph: "10110", re: "^\\d{5}$" },
+    PH: { ph: "1000", re: "^\\d{4}$" },
+    IN: { ph: "110001", re: "^\\d{6}$" },
+    AE: { ph: "—", re: "^.{0,12}$", opt: true },
+    SA: { ph: "11564", re: "^\\d{5}$" },
+    IL: { ph: "9103401", re: "^\\d{5,7}$" },
+    TR: { ph: "06100", re: "^\\d{5}$" },
+    EG: { ph: "11511", re: "^\\d{5}$" },
+    ZA: { ph: "0002", re: "^\\d{4}$" },
+    MX: { ph: "06000", re: "^\\d{5}$" },
+    BR: { ph: "01310-100", re: "^\\d{5}-?\\d{3}$" },
+    AR: { ph: "1000", re: "^[A-Za-z]?\\d{4}[A-Za-z]{0,3}$" },
+    CL: { ph: "8320000", re: "^\\d{7}$" }
+  };
+  const ADDR_ZIP_DEFAULT = { ph: "10000", re: "^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$" };
+  const ADDR_LAYOUTS = {
+    KR: { fields: ["addr1", "addr2"], labels: { addr1: "addr1KR", addr2: "addr2KR" }, ph: { addr1: "세종특별자치시 한누리대로 2130", addr2: "101동 1201호" }, req: { addr1: true } },
+    JP: { fields: ["state", "city", "addr1", "addr2"], labels: { state: "addrStateJP", city: "addrCityJP", addr1: "addr1JP", addr2: "addr2JP" }, ph: { state: "東京都 / Tokyo", city: "千代田区 / Chiyoda-ku", addr1: "千代田 1-1", addr2: "○○マンション 301" }, req: { state: true, city: true, addr1: true } },
+    US: { fields: ["addr1", "addr2", "city", "state"], labels: { addr1: "addr1US", addr2: "addr2Unit", city: "addrCityLabel", state: "addrStateUS" }, ph: { addr1: "350 Fifth Ave", addr2: "Apt 20B", city: "New York", state: "NY" }, req: { city: true, state: true } },
+    CA: { fields: ["addr1", "addr2", "city", "state"], labels: { addr1: "addr1US", addr2: "addr2Unit", city: "addrCityLabel", state: "addrStateCA" }, ph: { addr1: "111 Wellington St", addr2: "Suite 200", city: "Ottawa", state: "ON" }, req: { city: true, state: true } },
+    AU: { fields: ["addr1", "addr2", "city", "state"], labels: { addr1: "addr1US", addr2: "addr2Unit", city: "addrCityAU", state: "addrStateAU" }, ph: { addr1: "1 Macquarie St", addr2: "Unit 5", city: "Sydney", state: "NSW" }, req: { city: true, state: true } },
+    GB: { fields: ["addr1", "addr2", "city", "state"], labels: { addr1: "addr1GB", addr2: "addr2GB", city: "addrCityGB", state: "addrStateGB" }, ph: { addr1: "10 Downing Street", addr2: "Flat 2", city: "London", state: "Greater London" }, req: { city: true, state: false } },
+    GEN: { fields: ["addr1", "addr2", "city", "state"], labels: { addr1: "addr1Street", addr2: "addr2Extra", city: "addrCityLabel", state: "addrStateRegion" }, ph: { addr1: "123 Main Street", addr2: "Apt 5", city: "City", state: "State / Region" }, req: { city: true, state: false } }
+  };
+  const ADDR_PH = {
+    DE: { addr1: "Unter den Linden 1", addr2: "Wohnung 3", city: "Berlin", state: "Berlin" },
+    FR: { addr1: "10 Rue de Rivoli", addr2: "Appartement 4", city: "Paris", state: "Île-de-France" },
+    IT: { addr1: "Via del Colosseo 1", addr2: "Interno 2", city: "Roma", state: "Lazio" },
+    ES: { addr1: "Calle Mayor 1", addr2: "Piso 3", city: "Madrid", state: "Madrid" },
+    PT: { addr1: "Rua Augusta 1", addr2: "3.º Esq.", city: "Lisboa", state: "Lisboa" },
+    NL: { addr1: "Damrak 1", addr2: "Appartement 2", city: "Amsterdam", state: "Noord-Holland" },
+    BE: { addr1: "Rue Neuve 1", addr2: "Appartement 2", city: "Bruxelles", state: "Bruxelles" },
+    CH: { addr1: "Bahnhofstrasse 1", addr2: "Wohnung 2", city: "Zürich", state: "ZH" },
+    AT: { addr1: "Kärntner Straße 1", addr2: "Wohnung 2", city: "Wien", state: "Wien" },
+    PL: { addr1: "ul. Marszałkowska 1", addr2: "Mieszk. 2", city: "Warszawa", state: "mazowieckie" },
+    CZ: { addr1: "Václavské náměstí 1", addr2: "Byt 2", city: "Praha", state: "Praha" },
+    SK: { addr1: "Hlavné námestie 1", addr2: "Byt 2", city: "Bratislava", state: "Bratislavský" },
+    HU: { addr1: "Váci utca 1", addr2: "2. emelet", city: "Budapest", state: "Budapest" },
+    SE: { addr1: "Storgatan 1", addr2: "Lgh 2", city: "Stockholm", state: "Stockholm" },
+    NO: { addr1: "Karl Johans gate 1", addr2: "Leilighet 2", city: "Oslo", state: "Oslo" },
+    DK: { addr1: "Strøget 1", addr2: "Lejl. 2", city: "København", state: "Hovedstaden" },
+    FI: { addr1: "Mannerheimintie 1", addr2: "Asunto 2", city: "Helsinki", state: "Uusimaa" },
+    GR: { addr1: "Οδός Ερμού 1", addr2: "Διαμ. 2", city: "Αθήνα", state: "Αττική" },
+    IE: { addr1: "1 O'Connell Street", addr2: "Apt 2", city: "Dublin", state: "Dublin" },
+    CN: { addr1: "南京东路 1号", addr2: "2单元 301室", city: "上海", state: "上海市" },
+    TW: { addr1: "忠孝東路一段1號", addr2: "3樓之2", city: "台北市", state: "台北市" },
+    HK: { addr1: "皇后大道中 1號", addr2: "Unit 301", city: "香港", state: "香港島" },
+    MO: { addr1: "新馬路 1號", addr2: "Unit 301", city: "澳門", state: "澳門半島" },
+    SG: { addr1: "1 Raffles Place", addr2: "#20-01", city: "Singapore", state: "Singapore" },
+    MY: { addr1: "Jalan Ampang 1", addr2: "Unit 2", city: "Kuala Lumpur", state: "W.P. Kuala Lumpur" },
+    TH: { addr1: "1 ถนนสุขุมวิท", addr2: "ห้อง 2", city: "กรุงเทพมหานคร", state: "กรุงเทพมหานคร" },
+    VN: { addr1: "1 Đường Lê Lợi", addr2: "Căn hộ 2", city: "Hồ Chí Minh", state: "TP. Hồ Chí Minh" },
+    ID: { addr1: "Jl. Sudirman 1", addr2: "Apt 2", city: "Jakarta", state: "DKI Jakarta" },
+    PH: { addr1: "1 Ayala Avenue", addr2: "Unit 2", city: "Makati", state: "Metro Manila" },
+    IN: { addr1: "1 Connaught Place", addr2: "Flat 2", city: "New Delhi", state: "Delhi" },
+    AE: { addr1: "Sheikh Zayed Road 1", addr2: "Apt 2", city: "Dubai", state: "Dubai" },
+    SA: { addr1: "King Fahd Road 1", addr2: "Apt 2", city: "Riyadh", state: "Riyadh" },
+    IL: { addr1: "1 Rothschild Blvd", addr2: "Apt 2", city: "Tel Aviv", state: "Tel Aviv" },
+    TR: { addr1: "İstiklal Caddesi 1", addr2: "Daire 2", city: "İstanbul", state: "İstanbul" },
+    EG: { addr1: "1 Tahrir Street", addr2: "Apt 2", city: "Cairo", state: "Cairo" },
+    ZA: { addr1: "1 Long Street", addr2: "Apt 2", city: "Cape Town", state: "Western Cape" },
+    RU: { addr1: "ул. Тверская 1", addr2: "кв. 2", city: "Москва", state: "Москва" },
+    UA: { addr1: "вул. Хрещатик 1", addr2: "кв. 2", city: "Київ", state: "Київ" },
+    MX: { addr1: "Av. Juárez 1", addr2: "Depto 2", city: "Ciudad de México", state: "CDMX" },
+    BR: { addr1: "Av. Paulista 1", addr2: "Apto 2", city: "São Paulo", state: "SP" },
+    AR: { addr1: "Av. Corrientes 1", addr2: "Depto 2", city: "Buenos Aires", state: "CABA" },
+    CL: { addr1: "Av. Libertador 1", addr2: "Depto 2", city: "Santiago", state: "Región Metropolitana" },
+    NZ: { addr1: "1 Queen Street", addr2: "Apt 2", city: "Auckland", state: "Auckland" }
+  };
+  function addrLayoutKey(c) {
+    if (c === "KR" || c === "JP" || c === "US" || c === "CA" || c === "AU" || c === "GB") return c;
+    return "GEN";
+  }
+  function addrFormat(code) {
+    const info = countryInfo(code);
+    const c = info.c;
+    const zr = ADDR_ZIP_RULES[c] || ADDR_ZIP_DEFAULT;
+    const g = ADDR_LAYOUTS[addrLayoutKey(c)];
+    const labels = Object.assign({ zip: zr.label || "addrZipLabel", state: "addrStateLabel", city: "addrCityLabel" }, g.labels);
+    const ph = Object.assign({ zip: zr.ph }, g.ph, ADDR_PH[c] || {});
+    const req = Object.assign({ zip: !zr.opt, addr1: true, addr2: false, city: true, state: false }, g.req || {});
+    return { c: c, fields: g.fields.slice(), labels: labels, ph: ph, req: req, zipRe: zr.re, zipPh: zr.ph };
+  }
+  function addrFieldEl(prefix, key) {
+    if (prefix === "order") {
+      return document.getElementById(key === "zip" ? "orderZip" : key === "addr1" ? "orderAddr" : key === "addr2" ? "orderAddr2" : key === "state" ? "orderState" : "orderCity");
+    }
+    return document.getElementById("prof" + (key === "zip" ? "Zip" : key === "addr1" ? "Addr1" : key === "addr2" ? "Addr2" : key === "state" ? "State" : "City"));
+  }
+  function addrWrapEl(prefix, key) {
+    if (prefix === "order") {
+      return document.getElementById(key === "addr1" ? "orderAddrWrap" : key === "addr2" ? "orderAddr2Wrap" : key === "state" ? "orderStateWrap" : key === "city" ? "orderCityWrap" : "orderZipWrap");
+    }
+    return document.getElementById("prof" + (key === "addr1" ? "Addr1Wrap" : key === "addr2" ? "Addr2Wrap" : key === "state" ? "StateWrap" : key === "city" ? "CityWrap" : "ZipWrap"));
+  }
+  function validZipFor(code, zip) {
+    const fmt = addrFormat(code);
+    const v = String(zip || "").trim();
+    if (!v) return !fmt.req.zip;
+    try { return new RegExp(fmt.zipRe, "i").test(v); } catch (e) { return true; }
+  }
+  function addrSnapshot(prefix) {
+    const g = (k) =>{ const el = addrFieldEl(prefix, k); return el ? String(el.value || "").trim() : ""; };
+    return { zip: g("zip"), state: g("state"), city: g("city"), addr1: g("addr1"), addr2: g("addr2") };
+  }
+  function validateAddressForm(prefix) {
+    const sel = document.getElementById(prefix + "Country");
+    const code = sel ? sel.value : "KR";
+    const fmt = addrFormat(code);
+    const a = addrSnapshot(prefix);
+    if (fmt.req.zip && !a.zip) return tt("addrFieldRequired", { field: t(fmt.labels.zip) });
+    if (a.zip && !validZipFor(code, a.zip)) return tt("addrZipBad", { ex: fmt.zipPh });
+    if (fmt.req.state && fmt.fields.indexOf("state") >= 0 && !a.state) return tt("addrFieldRequired", { field: t(fmt.labels.state) });
+    if (fmt.req.city && fmt.fields.indexOf("city") >= 0 && !a.city) return tt("addrFieldRequired", { field: t(fmt.labels.city) });
+    if (fmt.req.addr1 && !a.addr1) return tt("addrFieldRequired", { field: t(fmt.labels.addr1) });
+    return "";
+  }
+  function refreshAddrZipHint(prefix) {
+    const sel = document.getElementById(prefix + "Country");
+    const code = sel ? sel.value : "KR";
+    const fmt = addrFormat(code);
+    const zipEl = addrFieldEl(prefix, "zip");
+    const hint = document.getElementById(prefix + "ZipHint");
+    if (!zipEl || !hint) return;
+    const v = String(zipEl.value || "").trim();
+    const bad = !!(v && !validZipFor(code, v));
+    hint.classList.toggle("err", bad);
+    hint.textContent = bad ? tt("addrZipBad", { ex: fmt.zipPh }) : tt("addrZipHint", { ex: fmt.zipPh });
+    zipEl.setAttribute("aria-invalid", bad ? "true" : "false");
+  }
+  function hideAddrNotice(prefix) {
+    const n = document.getElementById(prefix + "AddrNotice");
+    if (n) { n.style.display = "none"; n.textContent = ""; }
+  }
+  function maybeAddrChangeNotice(prefix) {
+    const notice = document.getElementById(prefix + "AddrNotice");
+    if (!notice) return;
+    const a = addrSnapshot(prefix);
+    const hasAny = !!(a.zip || a.state || a.city || a.addr1 || a.addr2);
+    if (hasAny) {
+      notice.textContent = t("addrCountryChanged");
+      notice.style.display = "block";
+    } else {
+      notice.style.display = "none";
+    }
+    refreshAddrZipHint(prefix);
+  }
+  function bindAddrInputs(prefix) {
+    ["zip", "state", "city", "addr1", "addr2"].map(k => addrFieldEl(prefix, k)).filter(Boolean).forEach(el => {
+      if (el.dataset.addrBound === "1") return;
+      el.dataset.addrBound = "1";
+      el.addEventListener("input", () =>{
+        hideAddrNotice(prefix);
+        if (el === addrFieldEl(prefix, "zip")) refreshAddrZipHint(prefix);
+      });
+    });
+  }
+
+  // 선택 국가에 맞춰 주소 칸 라벨·예시·순서·검증을 바꿔 준다 (prof / order 두 모달 공통)
   function applyCountryFormat(prefix, code) {
     const info = countryInfo(code);
+    const fmt = addrFormat(info.c);
     const setTxt = (id, v) =>{ const el = document.getElementById(id); if (el) el.textContent = v; };
     const setDisp = (id, show) =>{ const el = document.getElementById(id); if (el) el.style.display = show ? "" : "none"; };
-    setTxt(prefix + "ZipLabel", t(info.zk));
-    setTxt(prefix + "StateLabel", t(info.sk || "addrStateLabel"));
-    setTxt(prefix + "CityLabel", t(info.ck || "addrCityLabel"));
-    setTxt(prefix + "Addr1Label", t(info.a1));
-    setTxt(prefix + "Addr2Label", t(info.a2));
-    setDisp(prefix + "StateWrap", !!info.st);
-    setDisp(prefix + "CityWrap", !!info.ct);
+    setTxt(prefix + "ZipLabel", t(fmt.labels.zip));
+    setTxt(prefix + "StateLabel", t(fmt.labels.state));
+    setTxt(prefix + "CityLabel", t(fmt.labels.city));
+    setTxt(prefix + "Addr1Label", t(fmt.labels.addr1));
+    setTxt(prefix + "Addr2Label", t(fmt.labels.addr2));
+    // 입력칸 예시(placeholder)·필수 여부·자동완성 힌트
+    ["zip", "state", "city", "addr1", "addr2"].forEach(k =>{
+      const el = addrFieldEl(prefix, k);
+      if (!el) return;
+      if (fmt.ph[k] != null) el.placeholder = fmt.ph[k];
+      if (k === "zip") { el.required = !!fmt.req.zip; el.setAttribute("autocomplete", "postal-code"); }
+      if (k === "addr1") { el.required = !!fmt.req.addr1; el.setAttribute("autocomplete", "address-line1"); }
+      if (k === "addr2") el.setAttribute("autocomplete", "address-line2");
+      if (k === "state") { el.required = fmt.fields.indexOf("state") >= 0 && !!fmt.req.state; el.setAttribute("autocomplete", "address-level1"); }
+      if (k === "city") { el.required = fmt.fields.indexOf("city") >= 0 && !!fmt.req.city; el.setAttribute("autocomplete", "address-level2"); }
+    });
+    const zipHint = document.getElementById(prefix + "ZipHint");
+    if (zipHint) {
+      zipHint.classList.remove("err");
+      zipHint.textContent = tt("addrZipHint", { ex: fmt.zipPh });
+    }
+    // 국가별 실제 표기 순서대로 주소 칸 재배치 (zip 은 우편번호 줄에 그대로 둔다)
+    const box = document.getElementById(prefix === "order" ? "orderAddrFields" : "profAddrFields");
+    fmt.fields.forEach(k =>{
+      const w = addrWrapEl(prefix, k);
+      if (!w) return;
+      w.style.display = "";
+      if (box) box.appendChild(w);
+    });
+    ["state", "city"].forEach(k =>{
+      if (fmt.fields.indexOf(k) < 0) {
+        const wrap = addrWrapEl(prefix, k);
+        if (wrap) wrap.style.display = "none";
+      }
+    });
     setDisp(prefix + "OtherWrap", info.c === "OTHER");
-    // 대한민국(KR)일 때만 무료 도로명·지번 주소 검색 버튼을 보여 준다 (다른 나라는 숨김)
+    // 주소 검색 버튼: 한국은 카카오 우편번호, 해외는 해외 우편번호·주소 검색 모달이 열린다
     const zipBtn = document.getElementById(prefix + "ZipSearchBtn");
     if (zipBtn) {
-      const kr = info.c === "KR";
-      zipBtn.style.display = kr ? "" : "none";
+      zipBtn.style.display = "";
+      zipBtn.dataset.addrMode = info.c === "KR" ? "kr" : "overseas";
+      zipBtn.setAttribute("aria-label", t("addrSearchBtn") + " · " + countryDisplayName(info.c));
       const grp = zipBtn.closest(".form-group");
-      if (grp) grp.classList.toggle("kr-addr", kr);
+      if (grp) grp.classList.add("kr-addr");
     }
   }
 
@@ -7602,7 +7865,9 @@
     syncOrderCountryFormat(countryInfo(document.getElementById("orderCountry").value).d);
     syncJejuVisibility();
     updateCheckoutTotal();
+    maybeAddrChangeNotice("order");
   });
+  bindAddrInputs("order");
   document.getElementById("orderZip").addEventListener("input", updateCheckoutTotal);
   document.getElementById("orderAddr").addEventListener("input", updateCheckoutTotal);
   // -------- 포인트 사용 · 서비스 화석 선택 --------
@@ -7678,6 +7943,8 @@
     const wrap = document.getElementById("postcodeWrap");
     if (modal && modal.classList.contains("open")) return;   // 그사이 다시 열렸으면 그대로 둔다
     if (wrap) wrap.innerHTML = "";
+    const ov = document.getElementById("postcodeOverseas");
+    if (ov) ov.style.display = "none";
   }
 
   function closePostcodeModal() {
@@ -7720,10 +7987,17 @@
 
   function openPostcodeSearch(which) {
     postcodeTarget = which === "prof" ? "prof" : "order";
+    const selCountry = document.getElementById(postcodeTarget === "order" ? "orderCountry" : "profCountry");
+    const curCode = selCountry ? selCountry.value : "KR";
+    if (countryInfo(curCode).c !== "KR") { openOverseasPostcode(postcodeTarget, curCode); return; }
     const modal = document.getElementById("postcodeModal");
     const wrap = document.getElementById("postcodeWrap");
     const fb = document.getElementById("postcodeFallback");
+    const ov = document.getElementById("postcodeOverseas");
     if (!modal || !wrap) return;
+    if (ov) ov.style.display = "none";
+    const pcTitle = document.getElementById("postcodeTitle");
+    if (pcTitle) pcTitle.textContent = t("addrSearchTitle");
     if (fb) { fb.style.display = "none"; fb.innerHTML = ""; }
     wrap.style.display = "";
     wrap.innerHTML = "";
@@ -7754,6 +8028,215 @@
       setTimeout(fit, 150);
     });
   }
+
+  // ===== 해외 우편번호·주소 검색 (Zippopotam 우선 → OpenStreetMap Nominatim 폴백) =====
+  let pcovCode = "JP";
+  let pcovItems = [];
+  let pcovBusy = false;
+
+  function pcovStatus(msg, isErr) {
+    const el = document.getElementById("pcovStatus");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("err", !!isErr);
+  }
+  function pcovRender() {
+    const box = document.getElementById("pcovResults");
+    if (!box) return;
+    if (!pcovItems.length) { box.innerHTML = ""; return; }
+    box.innerHTML = pcovItems.map((it, i) =>
+      `<button class="pcov-item" type="button" data-pcov-idx="${i}"><b>${escapeHtml(it.label || it.zip || "")}</b>${it.sub ? `<small>${escapeHtml(it.sub)}</small>` : ""}</button>`
+    ).join("");
+    box.querySelectorAll("[data-pcov-idx]").forEach(b =>b.addEventListener("click", () =>applyOverseasResult(Number(b.dataset.pcovIdx))));
+  }
+  async function pcovFetch(url) {
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() =>{ try { ctrl.abort(); } catch (e) {} }, 9000);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
+      if (!res.ok) return { ok: false, status: res.status, data: null };
+      const data = await res.json();
+      return { ok: true, status: res.status, data: data };
+    } catch (e) {
+      return { ok: false, status: 0, data: null, error: true };
+    } finally { clearTimeout(tmr); }
+  }
+  function normJpState(s) {
+    const x = String(s || "").trim();
+    if (!x) return "";
+    const low = x.toLowerCase();
+    if (low === "hokkaidou" || low === "hokkaido") return "Hokkaido";
+    const m = low.match(/^([a-z]+?)(to|fu|ken)$/);
+    if (m) {
+      const stem = m[1].replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u");
+      return stem.charAt(0).toUpperCase() + stem.slice(1);
+    }
+    return x;
+  }
+  function nominatimToItem(r, cc) {
+    const a = (r && r.address) || {};
+    let state = "";
+    if (cc === "GB") state = a.county || a.state || a.state_district || "";
+    else state = a.state || a.province || a.region || a.state_district || "";
+    const iso = a["ISO3166-2-lvl4"] || a["ISO3166-2-lvl6"] || "";
+    const abbr = iso && iso.indexOf("-") > 0 ? iso.split("-").slice(1).join("-") : "";
+    if (cc === "US" || cc === "CA" || cc === "AU") state = abbr || state;
+    let city = a.city || a.town || a.village || a.municipality || a.ward || a.county || a.city_district || a.suburb || "";
+    if (cc === "JP") city = a.city || a.ward || a.town || a.village || a.suburb || "";
+    let addr1 = "";
+    if (a.house_number && a.road) addr1 = a.house_number + " " + a.road;
+    else if (a.road) addr1 = a.road;
+    else if (a.pedestrian) addr1 = a.pedestrian;
+    else if (r && r.name && r.name !== a.postcode && !a.city && !a.town) addr1 = r.name;
+    const cityOut = city || a.suburb || a.neighbourhood || a.county || "";
+    return {
+      zip: a.postcode || "",
+      state: state,
+      city: cityOut,
+      addr1: addr1,
+      label: (r && (r.display_name || r.name)) || "",
+      sub: [a.postcode, state].filter(Boolean).join(" · ")
+    };
+  }
+  function openOverseasPostcode(which, code) {
+    postcodeTarget = which === "prof" ? "prof" : "order";
+    pcovCode = countryInfo(code).c;
+    pcovItems = [];
+    const modal = document.getElementById("postcodeModal");
+    const wrap = document.getElementById("postcodeWrap");
+    const fb = document.getElementById("postcodeFallback");
+    const ov = document.getElementById("postcodeOverseas");
+    if (!modal || !ov) return;
+    if (wrap) { wrap.style.display = "none"; wrap.innerHTML = ""; }
+    if (fb) { fb.style.display = "none"; fb.innerHTML = ""; }
+    ov.style.display = "block";
+    const title = document.getElementById("postcodeTitle");
+    if (title) title.textContent = t("addrOverseasTitle");
+    const info = countryInfo(pcovCode);
+    const fmt = addrFormat(pcovCode);
+    const cEl = document.getElementById("pcovCountry");
+    if (cEl) {
+      const nm = countryDisplayName(info.c);
+      const nat = info.n && info.n !== nm ? " · " + info.n : "";
+      cEl.textContent = "📍 " + nm + nat;
+    }
+    const qEl = document.getElementById("pcovQuery");
+    const btn = document.getElementById("pcovSearchBtn");
+    const hint = document.getElementById("pcovHint");
+    if (qEl) {
+      const zipEl = addrFieldEl(postcodeTarget, "zip");
+      qEl.value = zipEl ? String(zipEl.value || "").trim() : "";
+      qEl.placeholder = fmt.ph.zip;
+      qEl.setAttribute("aria-label", t("addrOverseasTitle"));
+    }
+    if (btn) btn.textContent = t("addrSearchGo");
+    if (hint) hint.textContent = tt("addrOverseasHint", { ex: fmt.ph.zip });
+    pcovStatus("", false);
+    pcovRender();
+    modal.classList.add("open");
+    setTimeout(() =>{ try { if (qEl) qEl.focus(); } catch (e) {} }, 80);
+  }
+  function applyOverseasResult(idx) {
+    const it = pcovItems[idx];
+    if (!it) return;
+    const prefix = postcodeTarget;
+    const setVal = (k, v) =>{
+      if (v == null) return;
+      const el = addrFieldEl(prefix, k);
+      if (!el) return;
+      el.value = v;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    if (it.zip) setVal("zip", it.zip);
+    setVal("state", it.state || "");
+    setVal("city", it.city || "");
+    if (it.addr1) setVal("addr1", it.addr1);
+    hideAddrNotice(prefix);
+    closePostcodeModal();
+    refreshAddrZipHint(prefix);
+    if (prefix === "order") { try { syncJejuVisibility(); updateCheckoutTotal(); } catch (e) {} }
+    const a1 = addrFieldEl(prefix, "addr1");
+    const a2 = addrFieldEl(prefix, "addr2");
+    const next = (a1 && !a1.value.trim() && a1.offsetParent !== null) ? a1 : a2;
+    if (next) setTimeout(() =>{ try { next.focus(); } catch (e) {} }, 260);
+  }
+  async function runOverseasSearch() {
+    if (pcovBusy) return;
+    const qEl = document.getElementById("pcovQuery");
+    const q = qEl ? String(qEl.value || "").trim() : "";
+    const fmt = addrFormat(pcovCode);
+    pcovItems = [];
+    pcovRender();
+    if (!q) {
+      pcovStatus(tt("addrOverseasHint", { ex: fmt.ph.zip }), false);
+      try { if (qEl) qEl.focus(); } catch (e) {}
+      return;
+    }
+    pcovBusy = true;
+    const btn = document.getElementById("pcovSearchBtn");
+    if (btn) btn.disabled = true;
+    pcovStatus(t("addrSearching"), false);
+    try {
+      const looksLikeZip = new RegExp(fmt.zipRe, "i").test(q) || /^[0-9][0-9 -]{2,9}$/.test(q);
+      let items = [];
+      let netFail = false;
+      if (pcovCode !== "OTHER" && looksLikeZip) {
+        let zq = q;
+        if (pcovCode === "JP") {
+          const dg = q.replace(/[^0-9]/g, "");
+          zq = dg.length === 7 ? dg.slice(0, 3) + "-" + dg.slice(3) : q;
+        } else if (pcovCode === "GB") {
+          zq = (q.indexOf(" ") > 0 ? q.split(/\s+/)[0] : q).toUpperCase();
+        } else if (pcovCode === "CA") {
+          zq = q.toUpperCase().replace(/\s+/g, "");
+        }
+        const zres = await pcovFetch(`https://api.zippopotam.us/${pcovCode.toLowerCase()}/${encodeURIComponent(zq)}`);
+        if (zres.ok && zres.data && Array.isArray(zres.data.places)) {
+          // 영국은 Zippopotam 이 앞부분(SW1A)만 돌려주므로, 사용자가 전체 우편번호(SW1A 1AA)를 넣었으면 그대로 쓴다
+          const post = (pcovCode === "GB" && new RegExp(fmt.zipRe, "i").test(q)) ? q.toUpperCase() : (zres.data["post code"] || zq);
+          items = zres.data.places.slice(0, 8).map(pl =>{
+            let st = String(pl.state || "").trim();
+            const ab = String(pl["state abbreviation"] || "").trim();
+            let stShow = st;
+            if (pcovCode === "JP") { st = normJpState(st) || st; stShow = st; }
+            if (pcovCode === "US" || pcovCode === "AU") { stShow = st; st = ab || st; }
+            const city = String(pl["place name"] || "").trim();
+            const label = [city, stShow].filter(Boolean).join(", ");
+            return {
+              zip: post, state: st, city: city, addr1: "",
+              label: label || city || post,
+              sub: [post, stShow].filter(Boolean).join(" · ")
+            };
+          });
+        } else if (zres.error) netFail = true;
+      }
+      if (!items.length) {
+        const params = new URLSearchParams({ format: "json", addressdetails: "1", limit: "5", q: q });
+        if (pcovCode !== "OTHER") params.set("countrycodes", pcovCode.toLowerCase());
+        const nres = await pcovFetch("https://nominatim.openstreetmap.org/search?" + params.toString());
+        if (nres.ok && Array.isArray(nres.data)) {
+          items = nres.data.map(r =>nominatimToItem(r, pcovCode)).filter(x =>x && (x.label || x.zip || x.city));
+        } else if (nres.error) netFail = true;
+      }
+      pcovItems = items;
+      if (!items.length) pcovStatus(netFail ? t("addrSearchErr") : t("addrSearchNone"), true);
+      else { pcovStatus("", false); pcovRender(); }
+    } catch (e) {
+      pcovStatus(t("addrSearchErr"), true);
+    } finally {
+      pcovBusy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+  (function bindOverseasPostcode() {
+    const btn = document.getElementById("pcovSearchBtn");
+    const inp = document.getElementById("pcovQuery");
+    if (btn) btn.addEventListener("click", () =>runOverseasSearch());
+    if (inp) inp.addEventListener("keydown", (e) =>{
+      if (e.key === "Enter") { e.preventDefault(); runOverseasSearch(); }
+    });
+  })();
 
   const orderZipSearchBtn = document.getElementById("orderZipSearchBtn");
   if (orderZipSearchBtn) orderZipSearchBtn.addEventListener("click", () =>openPostcodeSearch("order"));
@@ -7847,6 +8330,9 @@
     document.getElementById("orderAddr2").value = savedAddr.addr2 || "";
     syncOrderCountryFormat(dialMatch ? dialMatch[1] : countryInfo(savedAddr.country).d);
     syncJejuVisibility();
+    hideAddrNotice("order");
+    refreshAddrZipHint("order");
+    bindAddrInputs("order");
     document.getElementById("orderItemSummary").innerHTML = lines.length === 1
       ? `${escapeHtml(lines[0].item.title)} (${formatWon(effectivePrice(lines[0].item))})`
       : `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${escapeHtml(tt("multiOrderNote", { n: lines.length }))}</div>`
@@ -7906,6 +8392,9 @@
     if (!validBuyerName((document.getElementById("orderName").value || "").trim())) { alert(t("orderBadName")); return; }
     if (!validEmail((document.getElementById("orderEmail").value || "").trim())) { alert(t("orderBadEmail")); return; }
     if (!validPhone((document.getElementById("orderPhone").value || "").trim())) { alert(t("orderBadPhone")); return; }
+    // 국가별 우편번호·주소 형식 검증 (일본 100-0001, 미국 10001, 영국 SW1A 1AA 등)
+    const addrErr = validateAddressForm("order");
+    if (addrErr) { alert(addrErr); return; }
     // 50만 원 이상 고액 주문은 금액·입금자명을 다시 확인해야 한다
     let hvTotal = 0;
     try { hvTotal = Number((checkoutAmounts() || {}).total) || 0; } catch (e) { hvTotal = 0; }
@@ -8362,6 +8851,7 @@
     } catch (e) {}
 
     const savedAddr = unpackAddress(myProfile.address);
+    const pfmt = addrFormat(savedAddr.country);
     const couponsHtml = profileCouponsHtml();
 
     const ordersHtml = (myOrders && myOrders.length)
@@ -8400,11 +8890,14 @@
         <div class="form-group"><label for="profPhone" data-i18n="buyerPhoneLabel">${escapeHtml(t("buyerPhoneLabel"))}</label><input class="form-control" id="profPhone" type="tel" value="${escapeHtml(myProfile.phone || "")}"></div>
         <div class="form-group"><label for="profCountry" data-i18n="addrCountryLabel">${escapeHtml(t("addrCountryLabel"))}</label><select class="form-control" id="profCountry"></select></div>
         <div class="form-group" id="profOtherWrap" style="display:none;"><label for="profCountryOther" data-i18n="otherCountryLabel">${escapeHtml(t("otherCountryLabel"))}</label><input class="form-control" id="profCountryOther" value="${escapeHtml(savedAddr.otherName || "")}"></div>
-        <div class="form-group" id="profZipWrap"><label for="profZip" id="profZipLabel">${escapeHtml(t(countryInfo(savedAddr.country).zk))}</label><div class="zip-row"><input class="form-control" id="profZip" value="${escapeHtml(savedAddr.zip || "")}"><button class="zip-search-btn" id="profZipSearchBtn" type="button" data-i18n="addrSearchBtn" style="display:none;">${escapeHtml(t("addrSearchBtn"))}</button></div></div>
-        <div class="form-group" id="profStateWrap"><label for="profState" id="profStateLabel">${escapeHtml(t("addrStateLabel"))}</label><input class="form-control" id="profState" value="${escapeHtml(savedAddr.state || "")}"></div>
-        <div class="form-group" id="profCityWrap"><label for="profCity" id="profCityLabel">${escapeHtml(t("addrCityLabel"))}</label><input class="form-control" id="profCity" value="${escapeHtml(savedAddr.city || "")}"></div>
-        <div class="form-group"><label for="profAddr1" id="profAddr1Label">${escapeHtml(t(countryInfo(savedAddr.country).a1))}</label><input class="form-control" id="profAddr1" value="${escapeHtml(savedAddr.addr1 || "")}"></div>
-        <div class="form-group"><label for="profAddr2" id="profAddr2Label">${escapeHtml(t(countryInfo(savedAddr.country).a2))}</label><input class="form-control" id="profAddr2" value="${escapeHtml(savedAddr.addr2 || "")}"></div>
+        <div class="form-group" id="profZipWrap"><label for="profZip" id="profZipLabel">${escapeHtml(t(pfmt.labels.zip))}</label><div class="zip-row"><input class="form-control" id="profZip" value="${escapeHtml(savedAddr.zip || "")}"><button class="zip-search-btn" id="profZipSearchBtn" type="button" data-i18n="addrSearchBtn">${escapeHtml(t("addrSearchBtn"))}</button></div><div class="addr-hint" id="profZipHint"></div></div>
+        <div id="profAddrFields" class="addr-fields">
+          <div class="form-group" id="profStateWrap"><label for="profState" id="profStateLabel">${escapeHtml(t(pfmt.labels.state))}</label><input class="form-control" id="profState" value="${escapeHtml(savedAddr.state || "")}"></div>
+          <div class="form-group" id="profCityWrap"><label for="profCity" id="profCityLabel">${escapeHtml(t(pfmt.labels.city))}</label><input class="form-control" id="profCity" value="${escapeHtml(savedAddr.city || "")}"></div>
+          <div class="form-group" id="profAddr1Wrap"><label for="profAddr1" id="profAddr1Label">${escapeHtml(t(pfmt.labels.addr1))}</label><input class="form-control" id="profAddr1" value="${escapeHtml(savedAddr.addr1 || "")}"></div>
+          <div class="form-group" id="profAddr2Wrap"><label for="profAddr2" id="profAddr2Label">${escapeHtml(t(pfmt.labels.addr2))}</label><input class="form-control" id="profAddr2" value="${escapeHtml(savedAddr.addr2 || "")}"></div>
+        </div>
+        <div class="addr-notice" id="profAddrNotice" style="display:none;"></div>
         <div class="save-feedback" id="profSaveFeedback" role="status" aria-live="polite"><span aria-hidden="true">✓</span><span>${escapeHtml(t("profileSavedShort"))}</span></div>
         <button class="btn btn-primary" id="profSaveBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="saveProfile">${escapeHtml(t("saveProfile"))}</button>
         <button class="btn" id="openPwChangeBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;" data-i18n="changePwBtn">${escapeHtml(t("changePwBtn"))}</button>
@@ -8451,7 +8944,9 @@
     if (loAllBtn) loAllBtn.addEventListener("click", () => logoutAllDevices());
     document.getElementById("profCountry").addEventListener("change", () =>{
       applyCountryFormat("prof", document.getElementById("profCountry").value);
+      maybeAddrChangeNotice("prof");
     });
+    bindAddrInputs("prof");
     const profZipBtn = document.getElementById("profZipSearchBtn");
     if (profZipBtn) profZipBtn.addEventListener("click", () =>openPostcodeSearch("prof"));
     bindGiftCodeBox();
@@ -8460,6 +8955,8 @@
       e.preventDefault();
       const form = e.currentTarget;
       const val = (id) =>{ const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+      const profAddrErr = validateAddressForm("prof");
+      if (profAddrErr) { alert(profAddrErr); return; }
       const saveBtn = form.querySelector('button[type="submit"]');
       if (saveBtn) saveBtn.disabled = true;
       if (isSavingProfile) return;          // 연타 방지
@@ -14502,6 +14999,8 @@
       set("orderAddr", f.addr1); set("orderAddr2", f.addr2);
       syncOrderCountryFormat(f.country || "KR");
       syncJejuVisibility();
+      hideAddrNotice("order");
+      refreshAddrZipHint("order");
       updateCheckoutTotal();
     } catch (e) {}
   }
