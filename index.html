@@ -768,6 +768,51 @@
   .foot-install { height: 28px; padding: 0 12px; font-size: 11px; font-weight: 700; border-radius: 999px; }
   .foot-install[hidden] { display: none; }
 
+  /* 회원가입 약관 동의 (전체 동의 + 필수·선택) — 다크·골드 아카이브 톤에 맞춘 체크박스 */
+  .signup-agree {
+    border: 1px solid var(--line-strong); border-radius: var(--radius);
+    background: var(--bg-deep); padding: 12px 12px 8px; margin: 4px 0 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .signup-agree.agree-error { border-color: var(--red); box-shadow: 0 0 0 2px rgba(228, 80, 74, 0.16); }
+  .signup-agree-all { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+  .signup-agree-all-text { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .signup-agree-note { margin-top: 5px; margin-inline-start: 27px; font-size: 11.5px; line-height: 1.5; color: var(--ink-muted); }
+  .signup-agree-list { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--line); }
+  .signup-agree-row { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; }
+  .signup-agree-item { display: flex; align-items: flex-start; gap: 7px; flex: 1 1 auto; min-width: 0; cursor: pointer; }
+  .signup-agree-badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; line-height: 1.45; }
+  .signup-agree-badge.req { color: var(--gold); }
+  .signup-agree-badge.opt { color: var(--ink-muted); }
+  .signup-agree-label { font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+  .signup-agree-view {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 1px; padding: 0;
+    padding-inline-start: 6px; line-height: 1.45;
+    background: transparent; border: 0; color: var(--ink-muted); font-family: var(--font-sans);
+    font-size: 11.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .signup-agree-view:hover, .signup-agree-view:focus-visible { color: var(--gold); }
+  /* 아랍어·히브리어(RTL)에서는 화살표가 진행 방향(왼쪽)을 향하게 뒤집는다 */
+  [dir="rtl"] .signup-agree-view svg { transform: scaleX(-1); }
+  /* 네이티브 체크박스 모양을 지우고 원형 골드 체크로 (전체 동의는 반쯤 체크된 상태도 표시) */
+  .agree-cb {
+    appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+    width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--line-strong);
+    border-radius: 50%; background: var(--surface); cursor: pointer; position: relative;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .agree-cb:checked, .agree-cb:indeterminate { background: var(--gold); border-color: var(--gold); }
+  .agree-cb:checked::after {
+    content: ""; position: absolute; left: 5px; top: 4.5px; width: 6px; height: 3px;
+    border-left: 2px solid #000; border-bottom: 2px solid #000; transform: rotate(-45deg);
+  }
+  .agree-cb:indeterminate::after {
+    content: ""; position: absolute; left: 4px; top: 7.5px; width: 7px; height: 2px; background: #000;
+  }
+  .agree-cb:focus-visible { outline: 2px solid rgba(217, 155, 67, 0.55); outline-offset: 2px; }
+  /* 약관 문서 모달은 회원가입 모달(50) 위에 뜬다 — 가입 입력값을 유지한 채 읽고 닫을 수 있게 */
+  #cookieDocModal { z-index: 70; }
+
   /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.74);
@@ -3324,6 +3369,40 @@
         <div class="form-group" id="signupPassConfirmWrap" style="display:none;">
           <label for="authPassConfirm" data-i18n="passConfirmLabel">비밀번호 재확인 *</label>
           <input class="form-control" id="authPassConfirm" type="password" minlength="6">
+        </div>
+        <!-- 회원가입 약관 동의: 전체 동의 + 필수 2종 + 선택(광고성 정보) — 회원가입 모드에서만 보인다 -->
+        <div class="signup-agree" id="signupAgreeWrap" style="display:none;">
+          <label class="signup-agree-all" for="agreeAllCb">
+            <input class="agree-cb" type="checkbox" id="agreeAllCb">
+            <span class="signup-agree-all-text" data-i18n="agreeAllTitle">전체 동의하기</span>
+          </label>
+          <div class="signup-agree-note" data-i18n="agreeAllNote">선택 항목에 동의하지 않아도 회원가입 및 일반적인 서비스를 이용하실 수 있습니다.</div>
+          <div class="signup-agree-list">
+            <div class="signup-agree-row">
+              <label class="signup-agree-item" for="agreeTermsCb">
+                <input class="agree-cb" type="checkbox" id="agreeTermsCb" data-agree="terms">
+                <span class="signup-agree-badge req" data-i18n="agreeBadgeRequired">[필수]</span>
+                <span class="signup-agree-label" data-i18n="agreeTermsTitle">이용약관 동의</span>
+              </label>
+              <button class="signup-agree-view" type="button" data-agree-doc="terms"><span data-i18n="agreeView">보기</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+            <div class="signup-agree-row">
+              <label class="signup-agree-item" for="agreePrivacyCb">
+                <input class="agree-cb" type="checkbox" id="agreePrivacyCb" data-agree="privacy">
+                <span class="signup-agree-badge req" data-i18n="agreeBadgeRequired">[필수]</span>
+                <span class="signup-agree-label" data-i18n="agreePrivacyTitle">개인정보 수집 및 이용 동의</span>
+              </label>
+              <button class="signup-agree-view" type="button" data-agree-doc="privacy"><span data-i18n="agreeView">보기</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+            <div class="signup-agree-row">
+              <label class="signup-agree-item" for="agreeAdsCb">
+                <input class="agree-cb" type="checkbox" id="agreeAdsCb" data-agree="ads">
+                <span class="signup-agree-badge opt" data-i18n="agreeBadgeOptional">[선택]</span>
+                <span class="signup-agree-label" data-i18n="agreeAdsTitle">광고성 정보 수신 동의</span>
+              </label>
+              <button class="signup-agree-view" type="button" data-agree-doc="ads"><span data-i18n="agreeView">보기</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
         </div>
         <div style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
           <label for="signupWebsite">Website</label>
@@ -9657,7 +9736,89 @@
     }
     const findLinks = document.getElementById("authFindLinks");
     findLinks.style.display = findMode ? "none" : (isSign ? "none" : "flex");
+    // 약관 동의는 회원가입 모드에서만 보인다(로그인 화면에서는 숨김)
+    const agreeWrap = document.getElementById("signupAgreeWrap");
+    if (agreeWrap) agreeWrap.style.display = isSign ? "block" : "none";
+    syncSignupAgreeAria();
   }
+
+  /* ── 2026-12-17 회원가입 약관 동의 (전체 동의 + 필수·선택) ───────────────── */
+  const SIGNUP_CONSENT_KEY = "fossil_signup_consent";
+  function signupAgreeBoxes() {
+    return {
+      wrap: document.getElementById("signupAgreeWrap"),
+      all: document.getElementById("agreeAllCb"),
+      terms: document.getElementById("agreeTermsCb"),
+      privacy: document.getElementById("agreePrivacyCb"),
+      ads: document.getElementById("agreeAdsCb")
+    };
+  }
+  function signupRequiredAgreed() {
+    const b = signupAgreeBoxes();
+    return !!(b.terms && b.terms.checked && b.privacy && b.privacy.checked);
+  }
+  // 개별 항목 상태 → 전체 동의 체크/부분 선택(indeterminate) 자동 동기화
+  function syncSignupAgreeAll() {
+    const b = signupAgreeBoxes();
+    if (!b.all) return;
+    const list = [b.terms, b.privacy, b.ads].filter(Boolean);
+    const on = list.filter(x =>x.checked).length;
+    b.all.checked = list.length > 0 && on === list.length;
+    b.all.indeterminate = on > 0 && on < list.length;
+  }
+  // 선택 동의(광고성 정보 수신)는 DB가 아니라 브라우저(localStorage)에만 남긴다
+  // (Supabase profiles 에 없는 컴럼을 억지로 쓰지 않아 기존 회원가입이 깨지지 않게)
+  function saveSignupConsent() {
+    const b = signupAgreeBoxes();
+    try {
+      localStorage.setItem(SIGNUP_CONSENT_KEY, JSON.stringify({
+        v: 1,
+        terms: !!(b.terms && b.terms.checked),
+        privacy: !!(b.privacy && b.privacy.checked),
+        ads: !!(b.ads && b.ads.checked),
+        at: new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+  function markSignupAgreeError() {
+    const b = signupAgreeBoxes();
+    if (!b.wrap) return;
+    b.wrap.classList.add("agree-error");
+    try { b.wrap.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) { try { b.wrap.scrollIntoView(); } catch (e2) {} }
+    const first = [b.terms, b.privacy].find(x =>x && !x.checked);
+    if (first) setTimeout(() =>{ try { first.focus({ preventScroll: true }); } catch (e) {} }, 260);
+    clearTimeout(markSignupAgreeError._t);
+    markSignupAgreeError._t = setTimeout(() =>b.wrap.classList.remove("agree-error"), 2800);
+  }
+  // 화면 읽기용 이름: "이용약관 동의 보기" 처럼 번역된 항목명 + 보기
+  function syncSignupAgreeAria() {
+    document.querySelectorAll("#signupAgreeWrap [data-agree-doc]").forEach(btn =>{
+      const row = btn.closest(".signup-agree-row");
+      const label = row && row.querySelector(".signup-agree-label");
+      if (label) btn.setAttribute("aria-label", label.textContent + " " + t("agreeView"));
+    });
+  }
+  (function initSignupAgree() {
+    const b = signupAgreeBoxes();
+    if (!b.all) return;
+    b.all.addEventListener("change", () =>{
+      [b.terms, b.privacy, b.ads].forEach(x =>{ if (x) x.checked = b.all.checked; });
+      b.all.indeterminate = false;
+      b.wrap.classList.remove("agree-error");
+    });
+    [b.terms, b.privacy, b.ads].forEach(x =>{
+      if (!x) return;
+      x.addEventListener("change", () =>{
+        syncSignupAgreeAll();
+        if (x.checked) b.wrap.classList.remove("agree-error");
+      });
+    });
+    document.querySelectorAll("#signupAgreeWrap [data-agree-doc]").forEach(btn =>{
+      btn.addEventListener("click", () =>openCookieDoc(btn.dataset.agreeDoc));
+    });
+    syncSignupAgreeAll();
+    syncSignupAgreeAria();
+  })();
 
   /* ── 2026-12-16 보안·보호 기능 (로그인 기록 안내 · 비밀번호 · 임시메일 차단 · 관리자 알림) ── */
   const DISPOSABLE_DOMAINS = ["mailinator.com", "guerrillamail.com", "sharklasers.com", "grr.la", "guerrillamailblock.com", "10minutemail.com", "10minutemail.net", "tempmail.com", "temp-mail.org", "tempmail.net", "yopmail.com", "yopmail.fr", "trashmail.com", "trashmail.net", "maildrop.cc", "dispostable.com", "getnada.com", "nada.email", "mintemail.com", "mytemp.email", "tempr.email", "throwawaymail.com", "fakemailgenerator.com", "emailondeck.com", "mailnesia.com", "spamgourmet.com", "mohmal.com", "email-temp.com", "tmpmail.org", "tmpmail.net", "burnermail.io", "luxusmail.org", "1secmail.com", "1secmail.net", "1secmail.org", "fexpost.com", "fexbox.org", "mail.tm", "mail.cx", "tempmailo.com", "emailfake.com", "fakeinbox.com", "tempinbox.com", "mailsac.com", "inboxkitten.com", "moakt.com", "anonbox.net", "getairmail.com", "spambox.us", "mailcatch.com", "trash-mail.com", "byom.de", "discard.email"];
@@ -9925,6 +10086,14 @@
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPass").value;
     if (authMode === "signup") {
+      // 필수 약관(이용약관·개인정보 수집 및 이용)에 동의해야 회원가입 진행
+      if (!signupRequiredAgreed()) {
+        const ab = signupAgreeBoxes();
+        showAuthNotice(t(!(ab.terms && ab.terms.checked) ? "msgAgreeTermsRequired" : "msgAgreePrivacyRequired"));
+        markSignupAgreeError();
+        return;
+      }
+      saveSignupConsent();
       const pass2 = document.getElementById("authPassConfirm").value;
       if (password !== pass2) {
         showAuthNotice(t("msgSignupPassMismatch"));
@@ -17045,8 +17214,9 @@
     if (!body) return;
     const isNotice = kind === "notice";
     const isTerms = kind === "terms";
-    const titleKey = isTerms ? "termsTitle" : (isNotice ? "cookieNoticeLink" : "cookiePrivacyLink");
-    const bodyKey = isTerms ? "termsBody" : (isNotice ? "cookieNoticeBody" : "cookiePrivacyBody");
+    const isAds = kind === "ads";              // 회원가입 [선택] 광고성 정보 수신 동의 안내
+    const titleKey = isTerms ? "termsTitle" : (isAds ? "agreeAdsTitle" : (isNotice ? "cookieNoticeLink" : "cookiePrivacyLink"));
+    const bodyKey = isTerms ? "termsBody" : (isAds ? "adsConsentBody" : (isNotice ? "cookieNoticeBody" : "cookiePrivacyBody"));
     if (title) title.textContent = t(titleKey);
     body.innerHTML = String(t(bodyKey))
       .split(String.fromCharCode(10)).map(line => {
@@ -17056,8 +17226,8 @@
         if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
         return `<p>${escapeHtml(tr)}</p>`;
       }).join("");
-    // 전자상거래법 보관기간·파기·제3자 제공 안내 + 쿠키 동의 기록 (2026-12-16 보강)
-    if (!isTerms) {
+    // 전자상거래법 보관기간·파기·제3자 제공 안내 + 쿠키 동의 기록 (2026-12-16 보강) — 약관·광고성 정보 안내에는 붙이지 않는다
+    if (!isTerms && !isAds) {
       const extra = String(t("privacyExtraBody") || "");
       if (extra) {
         const html = extra.split(String.fromCharCode(10)).map(line => {
