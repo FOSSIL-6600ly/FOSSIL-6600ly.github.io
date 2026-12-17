@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261217b"></script>
+<script src="locales.js?v=20261217c"></script>
 <style>
   :root {
     --bg: #000000;
@@ -2647,8 +2647,11 @@
   .continent-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .continent-strip .chip { font-size: 11.5px; }
 
-  /* 1열/2열 보기 */
+  /* 1열/2열/4열 보기 (좁은 화면 1·2열, 넓은 화면 2·4열) */
   .grid.cols-1 { grid-template-columns: 1fr !important; }
+  .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  @media (max-width: 767px) { .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
   .grid.cols-1 .card-media img, .grid.cols-1 .card-media svg { height: 300px; }
   @media (max-width: 560px) { .grid.cols-1 .card-media img, .grid.cols-1 .card-media svg { height: 260px; } }
 
@@ -13223,13 +13226,75 @@
     const ma = from === to ? String(from) : from + "–" + to;
     return tt(variant, { clade: dexCladeLabel(clade), period: dexPeriodLabel(period), ma: ma, n: noc });
   }
-  function dexRelated(name) {
-    const q = String(name || "").toLowerCase();
-    if (!q) return [];
-    return products.filter(p => {
-      const hay = [p.title, p.latin, p.description].map(v => String(v || "")).join(" ").toLowerCase();
-      return hay.indexOf(q) > -1;
+  // ── 도감 '관련 표본' 매칭 ────────────────────────────────────────────────
+  // 예전에는 [제목+학명+설명]을 이어 붙여 단순 부분 문자열(indexOf)로 찾았다. 그래서
+  //  · 설명문 속 "similar to …" 같은 언급만으로 엉뚱한 분류군에 표본이 붙고
+  //  · 속(Otodus)과 종(Otodus megalodon)에 같은 표본이 중복으로 세어졌다.
+  // 이제는 학명·제목의 '단어'만 보고(설명문은 보지 않는다), 도감에 종 수준 항목이 있으면
+  // 그 종에만 붙이고 속 항목에는 붙이지 않는다.
+  const DEX_EPITHET_STOP = { sp: 1, spp: 1, sp1: 1, indet: 1, cf: 1, aff: 1, n: 1, gen: 1, nov: 1, x: 1 };
+  let dexRelCache = { src: null, map: null };
+  // 상품의 학명·제목을 '한 분류군씩' 토막 낸다 (괄호 설명·숫자·구분자는 버린다)
+  function dexRelTokens(p) {
+    let raw = [p && p.latin, p && p.title].map(v => String(v || "")).join(" | ");
+    raw = raw.replace(/\([^)]*\)/g, " ").replace(/\[[^\]]*\]/g, " ");
+    return raw.split(/[^A-Za-z\u00C0-\u024F' ]+|\b(?:and|or|et|al|with|in)\b/i)
+      .map(seg => seg.toLowerCase().match(/[a-z\u00C0-\u024F']+/g) || [])
+      .filter(toks => toks.length > 0);
+  }
+  function dexRelatedMap() {
+    if (dexRelCache.map && dexRelCache.src === products) return dexRelCache.map;
+    const rows = (dexData && dexData.taxa) || [];
+    const names = [];
+    const nameSet = new Set();
+    const speciesOf = new Set();   // 종 수준 항목(Genus species)이 도감에 있는 속
+    rows.forEach(tx => {
+      const n = String((tx && tx[0]) || "").trim();
+      if (!n) return;
+      names.push(n);
+      nameSet.add(n.toLowerCase());
+      if (n.indexOf(" ") > 0) speciesOf.add(n.slice(0, n.indexOf(" ")).toLowerCase());
     });
+    const byName = new Map();
+    const tokenSets = products.map(dexRelTokens);
+    products.forEach((p, idx) => {
+      if (!p) return;
+      const segs = tokenSets[idx] || [];
+      names.forEach(n => {
+        const words = n.toLowerCase().split(/\s+/);
+        let hit = false;
+        for (let s = 0; s < segs.length && !hit; s++) {
+          const toks = segs[s];
+          for (let i = 0; i + words.length <= toks.length; i++) {
+            let same = true;
+            for (let k = 0; k < words.length; k++) {
+              if (toks[i + k] !== words[k]) { same = false; break; }
+            }
+            if (!same) continue;
+            if (words.length === 1) {
+              // 'Otodus megalodon' 처럼 종명이 붙어 있고 그 종(또는 같은 속의 종)이 도감에 있으면
+              // 속 항목에는 넣지 않는다(중복 방지).
+              // 'Otodus / Squalicorax …' 나 'Equus sp.' 처럼 속만 적힌 표기는 그대로 속에 넣는다.
+              const nxt = toks[i + 1];
+              if (nxt && nxt.length > 2 && !DEX_EPITHET_STOP[nxt] &&
+                  (speciesOf.has(words[0]) || nameSet.has(words[0] + " " + nxt))) continue;
+            }
+            hit = true;
+            break;
+          }
+        }
+        if (!hit) return;
+        if (!byName.has(n)) byName.set(n, []);
+        byName.get(n).push(p);
+      });
+    });
+    dexRelCache = { src: products, map: byName };
+    return byName;
+  }
+  function dexRelated(name) {
+    const key = String(name || "").trim();
+    if (!key) return [];
+    return (dexRelatedMap().get(key) || []).slice();
   }
   function dexCardHtml(taxon) {
     const [name, clade, period, from, to, noc, tn] = taxon;
@@ -13435,12 +13500,27 @@
     }
     renderDexList();
   }
+  // 사진이 있는 분류군을 앞에, '사진 없음'(No Image)을 뒤로 모은다. 각 묶음 안의 순서는 그대로 둔다.
+  function dexHasPhoto(name, d) {
+    const g = d && d.genus && d.genus[name];
+    return !!(g && g.f);
+  }
+  function dexSortPhotoFirst(rows, d) {
+    if (!Array.isArray(rows)) return rows;
+    return rows.map((tx, i) => ({ tx: tx, i: i, noimg: dexHasPhoto(tx && tx[0], d) ? 0 : 1 }))
+      .sort((a, b) => (a.noimg - b.noimg) || (a.i - b.i))
+      .map(x => x.tx);
+  }
   function loadDex() {
     if (dexData) return Promise.resolve(dexData);
     if (dexLoading) return dexLoading;
     dexLoading = fetch("assets/dex/taxa.json", { cache: "force-cache" })
       .then(r => r.ok ? r.json() : null)
-      .then(j => { dexData = j; return j; })
+      .then(j => {
+        // 사진 있는 분류군 먼저 · 사진 없는 분류군은 목록 맨 뒤 (필터·검색 결과도 이 순서를 따른다)
+        if (j && Array.isArray(j.taxa)) j.taxa = dexSortPhotoFirst(j.taxa, j);
+        dexData = j; return j;
+      })
       .catch(() => null)
       .then(v => { if (!v) dexLoading = null; return v; });
     return dexLoading;
@@ -15055,16 +15135,47 @@
      v17 ~ v21 손님 화면 기능
      ====================================================================== */
 
-  /* --- 1열 / 2열 보기 --- */
+  /* --- 보기: 좁은 화면은 1열/2열, 넓은 화면(iPad·데스크톱)은 2열/4열 --- */
+  const GRID_WIDE_Q = "(min-width: 768px)";
+  const GRID_ICON = {
+    1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>',
+    2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="16" rx="1.5"/></svg>',
+    4: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="3.85" height="16" rx="1"/><rect x="7.55" y="4" width="3.85" height="16" rx="1"/><rect x="12.6" y="4" width="3.85" height="16" rx="1"/><rect x="17.65" y="4" width="3.85" height="16" rx="1"/></svg>'
+  };
+  function gridWide() {
+    try { return window.matchMedia(GRID_WIDE_Q).matches; } catch (e) { return window.innerWidth >= 768; }
+  }
+  function gridColsNow() {
+    let v = "";
+    try { v = localStorage.getItem("fossil_cols") || ""; } catch (e) {}
+    if (gridWide()) {
+      if (v === "2" || v === "4") return v;
+      return window.innerWidth >= 1100 ? "4" : "2";    // 저장된 값이 없으면 넓은 화면은 2열→큰 화면 4열
+    }
+    return v === "1" ? "1" : "2";                       // 좁은 화면: 1열 / 2열
+  }
   function applyGridCols() {
     const grid = document.getElementById("specimenGrid");
-    if (!grid) return;
-    let cols = "2";
-    try { cols = localStorage.getItem("fossil_cols") || "2"; } catch (e) {}
-    grid.classList.toggle("cols-1", cols === "1");
-    const b1 = document.getElementById("view1Btn"), b2 = document.getElementById("view2Btn");
-    if (b1) b1.classList.toggle("on", cols === "1");
-    if (b2) b2.classList.toggle("on", cols !== "1");
+    const cols = gridColsNow();
+    const wide = gridWide();
+    if (grid) {
+      grid.classList.toggle("cols-1", cols === "1");
+      grid.classList.toggle("cols-2", cols === "2");
+      grid.classList.toggle("cols-4", cols === "4");
+    }
+    const opts = [[document.getElementById("view1Btn"), wide ? "2" : "1"],
+      [document.getElementById("view2Btn"), wide ? "4" : "2"]];
+    opts.forEach(([b, n]) => {
+      if (!b) return;
+      const key = "viewCol" + n;
+      const label = t(key) || String(n);
+      const span = b.querySelector("span");
+      if (span) { span.dataset.i18n = key; span.textContent = label; }
+      const svg = b.querySelector("svg");
+      if (svg && GRID_ICON[n]) svg.outerHTML = GRID_ICON[n];
+      b.setAttribute("aria-label", label + (lang === "ko" ? " 보기" : " view"));
+      b.classList.toggle("on", cols === n);
+    });
   }
   function initViewToggle() {
     const b1 = document.getElementById("view1Btn"), b2 = document.getElementById("view2Btn");
@@ -15072,8 +15183,16 @@
       try { localStorage.setItem("fossil_cols", v); } catch (e) {}
       applyGridCols();
     };
-    if (b1) b1.addEventListener("click", () => set("1"));
-    if (b2) b2.addEventListener("click", () => set("2"));
+    const cols = () => gridColsNow();
+    if (b1) b1.addEventListener("click", () => set(gridWide() ? "2" : "1"));
+    if (b2) b2.addEventListener("click", () => set(gridWide() ? "4" : "2"));
+    // 화면 폭이 바뀌면(iPad 회전 등) 보기 단추도 1·2 ↔ 2·4 로 바꿔 준다
+    try {
+      const mq = window.matchMedia(GRID_WIDE_Q);
+      const onChange = () => applyGridCols();
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (e) {}
     applyGridCols();
   }
 
