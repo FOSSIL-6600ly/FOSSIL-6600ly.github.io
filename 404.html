@@ -3173,6 +3173,7 @@
   /* 쿠키 배너·모달이 떠 있을 때는 하단 바와 함께 잠시 숨긴다 */
   body.cookie-open .m-cart-bar { display: none !important; }
   body.modal-open .m-cart-bar { display: none !important; }
+  body.fab-open .m-cart-bar { display: none !important; }   /* 문의 메뉴가 위로 펼쳐질 때 겹치지 않게 */
   @media (max-width: 767px) {
     body.mcart-on { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
   }
@@ -20942,6 +20943,18 @@ updateCheckoutTotal = function () {
     sync();
   }
 
+  // 문의하기 메뉴(우하단)가 펼쳐지면 하단 바를 숨긴다
+  function v33WatchFab() {
+    const tg = document.getElementById("fabToggle");
+    if (!tg) return;
+    const sync = () => {
+      try { document.body.classList.toggle("fab-open", tg.getAttribute("aria-expanded") === "true"); } catch (e) {}
+    };
+    tg.addEventListener("click", () => setTimeout(sync, 0));
+    try { new MutationObserver(sync).observe(tg, { attributes: true, attributeFilter: ["aria-expanded"] }); } catch (e) {}
+    sync();
+  }
+
   function initV33() {
     // 장바구니·상세 이동 때마다 하단 바 상태 갱신
     const origBadge = updateCartBadge;
@@ -20994,6 +21007,7 @@ updateCheckoutTotal = function () {
     v33GuardImages();
     v33GuardSubmit();
     v33WatchModals();
+    v33WatchFab();
     v33UpdateCartBar();
     setTimeout(v33UpdateCartBar, 1500);
   }
