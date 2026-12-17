@@ -5,7 +5,7 @@
 "gbif.org",
 "catalogueoflife.org"
 ],
-"generated": "2026-12-16",
+"generated": "2026-12-18",
 "counts": {
 "theropoda": 677,
 "ceratopsia": 84,
@@ -27,7 +27,8 @@
 "echinoidea": 1,
 "bivalvia": 1,
 "insecta": 1,
-"plantae": 2
+"plantae": 2,
+"crocodyliformes": 1
 },
 "clades": {
 "theropoda": {
@@ -8527,6 +8528,12 @@
 "a": "Borja Holgado, Rodrigo V. Pêgas, José Ignacio Canudo, Josep Fortuny, Taissa Rodrigues, Jul",
 "l": "CC BY 4.0",
 "u": "https://commons.wikimedia.org/wiki/File:Uktenadactylus.png"
+},
+"Sarcosuchus": {
+"f": "assets/dex/img/g-sarcosuchus.jpg",
+"a": "Meridas (Vladímír Socha)",
+"l": "CC BY-SA 4.0",
+"u": "https://commons.wikimedia.org/wiki/File%3ASarcosuchus.jpg"
 }
 },
 "alias": {
@@ -8800,6 +8807,18 @@
 ],
 "Tyrannosauripus": [
 "티라노사우루스 발자국"
+],
+"Sarcosuchus": [
+"사르코수쿠스",
+"사르코수쿠스 임페라토르",
+"슈퍼크록",
+"슈퍼크로크",
+"sarcosuchus imperator",
+"supercroc",
+"super croc",
+"crocodile",
+"악어",
+"악어류"
 ]
 },
 "noGenus": [
@@ -28391,6 +28410,15 @@
 66.0,
 2,
 "142075"
+],
+[
+"Sarcosuchus",
+"crocodyliformes",
+"cretaceous",
+137.1,
+93.9,
+17,
+"36607"
 ]
 ]
 }
