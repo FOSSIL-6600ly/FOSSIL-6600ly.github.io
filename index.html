@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261217a"></script>
+<script src="locales.js?v=20261217b"></script>
 <style>
   :root {
     --bg: #000000;
@@ -2700,6 +2700,19 @@
   .set-hint { font-size: 10.5px; line-height: 1.5; color: var(--ink-muted); margin-top: 4px; }
   .dex-svg { width: 100%; height: 100%; display: grid; place-items: center; color: rgba(217,155,67,0.75); background: radial-gradient(circle at 50% 40%, rgba(217,155,67,0.10), transparent 70%); }
   .dex-svg svg { width: 46%; height: 46%; }
+  .dex-noimg {
+    width: 100%; height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+    padding: 8px; text-align: center;
+    background:
+      radial-gradient(circle at 50% 34%, rgba(217,155,67,0.07), transparent 62%),
+      linear-gradient(160deg, #121318 0%, #0b0c0f 100%);
+    color: rgba(245, 245, 247, 0.55);
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.04em; line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .dex-noimg span { display: block; max-width: 100%; }
+  .enc-card.mini .dex-noimg { font-size: 11px; }
+  .dex-detail-art .dex-noimg { position: absolute; inset: 0; font-size: 13px; }
   .gloss-item { border-bottom: 1px dashed var(--line); padding: 9px 0; }
   .gloss-item b { display: block; font-size: 12.5px; color: var(--gold); margin-bottom: 3px; }
   .gloss-item span { font-size: 12px; line-height: 1.65; color: var(--ink); }
@@ -7083,22 +7096,56 @@
       if (fb2) fb2.classList.remove("show");
     }, 2200);
   }
-  async function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
-    }
+  // 클립보드 복사 — iPhone(iOS Safari)·PWA 에서도 한 번 누르면 확실히 복사되게
+  //  · iOS/Safari 는 클릭 직후(await 전)에 동기적으로 execCommand('copy') 폴백을 먼저 시도한다
+  //  · textarea 는 현재 열린 모달 안(없으면 body)에 붙이고 readOnly·contentEditable·
+  //    setSelectionRange(0, 99999) 를 모두 처리한다
+  //  · 항상 Promise<boolean> 을 돌려줘 버튼의 성공/실패 표시가 어긋나지 않게 한다
+  function copyPrefersLegacy() {
+    const ua = navigator.userAgent || "";
+    const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|Android|Firefox|FxiOS|CriOS/i.test(ua);
+    return iOS || safari;
+  }
+  function legacyCopyText(s) {
     try {
       const ta = document.createElement("textarea");
-      ta.value = text;
+      ta.value = s;
       ta.setAttribute("readonly", "");
+      ta.contentEditable = "true";
       ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "1px";
+      ta.style.height = "1px";
+      ta.style.padding = "0";
+      ta.style.border = "0";
+      ta.style.outline = "none";
+      ta.style.boxShadow = "none";
+      ta.style.background = "transparent";
       ta.style.opacity = "0";
-      document.body.appendChild(ta);
+      ta.style.fontSize = "16px";
+      const host = document.querySelector(".modal.open") || document.body;
+      host.appendChild(ta);
+      try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} }
       ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
+      try { ta.setSelectionRange(0, s.length); } catch (e) {}
+      try { ta.setSelectionRange(0, 99999); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      try { ta.remove(); } catch (e) {}
       return !!ok;
     } catch (e) { return false; }
+  }
+  function copyText(text) {
+    const s = String(text == null ? "" : text);
+    if (copyPrefersLegacy() && legacyCopyText(s)) return Promise.resolve(true);
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      try {
+        return navigator.clipboard.writeText(s).then(() => true).catch(() => legacyCopyText(s));
+      } catch (e) {}
+    }
+    return Promise.resolve(legacyCopyText(s));
   }
   async function shareCurrentItem() {
     const item = products.find(i =>i.id === currentId);
@@ -13136,22 +13183,22 @@
     if (own && own.f) return own;
     return null;
   }
-  // 사진이 없는 계통군은 화석 아이콘으로 채운다
-  const CLADE_SVG = {
-    ammonoidea: "ammonite", trilobita: "ammonite", crinoidea: "ammonite", echinoidea: "ammonite",
-    bivalvia: "ammonite", insecta: "ammonite", plantae: "jaw",
-    chondrichthyes: "tooth", mammalia: "tooth", actinopterygii: "jaw",
-    mosasauria: "jaw", sauropterygia: "jaw", ichthyosauria: "jaw"
-  };
-  function dexArtFallback(clade) { return `<div class="dex-svg">${SVGS[CLADE_SVG[clade] || "jaw"] || SVGS.jaw}</div>`; }
+  // 사진이 없는 속은 다크 테마 안내 상자에 현재 언어로 '사진 없음 / No Image' 를 보여 준다.
+  // (예전에는 계통군별 주황색 이빨 SVG 아이콘을 썼다)
+  function dexNoImageLabel() { return t("dexNoImage") || (lang === "ko" ? "사진 없음" : "No Image"); }
+  function dexArtFallback(clade, name) {
+    const label = escapeHtml(dexNoImageLabel());
+    const aria = escapeHtml((name ? name + " — " : "") + dexNoImageLabel());
+    return `<div class="dex-noimg" role="img" aria-label="${aria}"><span>${label}</span></div>`;
+  }
   function dexCreditText(ph) {
     if (!ph || !ph.a) return "";
     return "© " + ph.a + (ph.l ? " · " + ph.l : "");
   }
   function dexArtHtml(name, clade) {
     const ph = dexPhoto(name, clade);
-    if (!ph) return dexArtFallback(clade);
-    const img = `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(name)} fossil skeleton" loading="lazy" decoding="async">`;
+    if (!ph) return dexArtFallback(clade, name);
+    const img = `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(name)} fossil skeleton" loading="lazy" decoding="async" data-dex-name="${escapeHtml(name)}">`;
     const credit = ph.a
       ? `<a class="enc-photo-credit" href="${escapeHtml(ph.u || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(dexCreditText(ph))}</a>`
       : "";
@@ -13242,7 +13289,7 @@
     }
     box.innerHTML = `<div class="dex-detail-inner">
       <button class="modal-close" type="button" data-dex-close aria-label="close">×</button>
-      <div class="dex-detail-art">${ph ? `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(nm)} fossil skeleton" loading="lazy" decoding="async">` : dexArtFallback(clade)}</div>
+      <div class="dex-detail-art">${ph ? `<img src="${escapeHtml(ph.f)}" alt="${escapeHtml(nm)} fossil skeleton" loading="lazy" decoding="async" data-dex-name="${escapeHtml(nm)}">` : dexArtFallback(clade, nm)}</div>
       <div class="enc-name" style="font-style:italic;font-size:17px;">${escapeHtml(nm)}</div>
       <div class="enc-latin">${escapeHtml(dexCladeLabel(clade))}</div>
       <div class="enc-meta">${escapeHtml(dexPeriodLabel(period))} · <span dir="ltr">${escapeHtml(ma)} Ma</span></div>
@@ -13256,10 +13303,24 @@
     box.classList.add("open");
     box.querySelector(".dex-detail-inner").scrollTop = 0;
   }
+  // 이미지가 404·깨짐(onerror)일 때도 같은 '사진 없음 / No Image' 상자로 자연스럽게 바꾼다
+  function dexImgFail(img) {
+    if (!img || !img.parentElement) return;
+    const host = img.closest(".enc-art, .dex-detail-art") || img.parentElement;
+    const name = img.getAttribute("data-dex-name") || "";
+    host.innerHTML = dexArtFallback("", name);
+  }
   function bindDexGrid() {
     const grid = document.getElementById("encGrid");
     if (!grid || grid.dataset.bound) return;
     grid.dataset.bound = "1";
+    // capture 단계에서 img 의 error 이벤트를 받아 플레이스홀더로 교체
+    grid.addEventListener("error", ev => { const im = ev.target; if (im && im.tagName === "IMG") dexImgFail(im); }, true);
+    const modalEl = document.getElementById("encyclopediaModal");
+    if (modalEl && !modalEl.dataset.dexImgErrBound) {
+      modalEl.dataset.dexImgErrBound = "1";
+      modalEl.addEventListener("error", ev => { const im = ev.target; if (im && im.tagName === "IMG") dexImgFail(im); }, true);
+    }
     grid.addEventListener("click", ev => {
       const relBtn = ev.target.closest("[data-dex-rel]");
       if (relBtn) { ev.preventDefault(); openDexRelated(relBtn.dataset.dexRel); return; }
@@ -14851,7 +14912,8 @@
   }
 
   /* --- 가격 · 크기 범위 필터 --- */
-  function parseSizeCm(raw) {
+  // (예전 필터용 첫 숫자 파서 — parseSizeCm 이름이 겹쳐 sizeGuideHtml 의 단위 인식 파서를 덮어쓰지 않도록 이름을 바꿨다)
+  function parseFirstSizeNumber(raw) {
     const s = String(raw || "").trim();
     if (!s || s === "-") return 0;
     // 무게(g·kg)만 적힌 크기 칸은 길이로 쓰지 않는다
@@ -15167,38 +15229,26 @@
     grid.querySelectorAll("[data-sim-id]").forEach(b => b.addEventListener("click", () => openProductPage(b.dataset.simId)));
   }
 
-  /* --- 학명·산지·지층 복사 --- */
-  function copyText(str, msg) {
+  /* --- 학명·산지·지층 복사 (복사 후 상단 토스트) --- */
+  function copyTextWithToast(str, msg) {
     const s = String(str || "").trim();
-    if (!s) return;
-    const done = () => showShareToast(msg || t("copied"), null);
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(s).then(done).catch(() => {
-          const ta = document.createElement("textarea");
-          ta.value = s; document.body.appendChild(ta); ta.select();
-          try { document.execCommand("copy"); } catch (e) {}
-          document.body.removeChild(ta); done();
-        });
-        return;
-      }
-    } catch (e) {}
-    const ta = document.createElement("textarea");
-    ta.value = s; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    document.body.removeChild(ta); done();
+    if (!s) return Promise.resolve(false);
+    return copyText(s).then(ok => {
+      showShareToast(ok ? (msg || t("copied")) : t("copyFailed"), null);
+      return ok;
+    });
   }
   function initCopyButtons() {
     const item = () => products.find(p => String(p.id) === String(currentId));
     const b1 = document.getElementById("copyLatinBtn");
-    if (b1) b1.addEventListener("click", () => { const it = item(); if (it) copyText(it.latin || it.title, t("copied")); });
+    if (b1) b1.addEventListener("click", () => { const it = item(); if (it) copyTextWithToast(it.latin || it.title, t("copied")); });
     const b2 = document.getElementById("copyOriginBtn");
-    if (b2) b2.addEventListener("click", () => { const it = item(); if (it) copyText(it.origin || "", t("copied")); });
+    if (b2) b2.addEventListener("click", () => { const it = item(); if (it) copyTextWithToast(it.origin || "", t("copied")); });
     const b3 = document.getElementById("copyAllBtn");
     if (b3) b3.addEventListener("click", () => {
       const it = item(); if (!it) return;
       const lines = [it.title, it.latin, it.era, it.origin, it.size, formatWon(effectivePrice(it))].filter(Boolean);
-      copyText(lines.join(" · "), t("copied"));
+      copyTextWithToast(lines.join(" · "), t("copied"));
     });
     const b4 = document.getElementById("openStoryBtn");
     if (b4) b4.addEventListener("click", () => { const it = item(); if (it) openTaxonStory(it); });
@@ -15553,7 +15603,7 @@
     if (btn) btn.addEventListener("click", () => {
       if (!wishlist.length) { showShareToast(t("wishEmpty"), null); return; }
       const url = wishShareUrl();
-      copyText(url, t("wishShareDone"));
+      copyText(url);
       showShareToast(t("wishShareDone"), url);
     });
   }
@@ -16059,7 +16109,7 @@
   function wishShareNow() {
     if (!wishlist.length) { showShareToast(t("wishEmpty"), null); return; }
     const url = wishShareUrl();
-    copyText(url, t("wishShareDone"));
+    copyText(url);
     showShareToast(t("wishShareDone"), url);
   }
   function openAbout() {
@@ -16269,7 +16319,7 @@
     btn.addEventListener("click", () => {
       if (!cart.length) { showShareToast(t("cartEmpty"), null); return; }
       const url = cartShareUrl();
-      copyText(url, t("cartShareDone"));
+      copyText(url);
       showShareToast(t("cartShareDone"), url);
     });
   }
@@ -16370,7 +16420,6 @@
   }
 
   /* --- 매출 · 카테고리 차트 --- */
-  function initProductExtras() {}
   function renderAdminCharts() {
     const box = document.getElementById("adminCharts");
     if (!box) return;
@@ -19894,8 +19943,10 @@ openProfileModal = async function () {
     const cp = document.getElementById("v27InviteCopy");
     if (cp) cp.addEventListener("click", async () => {
       const ok = await copyText(v27InviteLink());
-      cp.textContent = ok ? t("inviteCopied") : t("copyFailed");
-      setTimeout(() => { cp.textContent = t("inviteCopy"); }, 1600);
+      cp.textContent = ok ? t("copied") : t("copyFailed");
+      if (ok) { try { showShareToast(t("copied"), null); } catch (e) {} }
+      clearTimeout(cp._copyTimer);
+      cp._copyTimer = setTimeout(() => { cp.textContent = t("inviteCopy"); }, 1600);
     });
   } catch (e) {}
   return res;
