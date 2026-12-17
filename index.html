@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>FOSSIL.6600ly · 진품 화석 쇼핑몰 | Authentic Dinosaur Fossils &amp; Natural History Specimens</title>
 <link rel="icon" type="image/png" href="./logo.png">
-<meta name="description" content="FOSSIL.6600ly는 대한민국의 작은 자연사 박물관이자 진품 화석·광물 표본 쇼핑몰입니다. 티라노사우루스·메갈로돈 상어 이빨·암모나이트·호박 화석 등 100% 진품 공룡 화석과 자연사 표본을 판매하며, 실물 사진과 학명·지질 시대·산지·크기를 상세히 안내하고 국내는 물론 EMS 50개국으로 해외 배송합니다.">
+<meta name="description" content="수천만 년의 시간을 소장하다 — 진품 화석·자연사 표본 스토어, FOSSIL.6600ly.">
 <meta name="keywords" content="FOSSIL.6600ly, fossil.6600ly, 화석, 공룡, 공룡 화석, 진품 화석, 화석 쇼핑몰, 상어 이빨, 호박 화석, 티라노사우루스, 메갈로돈, dinosaur fossil, authentic fossils, amber inclusion, shark teeth">
 <meta name="author" content="FOSSIL.6600ly">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -32,7 +32,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FOSSIL.6600ly">
 <meta property="og:title" content="FOSSIL.6600ly · 진품 화석 쇼핑몰 | Authentic Dinosaur Fossils">
-<meta property="og:description" content="대한민국의 작은 자연사 박물관, FOSSIL.6600ly. 티라노사우루스·메갈로돈 상어 이빨·암모나이트·호박 화석 등 100% 진품 화석·광물 표본. 실물 사진·학명·지질 시대·산지·크기까지 상세 안내 · 전 세계 EMS 배송.">
+<meta property="og:description" content="수천만 년의 시간을 소장하다 — 진품 화석과 자연사 표본을 한 점씩 큐레이션하는 스토어, FOSSIL.6600ly. 국내·해외 배송.">
 <meta property="og:url" content="https://fossil-6600ly.github.io/">
 <meta property="og:image" content="https://fossil-6600ly.github.io/logo.png">
 <meta property="og:image:alt" content="FOSSIL.6600ly 진품 화석 쇼핑몰 로고">
@@ -43,7 +43,7 @@
 <!-- Twitter / X Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FOSSIL.6600ly · 진품 화석 쇼핑몰">
-<meta name="twitter:description" content="대한민국의 작은 자연사 박물관 · 진품 공룡 화석·상어 이빨·호박·광물 표본 쇼핑몰. 실물 사진과 상세 정보, 전 세계 EMS 배송.">
+<meta name="twitter:description" content="수천만 년의 시간을 소장하다 — 진품 화석·자연사 표본 스토어, FOSSIL.6600ly.">
 <meta name="twitter:image" content="https://fossil-6600ly.github.io/logo.png">
 <meta name="twitter:image:alt" content="FOSSIL.6600ly 로고">
 <!-- 구조화 데이터: Store + WebSite (Google · Naver 리치 결과용) -->
@@ -59,7 +59,7 @@
       "url": "https://fossil-6600ly.github.io/",
       "logo": "https://fossil-6600ly.github.io/logo.png",
       "image": "https://fossil-6600ly.github.io/logo.png",
-      "description": "FOSSIL.6600ly는 대한민국의 작은 자연사 박물관을 표방하는 진품 화석·광물 표본 쇼핑몰입니다. 티라노사우루스·메갈로돈 상어 이빨·암모나이트·호박 화석 등 100% 진품 공룡 화석과 자연사 표본을 판매하고, 실물 사진과 학명·지질 시대·산지·크기를 상세히 안내하며 국내와 EMS 50개국으로 배송합니다. A small natural history museum and authentic fossil & mineral specimen shop based in Korea — dinosaur teeth, shark teeth, amber inclusions and minerals, each shown with exact specimen photos, scientific name, geological era and locality.",
+      "description": "수천만 년의 시간을 소장하다 — 진품 화석·자연사 표본 스토어, FOSSIL.6600ly. Authentic fossil and natural history specimens, curated one piece at a time.",
       "slogan": "대한민국의 작은 자연사 박물관 · 진품 화석·광물 표본 쇼핑몰",
       "parentOrganization": { "@id": "https://fossil-6600ly.github.io/#organization" },
       "knowsLanguage": ["ko", "en"],
@@ -614,6 +614,22 @@
   }
   .guest-toast.show { display: flex; }
   .guest-toast-logo { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; }
+  .guest-toast-perks { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; margin-top: -2px; }
+  .guest-toast-perks span { font-size: 11.5px; line-height: 1.5; color: var(--ink-muted); padding-left: 13px; position: relative; }
+  .guest-toast-perks span::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--gold); font-weight: 800; }
+  /* 가입 혜택 배너(로그인·회원가입 모달 상단) — 얇은 금색 테두리 칩 3개, 모바일에선 줄바꿈 */
+  .signup-perks {
+    margin: 2px 0 12px; padding: 9px 10px 10px;
+    border: 1px solid rgba(217, 155, 67, 0.34); border-radius: 9px;
+    background: linear-gradient(135deg, rgba(217, 155, 67, 0.12), rgba(217, 155, 67, 0.03));
+  }
+  .sp-title { font-family: var(--font-display); font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #E7C083; margin-bottom: 5px; }
+  .sp-chips { display: flex; flex-direction: column; gap: 3px; }
+  .sp-chip {
+    display: flex; align-items: flex-start; gap: 5px;
+    font-size: 11px; font-weight: 600; line-height: 1.45; color: var(--ink);
+  }
+  .sp-chip::before { content: "✓"; flex: 0 0 auto; color: var(--gold); font-weight: 800; font-size: 10.5px; line-height: 1.5; }
   .guest-toast-actions { display: flex; gap: 8px; width: 100%; }
   .guest-toast-btn {
     flex: 1; background: var(--red); color: #fff; border: 0; border-radius: 7px;
@@ -1416,40 +1432,54 @@
   .coa-hint { font-size: 10.5px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; }
   .coa-print-btn { background: var(--gold); border-color: var(--gold); color: #111215; font-weight: 700; }
 
-  /* ===== 쿠키 동의 배너 · 설정 모달 ===== */
+  /* ===== 쿠키 동의 배너(화면을 가리지 않는 얇은 한 줄 바) · 설정 모달 ===== */
   .cookie-banner {
     /* 모달·라이트박스(90)보다 낮게 두어 열린 창을 가리지 않게 한다 (하단 바 25보다는 위) */
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 48;
-    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
-    display: flex; justify-content: center;
-    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.86));
-    animation: cookieIn 0.32s ease both;
+    padding: 0 10px calc(9px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center; pointer-events: none;
+    animation: cookieIn 0.28s ease both;
   }
   .cookie-banner[hidden] { display: none; }
-  @keyframes cookieIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes cookieIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .cb-inner {
+    pointer-events: auto;
     width: 100%; max-width: 980px;
-    background: #0C0D10; border: 1px solid var(--line-strong);
-    border-radius: 14px; padding: 15px 16px 14px;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+    background: rgba(12, 13, 16, 0.97); border: 1px solid var(--line-strong);
+    border-radius: 10px; padding: 6px 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .cb-head { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
-  .cb-desc { margin: 0; font-size: 12px; line-height: 1.62; color: var(--ink-muted); }
-  .cb-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .cb-ico { flex: 0 0 auto; width: 14px; height: 14px; color: #E7C083; }
+  .cb-text {
+    flex: 1 1 auto; min-width: 0; margin: 0;
+    font-size: 11.5px; line-height: 1.4; color: var(--ink-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cb-legal { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+  .cb-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .cb-link {
     background: none; border: 0; padding: 0; cursor: pointer;
-    font-family: var(--font-sans); font-size: 11.5px; font-weight: 700;
-    color: #E7C083; text-decoration: underline; text-underline-offset: 2px;
+    font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+    color: #E7C083; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap;
   }
   .cb-link:hover { color: var(--gold); }
-  .cb-dot { color: var(--ink-muted); font-size: 11px; }
-  .cb-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .cb-actions .btn { flex: 1 1 150px; justify-content: center; height: 40px; }
+  .cb-dot { color: var(--ink-muted); font-size: 10.5px; }
+  .cb-actions { flex: 0 0 auto; display: flex; gap: 6px; }
+  .cb-actions .btn { height: 28px; padding: 0 11px; font-size: 11.5px; border-radius: 6px; justify-content: center; }
   .cb-accept { background: var(--gold); border-color: var(--gold); color: #14120F; font-weight: 800; }
-  @media (max-width: 520px) {
-    .cb-inner { padding: 13px 13px 12px; border-radius: 12px; }
-    .cb-desc { font-size: 11.5px; line-height: 1.55; }
-    .cb-actions .btn { flex: 1 1 100%; height: 38px; font-size: 12.5px; }
+  @media (max-width: 700px) {
+    .cb-inner { flex-wrap: wrap; row-gap: 4px; padding: 6px 9px 7px; }
+    .cb-text { flex: 1 1 calc(100% - 24px); font-size: 11px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .cb-legal { flex: 1 1 auto; order: 3; gap: 4px; }
+    .cb-link { font-size: 10px; }
+    .cb-actions { order: 4; }
+    .cb-actions .btn { height: 27px; padding: 0 9px; font-size: 10.5px; }
+  }
+  @media (max-width: 420px) {
+    .cb-link { font-size: 9.5px; }
+    .cb-actions .btn { padding: 0 7px; font-size: 10px; }
   }
   .ck-list { display: grid; gap: 9px; margin-top: 4px; }
   .ck-row {
@@ -3338,6 +3368,10 @@
     <button class="guest-toast-close" id="guestToastClose" type="button">×</button>
     <img class="guest-toast-logo" src="./logo.png" alt="FOSSIL.6600ly">
     <div id="guestToastText" style="font-weight:700;line-height:1.45;">회원가입 시 2만 원 이상 3,000원 할인권 증정</div>
+    <div class="guest-toast-perks">
+      <span data-i18n="perkInvite">친구 초대 3,000P</span>
+      <span data-i18n="perkPoints">구매 적립 · 후기 100P</span>
+    </div>
     <div class="guest-toast-actions">
       <button class="guest-toast-btn" id="guestToastJoin" type="button" data-i18n="signup">회원가입</button>
     </div>
@@ -3429,6 +3463,15 @@
       <div class="modal-head">
         <strong style="font-size:16px;" data-i18n="authTitle">로그인 · 회원가입</strong>
         <button class="modal-close" data-close="authModal" type="button">×</button>
+      </div>
+      <!-- 가입 혜택 배너: 실제로 자동 지급되는 혜택만 적는다(가입 웰컴 쿠폰 3,000원·친구 초대 3,000P·구매 적립) -->
+      <div class="signup-perks" id="signupPerks">
+        <div class="sp-title" data-i18n="signupPerksTitle">회원가입 혜택</div>
+        <div class="sp-chips">
+          <span class="sp-chip" data-i18n="perkCoupon">₩3,000 웰컴 쿠폰 (2만 원 이상)</span>
+          <span class="sp-chip" data-i18n="perkInvite">친구 초대 3,000P</span>
+          <span class="sp-chip" data-i18n="perkPoints">구매 적립 · 후기 100P</span>
+        </div>
       </div>
       <div id="authNotice" class="notice-box" style="display:none;"></div>
 
@@ -4541,19 +4584,19 @@
     <input id="shareToastUrl" type="text" readonly>
   </div>
 
-  <!-- ===== 쿠키 동의 배너 · 쿠키 설정 모달 ===== -->
+  <!-- ===== 쿠키 동의 배너(얇은 한 줄 바) · 쿠키 설정 모달 ===== -->
   <div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-labelledby="cookieTitle" hidden>
     <div class="cb-inner">
-      <div class="cb-head" id="cookieTitle" data-i18n="cookieTitle">Cookie Settings</div>
-      <p class="cb-desc" data-i18n="cookieDesc">We and our partners use cookies and similar technologies to analyse site performance, provide social media functionality and to deliver personalised commercial content on this and other websites. By clicking 'Agree', you consent to our Cookie Notice. You may change your settings anytime by clicking 'Manage cookies'.</p>
-      <div class="cb-links">
-        <button class="cb-link" type="button" data-cookie-doc="privacy" data-i18n="cookiePrivacyLink">Data Protection &amp; Privacy Notice</button>
+      <svg class="cb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-5-5 4.5 4.5 0 0 1-4-4Z"/><circle cx="9" cy="9.5" r="1"/><circle cx="14.5" cy="14" r="1"/><circle cx="9.5" cy="15" r="1"/></svg>
+      <p class="cb-text" id="cookieTitle" data-i18n="cookieBarText">We use cookies to keep the shop running and to improve your visit.</p>
+      <div class="cb-legal">
+        <button class="cb-link" type="button" data-cookie-doc="privacy" data-i18n="cookiePrivacyShort">Privacy</button>
         <span class="cb-dot" aria-hidden="true">·</span>
-        <button class="cb-link" type="button" data-cookie-doc="notice" data-i18n="cookieNoticeLink">Cookie Notice</button>
+        <button class="cb-link" type="button" data-cookie-doc="notice" data-i18n="cookieNoticeShort">Cookies</button>
       </div>
       <div class="cb-actions">
         <button class="btn cb-accept" id="cookieAcceptAll" type="button" data-i18n="cookieAcceptAll">Accept All</button>
-        <button class="btn cb-manage" id="cookieManageBtn" type="button" data-i18n="cookieManage">Manage Cookies</button>
+        <button class="btn cb-manage" id="cookieManageBtn" type="button" data-i18n="cookieManageShort">Settings</button>
       </div>
     </div>
   </div>
@@ -17507,6 +17550,18 @@
     if (foot) foot.addEventListener("click", () => openCookieModal());
     document.querySelectorAll("[data-cookie-doc]").forEach(b => {
       b.addEventListener("click", () => openCookieDoc(b.dataset.cookieDoc));
+    });
+    // 설정 창을 고르지 않고 그냥 닫으면(× · 바깥 누름) 얇은 바를 다시 띄운다 — 동의 전 상태를 놓치지 않게
+    document.addEventListener("click", (e) => {
+      const el = e.target;
+      if (!el || !el.closest) return;
+      const closBtn = el.closest('[data-close="cookieModal"]');
+      const backdrop = el.id === "cookieModal" ? el : null;
+      if (!closBtn && !backdrop) return;
+      setTimeout(() => {
+        const mm = document.getElementById("cookieModal");
+        if (mm && !mm.classList.contains("open") && !cookieConsent().decided) showCookieBanner(true);
+      }, 80);
     });
     // 첫 방문이거나, 정책 버전이 올라갔으면 다시 동의를 받는다
     const ck0 = cookieConsent();
