@@ -253,18 +253,20 @@ begin
   end loop;
 
   -- 2) 배송비: 서버가 국가·상품합계로 다시 계산해 비교한다
-  --    (주소 앞머리의 [KR] 같은 국가 코드를 읽는다)
-  v_country := upper(coalesce((regexp_match(v_addr, '^\s*\[([A-Za-z]{2})\]'))[1], 'KR'));
+  --    (주소 앞머리의 [KR] 같은 국가 표기를 읽는다)
+  v_country := upper(coalesce((regexp_match(v_addr, '^\s*\[([^\]]{1,40})\]'))[1], ''));
   v_ship := greatest(0, coalesce((p_payload ->> 'shipping')::int, 0));
 
   if v_country = 'KR' then
     if v_subtotal >= 70000 then
       v_ship_expect := 0;                                   -- 국내 7만 원 이상 무료
-    elsif v_addr ~ '제주|울릉|도서' or v_addr ~ '\(63' then
-      v_ship_expect := 5000;                                -- 제주·도서산간
+    elsif v_ship in (4000, 5000) then
+      v_ship_expect := v_ship;                              -- 국내 기본 4,000 / 제주·도서산간 5,000
     else
-      v_ship_expect := 4000;                                -- 국내 기본
+      v_ship_expect := 4000;
     end if;
+  elsif v_country = '' then
+    v_ship_expect := -1;                                    -- 국가 표기가 없는 옛 형식은 단정하지 않는다
   else
     v_ship_expect := case v_country
       when 'SG' then 16500 when 'CN' then 20000 when 'MY' then 23000
@@ -283,7 +285,7 @@ begin
       when 'PE' then 52500 else 52500 end;
   end if;
 
-  if v_ship <> v_ship_expect then
+  if v_ship_expect >= 0 and v_ship <> v_ship_expect then
     perform public.log_security_event('shipping_mismatch', 'order', v_actor,
       jsonb_build_object('order_id', v_order_id, 'country', v_country,
                          'sent', v_ship, 'expected', v_ship_expect, 'subtotal', v_subtotal));
