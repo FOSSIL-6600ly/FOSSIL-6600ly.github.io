@@ -20931,16 +20931,24 @@ updateCheckoutTotal = function () {
 
   // ── 5) 모달이 열려 있는 동안에는 모바일 하단 바를 잠시 숨긴다 ────────────
   function v33WatchModals() {
-    const sync = () => {
+    let queued = false;
+    const run = () => {
+      queued = false;
       let any = false;
       try { any = !!document.querySelector(".modal-backdrop.open, .lightbox.open, .drawer-backdrop.open"); } catch (e) {}
       document.body.classList.toggle("modal-open", any);
+    };
+    const sync = () => {
+      if (queued) return;
+      queued = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+      else setTimeout(run, 16);
     };
     try {
       const mo = new MutationObserver(() => { try { sync(); } catch (e) {} });
       mo.observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
     } catch (e) {}
-    sync();
+    run();
   }
 
   // 문의하기 메뉴(우하단)가 펼쳐지면 하단 바를 숨긴다
