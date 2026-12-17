@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261216c"></script>
+<script src="locales.js?v=20261217a"></script>
 <style>
   :root {
     --bg: #000000;
@@ -894,6 +894,50 @@
   .bank-num { font-family: var(--font-mono); font-size: 16px; font-weight: 700; user-select: all; -webkit-user-select: all; }
   .coupon-card { background: rgba(217, 155, 67, 0.12); border: 1px dashed var(--gold); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
   .order-card { background: var(--bg-deep); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  /* ── 내 프로필 모달 탭 (주문·배송 / 프로필·주소 / 할인권·포인트 / 내 정보) ── */
+  .prof-tabs {
+    flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    background: var(--bg-deep); border: 1px solid var(--line); border-radius: 8px;
+    padding: 4px; margin: 0 0 12px;
+  }
+  @media (min-width: 430px) { .prof-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .prof-tab {
+    border: 0; background: transparent; color: var(--ink-muted); font-family: var(--font-sans);
+    font-size: 12px; font-weight: 700; padding: 8px 4px; border-radius: 6px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.2;
+  }
+  .prof-tab:hover { color: var(--ink); }
+  .prof-tab.active { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .prof-tab:focus-visible { outline: 2px solid rgba(217, 155, 67, 0.55); outline-offset: 1px; }
+  .prof-panel[hidden] { display: none !important; }
+  .prof-panel-title { font-weight: 700; font-size: 14px; margin: 2px 0 8px; }
+
+  /* ── 주문 카드: 요약만 보이고 상세는 접어 둔다 ── */
+  .oc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .oc-items { display: flex; flex-direction: column; gap: 3px; margin-bottom: 2px; }
+  .oc-item {
+    display: inline-flex; align-items: baseline; gap: 5px; background: none; border: 0; padding: 0;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 700; color: var(--ink);
+    text-align: left; line-height: 1.35; word-break: break-word;
+  }
+  .oc-item-link { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(217, 155, 67, 0.5); text-underline-offset: 3px; }
+  .oc-item-link:hover, .oc-item-link:focus-visible { color: var(--gold); text-decoration-color: var(--gold); }
+  .oc-item-qty { font-size: 12px; font-weight: 600; color: var(--ink-muted); flex: 0 0 auto; }
+  .oc-item-gift { font-size: 12.5px; font-weight: 600; color: var(--gold); }
+  .oc-toggle {
+    width: 100%; margin-top: 8px; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink-muted); font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+    padding: 7px 10px; border-radius: 7px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 5px;
+  }
+  .oc-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
+  .oc-toggle[aria-expanded="true"] { color: var(--ink); }
+  .oc-detail { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line-strong); }
+  .oc-detail[hidden] { display: none !important; }
+  .oc-row { font-size: 12px; color: var(--ink-muted); line-height: 1.6; margin-bottom: 5px; word-break: break-word; }
+  .oc-row b { color: var(--ink); font-weight: 700; }
+  .oc-tag { display: flex; gap: 5px; font-size: 12px; color: var(--ink-muted); line-height: 1.55; margin-bottom: 4px; word-break: break-word; }
+  .oc-tag-k { color: var(--gold); font-weight: 700; flex: 0 0 auto; }
   .notice-box { background: var(--bg-deep); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; font-size: 12px; color: var(--ink-muted); margin-bottom: 12px; }
   .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 13px; }
 
@@ -3607,6 +3651,12 @@
       <div class="modal-head">
         <strong style="font-size:16px;" data-i18n="profileTitle">내 프로필 · 주문·운송장</strong>
         <button class="modal-close" data-close="profileModal" type="button">×</button>
+      </div>
+      <div class="prof-tabs" id="profTabs" role="tablist" aria-label="profile" hidden>
+        <button class="prof-tab active" type="button" role="tab" data-ptab="orders" aria-controls="profPanelOrders" aria-selected="true">주문·배송</button>
+        <button class="prof-tab" type="button" role="tab" data-ptab="account" aria-controls="profPanelAccount" aria-selected="false">프로필·주소</button>
+        <button class="prof-tab" type="button" role="tab" data-ptab="perks" aria-controls="profPanelPerks" aria-selected="false">할인권·포인트</button>
+        <button class="prof-tab" type="button" role="tab" data-ptab="manage" aria-controls="profPanelManage" aria-selected="false">내 정보</button>
       </div>
       <div id="profileContent"></div>
     </div>
@@ -7934,9 +7984,8 @@
     }
 
     list.innerHTML = reviews.length ? reviews.map(r =>{
-      // 후기 삭제는 RLS 상 관리자만 가능하다(inquiries_admin_delete). 권한 없는 버튼을 보여 주면
-      // 눌러도 조용히 실패해 '삭제해도 다시 나타나는' 것처럼 보이므로 관리자에게만 노출한다.
-      const canDel = isAdmin();
+      // 후기 삭제: 관리자이거나 그 후기를 쓴 본인 (DB 정책 inquiries_delete_own_or_admin)
+      const canDel = isAdmin() || !!(currentUser && r.user_id && String(r.user_id) === String(currentUser.id));
       const lock = r.is_secret ? `<span style="font-size:11px;color:var(--gold);font-weight:700;">${escapeHtml(t("reviewPrivateBadge"))}</span>` : "";
       return `<div class="review-card" data-rid="${escapeHtml(r.id)}">
         <div class="review-top">
@@ -7957,7 +8006,7 @@
       b.disabled = true;
       b.textContent = "…";
       const { error } = await sb.from("inquiries").delete().eq("id", rid);
-      // 삭제가 실제로 반영됐는지 한 번 더 확인한다(RLS 로 막히면 오류 없이 0건 삭제된다)
+      // 삭제가 실제로 반영됐는지 한 번 더 확인한다(권한으로 막히면 오류 없이 0건 삭제된다)
       let gone = false;
       try {
         const { data } = await sb.from("inquiries").select("id").eq("id", rid);
@@ -7966,7 +8015,7 @@
       if (error || !gone) {
         b.disabled = false;
         b.textContent = t("reviewDelete");
-        alert(t("reviewDeleteFailed") || "후기를 삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+        alert((t("reviewDeleteFailed") || "후기를 삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.") + (error && error.message ? "\n" + error.message : ""));
         return;
       }
       showShareToast(t("reviewDeleteDone") || "후기를 삭제했습니다.", null);
@@ -9102,20 +9151,8 @@
       return;
     }
     const st = orderStatusInfo(row.status);
-    const canCoa = registerCoa(row);
     cacheOrders([row]);
-    res.innerHTML = `
-      <div class="order-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-          <strong style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(row.id)}</strong>
-          <span data-order-status style="font-size:12px;font-weight:700;color:${st.color};">${escapeHtml(st.text)}</span>
-        </div>
-        <div style="font-weight:700;font-size:14px;">${escapeHtml(row.product_title || "")} × ${escapeHtml(row.qty || 1)}</div>
-        <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${priceWithApprox(row.total)}</div>
-        ${trackBoxHtml(row)}
-        ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${escapeHtml(row.id)}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
-        ${orderActionsHtml(row, phone)}
-      </div>`;
+    res.innerHTML = orderCardHtml(row, { phone: phone, approx: true });
     res.querySelectorAll(".coa-btn").forEach(b =>b.addEventListener("click", () =>openCoa(b.dataset.oid)));
     bindOrderActions(res);
   }
@@ -9148,6 +9185,224 @@
     } catch (e) {}
   }
 
+  // ── 내 프로필 모달: 탭 구성 (주문·배송 / 프로필·주소 / 할인권·포인트 / 내 정보) ──
+  const PROF_TAB_KEYS = { orders: "profTabOrders", account: "profTabAccount", perks: "profTabPerks", manage: "profTabManage" };
+  let profActiveTab = "orders";
+  function paintProfTabs() {
+    const bar = document.getElementById("profTabs");
+    if (!bar) return;
+    bar.hidden = false;
+    bar.querySelectorAll("[data-ptab]").forEach(b => {
+      const k = b.dataset.ptab;
+      const label = t(PROF_TAB_KEYS[k] || "profTabOrders");
+      b.textContent = label;
+      const on = k === profActiveTab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("title", label);
+    });
+  }
+  function setProfileTab(k, opts) {
+    const bar = document.getElementById("profTabs");
+    const panels = document.querySelectorAll("#profileContent .prof-panel");
+    if (!bar) return;
+    if (!panels.length) { profActiveTab = k || "orders"; paintProfTabs(); return; }
+    let has = false;
+    panels.forEach(p => { if (p.dataset.panel === k) has = true; });
+    profActiveTab = has ? k : "orders";
+    paintProfTabs();
+    panels.forEach(p => { p.hidden = p.dataset.panel !== profActiveTab; });
+    if (!opts || opts.scroll !== false) {
+      const sc = document.querySelector("#profileModal .modal-scroll");
+      if (sc) sc.scrollTop = 0;
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest ? e.target.closest("#profTabs [data-ptab]") : null;
+    if (!b) return;
+    setProfileTab(b.dataset.ptab);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!e.target || !e.target.closest || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    const b = e.target.closest("#profTabs [data-ptab]");
+    if (!b) return;
+    const all = Array.prototype.slice.call(document.querySelectorAll("#profTabs [data-ptab]"));
+    const i = all.indexOf(b);
+    if (i < 0) return;
+    e.preventDefault();
+    const n = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+    setProfileTab(n.dataset.ptab);
+    try { n.focus(); } catch (err) {}
+  });
+
+  // 주문의 buyer_address 뒤에 붙는 내부 태그([CASH:income:010…] · [PROMO:…] · [GIFT:1] …)를
+  // 화면에 그대로 노출하지 않고 읽기 좋은 줄로 나누기 위한 해석기
+  function orderMemoLabelSet() {
+    const set = {};
+    try {
+      const all = window.FOSSIL_LOCALES || {};
+      Object.keys(all).forEach(k => {
+        const v = all[k] && all[k].deliveryMemoLabel;
+        if (v) set[String(v).trim()] = 1;
+      });
+    } catch (e) {}
+    set["배송 메모"] = 1;
+    set["Delivery memo"] = 1;
+    return set;
+  }
+  function parseOrderAddressNotes(raw) {
+    const text = stripStockMarker(raw);
+    const all = String(text || "").split("\n");
+    const addr = String(all.shift() || "").trim();
+    const rest = String(all.join(" ") || "").trim();
+    const notes = [];
+    if (!rest) return { addr, notes };
+    const memoLabels = orderMemoLabelSet();
+    const re = /\[([^\[\]]*)\]([^\[]*)/g;
+    let m;
+    while ((m = re.exec(rest))) {
+      const head = String(m[1] || "").trim();
+      const tail = String(m[2] || "").replace(/^[\s·|]+|[\s·|]+$/g, "").trim();
+      if (!head && !tail) continue;
+      if (/^STOCKDONE/i.test(head)) continue;
+      let mm;
+      if ((mm = head.match(/^CASH(?::([^:]*))?(?::(.*))?$/i))) { notes.push({ k: "cash", kind: String(mm[1] || "").trim(), no: String(mm[2] || "").trim() }); continue; }
+      if ((mm = head.match(/^PROMO(?::(.*))?$/i))) { notes.push({ k: "promo", v: String(mm[1] || "").trim() }); continue; }
+      if ((mm = head.match(/^GIFTMSG(?::(.*))?$/i))) { notes.push({ k: "giftmsg", v: String(mm[1] || "").trim() }); continue; }
+      if ((mm = head.match(/^DEPOSITOR(?::(.*))?$/i))) { notes.push({ k: "depositor", v: String(mm[1] || "").trim() }); continue; }
+      if (/^GIFT(?:\s*:\s*1)?$/i.test(head)) { notes.push({ k: "gift" }); continue; }
+      if (/^CUSTOMS/i.test(head)) { notes.push({ k: "customs" }); continue; }
+      if (memoLabels[head]) { notes.push({ k: "memo", v: tail }); continue; }
+      notes.push({ k: "other", label: head, v: tail });
+    }
+    return { addr, notes };
+  }
+  // 주문 한 건의 상품 줄(여러 상품 주문은 " + " 로 이어 저장된다) — 제목·수량·상품 id
+  function orderLinesOf(o) {
+    const raw = String((o && o.product_title) || "").trim();
+    const pidRaw = String((o && o.product_id) || "");
+    const singlePid = pidRaw && !/^MULTI-/i.test(pidRaw) ? pidRaw : "";
+    const orderQty = Math.max(1, Number((o && o.qty) || 1) || 1);
+    const parts = raw.split(/\s\+\s/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    let pidUsed = false;
+    const takePid = () => { if (singlePid && !pidUsed) { pidUsed = true; return singlePid; } return ""; };
+    parts.forEach(p => {
+      if (/^\[.*\]$/.test(p) || /서비스\s*화석/.test(p)) {     // 사은품(서비스 화석) — 상품 링크 없음
+        out.push({ gift: true, title: p.replace(/^\[|\]$/g, ""), qty: 0, pid: "" });
+        return;
+      }
+      const m = p.match(/^(.*?)\s*×\s*(\d+)\s*$/);
+      const title = (m ? m[1] : p).trim();
+      const qty = m ? (Number(m[2]) || 1) : (parts.length === 1 ? orderQty : 1);
+      out.push({ title, qty, pid: takePid() });
+    });
+    if (!out.length) out.push({ title: raw || String((o && o.id) || "-"), qty: orderQty, pid: takePid() });
+    return out;
+  }
+  function productForOrderLine(line) {
+    if (!line || line.gift) return null;
+    const pid = String(line.pid || "");
+    if (pid) return products.find(p => String(p.id) === pid) || null;
+    const title = String(line.title || "").trim();
+    if (!title) return null;
+    return products.find(p => String(p.title || "").trim() === title) || null;
+  }
+  // 구매한 상품 이름 클릭 → 프로필 모달을 닫고 그 상품 상세로
+  async function openProductFromOrder(pid) {
+    const id = String(pid || "");
+    if (!id) return;
+    let item = products.find(p => String(p.id) === id);
+    if (!item) {
+      try { await fetchProducts(); } catch (e) {}
+      item = products.find(p => String(p.id) === id);
+    }
+    if (!item) {
+      try { showShareToast(t("productGoneToast")); } catch (e) { try { alert(t("productGoneToast")); } catch (e2) {} }
+      return;
+    }
+    ["profileModal", "guestOrderModal", "ordersModal", "orderModal"].forEach(x => {
+      const el = document.getElementById(x);
+      if (el) el.classList.remove("open");
+    });
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("item", item.id);
+      history.replaceState(null, "", u.pathname + u.search + (u.hash || ""));
+    } catch (e) {}
+    try { openProductPage(item.id); } catch (e) {}
+  }
+
+  // 작성자 이름을 DB에 실제로 반영 — RLS 때문에 회원은 직접 UPDATE할 수 없어 서버 함수를 쓴다
+  //  (함수가 아직 없을 때만 예전 직접 UPDATE로 폴백 — 그 경로는 관리자만 성공한다)
+  async function syncMyReviewAuthorName(name) {
+    const nm = String(name || "").trim();
+    if (!sb || !currentUser || !nm) return false;
+    try {
+      const { data, error } = await sb.rpc("update_my_review_name", { p_name: nm });
+      if (!error && !(data && data.ok === false)) return true;
+    } catch (e) {}
+    return await syncMyAuthoredNames(nm).catch(() => false);
+  }
+
+  // 주문 카드: 기본은 요약(주문번호·상태·상품명·금액·운송장)만, 주소·연락처·메모·COA·영수증 등은 "상세 펼치기" 안으로
+  function orderCardHtml(o, opts) {
+    o = o || {};
+    opts = opts || {};
+    const st = orderStatusInfo(o.status);
+    const priceHtml = opts.approx ? priceWithApprox(o.total) : formatWon(o.total);
+    const lines = orderLinesOf(o);
+    const itemsHtml = lines.map(l => {
+      if (l.gift) return `<span class="oc-item oc-item-gift" style="cursor:default;">🎁 ${escapeHtml(t("orderGiftItem"))}</span>`;
+      const prod = productForOrderLine(l);
+      const pid = prod ? String(prod.id) : String(l.pid || "");
+      const qtyHtml = l.qty > 0 ? `<span class="oc-item-qty">× ${escapeHtml(String(l.qty))}</span>` : "";
+      if (pid) {
+        return `<button class="oc-item oc-item-link" type="button" data-pid="${escapeHtml(pid)}" title="${escapeHtml(t("orderOpenProduct"))}" aria-label="${escapeHtml(l.title + " — " + t("orderOpenProduct"))}">${escapeHtml(l.title)}${qtyHtml}</button>`;
+      }
+      return `<span class="oc-item">${escapeHtml(l.title)}${qtyHtml}</span>`;
+    }).join("");
+    const payUntil = String(o.status) === "pending" && o.created_at
+      ? `<div style="font-size:11.5px;color:var(--gold);font-family:var(--font-mono);" data-pay-until="${new Date(o.created_at).getTime() + 48 * 3600000}" data-pay-label="orderPayDeadline"></div>` : "";
+    const parsed = parseOrderAddressNotes(o.buyer_address);
+    const tagRows = parsed.notes.map(n => {
+      if (n.k === "memo") return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("deliveryMemoLabel"))}</span><span>${escapeHtml(n.v || "-")}</span></div>`;
+      if (n.k === "cash") {
+        const kind = /^income$/i.test(n.kind) ? t("cashIncome") : (/^expense$/i.test(n.kind) ? t("cashExpense") : "");
+        const no = n.no ? `<span style="font-family:var(--font-mono);color:var(--ink);">${escapeHtml(n.no)}</span>` : "";
+        return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("cashReceiptLabel"))}</span><span>${escapeHtml(kind)} ${no}</span></div>`;
+      }
+      if (n.k === "promo") return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("promoLabel"))}</span><span style="font-family:var(--font-mono);">${escapeHtml(n.v || "-")}</span></div>`;
+      if (n.k === "depositor") return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("orderDepositorTag"))}</span><span>${escapeHtml(n.v || "-")}</span></div>`;
+      if (n.k === "gift") return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("giftWrapLabel"))}</span><span>✓</span></div>`;
+      if (n.k === "giftmsg") return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("giftMsgLabel"))}</span><span>${escapeHtml(n.v || "-")}</span></div>`;
+      if (n.k === "customs") return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(t("orderCustomsTag"))}</span><span>✓</span></div>`;
+      return `<div class="oc-tag"><span class="oc-tag-k">${escapeHtml(n.label || "-")}</span><span>${escapeHtml(n.v || "")}</span></div>`;
+    }).join("");
+    const canCoa = registerCoa(o);
+    const oidAttr = escapeHtml(String(o.id || ""));
+    return `
+      <div class="order-card" data-oid="${oidAttr}">
+        <div class="oc-head">
+          <strong style="font-family:var(--font-mono);font-size:12px;">${oidAttr}</strong>
+          <span data-order-status style="font-size:12px;font-weight:700;color:${st.color};">${st.text}</span>
+        </div>
+        <div class="oc-items">${itemsHtml}</div>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${priceHtml}</div>
+        ${payUntil}
+        ${trackBoxHtml(o)}
+        ${orderActionsHtml(o, opts.phone, "summary")}
+        <button class="oc-toggle" type="button" data-oc-toggle="${oidAttr}" aria-expanded="false" aria-controls="ocDetail-${oidAttr}">${escapeHtml(t("orderDetailOpen"))} <span aria-hidden="true">▾</span></button>
+        <div class="oc-detail" id="ocDetail-${oidAttr}" hidden>
+          <div class="oc-row"><b>${escapeHtml(t("orderReceiver"))}</b> ${escapeHtml(o.buyer_name || "-")} · ${escapeHtml(o.buyer_phone || "-")}</div>
+          <div class="oc-row"><b>${escapeHtml(t("orderShipTo"))}</b><br>${parsed.addr ? fullAddressHtml(parsed.addr) : "-"}</div>
+          ${tagRows}
+          ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${oidAttr}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
+          ${orderActionsHtml(o, opts.phone, "detail")}
+        </div>
+      </div>`;
+  }
+
   async function openProfileModal() {
     const box = document.getElementById("profileContent");
     if (!currentUser) {
@@ -9168,37 +9423,19 @@
     const couponsHtml = profileCouponsHtml();
 
     const ordersHtml = (myOrders && myOrders.length)
-      ? myOrders.map(o =>{
-          const st = orderStatusInfo(o.status);
-          const trackInfo = trackBoxHtml(o);
-          const canCoa = registerCoa(o);    // 입금 확인(preparing/shipping/done)만 발급
-          return `
-            <div class="order-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                <strong style="font-family:var(--font-mono);font-size:12px;">${escapeHtml(o.id)}</strong>
-                <span data-order-status style="font-size:12px;font-weight:700;color:${st.color};">${st.text}</span>
-              </div>
-              <div style="font-weight:700;font-size:14px;">${escapeHtml(o.product_title)} × ${o.qty}</div>
-              <div style="font-family:var(--font-mono);font-size:13px;color:var(--red);margin:2px 0;">${formatWon(o.total)}</div>
-              <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(o.buyer_name)} · ${escapeHtml(o.buyer_phone)}<br>${fullAddressHtml(o.buyer_address)}</div>
-              ${String(o.status) === "pending" && o.created_at ? `<div style="font-size:11.5px;color:var(--gold);font-family:var(--font-mono);" data-pay-until="${new Date(o.created_at).getTime() + 48 * 3600000}" data-pay-label="orderPayDeadline"></div>` : ""}
-              ${trackInfo}
-              ${canCoa ? `<button class="btn coa-btn" type="button" data-oid="${escapeHtml(o.id)}" style="margin-top:8px;font-size:12px;">📜 ${escapeHtml(t("coaBtn"))}</button>` : ""}
-              ${orderActionsHtml(o)}
-            </div>
-          `;
-        }).join("")
+      ? myOrders.map(o => orderCardHtml(o)).join("")
       : `<div style="font-size:13px;color:var(--ink-muted);">${escapeHtml(t("noOrders"))}</div>`;
     cacheOrders(myOrders);
 
     box.innerHTML = `
-      <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);margin-bottom:10px;">${escapeHtml(currentUser.email)}</div>
-      <div class="points-card" id="profPointsCard">
-        <div class="pk">${escapeHtml(t("pointsBalance"))}</div>
-        <div class="pv">${formatWon(myPointBalance())}</div>
-        <div class="ph">${escapeHtml(tt("pointsRule", { rate: pointsRate() }))}</div>
+      <div class="prof-panel" id="profPanelOrders" data-panel="orders" role="tabpanel" aria-labelledby="profTabOrders">
+        <div class="prof-panel-title" data-i18n="myOrders">${escapeHtml(t("myOrders"))}</div>
+        ${ordersHtml}
       </div>
-      <form id="profileForm" style="margin-bottom:16px;">
+
+      <div class="prof-panel" id="profPanelAccount" data-panel="account" role="tabpanel" aria-labelledby="profTabAccount" hidden>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--dino);margin-bottom:10px;">${escapeHtml(currentUser.email)}</div>
+        <form id="profileForm" style="margin-bottom:8px;">
         <div class="form-group"><label for="profName" data-i18n="buyerNameLabel">${escapeHtml(t("buyerNameLabel"))}</label><input class="form-control" id="profName" value="${escapeHtml(myProfile.full_name || "")}"></div>
         <div class="form-group"><label for="profPhone" data-i18n="buyerPhoneLabel">${escapeHtml(t("buyerPhoneLabel"))}</label><input class="form-control" id="profPhone" type="tel" value="${escapeHtml(myProfile.phone || "")}"></div>
         <div class="form-group"><label for="profCountry" data-i18n="addrCountryLabel">${escapeHtml(t("addrCountryLabel"))}</label><select class="form-control" id="profCountry"></select></div>
@@ -9215,7 +9452,14 @@
         <button class="btn btn-primary" id="profSaveBtn" type="submit" style="width:100%;justify-content:center;" data-i18n="saveProfile">${escapeHtml(t("saveProfile"))}</button>
         <button class="btn" id="openPwChangeBtn" type="button" style="width:100%;justify-content:center;margin-top:8px;" data-i18n="changePwBtn">${escapeHtml(t("changePwBtn"))}</button>
       </form>
+      </div>
 
+      <div class="prof-panel" id="profPanelPerks" data-panel="perks" role="tabpanel" aria-labelledby="profTabPerks" hidden>
+      <div class="points-card" id="profPointsCard">
+        <div class="pk">${escapeHtml(t("pointsBalance"))}</div>
+        <div class="pv">${formatWon(myPointBalance())}</div>
+        <div class="ph">${escapeHtml(tt("pointsRule", { rate: pointsRate() }))}</div>
+      </div>
     <div class="attend-card" id="attendCard" style="display:none;">
       <div class="ac-txt"><b data-i18n="attendTitle">${escapeHtml(t("attendTitle"))}</b><br><span id="attendStreak" data-i18n="attendHint">${escapeHtml(t("attendHint"))}</span></div>
       <button class="btn btn-gold" id="attendBtn" type="button" data-i18n="attendBtn">${escapeHtml(t("attendBtn"))}</button>
@@ -9229,9 +9473,10 @@
       <div class="promo-note" id="giftCodeNote" style="margin:6px 0 12px;">${escapeHtml(t("giftCodeHint"))}</div>
       <div style="font-weight:700;font-size:14px;margin-bottom:8px;" data-i18n="myCoupons">${escapeHtml(t("myCoupons"))}</div>
       <div id="profCoupons">${couponsHtml}</div>
-      <div style="font-weight:700;font-size:14px;margin:14px 0 8px;" data-i18n="myOrders">${escapeHtml(t("myOrders"))}</div>
-      ${ordersHtml}
-      <div class="prof-danger">
+      </div>
+
+      <div class="prof-panel" id="profPanelManage" data-panel="manage" role="tabpanel" aria-labelledby="profTabManage" hidden>
+      <div class="prof-danger" style="margin-top:0;padding-top:0;border-top:0;">
         <h4>${escapeHtml(t("dataRightsTitle"))}</h4>
         <p>${escapeHtml(t("dataRightsNote"))}</p>
         <button class="btn" id="downloadMyDataBtn" type="button" style="width:100%;justify-content:center;margin-bottom:8px;">${escapeHtml(t("dataDownload"))}</button>
@@ -9239,7 +9484,9 @@
         <button class="btn" id="withdrawAccountBtn" type="button" style="width:100%;justify-content:center;color:var(--red);border-color:var(--red);">${escapeHtml(t("withdrawBtn"))}</button>
         <p style="margin-top:8px;">${escapeHtml(t("withdrawWarn30"))}</p>
       </div>
+      </div>
     `;
+    try { setProfileTab(profActiveTab, { scroll: false }); } catch (e) {}
 
     fillCountrySelect(document.getElementById("profCountry"), savedAddr.country);
     applyCountryFormat("prof", savedAddr.country);
@@ -9312,7 +9559,7 @@
       const newName = val("profName");
       if (newName && String(newName) !== String((myProfile && myProfile.full_name) || "")) {
         myProfile.full_name = newName;
-        await syncMyAuthoredNames(newName);
+        await syncMyReviewAuthorName(newName);
         // 지금 열려 있는 상품 페이지의 후기 목록도 새 이름으로 다시 그린다
         try {
           if (currentId && document.getElementById("productPage") && document.getElementById("productPage").classList.contains("open")) {
@@ -11765,6 +12012,7 @@
       if (ch === head) return;
       if (ch.classList.contains("modal-scroll")) return;
       if (ch.classList.contains("dex-detail")) return;     // 오버레이는 모달 위에 그대로 둔다
+      if (ch.classList.contains("prof-tabs")) return;      // 내 프로필 탭 바는 스크롤 밖에 고정한다
       wrap.appendChild(ch);
     });
     modal.appendChild(wrap);
@@ -13864,7 +14112,7 @@
     const st = String((o && o.status) || "");
     return (st === "shipping" || st === "done") && !isConfirmedOrder(o);
   }
-  function orderActionsHtml(o, phone) {
+  function orderActionsHtml(o, phone, only) {
     const confirm = canConfirmOrder(o)
       ? `<button class="btn btn-gold order-confirm-btn" type="button" data-oid="${escapeHtml(o.id)}" data-phone="${escapeHtml(phone || o.buyer_phone || "")}">${escapeHtml(t("confirmPurchase"))}</button>`
       : "";
@@ -13875,7 +14123,12 @@
     const invoice = `<button class="btn order-invoice-btn" type="button" data-oid="${escapeHtml(o.id)}">${escapeHtml(t("invoiceBtn"))}</button>`;
     const ret = ["shipping", "done", "confirmed"].indexOf(String(o.status)) > -1
       ? `<button class="btn order-return-btn" type="button" data-oid="${escapeHtml(o.id)}">${escapeHtml(t("returnBtn"))}</button>` : "";
-    return `<div class="order-actions">${confirm}${cancel}${receipt}${invoice}${ret}</div>`;
+    // only: "summary" 이면 구매확정·취소만, "detail" 이면 영수증·인보이스·반품만 (없으면 전부)
+    const groups = only === "summary" ? [confirm, cancel]
+      : only === "detail" ? [receipt, invoice, ret]
+      : [confirm, cancel, receipt, invoice, ret];
+    const inner = groups.join("");
+    return inner ? `<div class="order-actions">${inner}</div>` : "";
   }
   // 손님 구매 확정 — 서버 RPC confirm_order(supabase-order-confirm.sql)로만 처리한다
   //   반환: "ok"(확정됨) · "cancel"(손님이 취소) · "fail"(실패)
@@ -14056,6 +14309,22 @@
     scope.querySelectorAll(".order-receipt-btn").forEach(b => b.addEventListener("click", () => openReceipt(b.dataset.oid)));
     scope.querySelectorAll(".order-invoice-btn").forEach(b => b.addEventListener("click", () => openInvoice(b.dataset.oid)));
     scope.querySelectorAll(".order-return-btn").forEach(b => b.addEventListener("click", () => requestReturn(b.dataset.oid)));
+    // 주문 카드 상세 펼치기/접기
+    scope.querySelectorAll("[data-oc-toggle]").forEach(b => b.addEventListener("click", () => {
+      const card = b.closest(".order-card");
+      const det = card && card.querySelector(".oc-detail");
+      if (!det) return;
+      const open = det.hasAttribute("hidden");
+      if (open) det.removeAttribute("hidden"); else det.setAttribute("hidden", "");
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.textContent = t(open ? "orderDetailClose" : "orderDetailOpen");
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = open ? " ▴" : " ▾";
+      b.appendChild(arrow);
+    }));
+    // 구매한 상품 이름 → 상품 상세로
+    scope.querySelectorAll(".oc-item-link").forEach(b => b.addEventListener("click", () => { openProductFromOrder(b.dataset.pid); }));
   }
 
   /* ---------- 라이트박스 루페 (1× · 2× · 3×) ---------- */
@@ -19584,17 +19853,17 @@ async function v27ProfileExtrasHtml() {
         <span style="color:var(--ink-muted);">${escapeHtml(String(d.at || "").replace("T", " ").slice(0, 16))}${i === 0 ? " · " + escapeHtml(t("devicesCurrent")) : ""}</span></div>`).join("")
     : `<div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(t("devicesEmpty"))}</div>`;
 
-  return `<div class="v27-prof-block">
+  return `<div class="v27-prof-block" id="v27BlockInvite">
       <h4>${escapeHtml(t("inviteTitle"))}</h4>
       <p>${escapeHtml(t("inviteHint"))}</p>
       <div class="v27-invite-row"><code id="v27InviteCode">${escapeHtml(code)}</code>
         <button class="btn btn-gold" type="button" id="v27InviteCopy" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("inviteCopy"))}</button></div>
     </div>
-    <div class="v27-prof-block">
+    <div class="v27-prof-block" id="v27BlockPoints">
       <h4>${escapeHtml(t("pointsHistoryTitle"))}</h4>
       <div class="v27-pt-list">${pointsHtml}</div>
     </div>
-    <div class="v27-prof-block">
+    <div class="v27-prof-block" id="v27BlockDevices">
       <h4>${escapeHtml(t("devicesTitle"))}</h4>
       <div class="v27-dev-list">${devHtml}</div>
     </div>`;
@@ -19612,7 +19881,16 @@ openProfileModal = async function () {
     const wrap = document.createElement("div");
     wrap.id = "v27ProfExtras";
     wrap.innerHTML = html;
-    box.appendChild(wrap);
+    // 탭 안으로 들어간다 — 초대 코드·포인트 내역은 '할인권·포인트', 로그인 기기는 '내 정보' 탭
+    const perksHost = document.getElementById("profPanelPerks") || box;
+    perksHost.appendChild(wrap);
+    const devBlock = document.getElementById("v27BlockDevices");
+    const manageHost = document.getElementById("profPanelManage");
+    if (devBlock && manageHost) {
+      manageHost.insertBefore(devBlock, manageHost.firstChild);
+      try { devBlock.style.marginTop = "0"; devBlock.style.borderTop = "0"; devBlock.style.paddingTop = "0"; } catch (e) {}
+    }
+    try { paintProfTabs(); setProfileTab(profActiveTab, { scroll: false }); } catch (e) {}
     const cp = document.getElementById("v27InviteCopy");
     if (cp) cp.addEventListener("click", async () => {
       const ok = await copyText(v27InviteLink());
