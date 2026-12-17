@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261218a"></script>
+<script src="locales.js?v=20261218b"></script>
 <style>
   :root {
     --bg: #000000;
@@ -783,6 +783,32 @@
   .foot-lang .lang-select { max-width: 200px; }
   .foot-install { height: 28px; padding: 0 12px; font-size: 11px; font-weight: 700; border-radius: 999px; }
   .foot-install[hidden] { display: none; }
+  /* 아코디언 헤더 오른쪽의 바로 설치 버튼 (선택·샴페인 골드) — 헤더를 눌러 펼치기와 겹치지 않게 클릭을 따로 받는다 */
+  .foot-install-inline {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+    height: 26px; padding: 0 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; cursor: pointer;
+    color: var(--gold); border: 1px solid rgba(217, 155, 67, 0.55);
+    background: linear-gradient(180deg, rgba(217, 155, 67, 0.20), rgba(217, 155, 67, 0.06));
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .foot-install-inline:hover { background: rgba(217, 155, 67, 0.26); border-color: var(--gold); }
+  .foot-install-inline:active { transform: translateY(1px); }
+  .foot-install-inline.is-done {
+    color: var(--ink-muted); border-color: var(--line); background: transparent;
+    cursor: default; opacity: 0.9;
+  }
+  .fig-item-focus {
+    padding: 6px 8px; margin: -6px -8px; border-radius: 9px;
+    outline: 1px solid rgba(217, 155, 67, 0.75); outline-offset: 2px;
+    background: rgba(217, 155, 67, 0.07);
+    box-shadow: 0 0 18px rgba(217, 155, 67, 0.20);
+    transition: box-shadow 0.25s ease, background 0.25s ease, outline-color 0.25s ease;
+  }
+  @media (max-width: 420px) {
+    .foot-install-guide > summary { gap: 6px; }
+    .foot-install-inline { height: 24px; padding: 0 9px; font-size: 10.5px; }
+  }
 
   /* 회원가입 약관 동의 (전체 동의 + 필수·선택) — 다크·골드 아카이브 톤에 맞춘 체크박스 */
   .signup-agree {
@@ -3670,6 +3696,7 @@
       <details class="foot-install-guide" id="footInstallGuide">
         <summary>
           <span class="fig-title" data-i18n="installTitle">홈 화면에 앱으로 설치</span>
+          <button class="btn foot-install-inline" id="appInstallBtn" type="button" data-i18n="installNow" data-i18n-aria="installNow" aria-label="앱 설치">앱 설치</button>
           <svg class="fig-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="fig-grid">
@@ -3691,7 +3718,6 @@
       <div class="foot-bottom">
         <div class="foot-copy">© 2026 FOSSIL.6600ly.com · All rights reserved.</div>
         <div class="foot-lang">
-          <button class="btn foot-install" id="appInstallBtn" type="button" data-i18n="appInstall" hidden>홈 화면에 앱 설치</button>
           <label class="foot-h" for="langSelect" style="margin:0;">Language</label>
           <select class="lang-select" id="langSelect" aria-label="Language"></select>
           <select class="cur-select" id="curSelectFoot" data-i18n-aria="curLabel" aria-label="통화"></select>
@@ -15072,23 +15098,77 @@
   function setupInstallButton() {
     const btn = document.getElementById("appInstallBtn");
     if (!btn) return;
+    const guide = document.getElementById("footInstallGuide");
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const show = () =>{ if (!isStandaloneApp()) btn.hidden = false; };
+    // 라벨: locales 에 키가 아직 없을 때도 키 이름이 화면에 나오지 않게 한국어·영어 기본값을 쓴다
+    const paint = (key) =>{
+      btn.dataset.i18n = key;
+      btn.dataset.i18nAria = key;
+      const v = t(key);
+      btn.textContent = (v && v !== key) ? v : (key === "installNowDone" ? "설치됨" : "앱 설치");
+      btn.setAttribute("aria-label", btn.textContent);
+    };
+    const setInstalled = () =>{
+      btn.classList.remove("is-cta");
+      btn.classList.add("is-done");
+      btn.setAttribute("aria-disabled", "true");
+      paint("installNowDone");
+    };
+    const setReady = () =>{
+      btn.classList.remove("is-done");
+      btn.classList.add("is-cta");
+      btn.removeAttribute("aria-disabled");
+      paint("installNow");
+    };
+    // 안내 아코디언을 펼치고 해당 기종 칸을 잠깐 강조한다
+    const openGuide = (which) =>{
+      if (!guide) return;
+      guide.open = true;
+      const items = Array.prototype.slice.call(guide.querySelectorAll(".fig-item"));
+      const idx = which === "ios" ? 0 : (which === "android" ? 1 : 2);
+      items.forEach((it, i) => it.classList.toggle("fig-item-focus", i === idx));
+      const target = items[idx];
+      if (target) { try { target.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { target.scrollIntoView(); } }
+      clearTimeout(openGuide.timer);
+      openGuide.timer = setTimeout(() => items.forEach(it => it.classList.remove("fig-item-focus")), 6500);
+    };
+    if (isStandaloneApp()) setInstalled(); else setReady();
     window.addEventListener("beforeinstallprompt", (e) =>{
       e.preventDefault();
       deferredInstallPrompt = e;
-      show();
+      if (!isStandaloneApp()) setReady();
     });
-    window.addEventListener("appinstalled", () =>{ btn.hidden = true; deferredInstallPrompt = null; });
-    if (isIOS) show();    // 아이폰 사파리는 자동 설치 안내가 없어 직접 알려 준다
-    btn.addEventListener("click", async () =>{
+    window.addEventListener("appinstalled", () =>{ deferredInstallPrompt = null; setInstalled(); });
+    // 헤더(summary) 안에 있어도 아코디언이 접히지 않게 클릭을 따로 받는다
+    btn.addEventListener("click", async (ev) =>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (isStandaloneApp()) { setInstalled(); return; }
       if (deferredInstallPrompt) {
-        try { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; } catch (e) {}
-        deferredInstallPrompt = null;
-        btn.hidden = true;
+        try {
+          const p = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          p.prompt();
+          const choice = p.userChoice ? await p.userChoice : null;
+          if (choice && choice.outcome === "accepted") setInstalled();
+          return;
+        } catch (e) { /* 설치 팝업이 안 열리면 안내로 넘어간다 */ }
+      }
+      if (isIOS) {
+        // iOS는 웹에서 바로 설치할 API가 없다 → 공유 시트(홈 화면에 추가)를 바로 띄운다
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: document.title, url: location.href });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;   // 사용자가 공유 시트를 닫음
+        }
+        openGuide("ios");
+        showShareToast(t("appInstallHint"), null);
         return;
       }
-      showShareToast(t("appInstallHint"), null);   // 안내 방법만 알려 주기
+      openGuide(/Android/i.test(navigator.userAgent) ? "android" : "pc");
     });
   }
   // 서비스 워커: 네트워크 우선이라 새로 배포된 화면이 바로 반영되고, 오프라인일 때만 캐시를 쓴다
