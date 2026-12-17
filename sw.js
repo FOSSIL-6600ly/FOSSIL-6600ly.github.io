@@ -6,7 +6,7 @@
  *  · Supabase API · 외부 CDN 요청은 가로채지 않는다(주문·로그인·결제에 영향 없음).
  *  · 파일을 고칠 때는 아래 CACHE 이름의 버전만 올리면 이전 캐시는 자동으로 지워진다.
  */
-const CACHE = "fossil-6600ly-v28";
+const CACHE = "fossil-6600ly-v29";
 const PRECACHE = [
   "./", "./index.html", "./locales.js", "./logo.png", "./logo.jpg",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
@@ -16,6 +16,7 @@ const PRECACHE = [
 const FALLBACK = "index.html";
 const NAV_TIMEOUT = 3500;    // 화면 요청: 이만큼 기다려도 안 오면 캐시로 먼저 띄운다
 const ASSET_TIMEOUT = 8000;  // 캐시에 없는 정적 파일을 처음 받을 때의 한도
+const RETRY_TIMEOUT = 45000; // 그 한도를 넘겼을 때 한 번 더 기다려 주는 시간 (큰 파일·느린 회선)
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -69,6 +70,10 @@ function withTimeout(promise, ms) {
   });
 }
 
+// 정적 파일의 캐시는 ?v=20261216c 같은 버전 글자를 무시하고 찾는다.
+// (index.html 은 locales.js?v=… 로 부르고 미리 받기는 locales.js 로 하므로, 글자를 무시하지 않으면
+//  매번 캐시를 비껴 가 느린 회선에서 8초를 넘기고 번역 키가 그대로 노출됐다 — 2026-12-17)
+
 async function cachePut(cache, req, res) {
   try {
     if (res && res.status === 200 && (res.type === "basic" || res.type === "default")) {
@@ -101,12 +106,25 @@ async function networkFirst(req, timeoutMs) {
 // 정적 파일: 캐시를 즉시 돌려주고 최신본은 백그라운드에서 갱신 (없으면 기다려서 받는다)
 async function staleWhileRevalidate(req, timeoutMs) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(req);
+  const hit = await cache.match(req, { ignoreSearch: true });
   const net = fetch(req).then(async (res) => { await cachePut(cache, req, res); return res; }).catch(() => null);
   if (hit) return hit;
   try {
     const res = await withTimeout(net, timeoutMs);
     if (res) return res;
   } catch (e) { /* 시간 초과 */ }
-  return Response.error();
+  // 캐시에도 없고 한도 안에 못 받았으면, 끊지 말고 계속 기다린다 (같은 요청을 버리지 않는다).
+  // (locales.js 처럼 3.8MB 짜리 파일은 느린 회선에서 8초를 넘기는 일이 있다)
+  try {
+    const late = await withTimeout(net, RETRY_TIMEOUT);
+    if (late) return late;
+  } catch (e) { /* 그래도 안 오면 새로 한 번 더 */ }
+  try {
+    const again = await withTimeout(
+      fetch(req).then(async (res) => { await cachePut(cache, req, res); return res; }).catch(() => null),
+      RETRY_TIMEOUT
+    );
+    if (again) return again;
+  } catch (e) { /* 아래에서 캐시·오류 */ }
+  return (await cache.match(req, { ignoreSearch: true })) || Response.error();
 }

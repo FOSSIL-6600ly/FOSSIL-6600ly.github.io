@@ -2690,13 +2690,8 @@
       padding: 10px 18px; font-size: 12.5px; font-weight: 700; transition: transform .25s ease; pointer-events: none;
       box-shadow: 0 10px 30px rgba(0,0,0,.55); max-width: 92vw; text-align: center; }
     .net-banner.show { transform: translate(-50%, 0); }
-    .login-info-banner { position: fixed; left: 50%; top: 10px; transform: translate(-50%, -150%); z-index: 9999;
-      display: flex; align-items: center; gap: 10px; max-width: min(92vw, 480px);
-      background: #14171D; color: #F5F5F7; border: 1px solid var(--gold); border-radius: 12px;
-      padding: 10px 14px; font-size: 12.5px; font-weight: 700; line-height: 1.5;
-      box-shadow: 0 12px 34px rgba(0,0,0,.6); transition: transform .28s ease; }
-    .login-info-banner.show { transform: translate(-50%, 0); }
-    .login-info-banner button { background: none; border: 0; color: var(--ink-muted); font-size: 18px; cursor: pointer; padding: 0 2px; flex-shrink: 0; }
+    /* 상단 중앙 '이전 접속' 안내 배너는 2026-12-17 민기님 요청으로 없앴다 (로고·ADMIN 버튼을 가렸음).
+       이전 접속 시각·기기 기록과 관리자 보안 메일은 그대로 남는다. */
 
     /* ── 2026-12-16 고급지고 깔끔한 박물관 큐레이션 톤 정리 ── */
     .card { border-color: rgba(255,255,255,.085); box-shadow: 0 1px 0 rgba(255,255,255,.03) inset; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
@@ -4665,6 +4660,17 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
     : null;
 
+  // ── 번역 사전(locales.js) 보충 ───────────────────────────────────────
+  // 통신이 끊기거나 느려서 locales.js 가 못 받아 왔을 때, 화면에 번역 키(login, filterAll …)가
+  // 그대로 나오던 문제(2026-12-17) 대비. 앱을 그리기 전에 한 번 더 받아 온다.
+  if (!window.FOSSIL_LOCALES) {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "locales.js?retry=" + Date.now(), false);
+      xhr.send(null);
+      if (xhr.responseText && (xhr.status === 200 || xhr.status === 0)) (0, eval)(xhr.responseText);
+    } catch (e) {}
+  }
   const I18N = window.FOSSIL_LOCALES || {};
   const SUPPORTED_LANGS = Object.keys(I18N);
   // 브라우저 언어 태그 → 지원 언어 코드 별칭
@@ -5991,7 +5997,7 @@
     document.querySelectorAll("[data-i18n-title]").forEach(el =>{
       el.setAttribute("title", t(el.dataset.i18nTitle));
     });
-    document.getElementById("guestToastText").textContent = (I18N[lang] && I18N[lang].welcomeToast) || I18N.ko.welcomeToast;
+    document.getElementById("guestToastText").textContent = (I18N[lang] && I18N[lang].welcomeToast) || (I18N.ko && I18N.ko.welcomeToast) || "";
     syncAuthUI();
     setAuthMode(authMode);
     syncWishButton();
@@ -10087,46 +10093,14 @@
     const br = /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
     return dev + " · " + br;
   }
-  function showLoginInfoBanner(msg) {
-    try {
-      let el = document.getElementById("loginInfoBanner");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "loginInfoBanner";
-        el.className = "login-info-banner";
-        el.setAttribute("role", "status");
-        el.innerHTML = '<span id="loginInfoBannerText"></span><button type="button">×</button>';
-        document.body.appendChild(el);
-        el.querySelector("button").setAttribute("aria-label", t("ariaClose"));
-        el.querySelector("button").addEventListener("click", () => el.classList.remove("show"));
-      }
-      el.querySelector("#loginInfoBannerText").textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showLoginInfoBanner._t);
-      showLoginInfoBanner._t = setTimeout(() => el.classList.remove("show"), 9000);
-    } catch (e) {}
-  }
+  // 이전 접속 안내는 화면에 띄우지 않는다 — 기록(localStorage)·관리자 보안 메일만 남긴다.
+  // (2026-12-17 민기님: 사진처럼 상단 중앙 배너가 로고와 ADMIN 버튼을 가리지 않게 해 달라)
   function noteLoginSession(user, firstDeviceNotice) {
     if (!user) return;
     try {
       const key = "fossil_login_meta_" + user.id;
-      const prev = lsReadJSON(key, null);
       const nowIso = new Date().toISOString();
       const dev = deviceSummary();
-      const seenFlag = "fossil_login_noted_" + user.id;
-      let already = false;
-      try { already = !!sessionStorage.getItem(seenFlag); } catch (e) {}
-      if (!already) {
-        if (prev && prev.at) {
-          const d = new Date(prev.at);
-          const p = n => String(n).padStart(2, "0");
-          const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-          showLoginInfoBanner(tt("loginPrevSession", { t: when, d: prev.device || "-" }));
-        } else if (firstDeviceNotice) {
-          showLoginInfoBanner(t("loginFirstDeviceNotice"));
-        }
-        try { sessionStorage.setItem(seenFlag, "1"); } catch (e) {}
-      }
       localStorage.setItem(key, JSON.stringify({ at: nowIso, device: dev }));
     } catch (e) {}
   }
