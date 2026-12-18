@@ -4,7 +4,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://fossil-6600ly.github.io/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://fossil-6600ly.github.io/?lang=ko"/>
@@ -15,31 +15,31 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/?lang=ko</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/?lang=en</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/?lang=ja</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/?lang=zh-CN</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797262047659.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -53,7 +53,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797261287174.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -71,7 +71,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797259697170.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -89,7 +89,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797262581194.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -107,7 +107,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797349338878.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -125,7 +125,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797277757584.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -143,7 +143,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797269671665.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -161,7 +161,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797279950950.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -179,7 +179,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797309831215.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -189,7 +189,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797270165919.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -207,7 +207,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797273757650.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -225,7 +225,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797288410325.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -243,7 +243,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797309964504.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -253,7 +253,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797348776470.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -271,7 +271,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797288506537.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -289,7 +289,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797288670486.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -307,7 +307,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797288888951.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.4</priority>
     <image:image>
@@ -317,7 +317,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797309990663.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -326,26 +326,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://fossil-6600ly.github.io/items/item-1797450800003.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797450800003.jpg</image:loc>
-      <image:title>메갈로사우루스 이빨 화석 (1.9 cm) — Megalosaurus bucklandii</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797450800003-2.jpg</image:loc>
-      <image:title>메갈로사우루스 이빨 화석 (1.9 cm) — Megalosaurus bucklandii</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797450800003-3.jpg</image:loc>
-      <image:title>메갈로사우루스 이빨 화석 (1.9 cm) — Megalosaurus bucklandii</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797450800001.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -363,7 +345,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797450800002.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -381,7 +363,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797241911405.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -398,26 +380,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://fossil-6600ly.github.io/items/item-1797254979747.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797254979747.jpg</image:loc>
-      <image:title>모로코 화석 상어 이빨 100g 벌크 — Otodus / Squalicorax / Striatolamia / Serratolamna / Cretalamna / Carcharias / Myliobatis sp.</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797254979747-2.jpg</image:loc>
-      <image:title>모로코 화석 상어 이빨 100g 벌크 — Otodus / Squalicorax / Striatolamia / Serratolamna / Cretalamna / Carcharias / Myliobatis sp.</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797254979747-3.jpg</image:loc>
-      <image:title>모로코 화석 상어 이빨 100g 벌크 — Otodus / Squalicorax / Striatolamia / Serratolamna / Cretalamna / Carcharias / Myliobatis sp.</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797261558615.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -435,7 +399,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797267669236.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -453,7 +417,7 @@
   </url>
   <url>
     <loc>https://fossil-6600ly.github.io/items/item-1797267929885.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -467,6 +431,60 @@
     <image:image>
       <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797267929885-3.jpg</image:loc>
       <image:title>에리스라이트 광물 표본 (모로코 아그바르 광산) — Co₃(AsO₄)₂ · 8H₂O (Erythrite / Cobalt Bloom)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fossil-6600ly.github.io/items/item-1797450800003.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797450800003.jpg</image:loc>
+      <image:title>메갈로사우루스 이빨 화석 (1.9 cm) — Megalosaurus bucklandii</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797450800003-2.jpg</image:loc>
+      <image:title>메갈로사우루스 이빨 화석 (1.9 cm) — Megalosaurus bucklandii</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797450800003-3.jpg</image:loc>
+      <image:title>메갈로사우루스 이빨 화석 (1.9 cm) — Megalosaurus bucklandii</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fossil-6600ly.github.io/items/item-1797254979747.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797254979747.jpg</image:loc>
+      <image:title>모로코 화석 상어 이빨 100g 벌크 — Otodus / Squalicorax / Striatolamia / Serratolamna / Cretalamna / Carcharias / Myliobatis sp.</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797254979747-2.jpg</image:loc>
+      <image:title>모로코 화석 상어 이빨 100g 벌크 — Otodus / Squalicorax / Striatolamia / Serratolamna / Cretalamna / Carcharias / Myliobatis sp.</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797254979747-3.jpg</image:loc>
+      <image:title>모로코 화석 상어 이빨 100g 벌크 — Otodus / Squalicorax / Striatolamia / Serratolamna / Cretalamna / Carcharias / Myliobatis sp.</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fossil-6600ly.github.io/items/item-1797577712135.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797577712135.jpg</image:loc>
+      <image:title>엘라스모사우루스 위석 화석 (11.8 cm) — Elasmosaurus sp. (Plesiosaur Gastrolith)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797577712135-2.jpg</image:loc>
+      <image:title>엘라스모사우루스 위석 화석 (11.8 cm) — Elasmosaurus sp. (Plesiosaur Gastrolith)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797577712135-3.jpg</image:loc>
+      <image:title>엘라스모사우루스 위석 화석 (11.8 cm) — Elasmosaurus sp. (Plesiosaur Gastrolith)</image:title>
     </image:image>
   </url>
 </urlset>
