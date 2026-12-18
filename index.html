@@ -4947,6 +4947,10 @@
           <div class="add-preview-note" id="addPreviewNote"></div>
         </div>
         <div class="form-group"><label>설명</label><textarea class="form-control" id="addDesc" rows="3"></textarea></div>
+        <div id="addMailSubsWrap" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--gold);border-radius:8px;background:rgba(217,155,67,.08);">
+          <input type="checkbox" id="addMailSubs" checked style="width:16px;height:16px;accent-color:var(--gold);flex-shrink:0;">
+          <label for="addMailSubs" style="font-size:12px;line-height:1.5;cursor:pointer;margin:0;">등록하면 뉴스레터·소식 구독자에게 <b>새 표본 입고 알림 메일</b>을 자동 발송합니다 (체크를 풀면 테스트 등록으로 메일을 보내지 않습니다)</label>
+        </div>
         <button class="btn btn-red" id="addSubmitBtn" type="submit" style="width:100%;justify-content:center;">스토어에 등록하기</button>
       </form>
     </div>
@@ -6332,6 +6336,11 @@
   // 찜 알림 발송 이력(중복 방지): 숨김 레코드 id=__site_wish_alerts__ 의 description 에 JSON 저장
   const SITE_WISH_ALERT_ID = "__site_wish_alerts__";
   let wishAlertState = {};                 // { "<상품id>": { price:n, disc:n, sale:"", stock1:"" } }
+  // 새 상품 입고 알림 발송 이력 · 재입고/경매 마감 알림 발송 이력(중복 방지): 숨김 레코드 description JSON
+  const SITE_NEW_PRODUCT_LOG_ID = "__site_new_product_log__";
+  const SITE_PRODUCT_ALERTS_ID = "__site_product_alerts__";
+  let newProductMailLog = {};              // { "<상품id>": { at:"ISO", sent:n } }
+  let productAlertLog = {};                // { "<상품id>": { restockAt:"ISO", auctionDone:"<end ISO>", auctionAt:"ISO" } }
   // 상품별 조회수 통계 설치 표식(supabase-product-report.sql 이 생성)
   const PRODUCT_STATS_MARKER_ID = "__site_product_stats__";
   let productStatsReady = false;
@@ -7074,6 +7083,15 @@
           const p = JSON.parse(wishAlertRow.description || "{}");
           wishAlertState = (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
         } catch (e) { wishAlertState = {}; }
+      }
+      // 새 상품 알림 · 재입고/경매 마감 알림 발송 이력(중복 방지)
+      const npLogRow = data.find(d =>d.id === SITE_NEW_PRODUCT_LOG_ID);
+      if (npLogRow) {
+        try { const p = JSON.parse(npLogRow.description || "{}"); newProductMailLog = (p && typeof p === "object" && !Array.isArray(p)) ? p : {}; } catch (e) { newProductMailLog = {}; }
+      }
+      const paLogRow = data.find(d =>d.id === SITE_PRODUCT_ALERTS_ID);
+      if (paLogRow) {
+        try { const p = JSON.parse(paLogRow.description || "{}"); productAlertLog = (p && typeof p === "object" && !Array.isArray(p)) ? p : {}; } catch (e) { productAlertLog = {}; }
       }
       const noticeRow = data.find(d =>d.id === SITE_NOTICE_ID);
       if (noticeRow) {
@@ -11559,6 +11577,11 @@
         });
         await fetchUserData();
         sendSignupWelcome(email, full_name);
+        // 회원가입 시 '광고성 정보 수신 동의'(선택)를 체크했으면 뉴스레터·새 상품 소식 구독자로도 저장
+        try {
+          const agreeBoxesSignup = signupAgreeBoxes();
+          if (agreeBoxesSignup.ads && agreeBoxesSignup.ads.checked) await saveSignupNewsletterConsent(email);
+        } catch (e) {}
         syncAuthUI();
         if (saved.usernameSaved) {
           document.getElementById("authModal").classList.remove("open");
@@ -11669,7 +11692,12 @@
         btn.addEventListener("click", async () =>{
           const id = btn.dataset.iq;
           const reply = document.querySelector(`.inq-reply-inp[data-iq="${id}"]`)?.value.trim() || "";
-          await sb.from("inquiries").update({ admin_reply: reply, replied_at: new Date().toISOString() }).eq("id", id);
+          const inqRow = (list || []).find(x =>String(x.id) === String(id)) || null;
+          const { error: inqRepErr } = await sb.from("inquiries").update({ admin_reply: reply, replied_at: new Date().toISOString() }).eq("id", id);
+          // 고객 문의 답변 → 작성자에게 답변 알림 메일
+          if (!inqRepErr && reply && (!inqRow || String(inqRow.admin_reply || "") !== reply)) {
+            try { await notifyInquiryReply(inqRow || { id }, reply, "inquiry"); } catch (e) {}
+          }
           openInquiriesModal();
         });
       });
@@ -12301,6 +12329,10 @@
     if (wm) wm.checked = true;   // 워터마크 기본값: 켜짐
     const vid = document.getElementById("addVideo");
     if (vid) vid.value = "";
+    const mailSubsCb = document.getElementById("addMailSubs");
+    if (mailSubsCb) mailSubsCb.checked = true;
+    const mailSubsWrap = document.getElementById("addMailSubsWrap");
+    if (mailSubsWrap) mailSubsWrap.style.display = "flex";
     setSaleType("sale");
     fillAddFormExtra(null);
     const as = document.getElementById("addAucStart");
@@ -12329,6 +12361,8 @@
     document.getElementById("addBlackBg").checked = false; // 수정 시에도 기본은 원본
     document.getElementById("addModalTitle").textContent = "상품 수정";
     document.getElementById("addSubmitBtn").textContent = "수정 내용 저장";
+    const mailSubsWrapEdit = document.getElementById("addMailSubsWrap");
+    if (mailSubsWrapEdit) mailSubsWrapEdit.style.display = "none";   // 수정은 새 상품 알림 대상이 아니다
     document.getElementById("addTitle").value = item.title || "";
     document.getElementById("addLatin").value = item.latin || "";
     renderCategorySelect(item.category || "");
@@ -12529,16 +12563,25 @@
     wasEditing = currentEditingId();
     let error;
     let beforeProduct = null;
+    let newProductId = "";
     if (wasEditing) {
       beforeProduct = products.find(p =>String(p.id) === String(wasEditing)) || null;
       ({ error } = await sb.from("products").update(payload).eq("id", wasEditing));
     } else {
-      ({ error } = await sb.from("products").insert({ id: "item-" + Date.now(), ...payload, photo: photo || null }));
+      newProductId = "item-" + Date.now();
+      ({ error } = await sb.from("products").insert({ id: newProductId, ...payload, photo: photo || null }));
     }
     if (error) { alert("Error: " + error.message); return; }
     adminLog(wasEditing ? "상품 수정" : "상품 등록", (payload.title || "") + (wasEditing ? " (" + wasEditing + ")" : ""));
     // 할인·타임세일·재고 1개로 줄었을 때 찜한 회원에게 메일 알림
     if (wasEditing && beforeProduct) await notifyWishlistUsers(beforeProduct, Object.assign({}, beforeProduct, payload, { id: wasEditing }));
+    // 품절 → 판매중으로 되살아나면 재입고 알림 신청자에게 메일
+    if (wasEditing && beforeProduct) { try { await notifyRestockAlerts(beforeProduct, Object.assign({}, beforeProduct, payload, { id: wasEditing })); } catch (e) {} }
+    // 새 상품 등록 → 뉴스레터·소식 구독자에게 새 표본 입고 메일 (체크를 끄면 테스트 등록으로 발송 안 함)
+    if (!wasEditing && newProductId) {
+      const sendSubs = !(document.getElementById("addMailSubs") && !document.getElementById("addMailSubs").checked);
+      try { await announceNewProduct(Object.assign({ id: newProductId }, payload), { enabled: sendSubs }); } catch (e) {}
+    }
     closeAddModal();
     resetAddModalToCreate();
     await fetchProducts();
@@ -15602,7 +15645,12 @@
       const id = b.dataset.qid;
       const inp = box.querySelector(`.qna-reply-inp[data-qid="${id}"]`);
       const val = inp ? inp.value.trim() : "";
-      await sb.from("inquiries").update({ admin_reply: val, replied_at: new Date().toISOString() }).eq("id", id);
+      const qnaRow = rows.find(x =>String(x.id) === String(id)) || null;
+      const { error: qnaRepErr } = await sb.from("inquiries").update({ admin_reply: val, replied_at: new Date().toISOString() }).eq("id", id);
+      // 상품 Q&A 답변 → 질문 작성자에게 답변 알림 메일
+      if (!qnaRepErr && val && (!qnaRow || String(qnaRow.admin_reply || "") !== val)) {
+        try { await notifyInquiryReply(qnaRow || { id }, val, "qna"); } catch (e) {}
+      }
       renderQna(productId);
     }));
   }
@@ -17974,13 +18022,17 @@
         </div></div>`;
     }).join("");
     box.querySelectorAll("[data-ret-approve]").forEach(b => b.addEventListener("click", async () => {
+      const retRow = rows.find(x =>String(x.id) === String(b.dataset.retApprove)) || null;
       await sb.from("inquiries").update({ admin_reply: "반품·교환 승인", replied_at: new Date().toISOString() }).eq("id", b.dataset.retApprove);
       adminLog("반품 승인", b.dataset.retApprove);
+      try { await notifyInquiryReply(retRow || { id: b.dataset.retApprove }, "반품·교환 승인", "return"); } catch (e) {}
       renderReturns(box);
     }));
     box.querySelectorAll("[data-ret-reject]").forEach(b => b.addEventListener("click", async () => {
+      const retRow = rows.find(x =>String(x.id) === String(b.dataset.retReject)) || null;
       await sb.from("inquiries").update({ admin_reply: "반품·교환 거절", replied_at: new Date().toISOString() }).eq("id", b.dataset.retReject);
       adminLog("반품 거절", b.dataset.retReject);
+      try { await notifyInquiryReply(retRow || { id: b.dataset.retReject }, "반품·교환 거절", "return"); } catch (e) {}
       renderReturns(box);
     }));
   }
@@ -20180,6 +20232,8 @@ function v27OpenReplyEditor(card, rid, current) {
     saveBtn.disabled = true;
     const { error } = await sb.from("inquiries").update({ admin_reply: val, replied_at: new Date().toISOString() }).eq("id", rid);
     if (error) { saveBtn.disabled = false; alert(String(error.message || error)); return; }
+    // 후기 답글 → 후기 작성자에게 알림 메일 (내용이 바뀐 경우에만)
+    if (val !== String(current || "").trim()) { try { await notifyReviewReplyById(rid, val); } catch (e) {} }
     showShareToast(t("reviewReplySaved"), null);
     v27ReviewExtras(currentId);
   });
@@ -20598,6 +20652,15 @@ function v27InitAdminExtras() {
     V27.autoUnpaidDone = true;
     setTimeout(() => { v27AutoCancelUnpaid(true).catch(() => {}); }, 4000);
   }
+  // 마감된 경매의 '경매 마감 알림' 신청자에게 메일 발송(관리자 화면에서 한 번만) · 10분마다 재확인
+  try {
+    setTimeout(() => { try { deliverAuctionEndAlerts(); } catch (e) {} }, 3500);
+    if (!window.__fossilAuctionAlertTimer) {
+      window.__fossilAuctionAlertTimer = setInterval(() => {
+        if (isAdmin() && !document.hidden) { try { deliverAuctionEndAlerts(); } catch (e) {} }
+      }, 600000);
+    }
+  } catch (e) {}
 }
 
 /* ==========================================================================
@@ -21817,6 +21880,363 @@ updateCheckoutTotal = function () {
     v33WatchFab();
     v33UpdateCartBar();
     setTimeout(v33UpdateCartBar, 1500);
+  }
+
+
+  /* ==========================================================================
+     2026-12-18 · 누락 메일 알림 연결
+       ① 새 상품 등록 → 뉴스레터·소식 구독자에게 새 표본 입고 메일 (new_product)
+       ② 문의·Q&A·후기 답변 등록 → 작성자에게 답변 알림 (inquiry_reply / review_reply)
+       ③ 재입고·경매 마감 → 알림 신청자에게 안내 (product_alert)
+     ========================================================================== */
+  const MAIL_SELF_EMAILS = ["jimingi9797@gmail.com", "fossil6600ly@gmail.com"];
+  const NEW_PRODUCT_BATCH = 20;       // Apps Script 하루 100통 무료 한도 보호 — 20명씩 나눠 보낸다
+
+  function mailIsEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || "").trim()); }
+  function mailLower(e) { return String(e || "").trim().toLowerCase(); }
+
+  // 숨김 레코드(products)에 JSON 저장 — 관리자만 쓸 수 있다
+  async function saveSiteJson(id, obj) {
+    if (!isAdmin() || !sb) return false;
+    try {
+      const { error } = await sb.from("products").upsert({
+        id, title: id, latin: "", category: "system", status: "own",
+        era: "-", origin: "-", size: "-", price: 0, auth_note: "system", photo: null,
+        description: JSON.stringify(obj || {})
+      }, { onConflict: "id" });
+      return !error;
+    } catch (e) { return false; }
+  }
+
+  // 뉴스레터 구독(inquiries 의 [Newsletter] · [뉴스레터 구독] 행) + 회원가입 시 광고성 정보 수신 동의 회원
+  async function loadMailSubscribers() {
+    const out = [];
+    const seen = {};
+    if (!sb) return out;
+    let rows = [];
+    try {
+      const { data, error } = await sb.from("inquiries")
+        .select("id,title,body,author_name,created_at")
+        .or("title.like.[Newsletter]*,title.like.[뉴스레터 구독]*")
+        .order("created_at", { ascending: false })
+        .limit(2000);
+      if (!error && Array.isArray(data)) rows = data;
+    } catch (e) {}
+    for (const r of rows) {
+      const title = String(r.title || "");
+      let email = "";
+      const m = title.match(/^\[(?:Newsletter|뉴스레터 구독)\]\s*(.+)$/i);
+      if (m) email = mailLower(m[1]);
+      if (!mailIsEmail(email)) email = mailLower(r.author_name);
+      if (!mailIsEmail(email)) {
+        const bm = String(r.body || "").match(/(?:이메일|Email)\s*:\s*([^\s]+@[^\s]+)/i);
+        if (bm) email = mailLower(bm[1]);
+      }
+      if (!mailIsEmail(email) || seen[email]) continue;
+      const lm = String(r.body || "").match(/(?:Language|언어)\s*:\s*([A-Za-z-]+)/i);
+      seen[email] = true;
+      out.push({ email, lang: lm ? String(lm[1]).toLowerCase() : "ko", at: r.created_at || "" });
+    }
+    return out;
+  }
+
+  // 상품 레코드 → 새 상품 메일 페이로드
+  function newProductMailData(p) {
+    const note = parseAuthNote((p && p.auth_note) || "");
+    const photos = parsePhotos((p && p.photo) || "");
+    let image = "";
+    for (const u of photos) { if (/^https:\/\//i.test(String(u || ""))) { image = String(u); break; } }
+    const auc = note.auction || null;
+    let auctionEnd = "";
+    if (auc && auc.end) {
+      try { auctionEnd = new Date(auc.end).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }) + " KST"; }
+      catch (e) { auctionEnd = String(auc.end); }
+    }
+    return {
+      id: String(p.id || ""),
+      title: String(p.title || ""),
+      latin: String(p.latin || ""),
+      category: String(p.category || ""),
+      era: String(p.era || ""),
+      origin: String(p.origin || ""),
+      size: String(p.size || ""),
+      price: Number(p.price) || 0,
+      discount: Number(note.discount) || 0,
+      auction_start: auc ? Number(auc.start) || 0 : 0,
+      auction_end: auctionEnd,
+      url: itemShareUrl(p.id),
+      image
+    };
+  }
+
+  // Apps Script 로 no-cors POST 한 번(응답은 못 읽지만 전송 자체가 발송) — 실패하면 3초 뒤 1회 재시도
+  async function postMailHook(payload, timeoutMs) {
+    const url = mailHookUrl();
+    if (!url) return false;
+    const body = JSON.stringify(payload || {});
+    const post = () => fetchWithTimeout(url, {
+      method: "POST", mode: "no-cors", keepalive: true,
+      headers: { "Content-Type": "text/plain" }, body
+    }, timeoutMs || 30000);
+    try { await post(); return true; }
+    catch (e) {
+      try { await new Promise(r => setTimeout(r, 3000)); await post(); return true; }
+      catch (e2) { try { noteSiteError("mail", payload && payload.type); } catch (e3) {} return false; }
+    }
+  }
+
+  // ① 새 상품 등록 알림 — 관리자가 새 상품을 저장하면 구독자에게 발송
+  async function announceNewProduct(product, opts) {
+    opts = opts || {};
+    if (!isAdmin() || !sb || !product || !product.id) return 0;
+    if (!mailHookUrl()) return 0;
+    if (opts.enabled === false) {
+      try { showShareToast("새 상품 알림 메일 없이 등록했습니다 (테스트 등록).", null); } catch (e) {}
+      return 0;
+    }
+    if (String(product.status || "") !== "sale") return 0;              // 품절·예약·소장품은 알리지 않는다
+    const noteCheck = parseAuthNote(product.auth_note || "");
+    if (noteCheck.hidden) return 0;                                     // 비공개·임시저장
+    if (noteCheck.publishAt) {
+      const ms = new Date(String(noteCheck.publishAt).replace(" ", "T")).getTime();
+      if (!isNaN(ms) && ms > Date.now()) return 0;                      // 예약 공개 전
+    }
+    const pid = String(product.id);
+    if (newProductMailLog[pid]) return 0;                               // 같은 상품 중복 발송 방지
+    const all = await loadMailSubscribers();
+    const targets = all.filter(s => MAIL_SELF_EMAILS.indexOf(s.email) < 0);   // 대표·운영 메일(본인 테스트) 제외
+    if (!targets.length) {
+      try { showShareToast("새 상품 알림을 받을 뉴스레터 구독자가 아직 없습니다.", null); } catch (e) {}
+      return 0;
+    }
+    const data = newProductMailData(product);
+    let sentCount = 0;
+    for (let i = 0; i < targets.length; i += NEW_PRODUCT_BATCH) {
+      const chunk = targets.slice(i, i + NEW_PRODUCT_BATCH).map(s => ({ email: s.email, lang: s.lang }));
+      const good = await postMailHook({ type: "new_product", product: data, recipients: chunk }, 40000);
+      if (good) sentCount += chunk.length;
+    }
+    if (sentCount) {
+      newProductMailLog[pid] = { at: new Date().toISOString(), sent: sentCount };
+      await saveSiteJson(SITE_NEW_PRODUCT_LOG_ID, newProductMailLog);
+      try { adminLog("새 상품 알림 메일", (product.title || pid) + " → 구독자 " + sentCount + "명"); } catch (e) {}
+      try { showShareToast("새 표본 입고 알림 메일을 구독자 " + sentCount + "명에게 보냈습니다.", null); } catch (e) {}
+    }
+    return sentCount;
+  }
+
+  // ② 문의·Q&A·후기 답변 알림 — 작성자 이메일을 찾아 답변 메일을 보낸다
+  async function resolveInquiryEmail(row) {
+    if (!row) return "";
+    const author = String(row.author_name || "").trim();
+    if (mailIsEmail(author)) return mailLower(author);
+    if (row.user_id && sb) {
+      try {
+        const { data } = await sb.from("profiles").select("email").eq("id", row.user_id).maybeSingle();
+        if (data && mailIsEmail(data.email)) return mailLower(data.email);
+      } catch (e) {}
+    }
+    return "";
+  }
+  function inquiryKindOf(row) {
+    const t = String((row && row.title) || "");
+    if (/^\[QNA:/i.test(t)) return "qna";
+    if (/^\[REVIEW:/i.test(t)) return "review";
+    if (/^\[RETURN:/i.test(t)) return "return";
+    return "inquiry";
+  }
+  function inquiryProductIdOf(row) {
+    const t = String((row && row.title) || "");
+    const m = t.match(/^\[(?:QNA|REVIEW):([^\]:]+)/);
+    return m ? String(m[1] || "") : "";
+  }
+  function inquiryMailUrl(row, kind) {
+    const pid = inquiryProductIdOf(row);
+    if (pid && kind !== "return") return itemShareUrl(pid);
+    return location.origin + location.pathname;
+  }
+  function inquiryMailTitle(row, kind) {
+    const pid = inquiryProductIdOf(row);
+    if (pid) {
+      const prod = products.find(p => String(p.id) === String(pid));
+      if (prod && prod.title) return String(prod.title);
+    }
+    const t = String((row && row.title) || "");
+    return t.replace(/^\[[^\]]+\]\s*/, "").slice(0, 120) || t.slice(0, 120);
+  }
+  async function notifyInquiryReply(row, replyText, kindHint) {
+    if (!row || !String(replyText || "").trim()) return false;
+    const kind = kindHint || inquiryKindOf(row);
+    const to = await resolveInquiryEmail(row);
+    if (!to) return false;
+    if (MAIL_SELF_EMAILS.indexOf(to) > -1) return false;   // 대표 본인 메일로는 보내지 않는다
+    const author = String(row.author_name || "").trim();
+    const reply = {
+      to,
+      name: mailIsEmail(author) ? "" : author,
+      kind,
+      title: inquiryMailTitle(row, kind),
+      body: String(row.body || "").slice(0, 600),
+      reply: String(replyText || "").trim(),
+      url: inquiryMailUrl(row, kind),
+      lang
+    };
+    return await postMailHook({ type: kind === "review" ? "review_reply" : "inquiry_reply", reply }, 30000);
+  }
+  // 후기 답글: id 로 행을 다시 읽어 작성자에게 알림
+  async function notifyReviewReplyById(rid, replyText) {
+    if (!sb || !rid || !String(replyText || "").trim()) return false;
+    try {
+      const { data } = await sb.from("inquiries").select("id,user_id,author_name,title,body,admin_reply").eq("id", rid).maybeSingle();
+      if (data) return await notifyInquiryReply(data, replyText, "review");
+    } catch (e) {}
+    return false;
+  }
+
+  // ③ 재입고 · 경매 마감 알림 — [ALERT:상품id] 신청 행(body = kind|email)을 모아 발송
+  async function loadProductAlertRows(productId) {
+    if (!sb || !productId) return [];
+    let rows = [];
+    try {
+      const { data, error } = await sb.from("inquiries")
+        .select("id,title,body,author_name,user_id,created_at")
+        .eq("title", "[ALERT:" + String(productId) + "]")
+        .order("created_at", { ascending: true })
+        .limit(1000);
+      if (!error && Array.isArray(data)) rows = data;
+    } catch (e) {}
+    return rows;
+  }
+  function parseAlertRow(r) {
+    const body = String((r && r.body) || "");
+    const bar = body.indexOf("|");
+    const kind = (bar > -1 ? body.slice(0, bar) : body).trim().toLowerCase();
+    let email = (bar > -1 ? body.slice(bar + 1) : "").trim();
+    if (!mailIsEmail(email)) email = String((r && r.author_name) || "").trim();
+    return { kind: kind === "auction" ? "auction" : "restock", email: mailLower(email), id: r && r.id };
+  }
+  function productFirstImage(p) {
+    const photos = parsePhotos((p && p.photo) || "");
+    for (const u of photos) { if (/^https:\/\//i.test(String(u || ""))) return String(u); }
+    return "";
+  }
+  function auctionEndTextOf(p) {
+    const info = auctionInfoOf(p);
+    if (!info || !info.end) return "";
+    try { return new Date(info.end).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }) + " KST"; }
+    catch (e) { return String(info.end); }
+  }
+  async function sendProductAlertMail(product, kind, rows, extra) {
+    const targets = [];
+    const seen = {};
+    (rows || []).forEach(r => {
+      const a = parseAlertRow(r);
+      if (a.kind !== kind || !mailIsEmail(a.email) || seen[a.email]) return;
+      seen[a.email] = true;
+      targets.push({ email: a.email, lang: "ko" });
+    });
+    if (!targets.length || !mailHookUrl()) return 0;
+    const alert = {
+      kind,
+      product_id: String(product.id),
+      title: String(product.title || ""),
+      latin: String(product.latin || ""),
+      price: Number(product.price) || 0,
+      stock: stockOf(product),
+      auction_end: auctionEndTextOf(product),
+      top_bid: Number((extra && extra.top_bid) || 0),
+      url: itemShareUrl(product.id),
+      image: productFirstImage(product),
+      recipients: targets
+    };
+    let sentCount = 0;
+    for (let i = 0; i < targets.length; i += NEW_PRODUCT_BATCH) {
+      const chunk = targets.slice(i, i + NEW_PRODUCT_BATCH);
+      const good = await postMailHook({ type: "product_alert", alert: Object.assign({}, alert, { recipients: chunk }) }, 40000);
+      if (good) sentCount += chunk.length;
+    }
+    return sentCount;
+  }
+
+  // 재입고: 품절 → 판매중 전환을 감지해 알림 신청자에게 발송
+  async function notifyRestockAlerts(before, after) {
+    if (!isAdmin() || !before || !after || !after.id) return;
+    const wasSold = String(before.status || "") === "sold";
+    const nowSale = String(after.status || "") === "sale";
+    if (!wasSold || !nowSale) return;
+    const pid = String(after.id);
+    const prev = Object.assign({}, productAlertLog[pid] || {});
+    if (prev.restockAt && (Date.now() - new Date(prev.restockAt).getTime()) < 12 * 3600000) return;
+    const rows = await loadProductAlertRows(pid);
+    const sentCount = await sendProductAlertMail(after, "restock", rows, null);
+    if (sentCount) {
+      prev.restockAt = new Date().toISOString();
+      productAlertLog[pid] = prev;
+      await saveSiteJson(SITE_PRODUCT_ALERTS_ID, productAlertLog);
+      try { adminLog("재입고 알림 메일", (after.title || pid) + " → 신청자 " + sentCount + "명"); } catch (e) {}
+      try { showShareToast("재입고 알림 메일을 신청자 " + sentCount + "명에게 보냈습니다.", null); } catch (e) {}
+    }
+  }
+
+  // 경매 마감: 관리자 화면이 열려 있을 때 마감된 경매를 찾아 알림 신청자에게 한 번만 발송
+  let auctionAlertBusy = false;
+  async function deliverAuctionEndAlerts() {
+    if (!isAdmin() || !sb || auctionAlertBusy || !mailHookUrl()) return 0;
+    auctionAlertBusy = true;
+    let total = 0;
+    try {
+      const cands = (products || []).filter(p => {
+        const info = auctionInfoOf(p);
+        if (!info || !info.end) return false;
+        const ms = new Date(info.end).getTime();
+        return !isNaN(ms) && ms < Date.now();
+      });
+      for (const p of cands) {
+        const pid = String(p.id);
+        const info = auctionInfoOf(p);
+        const prev = Object.assign({}, productAlertLog[pid] || {});
+        if (prev.auctionDone === String(info.end)) continue;
+        const rows = await loadProductAlertRows(pid);
+        if (!rows.some(r => parseAlertRow(r).kind === "auction")) continue;
+        let topBid = 0;
+        try {
+          const { data: bids } = await sb.from("bid_history").select("amount").eq("product_id", pid).order("amount", { ascending: false }).limit(1);
+          if (Array.isArray(bids) && bids[0]) topBid = Number(bids[0].amount) || 0;
+        } catch (e) {}
+        const sentCount = await sendProductAlertMail(p, "auction", rows, { top_bid: topBid });
+        if (sentCount) {
+          prev.auctionDone = String(info.end);
+          prev.auctionAt = new Date().toISOString();
+          productAlertLog[pid] = prev;
+          await saveSiteJson(SITE_PRODUCT_ALERTS_ID, productAlertLog);
+          total += sentCount;
+          try { adminLog("경매 마감 알림 메일", (p.title || pid) + " → 신청자 " + sentCount + "명"); } catch (e) {}
+          try { showShareToast("경매 마감 알림 메일을 신청자 " + sentCount + "명에게 보냈습니다.", null); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    finally { auctionAlertBusy = false; }
+    return total;
+  }
+
+  // 회원가입 시 '광고성 정보 수신 동의'(선택)를 체크했다면 뉴스레터 구독자로도 DB에 남긴다
+  async function saveSignupNewsletterConsent(email) {
+    if (!sb || !currentUser || !mailIsEmail(email)) return false;
+    const em = mailLower(email);
+    try {
+      const { error } = await sb.from("inquiries").insert({
+        id: "NL-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        user_id: currentUser.id,
+        author_name: em,
+        title: "[뉴스레터 구독] " + em,
+        body: "뉴스레터 구독 신청 (회원가입 시 광고성 정보 수신 동의)" + String.fromCharCode(10)
+          + "이메일: " + em + String.fromCharCode(10)
+          + "동의: 광고성 정보 수신 동의" + String.fromCharCode(10)
+          + "언어: " + String(lang || "ko"),
+        is_secret: true
+      });
+      return !error;
+    } catch (e) { return false; }
   }
 
   init();

@@ -487,4 +487,40 @@
       <image:title>엘라스모사우루스 위석 화석 (11.8 cm) — Elasmosaurus sp. (Plesiosaur Gastrolith)</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://fossil-6600ly.github.io/items/item-1797578000001.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797578000001.jpg</image:loc>
+      <image:title>모사사우루스 턱뼈 화석 (14.5 cm) — Mosasaurus sp.</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797578000001-2.jpg</image:loc>
+      <image:title>모사사우루스 턱뼈 화석 (14.5 cm) — Mosasaurus sp.</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797578000001-3.jpg</image:loc>
+      <image:title>모사사우루스 턱뼈 화석 (14.5 cm) — Mosasaurus sp.</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://fossil-6600ly.github.io/items/item-1797578000002.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797578000002.jpg</image:loc>
+      <image:title>오토두스 상어 이빨 화석 (3.9 cm) — Otodus obliquus</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797578000002-2.jpg</image:loc>
+      <image:title>오토두스 상어 이빨 화석 (3.9 cm) — Otodus obliquus</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fossil-6600ly.github.io/assets/seo/item-1797578000002-3.jpg</image:loc>
+      <image:title>오토두스 상어 이빨 화석 (3.9 cm) — Otodus obliquus</image:title>
+    </image:image>
+  </url>
 </urlset>
