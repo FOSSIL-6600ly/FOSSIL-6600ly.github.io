@@ -6,7 +6,7 @@
  *  · Supabase API · 외부 CDN 요청은 가로채지 않는다(주문·로그인·결제에 영향 없음).
  *  · 파일을 고칠 때는 아래 CACHE 이름의 버전만 올리면 이전 캐시는 자동으로 지워진다.
  */
-const CACHE = "fossil-6600ly-v34-20261218h";
+const CACHE = "fossil-6600ly-v34-20261218i";
 const PRECACHE = [
   "./", "./index.html", "./locales.js", "./logo.png", "./logo.jpg",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
