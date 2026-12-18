@@ -438,7 +438,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
   .hero-left { display: flex; align-items: center; gap: 14px; }
-  .hero-logo { width: 56px; height: 56px; border-radius: 10px; object-fit: contain; background: #000000; border: 1px solid var(--line-strong); }
+  .hero-logo { width: 56px; height: 56px; border-radius: 0; object-fit: contain; background: transparent; border: 0; box-shadow: none; }
   .hero h1 { font-size: 20px; font-weight: 700; margin: 0 0 2px; letter-spacing: -0.02em; }
   .hero p { margin: 0; font-size: 13px; color: var(--ink-muted); }
   .hero-stats { display: flex; gap: 20px; }
@@ -626,7 +626,7 @@
     color: #8FD182; font-size: 12px; font-weight: 700; margin-bottom: 10px;
   }
   .guest-toast.show { display: flex; }
-  .guest-toast-logo { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; }
+  .guest-toast-logo { width: 56px; height: 56px; border: 0; border-radius: 0; object-fit: contain; background: transparent; box-shadow: none; }
   .guest-toast-perks { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; margin-top: -2px; }
   .guest-toast-perks span { font-size: 11.5px; line-height: 1.5; color: var(--ink-muted); padding-left: 13px; position: relative; }
   .guest-toast-perks span::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--gold); font-weight: 800; }
@@ -735,7 +735,7 @@
   @media (max-width: 900px) { .site-footer { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 620px) { .site-footer { grid-template-columns: 1fr; gap: 22px; padding-top: 20px; } }
   .foot-brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .foot-logo { width: 40px; height: 40px; border-radius: 8px; object-fit: contain; }
+  .foot-logo { width: 40px; height: 40px; border: 0; border-radius: 0; object-fit: contain; background: transparent; box-shadow: none; }
   .foot-domain { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); }
   .foot-tagline { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
   .foot-h { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink); text-transform: uppercase; margin: 0 0 10px; font-weight: 700; display: block; }
@@ -3053,7 +3053,7 @@
     box-shadow: var(--elev-1);
     padding: 22px 24px;
   }
-  .hero-logo { border: 1px solid rgba(212, 175, 55, 0.24); border-radius: 12px; }
+  .hero-logo { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .hero h1 { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: 0.01em; }
   .stat-val { letter-spacing: 0.01em; }
   .pd-title { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.005em; line-height: 1.3; }
@@ -3388,8 +3388,8 @@
   .ed-brand { min-width: 0; }
   .ed-brand .foot-brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
   .ed-brand .foot-logo {
-    width: 46px; height: 46px; border-radius: 50%; object-fit: contain;
-    border: 1px solid var(--ed-gold-line); padding: 4px; background: #0A0A0D; flex: 0 0 auto;
+    width: 46px; height: 46px; border: 0; border-radius: 0; object-fit: contain;
+    padding: 0; background: transparent; box-shadow: none; outline: none; flex: 0 0 auto;
   }
   .ed-brand .foot-domain {
     font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0.12em;
