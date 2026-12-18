@@ -36,8 +36,8 @@
 <meta property="og:url" content="https://fossil-6600ly.github.io/">
 <meta property="og:image" content="https://fossil-6600ly.github.io/logo.png">
 <meta property="og:image:alt" content="FOSSIL.6600ly 진품 화석 쇼핑몰 로고">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="800">
+<meta property="og:image:width" content="1312">
+<meta property="og:image:height" content="1199">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
 <!-- Twitter / X Card -->
@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261218c"></script>
+<script src="locales.js?v=20261218d"></script>
 <style>
   :root {
     --bg: #000000;
@@ -7031,7 +7031,12 @@
   }
 
   async function fetchProducts() {
-    if (!sb) { finishBoot(); return; }
+    if (!sb) {
+      // Supabase 라이브러리를 불러오지 못한 경우(외부 CDN 차단·오프라인)에도 화면이 빈 채로 남지 않게 안내를 그린다
+      productsLoadFailed = true; isProductsLoading = false;
+      try { renderGrid(); } catch (e) {}
+      finishBoot(); return;
+    }
     let data = null, error = null;
     try {
       const res = await sb.from("products").select("*").order("created_at", { ascending: false });
@@ -8360,6 +8365,20 @@
       </div>`;
     return new Array(Math.max(1, n || 6)).fill(one).join("");
   }
+  // 목록을 끝내 불러오지 못했을 때: 빈 스켈레톤만 남기지 않고 안내와 '다시 시도' 버튼을 보여 준다
+  function paintProductsError() {
+    const grid = document.getElementById("specimenGrid");
+    if (!grid) return;
+    grid.innerHTML = `<div class="empty-state"><div>${escapeHtml(t("loadErrTitle"))}</div><div style="margin-top:6px;font-size:12px;">${escapeHtml(t("loadErrHint"))}</div><button class="btn" id="productsRetryBtn" type="button" style="margin-top:12px;">${escapeHtml(t("loadErrRetry"))}</button></div>`;
+    const rb = document.getElementById("productsRetryBtn");
+    if (rb) rb.addEventListener("click", retryProductsLoad);
+  }
+  function retryProductsLoad() {
+    if (!sb) { try { location.reload(); } catch (e) {} return; }
+    productsRetryCount = 0; productsLoadFailed = true; isProductsLoading = true;
+    try { renderGrid(); } catch (e) {}
+    fetchProducts().catch(() => {});
+  }
   function renderGrid() {
     renderFilterChips();
     renderTopNav();
@@ -8397,6 +8416,8 @@
 
     if (!filtered.length) {
       // 첫 로드 중에는 '표본 없음' 대신 스켈레톤 카드를 그린다(깜빡임 방지)
+      const loadGaveUp = productsLoadFailed && !isProductsLoading && !isInitialLoading && (productsRetryCount >= 5 || !sb);
+      if (loadGaveUp && !q) { paintProductsError(); return; }
       if ((isProductsLoading || isInitialLoading || productsLoadFailed) && !q) { grid.innerHTML = skeletonCardsHtml(6); return; }
       grid.innerHTML = q
         ? `<div class="empty-state">${escapeHtml(tt("searchEmpty", { q: searchQuery.trim() }))}</div>`
@@ -16276,6 +16297,12 @@
       if (mq.addEventListener) mq.addEventListener("change", onChange);
       else if (mq.addListener) mq.addListener(onChange);
     } catch (e) {}
+    // 창을 넓히거나 줄일 때도 1100px 기준(2열↔4열)을 다시 계산한다 (데스크톱 창 크기 변경·화면 분할 대응)
+    let gridResizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (gridResizeTimer) clearTimeout(gridResizeTimer);
+      gridResizeTimer = setTimeout(() => { gridResizeTimer = null; try { applyGridCols(); } catch (e) {} }, 120);
+    });
     applyGridCols();
   }
 
@@ -21210,6 +21237,7 @@ function v27InitA11y() {
   a.id = "v27Skip";
   a.className = "v27-skip";
   a.href = "#specimenGrid";
+  a.setAttribute("data-i18n", "a11ySkip");
   a.textContent = t("a11ySkip");
   document.body.insertBefore(a, document.body.firstChild);
   const main = document.querySelector("main");
