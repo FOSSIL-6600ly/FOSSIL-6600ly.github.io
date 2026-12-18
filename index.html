@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261218e"></script>
+<script src="locales.js?v=20261219a"></script>
 <style>
   :root {
     --bg: #000000;
@@ -3864,9 +3864,11 @@
           </div>
 
           <div id="pdFlags" style="margin:-2px 0 12px;"></div>
-          <div class="part-head" data-i18n="partsTitle">부위 설명</div>
-          <div class="part-chips" id="pdParts"></div>
-          <div class="part-box" id="pdPartBox" style="display:none;"></div>
+          <div id="pdPartsWrap">
+            <div class="part-head" data-i18n="partsTitle">부위 설명</div>
+            <div class="part-chips" id="pdParts"></div>
+            <div class="part-box" id="pdPartBox" style="display:none;"></div>
+          </div>
 
           <div class="pd-meta">
             <div><strong>SKU:</strong> <span id="pdSku">-</span></div>
@@ -4921,6 +4923,15 @@
             <label for="addProvenance">컬렉션 출처 (선택)</label>
             <input class="form-control" id="addProvenance" placeholder="Old German collection">
           </div>
+        </div>
+        <div class="form-group" id="addPartsWrap" style="margin-top:12px;">
+          <label>부위 설명 (표본의 어느 부분인지 · 비워 두면 분류·제목·설명으로 자동 판별)</label>
+          <div class="part-chips" id="addPartsChips" style="margin:2px 0 8px;"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn" type="button" id="addPartsAuto" style="height:30px;padding:0 10px;font-size:11.5px;">설명으로 자동 추천</button>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin:0;"><input type="checkbox" id="addPartsNone" style="width:16px;height:16px;accent-color:var(--red);">부위 설명 없음 (미스터리 박스 등)</label>
+          </div>
+          <div style="font-size:11px;color:var(--ink-muted);margin-top:5px;">체크한 부위가 상품 상세의 '부위 설명' 칩으로 보이며 [PARTS:...] 태그로 저장됩니다. 아무것도 고르지 않으면 자동 판별합니다.</div>
         </div>
         <div class="spec-grid" style="margin-top:10px;">
           <div class="form-group" style="margin-bottom:0;">
@@ -6715,6 +6726,11 @@
     const hidden = /\[HIDE:1\]/i.test(s);
     const publishAt = String((s.match(/\[PUBLISH:([^\]]+)\]/i) || [0, ""])[1] || "").trim();
     const sku = String((s.match(/\[SKU:([^\]]+)\]/i) || [0, ""])[1] || "").trim();
+    // 부위 설명: [PARTS:crown,enamel,...] 또는 [PARTS:NONE] — 없으면 분류·제목·설명으로 추론한다
+    const partsMatch = s.match(/\[PARTS:([^\]]*)\]/i);
+    const partsRaw = partsMatch ? String(partsMatch[1]).trim() : "";
+    const partsNone = /^none$/i.test(partsRaw);
+    const parts = (partsRaw && !partsNone) ? partsRaw.split(/[\s,]+/).map(x => x.trim().toLowerCase()).filter(Boolean) : [];
     const findYear = String((s.match(/\[FIND:(\d{4})\]/i) || [0, ""])[1] || "").trim();
     const provenance = String((s.match(/\[PROV:([^\]]+)\]/i) || [0, ""])[1] || "").trim();
     // 사진 워터마크를 끄고 저장한 표본(카드·상세의 CSS 각인도 숨긴다)
@@ -6735,11 +6751,12 @@
       .replace(/\[HIDE:1\]/gi, "")
       .replace(/\[PUBLISH:[^\]]+\]/gi, "")
       .replace(/\[SKU:[^\]]+\]/gi, "")
+      .replace(/\[PARTS:[^\]]*\]/gi, "")
       .replace(/\[FIND:\d{4}\]/gi, "")
       .replace(/\[PROV:[^\]]+\]/gi, "")
       .replace(/\[NO_WM:1\]/gi, "")
       .replace(/\s+/g, " ").replace(/[·\-–]\s*$/, "").trim();
-    return { discount, stock, badge, video, auction, saleEnd, mystery, preorder, pin, hidden, publishAt, sku, findYear, provenance, noWm, clean };
+    return { discount, stock, badge, video, auction, saleEnd, mystery, preorder, pin, hidden, publishAt, sku, findYear, provenance, noWm, parts, partsNone, clean };
   }
   function withDisc(authNote, disc) {
     return withTags(authNote, { disc });
@@ -6764,6 +6781,8 @@
     const findYear = String(o.findYear !== undefined ? o.findYear : (parsed.findYear || "")).trim();
     const provenance = String(o.provenance !== undefined ? o.provenance : (parsed.provenance || "")).trim();
     const noWm = o.noWm !== undefined ? !!o.noWm : !!parsed.noWm;
+    const partsNone = o.partsNone !== undefined ? !!o.partsNone : !!parsed.partsNone;
+    const parts = (o.parts !== undefined ? o.parts : parsed.parts) || [];
     let out = base;
     if (d > 0) out += `[DISC:${d}]`;
     out += `[STOCK:${st}]`;
@@ -6779,6 +6798,8 @@
     if (/^\d{4}$/.test(findYear)) out += `[FIND:${findYear}]`;
     if (provenance) out += `[PROV:${provenance.replace(/\]/g, ")")}]`;
     if (noWm) out += "[NO_WM:1]";
+    if (partsNone) out += "[PARTS:NONE]";
+    else if (parts.length) out += `[PARTS:${parts.join(",")}]`;
     if (auc && auc.end) {
       out += `[AUCTION:1][START:${Math.max(0, Math.round(Number(auc.start) || 0))}]`
         + `[STEP:${Math.max(1, Math.round(Number(auc.step) || 1000))}][END:${String(auc.end).trim()}]`;
@@ -7037,6 +7058,35 @@
     if (forced) console.warn("boot: 데이터 로딩이 끝나기 전에 안전 폴백으로 로딩 화면을 닫았습니다");
   }
 
+  // ── 상품 표시 문구 교정 (DB 원문은 그대로 두고 화면에서만 고침 — 관리자가 수정 저장하면 DB에도 반영)
+  //  · 산지 끝에 붙은 시대 이름("Pierre Shale Formation, USA · Late Cretaceous", "Morocco · Eocene") 제거
+  //  · 오타·표기 오류: 남부 캐롤라이나의 잘못된 'South Carolina River', 영/미 철자 혼용(fossilisation·colour), 메갈로사우루스 1824년 서술
+  const PRODUCT_TEXT_FIXUPS = {
+    "item-1797259697170": { originReplace: ["South Carolina River, USA · Pleistocene River Deposits", "South Carolina, USA · Pleistocene River Deposits"] },
+    "item-1797254979747": { descriptionReplace: [["serrated Crow shark (Squalicorax)", "the serrated crow shark (Squalicorax)"]] },
+    "item-1797262581194": { descriptionReplace: [["from the largest known carnivorous dinosaur.", "from one of the largest carnivorous dinosaurs ever known."]] },
+    "item-1797267669236": { descriptionReplace: [["crack it open in half", "crack it in half"]] },
+    "item-1797288410325": { descriptionReplace: [["ichnogenus Grallator variabilis", "ichnotaxon Grallator variabilis"]] },
+    "item-1797450800001": { descriptionReplace: [["fossilisation", "fossilization"], ["colour", "color"]] },
+    "item-1797450800003": { descriptionReplace: [["Megalosaurus bucklandii was the first non-avian dinosaur to be named and described, in 1824, and it gives its name to the theropod family Megalosauridae.", "Megalosaurus bucklandii belongs to the first non-avian dinosaur genus to be named and described, in 1824, and it gives its name to the theropod family Megalosauridae."]] }
+  };
+  const TRAILING_ERA_RE = /\s*·\s*(?:Early |Middle |Late |Upper |Lower )?(?:Cambrian|Ordovician|Silurian|Devonian|Carboniferous|Permian|Triassic|Jurassic|Cretaceous|Paleocene|Paleogene|Eocene|Oligocene|Miocene|Pliocene|Pleistocene|Holocene|Cenozoic|Mesozoic|Paleozoic)\s*$/i;
+  function normalizedProduct(p) {
+    if (!p || typeof p !== "object") return p;
+    const out = Object.assign({}, p);
+    const fx = PRODUCT_TEXT_FIXUPS[String(p.id || "")];
+    if (fx) {
+      if (Array.isArray(fx.originReplace) && out.origin === fx.originReplace[0]) out.origin = fx.originReplace[1];
+      if (Array.isArray(fx.descriptionReplace) && typeof out.description === "string") {
+        fx.descriptionReplace.forEach(pair => { out.description = out.description.split(pair[0]).join(pair[1]); });
+      }
+    }
+    if (typeof out.origin === "string" && out.origin.indexOf(" · ") > -1) {
+      const cleaned = out.origin.replace(TRAILING_ERA_RE, "").trim();
+      if (cleaned) out.origin = cleaned;
+    }
+    return out;
+  }
   async function fetchProducts() {
     if (!sb) {
       // Supabase 라이브러리를 불러오지 못한 경우(외부 CDN 차단·오프라인)에도 화면이 빈 채로 남지 않게 안내를 그린다
@@ -7117,7 +7167,7 @@
       productStatsReady = data.some(d =>d.id === PRODUCT_STATS_MARKER_ID);
       promoReady = data.some(d => d.id === "__site_promo_codes__");
       rewardsReady = data.some(d => d.id === "__site_rewards__");
-      products = data.filter(d =>!isSystemRecord(d.id));
+      products = data.filter(d =>!isSystemRecord(d.id)).map(normalizedProduct);
       if (!isAdmin()) products = products.filter(visibleToCustomer);
       productsLoadFailed = false;
       productsRetryCount = 0;
@@ -16082,15 +16132,111 @@
   }
 
   /* --- 상품 상세: 미스터리 박스 · 프리오더 · 부위 설명 --- */
-  const PART_KEYS = ["root", "enamel", "serr", "matrix"];
+  // 부위 키 24종 — 라벨·설명은 locales.js 의 partXxx / partXxxD 키(34개 언어)
+  const PART_KEYS = ["crown", "enamel", "serr", "root", "lamella", "striation", "bourlette", "matrix",
+    "skull", "spine", "ribcage", "limb", "tail", "fin", "crystal", "cavity", "rind", "resin", "inclusion",
+    "track", "bone", "gastrolith", "fracture", "jaw"];
+  // 기존 등록 상품 29종 — 사진·상세 설명으로 확인한 실제 부위 (자동 추론 오류 방지)
+  const PART_OVERRIDES = {
+    "item-1797241911405": ["crown", "enamel", "serr"],
+    "item-1797254979747": ["crown", "enamel", "root", "serr"],
+    "item-1797259697170": ["crown", "lamella", "enamel", "root"],
+    "item-1797261287174": ["skull", "spine", "ribcage", "limb", "tail", "matrix"],
+    "item-1797261558615": ["crown", "lamella", "enamel", "root"],
+    "item-1797262047659": ["crown", "enamel", "striation"],
+    "item-1797262581194": ["crown", "enamel", "striation"],
+    "item-1797267669236": ["rind", "cavity", "crystal"],
+    "item-1797267929885": ["crystal", "matrix"],
+    "item-1797269671665": ["crystal"],
+    "item-1797270165919": ["crystal"],
+    "item-1797273757650": ["resin", "inclusion"],
+    "item-1797277757584": ["resin", "inclusion"],
+    "item-1797279950950": ["crown", "serr", "enamel", "bourlette", "root"],
+    "item-1797288410325": ["track", "matrix"],
+    "item-1797288506537": ["spine", "fin", "matrix"],
+    "item-1797288670486": ["bone"],
+    "item-1797288888951": ["crown", "enamel", "serr"],
+    "item-1797309831215": [],
+    "item-1797309964504": [],
+    "item-1797309990663": [],
+    "item-1797348776470": ["crown", "enamel"],
+    "item-1797349338878": ["bone"],
+    "item-1797450800001": ["crown", "enamel", "striation", "root", "matrix"],
+    "item-1797450800002": ["crown", "enamel", "serr"],
+    "item-1797450800003": ["crown", "enamel", "serr"],
+    "item-1797577712135": ["gastrolith", "fracture"],
+    "item-1797578000001": ["jaw", "bone", "fracture"],
+    "item-1797578000002": ["crown", "enamel", "striation", "root"]
+  };
+  // 우선순위: 관리자 지정([PARTS:...] / [PARTS:NONE]) → 기존 등록 상품 고정표 → 분류·제목·설명 기반 추론
   function partsForItem(item) {
+    const ok = ks => (ks || []).filter(k => PART_KEYS.indexOf(k) > -1);
+    const note = parseAuthNote(item && item.auth_note);
+    if (note.partsNone) return [];
+    if (note.parts && note.parts.length) return ok(note.parts);
+    const pid = String((item && item.id) || "");
+    if (Object.prototype.hasOwnProperty.call(PART_OVERRIDES, pid)) return PART_OVERRIDES[pid].slice();
+    return inferParts(item);
+  }
+  // 새로 등록하는 상품의 부위 자동 추론 — 분류 → 제목 → 설명 순으로 근거가 있을 때만 붙인다
+  function inferParts(item) {
     const cat = String((item && item.category) || "").toLowerCase();
-    const name = `${(item && item.title) || ""} ${(item && item.description) || ""}`.toLowerCase();
-    if (/호박|amber|amber/i.test(name)) return ["matrix", "enamel"];
-    if (/삼엽|trilobite|ammon|암모나이트|shell|조개/i.test(name)) return ["matrix", "serr"];
-    if (/이빨|tooth|teeth|fang|claw|발톱/i.test(name)) return ["root", "enamel", "serr"];
-    if (/뼈|bone|골격|skeleton|척추|vertebra/i.test(name)) return ["matrix", "root"];
-    return ["matrix"];
+    const title = String((item && item.title) || "").toLowerCase();
+    const desc = String((item && item.description) || "").toLowerCase();
+    const all = title + " " + desc;
+    const out = [];
+    const add = (...ks) => { ks.forEach(k => { if (PART_KEYS.indexOf(k) > -1 && out.indexOf(k) < 0) out.push(k); }); };
+    if (/mystery/.test(cat) || /mystery\s*box|미스터리/.test(title)) return [];
+    // 호박 — 제목/분류에 amber가 있을 때만(설명의 'amber-brown enamel' 같은 색 표현 오인 방지)
+    if (/amber|호박|burmite/.test(cat + " " + title)) return ["resin", "inclusion"];
+    // 광물 · 지오드
+    if (/mineral|geode|광물|지오드/.test(cat + " " + title)) {
+      if (/geode|지오드|nodule|cavity|druse/.test(all)) { add("rind", "cavity", "crystal"); return out; }
+      add("crystal");
+      if (/on\s+matrix|matrix|cobalt ore|기질|모암/.test(all)) add("matrix");
+      return out;
+    }
+    // 발자국 · 흔적 화석
+    if (/footprint|track|trace|ichnit|발자국|흔적/.test(cat + " " + title) && !/tooth|teeth|이빨/.test(title)) { add("track", "matrix"); return out; }
+    // 위석
+    if (/gastrolith|위석/.test(all)) { add("gastrolith"); if (/fracture|균열|crack/.test(all)) add("fracture"); return out; }
+    // 관절 골격 화석
+    if (/skeleton|articulat|골격|전신/.test(title)) {
+      if (/skull|cranium|두개골/.test(all)) add("skull");
+      if (/vertebra|spine|척추/.test(all)) add("spine");
+      if (/rib|ribcage|갈비|늑골/.test(all)) add("ribcage");
+      if (/limb|flipper|paddle|사지|다리/.test(all)) add("limb");
+      if (/tail|꼬리/.test(all)) add("tail");
+      if (/matrix|limestone|shale|sandstone|모암|석회암|셰일|사암/.test(all)) add("matrix");
+      if (!out.length) add("spine");
+      return out;
+    }
+    // 어류 화석
+    if (/fossil fish|fish|어류|물고기/.test(cat + " " + title)) {
+      if (/skelet|vertebra|spine|골격|척추/.test(all)) add("spine");
+      if (/fin|지느러미/.test(all)) add("fin");
+      if (/matrix|shale|limestone|모암|셰일|석회암/.test(all)) add("matrix");
+      if (!out.length) add("spine");
+      return out;
+    }
+    // 이빨 — 설명에 근거가 있는 부위만 (치근 없음 문구가 있으면 치근 제외, 톱니는 serrat/carina 언급 때만)
+    const isTooth = /tooth|teeth|이빨|dental/.test(cat) || (/tooth|teeth|이빨/.test(title) && !/jaw|턱뼈/.test(title));
+    if (isTooth) {
+      add("crown", "enamel");
+      const rootMissing = /root (?:is|was) missing|missing root|no root|without (?:a |the )?root|rootless|치근(?:이)? 없|뿌리(?:가)? 없/.test(desc);
+      if (!rootMissing && /root|치근|뿌리/.test(all)) add("root");
+      if (/lamella|enamel (?:chewing )?ridge|치아 판|법랑질 주름/.test(all)) add("lamella");
+      if (/serrat|carina|톱니|鋸歯/.test(all)) add("serr");
+      if (/striation|fluting|flute|vertical ridge|enamel ridge|longitudinal|세로 주름/.test(all)) add("striation");
+      if (/bourlette/.test(all)) add("bourlette");
+      if (/matrix|host sediment|limestone|sandstone|shale|모암|석회암|사암/.test(all)) add("matrix");
+      return out;
+    }
+    // 턱뼈
+    if (/jaw|mandible|턱뼈/.test(title + " " + cat)) { add("jaw", "bone"); if (/fracture|crack|균열/.test(all)) add("fracture"); return out; }
+    // 뼈 조각
+    if (/bone|femur|골편|뼈|mammal fossil|포유류 화석/.test(cat + " " + title)) { add("bone"); if (/matrix|모암/.test(all)) add("matrix"); return out; }
+    return out;
   }
   function renderDetailExtra(item) {
     const flagBox = document.getElementById("pdFlags");
@@ -16109,6 +16255,7 @@
     }
     if (flagBox) { flagBox.innerHTML = bits.join(""); flagBox.style.display = bits.length ? "" : "none"; }
     if (chips && box) {
+      const wrap = document.getElementById("pdPartsWrap");
       const keys = partsForItem(item);
       chips.innerHTML = keys.map(k => `<button class="part-chip" type="button" data-part="${k}">${escapeHtml(t("part" + k.charAt(0).toUpperCase() + k.slice(1)))}</button>`).join("");
       box.style.display = "none";
@@ -16123,6 +16270,7 @@
         box.style.display = "";
       }));
       chips.style.display = keys.length ? "" : "none";
+      if (wrap) wrap.style.display = keys.length ? "" : "none";
     }
   }
   // 미스터리 박스 등급 이름·안내 (선택한 언어로)
@@ -18702,11 +18850,33 @@
   }
 
   /* --- 상품 폼: 새 필드 저장/채우기 --- */
+  function adminPartLabel(k) { return t("part" + k.charAt(0).toUpperCase() + k.slice(1)); }
+  function renderAdminPartChips(selected) {
+    const box = document.getElementById("addPartsChips");
+    if (!box) return;
+    const sel = Array.isArray(selected) ? selected : [];
+    box.innerHTML = PART_KEYS.map(k =>
+      `<label class="part-chip${sel.indexOf(k) > -1 ? " on" : ""}" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">`
+      + `<input type="checkbox" data-part="${k}"${sel.indexOf(k) > -1 ? " checked" : ""} style="width:13px;height:13px;accent-color:var(--gold);margin:0;">`
+      + `${escapeHtml(adminPartLabel(k))}</label>`
+    ).join("");
+    box.querySelectorAll("input[data-part]").forEach(cb => cb.addEventListener("change", () => {
+      cb.closest("label").classList.toggle("on", cb.checked);
+      const noneEl = document.getElementById("addPartsNone");
+      if (cb.checked && noneEl) noneEl.checked = false;
+    }));
+  }
+  function adminSelectedParts() {
+    const box = document.getElementById("addPartsChips");
+    if (!box) return [];
+    return Array.from(box.querySelectorAll("input[data-part]:checked")).map(x => x.dataset.part);
+  }
   function addFormExtraTags() {
     const val = id => String(((document.getElementById(id) || {}).value) || "").trim();
     const pin = !!(document.getElementById("addPin") || {}).checked;
     const hidden = !!(document.getElementById("addHidden") || {}).checked;
     const publishRaw = val("addPublishAt");
+    const partsNone = !!(document.getElementById("addPartsNone") || {}).checked;
     return {
       pin, hidden,
       publishAt: publishRaw ? new Date(publishRaw).toISOString() : "",
@@ -18714,7 +18884,9 @@
       findYear: val("addFindYear"),
       provenance: val("addProvenance"),
       mystery: ((document.getElementById("addMystery") || {}).value) || "",
-      preorder: val("addPreorder")
+      preorder: val("addPreorder"),
+      parts: adminSelectedParts(),
+      partsNone
     };
   }
   function fillAddFormExtra(item) {
@@ -18729,8 +18901,31 @@
     set("addPublishAt", n.publishAt ? String(n.publishAt).slice(0, 16).replace("Z", "") : "");
     chk("addPin", n.pin);
     chk("addHidden", n.hidden);
+    chk("addPartsNone", n.partsNone);
+    const partsShown = item ? (n.parts && n.parts.length ? n.parts : (n.partsNone ? [] : partsForItem(item))) : [];
+    renderAdminPartChips(partsShown);
   }
   function initProductExtras() {
+    // 부위 설명: 자동 추천 버튼 · '부위 없음' 체크 시 전체 해제
+    const partsAutoBtn = document.getElementById("addPartsAuto");
+    if (partsAutoBtn) partsAutoBtn.addEventListener("click", () => {
+      const draft = {
+        id: "__draft__",
+        category: categoryValue(),
+        title: ((document.getElementById("addTitle") || {}).value) || "",
+        description: ((document.getElementById("addDesc") || {}).value) || "",
+        auth_note: ""
+      };
+      renderAdminPartChips(inferParts(draft));
+      const noneEl = document.getElementById("addPartsNone");
+      if (noneEl) noneEl.checked = false;
+    });
+    const partsNoneEl = document.getElementById("addPartsNone");
+    if (partsNoneEl) partsNoneEl.addEventListener("change", () => {
+      if (!partsNoneEl.checked) return;
+      const box = document.getElementById("addPartsChips");
+      if (box) box.querySelectorAll("input[data-part]").forEach(cb => { cb.checked = false; cb.closest("label").classList.remove("on"); });
+    });
     // 경매 즉시구매 입력칸을 경매 옵션 영역에 붙인다
     const aucBox = document.getElementById("addAuctionFields");
     if (aucBox && !document.getElementById("addAucBuyNow")) {
