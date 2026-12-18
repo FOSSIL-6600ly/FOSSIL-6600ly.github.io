@@ -11644,8 +11644,8 @@
     renderSitePhone();
     renderFaq();
     const { data: rawList, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false });
-    // 구매 후기([REVIEW:]) · 재입고/경매 알림([ALERT:]) · 상품 Q&A([QNA:])는 문의 목록에서 제외
-    let list = (rawList || []).filter(q =>!isReviewRow(q) && !/^\[(ALERT|QNA):/.test(String(q.title || "")));
+    // 구매 후기([REVIEW:]) · 재입고/경매 알림([ALERT:]) · 상품 Q&A([QNA:]) · 뉴스레터 구독([Newsletter]/[뉴스레터 구독])은 문의 목록에서 제외
+    let list = (rawList || []).filter(q =>!isReviewRow(q) && !/^\[(ALERT|QNA):/.test(String(q.title || "")) && !/^\[(Newsletter|뉴스레터 구독)\]/.test(String(q.title || "")));
     if (isAdmin() && inqFilterUnreplied) list = list.filter(q => !q.admin_reply);
     if (token !== inqRenderToken) return;   // 그사이 닫히고 다른 렌더가 시작됐으면 건너뛴다
     if (error) {
