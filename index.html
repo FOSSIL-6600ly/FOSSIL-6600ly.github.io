@@ -13476,7 +13476,15 @@
     crocodyliformes: "Crocodyliformes",
     ichthyosauria: "Ichthyosauria", actinopterygii: "Actinopterygii", trilobita: "Trilobita",
     crinoidea: "Crinoidea", echinoidea: "Echinoidea", bivalvia: "Bivalvia",
-    insecta: "Insecta", plantae: "Plantae"
+    insecta: "Insecta", plantae: "Plantae",
+    synapsida: "Synapsida", tetrapoda: "Tetrapoda", amphibia: "Amphibia",
+    placodermi: "Placodermi", agnatha: "Agnatha", sarcopterygii: "Sarcopterygii",
+    testudines: "Testudines", squamata: "Squamata", archosauromorpha: "Archosauromorpha",
+    gastropoda: "Gastropoda", brachiopoda: "Brachiopoda", cnidaria: "Cnidaria",
+    porifera: "Porifera", bryozoa: "Bryozoa", eurypterida: "Eurypterida",
+    arachnida: "Arachnida", arthropoda: "Arthropoda", crustacea: "Crustacea",
+    mollusca: "Mollusca", ediacaran: "Ediacaran biota", graptolithina: "Graptolithina",
+    conodonta: "Conodonta", foraminifera: "Foraminifera"
   };
   const CLADE_KO = {
     theropoda: "수각류", sauropoda: "용각류", ceratopsia: "각룡류",
@@ -13487,7 +13495,15 @@
     crocodyliformes: "악어류",
     ichthyosauria: "어룡류", actinopterygii: "조기어류", trilobita: "삼엽충류",
     crinoidea: "바다나리류", echinoidea: "성게류", bivalvia: "이매패류",
-    insecta: "곤충류", plantae: "식물"
+    insecta: "곤충류", plantae: "식물",
+    synapsida: "단궁류", tetrapoda: "네발동물", amphibia: "양서류",
+    placodermi: "판피어류", agnatha: "무악어류", sarcopterygii: "육기어류",
+    testudines: "거북류", squamata: "뱀·도마뱀류", archosauromorpha: "주룡형류",
+    gastropoda: "복족류", brachiopoda: "완족류", cnidaria: "산호·자포동물",
+    porifera: "해면동물", bryozoa: "태형동물", eurypterida: "광익류",
+    arachnida: "거미·전갈류", arthropoda: "절지동물", crustacea: "갑각류",
+    mollusca: "연체동물", ediacaran: "에디아카라 생물", graptolithina: "필석류",
+    conodonta: "코노돈트", foraminifera: "유공충"
   };
   // 검색어가 계통군 이름으로도 잡히게 하는 말 (한국어·영어 동시에)
   const DEX_GROUP_WORDS = {
@@ -13509,7 +13525,30 @@
     echinoidea: "성게 sea urchin echinoid",
     bivalvia: "조개 이매패 bivalve shell",
     insecta: "곤충 insect",
-    plantae: "식물 plant 나무 tree"
+    plantae: "식물 plant 나무 tree",
+    synapsida: "단궁류 포유류형 파충류 synapsid dimetrodon 디메트로돈",
+    tetrapoda: "네발동물 초기 사지동물 tetrapod 틱타알릭",
+    amphibia: "양서류 개구리 amphibian frog",
+    placodermi: "판피어류 어류 fish placoderm",
+    agnatha: "무악어류 턱없는 물고기 jawless fish",
+    sarcopterygii: "육기어류 폐어 실러캔스 fish lobe-finned coelacanth",
+    testudines: "거북 turtle tortoise",
+    squamata: "뱀 도마뱀 snake lizard",
+    archosauromorpha: "주룡형류 파충류 reptile archosauromorph",
+    gastropoda: "복족류 달팽이 고둥 snail gastropod shell",
+    brachiopoda: "완족류 조개껍데기 brachiopod shell",
+    cnidaria: "산호 자포동물 coral",
+    porifera: "해면동물 sponge",
+    bryozoa: "태형동물 bryozoan moss animal",
+    eurypterida: "광익류 바다전갈 eurypterid sea scorpion",
+    arachnida: "거미 전갈 spider scorpion arachnid",
+    arthropoda: "절지동물 캄브리아기 arthropod anomalocaris",
+    crustacea: "갑각류 게 새우 crustacean crab shrimp",
+    mollusca: "연체동물 mollusc mollusk",
+    ediacaran: "에디아카라 선캄브리아 ediacaran",
+    graptolithina: "필석 graptolite",
+    conodonta: "코노돈트 conodont",
+    foraminifera: "유공충 foraminifera foram"
   };
   // '공룡' 탭에는 공룡 계통군만 넣는다(모사사우루스·매머드 같은 다른 계통은 '전체'에만)
   const DINO_CLADES = ["theropoda", "sauropoda", "ceratopsia", "ornithopoda", "thyreophora", "dinosauria"];
@@ -13780,9 +13819,9 @@
     { k: "pterosauria", label: "encTabPtero", clades: ["pterosauria"] },
     { k: "aves", label: "encTabAves", clades: ["aves"] },
     { k: "marine", label: "encTabMarine", clades: ["mosasauria", "sauropterygia", "ichthyosauria"] },
-    { k: "mammal", label: "encTabMammal", clades: ["mammalia"] },
-    { k: "fish", label: "encTabFish", clades: ["chondrichthyes", "actinopterygii"] },
-    { k: "invert", label: "encTabInvert", clades: ["ammonoidea", "trilobita", "crinoidea", "echinoidea", "bivalvia", "insecta", "plantae"] }
+    { k: "mammal", label: "encTabMammal", clades: ["mammalia", "synapsida"] },
+    { k: "fish", label: "encTabFish", clades: ["chondrichthyes", "actinopterygii", "placodermi", "agnatha", "sarcopterygii"] },
+    { k: "invert", label: "encTabInvert", clades: ["ammonoidea", "trilobita", "crinoidea", "echinoidea", "bivalvia", "insecta", "plantae", "gastropoda", "brachiopoda", "cnidaria", "porifera", "bryozoa", "eurypterida", "arachnida", "arthropoda", "crustacea", "mollusca", "ediacaran", "graptolithina", "conodonta", "foraminifera"] }
   ];
   function renderDexTabs() {
     const tabs = document.getElementById("encTabs");
