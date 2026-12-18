@@ -3451,12 +3451,11 @@
 
   /* 법적 고지·정책 아코디언 */
   .ed-legal { padding: 46px 0 6px; }
-  .ed-legal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .ed-legal-head { margin-bottom: 20px; }
   .ed-legal-title {
     margin: 0; font-family: var(--font-serif); font-weight: 500; letter-spacing: 0.02em;
     font-size: clamp(20px, 2vw, 25px); color: var(--ed-ink);
   }
-  .ed-legal-sub { margin: 0; font-size: 11.5px; color: var(--ed-muted); letter-spacing: 0.02em; }
   .ed-legal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
   .ed-legal-col { min-width: 0; }
   .ed-acc { border-bottom: 1px solid var(--ed-hair); }
@@ -4067,7 +4066,6 @@
       <section class="ed-legal" id="edLegal" aria-labelledby="edLegalTitle">
         <div class="ed-legal-head">
           <h2 class="ed-legal-title" id="edLegalTitle" data-i18n="edLegalTitle">법적 고지 및 정책</h2>
-          <p class="ed-legal-sub" data-i18n="edLegalSub">항목을 눌러 자세한 내용을 펼쳐 보세요.</p>
         </div>
         <div class="ed-legal-grid">
           <div class="ed-legal-col">
