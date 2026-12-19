@@ -1,0 +1,21 @@
+name: Unlock GitHub Pages deployment
+on:
+  push:
+    paths:
+      - '.github/workflows/unlock-pages.yml'
+  workflow_dispatch:
+permissions:
+  pages: write
+  contents: read
+jobs:
+  unlock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel stuck Pages deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for sha in fdeb0d45be3cfd2d6d2d6dc4836ae6dae716705a fe7327ae1dd91c8736a463e436a76c024a351de8 3b6a1c23465ea6c0a52769ecef2c49ec0e18bb3c 33fd358426933cafed0685c78f177c96d13f30bf c9a4d0675f0f28b5282365409ee4e955c33e3852; do
+            echo "cancel $sha"
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/deployments/$sha/cancel" || true
+          done
