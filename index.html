@@ -124,7 +124,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="locales.js?v=20261219a"></script>
+<script src="locales.js?v=20261220a"></script>
 <style>
   :root {
     --bg: #000000;
@@ -1611,6 +1611,18 @@
   .cookie-doc p { margin: 0 0 9px; }
   .cookie-doc ul { margin: 0 0 9px; padding-left: 17px; }
   .cookie-doc li { margin-bottom: 4px; }
+  /* v36 · 이용약관 200조 열람: 검색창 + 장 제목 + 블록 필터 */
+  .cookie-doc-tools { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+  .cookie-doc-tools[hidden] { display: none; }
+  .cookie-doc-search { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 10px; border-radius: 8px; background: #070709; border: 1px solid rgba(255, 255, 255, 0.10); color: var(--ink); font-size: 12.5px; }
+  .cookie-doc-search:focus { outline: none; border-color: rgba(212, 180, 117, 0.48); box-shadow: 0 0 0 2px rgba(212, 180, 117, 0.08); }
+  .cookie-doc-search::placeholder { color: #7B776F; }
+  .cookie-doc-count { flex: 0 0 auto; font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+  .cookie-doc-tools:not([hidden]) + .cookie-doc { max-height: 56vh; }
+  @media (max-width: 480px) { .cookie-doc-tools { flex-wrap: wrap; } .cookie-doc-count { flex-basis: 100%; text-align: right; } }
+  .cookie-doc h3.doc-chapter { margin: 18px 0 6px; padding-top: 12px; font-size: 13px; color: var(--champagne, #E3CE92); letter-spacing: 0.04em; border-top: 1px solid rgba(212, 180, 117, 0.16); }
+  .cookie-doc h3.doc-chapter:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .cookie-doc .doc-hidden { display: none !important; }
 
   /* ===== 우측 하단 접이식 문의 메뉴 (인스타그램 · 유튜브 · Support · 사이트 문의) =====
      하단 바 오른쪽 '문의하기' 버튼이 토글이다. 한 번 누르면 4개 항목이 위로 펼쳐지고
@@ -5649,10 +5661,14 @@
 
   <!-- 쿠키 고지 · 개인정보 고지 문서 모달 -->
   <div class="modal-backdrop" id="cookieDocModal">
-    <div class="modal" role="dialog" aria-modal="true" style="max-width:600px;">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cookieDocTitle" style="max-width:600px;">
       <div class="modal-head">
         <strong id="cookieDocTitle" style="font-size:15px;">Cookie Notice</strong>
-        <button class="modal-close" data-close="cookieDocModal" type="button">×</button>
+        <button class="modal-close" data-close="cookieDocModal" type="button" aria-label="닫기" data-i18n-aria="ariaClose">×</button>
+      </div>
+      <div class="cookie-doc-tools" id="cookieDocTools" hidden>
+        <input class="cookie-doc-search" id="cookieDocSearch" type="search" autocomplete="off" spellcheck="false" aria-label="Search articles">
+        <span class="cookie-doc-count" id="cookieDocCount" aria-live="polite"></span>
       </div>
       <div class="cookie-doc" id="cookieDocBody"></div>
     </div>
@@ -19392,6 +19408,51 @@
     if (m) m.checked = !!c.marketing;
     document.getElementById("cookieModal").classList.add("open");
   }
+  function cookieDocBlockHtml(tr) {
+    if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
+    return `<p>${escapeHtml(tr)}</p>`;
+  }
+  function applyCookieDocFilter(q) {
+    const body = document.getElementById("cookieDocBody");
+    const count = document.getElementById("cookieDocCount");
+    if (!body) return;
+    const blocks = Array.from(body.querySelectorAll(".doc-block"));
+    if (!blocks.length) return;
+    const query = String(q || "").trim().toLowerCase();
+    const qn = query.replace(/\s+/g, "");
+    let shown = 0;
+    const visible = new Map();
+    blocks.forEach(b => {
+      let ok = !query;
+      if (!ok) {
+        const text = (b.textContent || "").toLowerCase();
+        const tn = text.replace(/\s+/g, "");
+        ok = text.includes(query) || (qn && tn.includes(qn));
+      }
+      if (ok) shown++;
+      b.classList.toggle("doc-hidden", !ok);
+      visible.set(b, ok);
+    });
+    // 장(h3)은 그 장에 보이는 조항이 하나라도 있을 때만 보여 준다
+    let chapter = null, chapterHas = false;
+    const flush = () => { if (chapter) chapter.classList.toggle("doc-hidden", !chapterHas); };
+    Array.from(body.children).forEach(el => {
+      if (el.tagName === "H3" && el.classList.contains("doc-chapter")) { flush(); chapter = el; chapterHas = false; return; }
+      if (el.classList.contains("doc-block") && visible.get(el)) chapterHas = true;
+    });
+    flush();
+    let empty = body.querySelector(".doc-empty");
+    if (!empty) {
+      empty = document.createElement("p");
+      empty.className = "doc-empty";
+      empty.style.cssText = "margin:14px 0 0;color:var(--ink-muted);";
+      body.appendChild(empty);
+    }
+    const none = !!query && shown === 0;
+    empty.textContent = none ? t("termsSearchNone") : "";
+    empty.classList.toggle("doc-hidden", !none);
+    if (count) count.textContent = tt("termsSearchCount", { n: shown, total: blocks.length });
+  }
   function openCookieDoc(kind) {
     const body = document.getElementById("cookieDocBody");
     const title = document.getElementById("cookieDocTitle");
@@ -19402,14 +19463,21 @@
     const titleKey = isTerms ? "termsTitle" : (isAds ? "agreeAdsTitle" : (isNotice ? "cookieNoticeLink" : "cookiePrivacyLink"));
     const bodyKey = isTerms ? "termsBody" : (isAds ? "adsConsentBody" : (isNotice ? "cookieNoticeBody" : "cookiePrivacyBody"));
     if (title) title.textContent = t(titleKey);
-    body.innerHTML = String(t(bodyKey))
-      .split(String.fromCharCode(10)).map(line => {
-        const tr = line.trim();
-        if (!tr) return "";
-        if (tr.startsWith("## ")) return `<h4>${escapeHtml(tr.slice(3))}</h4>`;
-        if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
-        return `<p>${escapeHtml(tr)}</p>`;
-      }).join("");
+    // "# " 장 제목 → h3, "## " 조항 제목 → h4(조항 블록), 나머지 줄 → 문단 (약관 검색은 조항 블록 단위로 거른다)
+    const blocks = [];
+    let cur = null;
+    String(t(bodyKey)).split(String.fromCharCode(10)).forEach(line => {
+      const tr = line.trim();
+      if (!tr) return;
+      if (tr.startsWith("# ")) { cur = null; blocks.push({ chapter: tr.slice(2) }); return; }
+      if (tr.startsWith("## ")) { cur = { head: tr.slice(3), parts: [] }; blocks.push(cur); return; }
+      if (!cur) { cur = { head: "", parts: [] }; blocks.push(cur); }
+      cur.parts.push(cookieDocBlockHtml(tr));
+    });
+    body.innerHTML = blocks.map(b => b.chapter !== undefined
+      ? `<h3 class="doc-chapter">${escapeHtml(b.chapter)}</h3>`
+      : `<div class="doc-block">${b.head ? `<h4>${escapeHtml(b.head)}</h4>` : ""}${b.parts.join("")}</div>`
+    ).join("");
     // 전자상거래법 보관기간·파기·제3자 제공 안내 + 쿠키 동의 기록 (2026-12-16 보강) — 약관·광고성 정보 안내에는 붙이지 않는다
     if (!isTerms && !isAds) {
       const extra = String(t("privacyExtraBody") || "");
@@ -19418,8 +19486,7 @@
           const tr = line.trim();
           if (!tr) return "";
           if (tr.startsWith("## ")) return `<h4>${escapeHtml(tr.slice(3))}</h4>`;
-          if (tr.startsWith("- ")) return `<p style="margin:0 0 5px;padding-left:12px;">· ${escapeHtml(tr.slice(2))}</p>`;
-          return `<p>${escapeHtml(tr)}</p>`;
+          return cookieDocBlockHtml(tr);
         }).join("");
         body.innerHTML += `<div class="privacy-extra">${html}</div>`;
       }
@@ -19428,8 +19495,21 @@
         body.innerHTML += `<p style="margin-top:12px;font-size:11.5px;color:var(--ink-muted);">${escapeHtml(tt("cookieConsentRecord", { d: String(ck.ts).slice(0, 16).replace("T", " "), v: Number(ck.v || POLICY_VERSION) }))}</p>`;
       }
     }
+    const tools = document.getElementById("cookieDocTools");
+    const search = document.getElementById("cookieDocSearch");
+    if (tools) tools.hidden = !isTerms;
+    if (search) {
+      search.value = "";
+      search.placeholder = t("termsSearchPh");
+      search.setAttribute("aria-label", t("termsSearchLabel"));
+    }
+    if (isTerms) applyCookieDocFilter("");
+    body.scrollTop = 0;
     document.getElementById("cookieDocModal").classList.add("open");
+    if (isTerms && search) { try { search.focus({ preventScroll: true }); } catch (e) {} }
   }
+  const cookieDocSearchEl = document.getElementById("cookieDocSearch");
+  if (cookieDocSearchEl) cookieDocSearchEl.addEventListener("input", () => applyCookieDocFilter(cookieDocSearchEl.value));
   document.addEventListener("click", (e) => {
     const t2 = e.target && e.target.closest ? e.target.closest("#termsFoot, [data-open-terms]") : null;
     if (t2) { e.preventDefault(); openCookieDoc("terms"); }
