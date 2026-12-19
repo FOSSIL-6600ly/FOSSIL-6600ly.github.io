@@ -3292,6 +3292,28 @@
   .prof-social-hint::before { content: "◈ "; opacity: .8; }
 
   /* ==========================================================================
+     v35 · 아카이브 쇼룸 — 실제 소장 진열장 사진 한 장 (문구 없음)
+     ========================================================================== */
+  .archive-showroom {
+    margin: 36px -16px 0;
+    padding: 0;
+    background: #050507;
+    border-top: 1px solid rgba(212, 175, 55, 0.16);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    line-height: 0;
+  }
+  .archive-showroom img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
+  }
+  @media (max-width: 620px) {
+    .archive-showroom { margin-top: 24px; }
+  }
+
+  /* ==========================================================================
      v34 · 딥 블랙(#050507) + 샴페인 골드(#D4AF37) 에디토리얼 푸터
        1px 헤어라인 · 넉넉한 여백 · 세리프/산세리프 대비
      ========================================================================== */
@@ -3556,6 +3578,126 @@
   @media (prefers-reduced-motion: reduce) {
     .nl-submit, .ed-acc-ico::before, .ed-acc-ico::after, .nl-consent-row.err { transition: none; animation: none; }
   }
+
+  /* ==========================================================================
+     v35 · 리얼 딥 블랙 마감 (2026-12-20)
+     · 구조·마크업·문구·버튼·배지 규칙은 그대로 두고 표면(색·테두리·그림자)만 다듬는다.
+     ========================================================================== */
+  :root {
+    --bg: #030305;
+    --bg-deep: #070709;
+    --surface: #0b0c10;
+    --surface-2: #101116;
+    --edge: #17181E;
+    --ink: #F1EDE4;
+    --ink-muted: #9C978D;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --hair: 1px solid rgba(212, 180, 117, 0.14);
+    --hair-soft: 1px solid rgba(255, 255, 255, 0.08);
+    --elev-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 22px rgba(0, 0, 0, 0.42);
+    --elev-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 44px rgba(0, 0, 0, 0.62);
+  }
+
+  /* 바탕: 뜨는 그라데이션·글로우를 걷고 평평한 옵시디언 블랙으로 */
+  html { background: #030305; }
+  body { background: #030305; background-image: none; }
+  ::selection { background: rgba(212, 180, 117, 0.24); color: #FFF9E8; }
+  ::-webkit-scrollbar-thumb { background: rgba(212, 180, 117, 0.20); border: 2px solid #030305; }
+
+  .container { padding-top: 22px; }
+  .controls { margin-bottom: 18px; }
+  .recent-section { margin-top: 30px; }
+
+  /* 상단 바 */
+  .topbar {
+    background: rgba(3, 3, 5, 0.90);
+    border-bottom: 1px solid rgba(212, 180, 117, 0.14);
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  /* 입력 · 선택 상자 */
+  .form-control, .search-input { background: #070709; border: 1px solid rgba(255, 255, 255, 0.09); }
+  .form-control:focus, .search-input:focus { border-color: rgba(212, 180, 117, 0.48); box-shadow: 0 0 0 2px rgba(212, 180, 117, 0.08); }
+  .form-control::placeholder, .search-input::placeholder { color: #7B776F; }
+  .mini-select, .lang-select, .cur-select, .sort-select { background: #070709; border: 1px solid rgba(255, 255, 255, 0.09); }
+
+  /* 칩 · 토글 · 작은 버튼 */
+  .chip { background: #070709; border: 1px solid rgba(255, 255, 255, 0.08); }
+  .chip:hover { border-color: rgba(212, 180, 117, 0.32); color: var(--champagne); }
+  .chip.active { background: linear-gradient(180deg, #E3CE92 0%, #C9A94E 100%); color: #14120B; border-color: rgba(212, 180, 117, 0.72); }
+  .toggle-btn, .kind-chip, .map-btn, .part-chip, .sound-btn, .memo-tpl button { background: #070709; border-color: rgba(255, 255, 255, 0.09); }
+  .copy-mini { background: #070709; }
+
+  /* 상품 카드: 진열장 한 칸씩 단정하게 */
+  .card {
+    background: #070709;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  }
+  .card:hover {
+    border-color: rgba(212, 180, 117, 0.34);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.60);
+    transform: translateY(-2px);
+  }
+  @media (hover: none) { .card:hover { transform: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42); border-color: rgba(255, 255, 255, 0.08); } }
+  .card-media { border-bottom: 1px solid rgba(212, 180, 117, 0.10); }
+  .grid { gap: 18px; }
+  @media (max-width: 580px) { .grid { gap: 10px; } }
+
+  /* 히어로 · 쇼케이스 */
+  .hero { background: #070709; border: 1px solid rgba(212, 180, 117, 0.14); box-shadow: var(--elev-1); }
+  .hero-slide { background: #070709; border: 1px solid rgba(212, 180, 117, 0.16); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.50); }
+  .hero-cell .hc-svg { background: #070709; }
+
+  /* 기본 버튼 (금·빨강·밝은 버튼은 그대로) */
+  .btn:not(.btn-gold):not(.btn-red):not(.btn-primary):not(.btn-danger):not(.is-saved) {
+    background: linear-gradient(180deg, #111218 0%, #070709 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  }
+  .btn-gold { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32) inset; }
+  .btn-red { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset; }
+
+  /* 모달 · 드로어 · 오버레이 */
+  .modal {
+    background: #0a0b0f;
+    border: 1px solid rgba(212, 180, 117, 0.16);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 1px 0 rgba(255, 255, 255, 0.035) inset;
+  }
+  .modal > .modal-head { border-bottom: 1px solid rgba(212, 180, 117, 0.14); }
+  .modal-close { background: #070709; border-color: rgba(255, 255, 255, 0.09); }
+  .modal-backdrop { background: rgba(1, 1, 2, 0.82); }
+  .cat-drawer { background: #070709; }
+  .drawer-item:hover { background: rgba(255, 255, 255, 0.045); }
+  .guest-toast { background: #0b0c10; border-color: rgba(212, 180, 117, 0.16); }
+  .order-card, .notice-box, .coupon-card { background: #070709; border: 1px solid rgba(255, 255, 255, 0.08); }
+  .coupon-card { border: 1px dashed rgba(212, 180, 117, 0.42); background: rgba(212, 180, 117, 0.05); }
+  .bottom-bar { background: rgba(3, 3, 5, 0.96); border-top: 1px solid rgba(212, 180, 117, 0.14); }
+  .cb-inner { background: rgba(7, 7, 9, 0.97); border: 1px solid rgba(212, 180, 117, 0.16); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.60); }
+  .fab, .fab-item { background: rgba(7, 7, 9, 0.95); }
+  .fab-item-support { background: #0b0c10; }
+  .cmp-bar { background: rgba(7, 7, 9, 0.96); }
+  .m-cart-inner { background: rgba(7, 7, 9, 0.96); border-color: rgba(212, 180, 117, 0.18); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62); }
+
+  /* 패널류: 옅은 금빛 글레이즈는 낮추고 표면은 딥 블랙으로 */
+  .prov-card, .auc-panel, .tl-panel, .check-summary, .alert-box, .mystery-panel, .gift-gauge, .signup-perks, .pd-video.yt-post { background: #0a0b0f; }
+  .tl-card, .enc-card { background: #0a0b0f; border-color: rgba(255, 255, 255, 0.08); }
+  .tl-card.active { background: #101116; border-color: rgba(212, 180, 117, 0.55); }
+  .map-wrap { background: #050507; }
+  .guide-sec { background: #0a0b0f; }
+  .guide-sec.care { background: rgba(212, 180, 117, 0.05); }
+  .video-consent { background: #0a0b0f; }
+  .notice-bar { background: #0a0b0f; border-bottom: 1px solid rgba(212, 180, 117, 0.18); color: #E7D6A8; }
+  .notice-bar::before, .notice-bar::after { display: none; }
+  .share-toast { background: #0b0c10; }
+  .pd-gallery { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
+
+  /* 푸터 · 아카이브 쇼룸 */
+  .site-footer { --ed-bg: #030305; background: #030305; border-top: 1px solid rgba(212, 180, 117, 0.14); }
+  .archive-showroom { background: #030305; border-top-color: rgba(212, 180, 117, 0.14); border-bottom-color: rgba(212, 180, 117, 0.14); }
 
 </style> 
 </head>
@@ -3966,6 +4108,11 @@
           </div>
         </form>
       </div>
+    </section>
+
+    <!-- v35 · 아카이브 쇼룸: 실제 소장 진열장 사진 한 장 (문구 없음) -->
+    <section class="archive-showroom" aria-label="FOSSIL.6600LY Archive Showroom">
+      <img src="assets/archive-showroom.webp" width="1600" height="795" loading="lazy" decoding="async" alt="FOSSIL.6600LY Archive Showroom">
     </section>
 
     <!-- Site Footer · v34 딥 블랙 + 샴페인 골드 에디토리얼 -->
