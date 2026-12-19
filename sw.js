@@ -5,8 +5,11 @@
  *    (캐시를 즉시 돌려주고 최신본은 백그라운드에서 받아 둔다) → 앱 재진입·화면 전환이 즉시.
  *  · Supabase API · 외부 CDN 요청은 가로채지 않는다(주문·로그인·결제에 영향 없음).
  *  · 파일을 고칠 때는 아래 CACHE 이름의 버전만 올리면 이전 캐시는 자동으로 지워진다.
+ *  · 새 버전은 사용자에게 알림·배너 없이 조용히 적용된다: install 즉시 skipWaiting,
+ *    activate 즉시 clients.claim 으로 넘어가고, 화면은 작성 중인 입력·모달이 없을 때
+ *    백그라운드에서만 스스로 새로고침해 최신 화면으로 바뀐다(2026-12-20).
  */
-const CACHE = "fossil-6600ly-v34-20261220a";
+const CACHE = "fossil-6600ly-v34-20261220b";
 const PRECACHE = [
   "./", "./index.html", "./locales.js", "./logo.png", "./logo.jpg",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
