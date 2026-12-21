@@ -9,7 +9,7 @@
  *    activate 즉시 clients.claim 으로 넘어가고, 화면은 작성 중인 입력·모달이 없을 때
  *    백그라운드에서만 스스로 새로고침해 최신 화면으로 바뀐다(2026-12-20).
  */
-const CACHE = "fossil-6600ly-v37-20261220a";
+const CACHE = "fossil-6600ly-v38-20261221a";
 const PRECACHE = [
   "./", "./index.html", "./locales.js", "./logo.png", "./logo.jpg",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",

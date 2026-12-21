@@ -3427,6 +3427,14 @@
     margin: 0 0 12px; max-width: 42ch; font-size: 12.5px; line-height: 1.85; color: var(--ed-muted);
     word-break: keep-all; overflow-wrap: anywhere;
   }
+  /* 정품 전용 고지 — 큰 세리프 타이포 · 골드 헤어라인 */
+  .ed-authentic {
+    margin: 16px 0 16px; padding-block: 2px; padding-inline-start: 15px; border-inline-start: 1px solid var(--ed-gold-line);
+    max-width: 34ch; font-family: var(--font-serif); font-weight: 500;
+    font-size: clamp(20px, 1.7vw, 24px); line-height: 1.45; letter-spacing: 0.005em;
+    color: var(--ed-ink); word-break: keep-all; overflow-wrap: anywhere;
+  }
+  html[lang="ko"] .ed-authentic { font-family: 'Noto Serif KR', 'Cormorant Garamond', Georgia, serif; line-height: 1.5; }
   .ed-about-more { margin: 0 0 16px; max-width: 42ch; }
   .ed-about-more > summary {
     list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
@@ -4164,6 +4172,7 @@
             </div>
           </div>
           <p class="ed-about" data-i18n="footAbout">모든 표본은 실제 사진과 상세 정보로 안내하며, 주문 전 궁금한 점은 언제든 문의해 주세요.</p>
+          <p class="ed-authentic" data-i18n="footNoReplica">저희 사이트는 레플리카·가품을 판매하지 않습니다.</p>
           <details class="ed-about-more">
             <summary data-i18n="edAboutMore">브랜드 소개 더 보기</summary>
             <p data-i18n="edAboutMoreB">FOSSIL.6600ly는 수천만 년의 시간을 간직한 진품 화석과 자연사 표본을 한 점씩 소개하는 아카이브입니다. 모든 표본은 발송 전에 검수하며, 실물 사진과 실측 정보, 정품 인증서를 함께 보내드립니다.</p>
