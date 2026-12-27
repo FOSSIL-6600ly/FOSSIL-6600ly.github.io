@@ -931,6 +931,7 @@
 
   .bank-box { background: rgba(217, 155, 67, 0.14); border: 1px solid rgba(217, 155, 67, 0.35); border-radius: 8px; padding: 12px; margin: 12px 0; }
   .bank-num { font-family: var(--font-mono); font-size: 16px; font-weight: 700; user-select: all; -webkit-user-select: all; }
+  .bank-pending { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: .01em; }
   .coupon-card { background: rgba(217, 155, 67, 0.12); border: 1px dashed var(--gold); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
   .order-card { background: var(--bg-deep); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
   /* ── 내 프로필 모달 탭 (주문·배송 / 프로필·주소 / 할인권·포인트 / 내 정보) ── */
@@ -4798,8 +4799,8 @@
 
         <div class="bank-box">
           <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">입금 계좌 안내 (입금 확인 후 배송 준비)</div>
-          <div class="bank-num" style="margin-top:6px;">06520132813635</div>
-          <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">저축은행 · 예금주: 지민기 (길게 눌러 복사)</div>
+          <div class="bank-pending" style="margin-top:6px;" data-i18n="bankPending">준비 중</div>
+          <div style="font-size:12px;color:var(--ink-muted);line-height:1.55;margin-top:4px;" data-i18n="bankOwner">입금 계좌는 현재 준비 중입니다. 준비되는 대로 안내해 드리겠습니다.</div>
           <div style="font-size:11.5px;color:var(--gold);margin-top:8px;line-height:1.55;" data-i18n="orderTimeoutNote">주문 접수 후 48시간 이내 미입금 시 주문이 자동 취소될 수 있습니다.</div>
         </div>
 
@@ -6478,7 +6479,9 @@
   // 메일 발송 웹 앱(Google Apps Script) 주소도 숨김 레코드 id=__site_email_hook__ 의 description에 JSON 으로 보관
   const SITE_EMAIL_HOOK_ID = "__site_email_hook__";
   let siteEmailHook = { url: "" };
-  const BANK_INFO = { bank: "저축은행", account: "06520132813635", owner: "지민기" };
+  // 입금 계좌는 준비 중(2026-12-27) — 계좌번호·은행명·예금주는 코드에 두지 않는다.
+  // 메일 훅(Apps Script)은 bank 값이 비면 옛 계좌 상수를 쓰므로, 메일에는 mailBankInfo()로 '준비 중' 문구를 보낸다.
+  const BANK_INFO = { bank: "", account: "", owner: "" };
   // 방문 통계가 설치되었는지 알려 주는 숨김 레코드(supabase-security-analytics.sql 이 생성)
   const ANALYTICS_MARKER_ID = "__site_analytics__";
   let analyticsReady = false;
@@ -6814,15 +6817,15 @@
   }
 
   // ── 작성자 이름 마스킹(공개 문의·리뷰의 개인정보 보호) ───────────────
-  //  지민기 → 지*기 · 김철수 → 김*수 · 남궁민수 → 남**수 · 민기 → 민*
-  //  yolseu → yo**** · jimingi@mail.com → ji****
+  //  홍길동 → 홍*동 · 김철수 → 김*수 · 남궁민수 → 남**수 · 철수 → 철*
+  //  yolseu → yo**** · gildong@mail.com → gi****
   function maskNameToken(tok) {
     const s = String(tok || "");
     if (!s) return s;
     if (/^[가-힣]+$/.test(s)) {                 // 한글 이름
       if (s.length === 1) return s;            // 1글자는 그대로
-      if (s.length === 2) return s[0] + "*";   // 민기 → 민*
-      return s[0] + "*".repeat(s.length - 2) + s.slice(-1); // 지민기 → 지*기
+      if (s.length === 2) return s[0] + "*";   // 철수 → 철*
+      return s[0] + "*".repeat(s.length - 2) + s.slice(-1); // 홍길동 → 홍*동
     }
     if (s.length === 1) return s;              // 영문/기타 아이디
     if (s.length === 2) return s[0] + "*";
@@ -10047,7 +10050,7 @@
         coa_id: productId,
         coa_url: coaOrderUrl({ id: orderId, product_id: productId })
       },
-      bank: BANK_INFO
+      bank: mailBankInfo()
     });
     playSound("order");
     try {
@@ -10207,8 +10210,8 @@
       </div>
       <div class="bank-box" style="margin-top:12px;">
         <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="bankGuide">${escapeHtml(t("bankGuide"))}</div>
-        <div class="bank-num" style="margin-top:6px;">06520132813635</div>
-        <div style="font-size:12px;color:var(--ink-muted);" data-i18n="bankOwner">${escapeHtml(t("bankOwner"))}</div>
+        <div class="bank-pending" style="margin-top:6px;" data-i18n="bankPending">${escapeHtml(t("bankPending"))}</div>
+        <div style="font-size:12px;color:var(--ink-muted);line-height:1.55;margin-top:4px;" data-i18n="bankOwner">${escapeHtml(t("bankOwner"))}</div>
       </div>`;
     const copyBtn = document.getElementById("copyOrderNo");
     const cdEl = document.getElementById("orderPayCountdown");
@@ -18837,7 +18840,7 @@
         buyer_name: o.buyer_name, buyer_email: o.user_email || "", buyer_phone: o.buyer_phone,
         created_at: o.created_at, lang: lang
       },
-      bank: BANK_INFO
+      bank: mailBankInfo()
     });
     adminLog("미입금 안내", oid);
     saveToast("미입금 안내 메일을 요청했습니다");
@@ -20138,7 +20141,13 @@
 
   // ── 계좌번호 변조 방지 + 복사 직후 재확인 안내 ─────────────────────────
   function bankAccountNo() { return String((BANK_INFO && BANK_INFO.account) || ""); }
+  // 메일 훅으로 보내는 계좌 안내 값 — 계좌가 준비될 때까지 현재 언어의 '준비 중' 문구를 보낸다
+  function mailBankInfo() {
+    const pending = t("bankPending");
+    return { bank: pending, account: pending, owner: pending, pending: true };
+  }
   function initBankGuard() {
+    if (!bankAccountNo()) return;   // 계좌 준비 중에는 복사·변조 방지 동작을 켜지 않는다
     const fix = () => {
       document.querySelectorAll(".bank-num").forEach(el => {
         const shown = String(el.textContent || "").replace(/\D/g, "");
@@ -21248,27 +21257,31 @@ showOrderSuccess = function (orderId, isGuest) {
     const box = document.getElementById("orderSuccess");
     if (!box) return res;
     const bank = box.querySelector(".bank-box");
-    if (bank && !document.getElementById("v27AcctCopy")) {
+    if (bank && !document.getElementById("v27CopyRow")) {
       const raw = bank.querySelector(".bank-num");
+      const acct = bankAccountNo();   // 계좌 준비 중이면 빈 값 → 계좌번호 복사 버튼을 만들지 않는다
       const amountText = (document.getElementById("orderTotalDisp") || {}).textContent || "";
       const amountNum = (String(amountText).match(/[\d,]+/) || [""])[0].replace(/,/g, "");
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;";
-      row.innerHTML = `<button class="btn" id="v27AcctCopy" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("acctCopy"))}</button>
+      if (acct || amountNum) {
+        const row = document.createElement("div");
+        row.id = "v27CopyRow";
+        row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;";
+        row.innerHTML = `${acct ? `<button class="btn" id="v27AcctCopy" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("acctCopy"))}</button>` : ""}
         ${amountNum ? `<button class="btn" id="v27AmtCopy" type="button" style="font-size:11.5px;padding:5px 10px;">${escapeHtml(t("amountCopy"))} · ${escapeHtml(formatWon(Number(amountNum)))}</button>` : ""}`;
-      bank.appendChild(row);
-      const ab = document.getElementById("v27AcctCopy");
-      if (ab) ab.addEventListener("click", async () => {
-        const ok = await copyText((raw ? raw.textContent : BANK_INFO.account).replace(/\s/g, ""));
-        ab.textContent = ok ? t("acctCopied") : t("copyFailed");
-        setTimeout(() => { ab.textContent = t("acctCopy"); }, 1600);
-      });
-      const mb = document.getElementById("v27AmtCopy");
-      if (mb && amountNum) mb.addEventListener("click", async () => {
-        const ok = await copyText(String(Number(amountNum)));
-        mb.textContent = ok ? t("amountCopied") : t("copyFailed");
-        setTimeout(() => { mb.textContent = t("amountCopy") + " · " + formatWon(Number(amountNum)); }, 1600);
-      });
+        bank.appendChild(row);
+        const ab = document.getElementById("v27AcctCopy");
+        if (ab) ab.addEventListener("click", async () => {
+          const ok = await copyText((raw ? raw.textContent : acct).replace(/\s/g, ""));
+          ab.textContent = ok ? t("acctCopied") : t("copyFailed");
+          setTimeout(() => { ab.textContent = t("acctCopy"); }, 1600);
+        });
+        const mb = document.getElementById("v27AmtCopy");
+        if (mb && amountNum) mb.addEventListener("click", async () => {
+          const ok = await copyText(String(Number(amountNum)));
+          mb.textContent = ok ? t("amountCopied") : t("copyFailed");
+          setTimeout(() => { mb.textContent = t("amountCopy") + " · " + formatWon(Number(amountNum)); }, 1600);
+        });
+      }
     }
   } catch (e) {}
   return res;
@@ -21565,7 +21578,7 @@ renderAdminOrders = function () {
               buyer_email: o.user_email || "", buyer_phone: o.buyer_phone, lang: lang,
               note: t("depositorMismatch") + " (" + dep + ")"
             },
-            bank: BANK_INFO
+            bank: mailBankInfo()
           });
           btns.textContent = t("depositorMailSent");
           btns.disabled = true;
