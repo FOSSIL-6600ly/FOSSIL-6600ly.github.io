@@ -6479,7 +6479,7 @@
   // 메일 발송 웹 앱(Google Apps Script) 주소도 숨김 레코드 id=__site_email_hook__ 의 description에 JSON 으로 보관
   const SITE_EMAIL_HOOK_ID = "__site_email_hook__";
   let siteEmailHook = { url: "" };
-  // 입금 계좌는 준비 중(2026-12-27) — 계좌번호·은행명·예금주는 코드에 두지 않는다.
+  // 입금 계좌는 준비 중(2026-12-27) — 계좌번호·은행명·소유자 이름은 코드에 두지 않는다.
   // 메일 훅(Apps Script)은 bank 값이 비면 옛 계좌 상수를 쓰므로, 메일에는 mailBankInfo()로 '준비 중' 문구를 보낸다.
   const BANK_INFO = { bank: "", account: "", owner: "" };
   // 방문 통계가 설치되었는지 알려 주는 숨김 레코드(supabase-security-analytics.sql 이 생성)
